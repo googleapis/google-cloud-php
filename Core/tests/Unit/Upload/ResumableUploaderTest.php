@@ -388,6 +388,9 @@ class ResumableUploaderTest extends TestCase
     public function testThrowsExceptionWithFailedUpload()
     {
         $this->expectException(GoogleException::class);
+        $this->expectExceptionMessageMatches(
+            '/^Upload failed\. Please use getResumeUri\(\) to retrieve the URI to resume your upload\.$/'
+        );
 
         $resumeUriResponse = new Response(200, ['Location' => 'theResumeUri']);
 

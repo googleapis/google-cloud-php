@@ -83,7 +83,7 @@ class StreamableUploader extends ResumableUploader
             $response = $this->requestWrapper->send($request, $this->requestOptions);
         } catch (ServiceException $ex) {
             throw new GoogleException(
-                "Upload failed. Please use this URI to resume your upload: $resumeUri",
+                'Upload failed. Please use getResumeUri() to retrieve the URI to resume your upload.',
                 $ex->getCode(),
                 $ex
             );

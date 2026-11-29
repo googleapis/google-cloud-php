@@ -18,6 +18,7 @@
 namespace Google\Cloud\Core\Tests\Unit\Upload;
 
 use Google\Cloud\Core\Exception\GoogleException;
+use Google\Cloud\Core\Exception\ServiceException;
 use Google\Cloud\Core\RequestWrapper;
 use Google\Cloud\Core\Upload\StreamableUploader;
 use GuzzleHttp\Psr7\BufferStream;
@@ -126,6 +127,9 @@ class StreamableUploaderTest extends TestCase
     public function testThrowsExceptionWithFailedUpload()
     {
         $this->expectException(GoogleException::class);
+        $this->expectExceptionMessageMatches(
+            '/^Upload failed\. Please use getResumeUri\(\) to retrieve the URI to resume your upload\.$/'
+        );
 
         $resumeUriResponse = new Response(200, ['Location' => 'theResumeUri']);
 
@@ -137,7 +141,7 @@ class StreamableUploaderTest extends TestCase
         $this->requestWrapper->send(
             Argument::which('getMethod', 'PUT'),
             Argument::type('array')
-        )->willThrow(GoogleException::class)->shouldBeCalled();
+        )->willThrow(new ServiceException('backend error', 500))->shouldBeCalled();
 
         $uploader = new StreamableUploader(
             $this->requestWrapper->reveal(),
