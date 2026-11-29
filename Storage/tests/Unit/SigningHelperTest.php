@@ -294,7 +294,7 @@ class SigningHelperTest extends TestCase
     /**
      * @dataProvider hostnames
      */
-    public function testV4BucketBoundHostnameFix($bucketBoundHostname, $expected = null)
+    public function testV4BucketBoundHostnameFix($bucketBoundHostname, $expected = null, $expectedScheme = 'https')
     {
         $credentials = $this->createCredentialsMock();
         $expires = time() + 2;
@@ -316,6 +316,7 @@ class SigningHelperTest extends TestCase
         );
 
         $parts = parse_url($url);
+        $this->assertEquals($expectedScheme, $parts['scheme']);
         $this->assertEquals($expected ?: $bucketBoundHostname, $parts['host']);
     }
 
@@ -378,11 +379,11 @@ class SigningHelperTest extends TestCase
     public function hostnames()
     {
         return [
-            ['example.com'],
-            ['foo.example.com'],
-            ['https://example.com', 'example.com'],
-            ['http://example.com', 'example.com'],
-            ['//example.com', 'example.com']
+            ['example.com', null, 'https'],
+            ['foo.example.com', null, 'https'],
+            ['https://example.com', 'example.com', 'https'],
+            ['http://example.com', 'example.com', 'http'],
+            ['//example.com', 'example.com', 'https']
         ];
     }
 
@@ -535,6 +536,36 @@ class SigningHelperTest extends TestCase
                 ['method' => 'Foo'], null, \InvalidArgumentException::class
             ], [
                 ['method' => 'POST'], null, \InvalidArgumentException::class
+            ], [
+                ['bucketBoundHostname' => 'example.com'],
+                ['bucketBoundHostname' => 'example.com', 'scheme' => 'https']
+            ], [
+                ['bucketBoundHostname' => 'https://example.com'],
+                ['bucketBoundHostname' => 'example.com', 'scheme' => 'https']
+            ], [
+                ['bucketBoundHostname' => 'http://example.com'],
+                ['bucketBoundHostname' => 'example.com', 'scheme' => 'http']
+            ], [
+                ['bucketBoundHostname' => '//example.com'],
+                ['bucketBoundHostname' => 'example.com', 'scheme' => 'https']
+            ], [
+                ['cname' => 'https://example.com'],
+                ['bucketBoundHostname' => 'example.com', 'scheme' => 'https']
+            ], [
+                ['cname' => 'http://example.com'],
+                ['bucketBoundHostname' => 'example.com', 'scheme' => 'http']
+            ], [
+                ['bucketBoundHostname' => 'example.com', 'scheme' => null],
+                ['bucketBoundHostname' => 'example.com', 'scheme' => 'https']
+            ], [
+                ['bucketBoundHostname' => 'http://example.com', 'scheme' => null],
+                ['bucketBoundHostname' => 'example.com', 'scheme' => 'http']
+            ], [
+                ['bucketBoundHostname' => 'https://example.com', 'scheme' => 'http'],
+                ['bucketBoundHostname' => 'example.com', 'scheme' => 'http']
+            ], [
+                ['bucketBoundHostname' => 'http://example.com', 'scheme' => 'https'],
+                ['bucketBoundHostname' => 'example.com', 'scheme' => 'https']
             ]
         ];
     }
