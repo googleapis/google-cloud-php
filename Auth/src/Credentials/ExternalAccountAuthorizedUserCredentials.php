@@ -147,9 +147,7 @@ class ExternalAccountAuthorizedUserCredentials extends CredentialsLoader impleme
     ) {
         $metadata = $this->traitUpdateMetadata($metadata, $authUri, $httpHandler);
 
-        if ($this->enableRegionalAccessBoundary
-            && $this->getUniverseDomain() === GetUniverseDomainInterface::DEFAULT_UNIVERSE_DOMAIN
-        ) {
+        if ($this->rabEnabled()) {
             $metadata = $this->updateRegionalAccessBoundaryMetadata(
                 $metadata,
                 $this->buildRegionalAccessBoundaryLookupUrl(),

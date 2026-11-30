@@ -331,9 +331,7 @@ class ServiceAccountCredentials extends CredentialsLoader implements
             ? $this->updateMetadataSelfSignedJwt($metadata, $authUri, $httpHandler)
             : parent::updateMetadata($metadata, $authUri, $httpHandler);
 
-        if ($this->enableRegionalAccessBoundary
-            && $this->getUniverseDomain() === self::DEFAULT_UNIVERSE_DOMAIN
-        ) {
+        if ($this->rabEnabled()) {
             $metadata = $this->updateRegionalAccessBoundaryMetadata(
                 $metadata,
                 $this->buildRegionalAccessBoundaryLookupUrl(

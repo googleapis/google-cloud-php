@@ -328,9 +328,7 @@ class ImpersonatedServiceAccountCredentials extends CredentialsLoader implements
     ) {
         $metadata = parent::updateMetadata($metadata, $authUri, $httpHandler);
 
-        if ($this->enableRegionalAccessBoundary
-            && $this->getUniverseDomain() === self::DEFAULT_UNIVERSE_DOMAIN
-        ) {
+        if ($this->rabEnabled()) {
             $metadata = $this->updateRegionalAccessBoundaryMetadata(
                 $metadata,
                 $this->buildRegionalAccessBoundaryLookupUrl(
