@@ -59,6 +59,7 @@ use Google\Cloud\BigQuery\Timestamp;
 use Google\Cloud\Core\Exception\GoogleException;
 use Google\Cloud\Core\Int64;
 use Google\Cloud\Core\RequestBuilder;
+use Google\Cloud\Core\Testing\GrpcTestTrait;
 use Google\Cloud\Core\Testing\Snippet\Fixtures;
 use Google\Cloud\Core\Testing\TestHelpers;
 use Google\Cloud\Core\Upload\AbstractUploader;
@@ -80,6 +81,7 @@ use stdClass;
  */
 class BigQueryClientTest extends TestCase
 {
+    use GrpcTestTrait;
     use ProphecyTrait;
 
     const JOB_ID = 'myJobId';
@@ -1551,6 +1553,8 @@ class BigQueryClientTest extends TestCase
 
     public function testGetSharedReadClientConstructsAndCachesBigQueryReadClient()
     {
+        $this->checkAndSkipGrpcTests();
+
         $credentials = $this->prophesize(FetchAuthTokenInterface::class)->reveal();
         $logger = $this->prophesize(LoggerInterface::class)->reveal();
 
@@ -1579,19 +1583,25 @@ class BigQueryClientTest extends TestCase
             'credentials' => $credentials,
         ]);
 
-        $client = TestHelpers::stub(
-            BigQueryClient::class,
-            [
-                'options' => [
-                    'projectId' => self::PROJECT_ID,
-                ],
-            ],
-            ['connection', 'readClient']
-        );
-        $client->___setProperty('connection', $this->connection->reveal());
-        $client->___setProperty('readClient', $readClient);
+        $connection = $this->connection->reveal();
 
-        return $client;
+        return new class (
+            ['projectId' => self::PROJECT_ID],
+            $connection,
+            $readClient
+        ) extends BigQueryClient {
+            public function __construct(array $config, ConnectionInterface $connection, BigQueryReadClient $readClient)
+            {
+                parent::__construct($config);
+                $this->connection = $connection;
+                $this->readClient = $readClient;
+            }
+
+            protected function isGrpcLoaded()
+            {
+                return true;
+            }
+        };
     }
 
     private function makeArrowReadRowsResponse(
