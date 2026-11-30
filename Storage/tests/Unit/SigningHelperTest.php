@@ -797,6 +797,7 @@ class SigningHelperTest extends TestCase
             $rw->getCredentialsFetcher()->shouldNotBeCalled();
         }
         $rw->universeDomain()->willReturn($universeDomain);
+        $rw->checkUniverseDomain(Argument::any());
 
         $conn = $this->prophesize(Rest::class);
         $conn->requestWrapper()->willReturn($rw->reveal());
@@ -989,17 +990,33 @@ class SigningHelperTest extends TestCase
     {
         $this->expectException(GoogleException::class);
         $this->expectExceptionMessage(
-            'The configured universe domain (example.com) does not match the credential universe domain (googleapis.com)'
+            'The configured universe domain (example.com) does not match '
+            . 'the credential universe domain (googleapis.com)'
         );
 
         $credentials = $this->createCredentialsMock(GetUniverseDomainInterface::DEFAULT_UNIVERSE_DOMAIN);
-        $conn = $this->mockConnection(null, null, 'example.com');
+        $conn = $this->prophesize(Rest::class);
+        $conn->requestWrapper()->willReturn(new RequestWrapper(['universeDomain' => 'example.com']));
 
         $this->helper->proxyPrivateMethodCall('getSigningCredentials', [
-            $conn,
+            $conn->reveal(),
             [
                 'credentialsFetcher' => $credentials->reveal(),
             ]
+        ]);
+    }
+
+    public function testGetSigningCredentialsThrowsWhenRequestWrapperIsNull()
+    {
+        $this->expectException(\RuntimeException::class);
+        $this->expectExceptionMessage('Connection does not have a RequestWrapper.');
+
+        $conn = $this->prophesize(Rest::class);
+        $conn->requestWrapper()->willReturn(null);
+
+        $this->helper->proxyPrivateMethodCall('getSigningCredentials', [
+            $conn->reveal(),
+            []
         ]);
     }
 }

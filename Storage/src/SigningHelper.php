@@ -18,12 +18,11 @@
 namespace Google\Cloud\Storage;
 
 use Google\Auth\CredentialsLoader;
-use Google\Auth\GetUniverseDomainInterface;
 use Google\Auth\SignBlobInterface;
 use Google\Cloud\Core\ArrayTrait;
-use Google\Cloud\Core\Exception\GoogleException;
 use Google\Cloud\Core\Exception\ServiceException;
 use Google\Cloud\Core\JsonTrait;
+use Google\Cloud\Core\RequestWrapper;
 use Google\Cloud\Core\Timestamp;
 use Google\Cloud\Storage\Connection\ConnectionInterface;
 use Google\Cloud\Storage\Connection\RetryTrait;
@@ -845,7 +844,7 @@ class SigningHelper
             $options['keyFile'] = self::jsonDecode(file_get_contents($keyFilePath), true);
         }
 
-        $rw = $connection->requestWrapper();
+        $rw = $this->getRequestWrapper($connection);
 
         $keyFile = $options['keyFile'] ?? null;
         if ($keyFile) {
@@ -867,21 +866,7 @@ class SigningHelper
         }
         //@codeCoverageIgnoreEnd
 
-        $expectedUniverse = $this->getUniverseDomain($connection);
-        if ($expectedUniverse === '') {
-            throw new GoogleException('The universe domain cannot be empty.');
-        }
-
-        $credentialsUniverse = $credentials instanceof GetUniverseDomainInterface
-            ? $credentials->getUniverseDomain()
-            : GetUniverseDomainInterface::DEFAULT_UNIVERSE_DOMAIN;
-        if ($credentialsUniverse !== $expectedUniverse) {
-            throw new GoogleException(sprintf(
-                'The configured universe domain (%s) does not match the credential universe domain (%s)',
-                $expectedUniverse,
-                $credentialsUniverse
-            ));
-        }
+        $rw->checkUniverseDomain($credentials);
 
         unset(
             $options['keyFilePath'],
@@ -894,23 +879,6 @@ class SigningHelper
     }
 
     /**
-     * Resolve the universe domain configured on the request wrapper.
-     *
-     * @param ConnectionInterface $connection
-     * @return string
-     */
-    private function getUniverseDomain(ConnectionInterface $connection): string
-    {
-        $rw = $connection->requestWrapper();
-        if ($rw !== null) {
-            return $rw->universeDomain();
-        }
-
-        return getenv('GOOGLE_CLOUD_UNIVERSE_DOMAIN')
-            ?: GetUniverseDomainInterface::DEFAULT_UNIVERSE_DOMAIN;
-    }
-
-    /**
      * Resolve the default download host for the connection's universe domain.
      *
      * @param ConnectionInterface $connection
@@ -918,16 +886,26 @@ class SigningHelper
      */
     private function getDefaultDownloadHost(ConnectionInterface $connection): string
     {
-        $universeDomain = $this->getUniverseDomain($connection);
-        if ($universeDomain === '') {
-            throw new GoogleException('The universe domain cannot be empty.');
-        }
-
         return str_replace(
             'UNIVERSE_DOMAIN',
-            $universeDomain,
+            $this->getRequestWrapper($connection)->universeDomain(),
             self::DEFAULT_DOWNLOAD_HOST_TEMPLATE
         );
+    }
+
+    /**
+     * @param ConnectionInterface $connection
+     * @return RequestWrapper
+     * @throws \RuntimeException If the connection does not have a RequestWrapper.
+     */
+    private function getRequestWrapper(ConnectionInterface $connection): RequestWrapper
+    {
+        $rw = $connection->requestWrapper();
+        if ($rw === null) {
+            throw new \RuntimeException('Connection does not have a RequestWrapper.');
+        }
+
+        return $rw;
     }
 
     /**
