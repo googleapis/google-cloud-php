@@ -1607,7 +1607,7 @@ class BigQueryClientTest extends TestCase
     private function makeArrowReadRowsResponse(
         string $batchBytes,
         int $rowCount,
-        ?string $schemaBytes = null
+        string|null $schemaBytes = null
     ): ReadRowsResponse {
         $response = (new ReadRowsResponse())
             ->setRowCount($rowCount)

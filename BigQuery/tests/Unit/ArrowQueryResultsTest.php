@@ -82,7 +82,7 @@ class ArrowQueryResultsTest extends TestCase
 
     private function createFakeServerStream(
         array $responses,
-        ?ApiException $errorAfter = null,
+        ApiException|null $errorAfter = null,
         &$cancelled = false
     ): ServerStream {
         $call = $this->prophesize(ServerStreamingCallWrapper::class);
@@ -107,7 +107,7 @@ class ArrowQueryResultsTest extends TestCase
     private function makeReadRowsResponse(
         string $batchBytes,
         int $rowCount,
-        ?string $schemaBytes = null
+        string|null $schemaBytes = null
     ): ReadRowsResponse {
         $response = (new ReadRowsResponse())
             ->setRowCount($rowCount)

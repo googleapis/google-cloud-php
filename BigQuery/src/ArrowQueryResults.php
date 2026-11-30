@@ -46,14 +46,14 @@ class ArrowQueryResults implements \IteratorAggregate
 {
     private const MAX_STREAM_RETRIES = 3;
 
-    private ?string $arrowSchema;
-    private ?string $inlineBatch;
+    private string|null $arrowSchema;
+    private string|null $inlineBatch;
     private bool $hasRemainingRows;
     private int $startingOffset;
-    private ?string $queryId;
-    private ?array $jobReference;
-    private ?Job $job;
-    private ?array $destinationTable;
+    private string|null $queryId;
+    private array|null $jobReference;
+    private Job|null $job;
+    private array|null $destinationTable;
 
     /**
      * @var ArrowSerializationOptions|null
@@ -67,7 +67,7 @@ class ArrowQueryResults implements \IteratorAggregate
 
     private bool $inlineBatchConsumed = false;
     private bool $streamExhausted = false;
-    private ?string $sessionStreamName = null;
+    private string|null $sessionStreamName = null;
     private bool $sessionInitialized = false;
 
     /**
@@ -78,7 +78,7 @@ class ArrowQueryResults implements \IteratorAggregate
     /**
      * @var \Generator|null Active stream generator when primed before recordBatchBytes().
      */
-    private ?\Generator $primedGenerator = null;
+    private \Generator|null $primedGenerator = null;
 
     /**
      * @internal
@@ -94,16 +94,16 @@ class ArrowQueryResults implements \IteratorAggregate
      * @param callable|null $readClientFactory Factory returning the shared BigQueryReadClient.
      */
     public function __construct(
-        ?string $arrowSchema,
-        ?string $inlineBatch,
+        string|null $arrowSchema,
+        string|null $inlineBatch,
         bool $hasRemainingRows,
         int $startingOffset,
-        ?string $queryId,
-        ?array $jobReference,
-        ?Job $job,
-        ?array $destinationTable,
+        string|null $queryId,
+        array|null $jobReference,
+        Job|null $job,
+        array|null $destinationTable,
         $arrowSerializationOptions,
-        ?callable $readClientFactory
+        callable|null $readClientFactory
     ) {
         $this->arrowSchema = $arrowSchema;
         $this->inlineBatch = ($inlineBatch !== null && $inlineBatch !== '') ? $inlineBatch : null;
@@ -225,7 +225,7 @@ class ArrowQueryResults implements \IteratorAggregate
      *
      * @return string|null
      */
-    public function queryId(): ?string
+    public function queryId(): string|null
     {
         return $this->queryId;
     }
@@ -235,7 +235,7 @@ class ArrowQueryResults implements \IteratorAggregate
      *
      * @return array|null
      */
-    public function jobReference(): ?array
+    public function jobReference(): array|null
     {
         return $this->jobReference;
     }
@@ -245,7 +245,7 @@ class ArrowQueryResults implements \IteratorAggregate
      *
      * @return Job|null
      */
-    public function job(): ?Job
+    public function job(): Job|null
     {
         return $this->job;
     }
@@ -478,7 +478,7 @@ class ArrowQueryResults implements \IteratorAggregate
     /**
      * Resolves `configuration.query.destinationTable` from the Job (fetching via `jobs.get` if needed).
      */
-    private function resolveJobDestinationTable(): ?array
+    private function resolveJobDestinationTable(): array|null
     {
         if ($this->job === null) {
             return null;
