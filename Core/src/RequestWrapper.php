@@ -185,6 +185,16 @@ class RequestWrapper
     }
 
     /**
+     * Get the configured universe domain.
+     *
+     * @return string
+     */
+    public function universeDomain(): string
+    {
+        return $this->universeDomain;
+    }
+
+    /**
      * Deliver the request.
      *
      * @param RequestInterface $request A PSR-7 request.

@@ -887,6 +887,18 @@ class RequestWrapperTest extends TestCase
         ];
     }
 
+    public function testUniverseDomain()
+    {
+        $defaultWrapper = new RequestWrapper();
+        $this->assertSame(
+            GetUniverseDomainInterface::DEFAULT_UNIVERSE_DOMAIN,
+            $defaultWrapper->universeDomain()
+        );
+
+        $customWrapper = new RequestWrapper(['universeDomain' => 'example.com']);
+        $this->assertSame('example.com', $customWrapper->universeDomain());
+    }
+
     private function prophesizeUpdateMetadataFetcher($credentialsFetcher)
     {
         // We have to mock this message because RequestWrapper wraps the credentials using the

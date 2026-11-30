@@ -18,8 +18,10 @@
 namespace Google\Cloud\Storage;
 
 use Google\Auth\CredentialsLoader;
+use Google\Auth\GetUniverseDomainInterface;
 use Google\Auth\SignBlobInterface;
 use Google\Cloud\Core\ArrayTrait;
+use Google\Cloud\Core\Exception\GoogleException;
 use Google\Cloud\Core\Exception\ServiceException;
 use Google\Cloud\Core\JsonTrait;
 use Google\Cloud\Core\Timestamp;
@@ -39,6 +41,7 @@ class SigningHelper
 
     const DEFAULT_URL_SIGNING_VERSION = 'v2';
     const DEFAULT_DOWNLOAD_HOST = 'storage.googleapis.com';
+    private const DEFAULT_DOWNLOAD_HOST_TEMPLATE = 'storage.UNIVERSE_DOMAIN';
 
     const V4_ALGO_NAME = 'GOOG4-RSA-SHA256';
     const V4_TIMESTAMP_FORMAT = 'Ymd\THis\Z';
@@ -136,15 +139,17 @@ class SigningHelper
     {
         list($credentials, $options) = $this->getSigningCredentials($connection, $options);
 
+        $defaultHost = $this->getDefaultDownloadHost($connection);
         $expires = $this->normalizeExpiration($expires);
         list($resource, $bucket) = $this->normalizeResource($resource);
-        $options = $this->normalizeOptions($options);
+        $options = $this->normalizeOptions($options, $defaultHost);
         $headers = $this->normalizeHeaders($options['headers']);
 
         if ($options['virtualHostedStyle']) {
             $options['bucketBoundHostname'] = sprintf(
-                '%s.storage.googleapis.com',
-                $bucket
+                '%s.%s',
+                $bucket,
+                $defaultHost
             );
         }
 
@@ -205,7 +210,7 @@ class SigningHelper
 
         $queryString = $this->buildQueryString($params);
 
-        $resource = $this->normalizeUriPath($options['bucketBoundHostname'], $resource);
+        $resource = $this->normalizeUriPath($options['bucketBoundHostname'], $resource, $defaultHost);
         return 'https://' . $options['bucketBoundHostname'] . $resource . '?' . $queryString;
     }
 
@@ -234,9 +239,10 @@ class SigningHelper
     {
         list($credentials, $options) = $this->getSigningCredentials($connection, $options);
 
+        $defaultHost = $this->getDefaultDownloadHost($connection);
         $expires = $this->normalizeExpiration($expires);
         list($resource, $bucket) = $this->normalizeResource($resource);
-        $options = $this->normalizeOptions($options);
+        $options = $this->normalizeOptions($options, $defaultHost);
 
         $time = $options['timestamp'];
         $requestTimestamp = $time->format(self::V4_TIMESTAMP_FORMAT);
@@ -256,8 +262,9 @@ class SigningHelper
 
         if ($options['virtualHostedStyle']) {
             $options['bucketBoundHostname'] = sprintf(
-                '%s.storage.googleapis.com',
-                $bucket
+                '%s.%s',
+                $bucket,
+                $defaultHost
             );
         }
 
@@ -320,6 +327,7 @@ class SigningHelper
         $canonicalResource = $this->normalizeCanonicalRequestResource(
             $resource,
             $options['bucketBoundHostname'],
+            $defaultHost,
             $options['virtualHostedStyle']
         );
 
@@ -350,11 +358,12 @@ class SigningHelper
 
         // Construct the modified resource name. If a custom hostname is provided,
         // this will remove the bucket name from the resource.
-        $resource = $this->normalizeUriPath($options['bucketBoundHostname'], $resource);
+        $resource = $this->normalizeUriPath($options['bucketBoundHostname'], $resource, $defaultHost);
 
         $scheme = $this->chooseScheme(
             $options['scheme'],
             $options['bucketBoundHostname'],
+            $defaultHost,
             $options['virtualHostedStyle']
         );
 
@@ -391,11 +400,12 @@ class SigningHelper
     ) {
         list($credentials, $options) = $this->getSigningCredentials($connection, $options);
 
+        $defaultHost = $this->getDefaultDownloadHost($connection);
         $expires = $this->normalizeExpiration($expires);
         list($resource, $bucket, $object) = $this->normalizeResource($resource, false);
         $object = trim($object, '/');
 
-        $options = $this->normalizeOptions($options) + [
+        $options = $this->normalizeOptions($options, $defaultHost) + [
             'fields' => [],
             'conditions' => [],
             'successActionRedirect' => null,
@@ -418,8 +428,9 @@ class SigningHelper
 
         if ($options['virtualHostedStyle']) {
             $options['bucketBoundHostname'] = sprintf(
-                '%s.storage.googleapis.com',
-                $bucket
+                '%s.%s',
+                $bucket,
+                $defaultHost
             );
         }
 
@@ -466,11 +477,12 @@ class SigningHelper
 
         // Construct the modified resource name. If a custom hostname is provided,
         // this will remove the bucket name from the resource.
-        $resource = $this->normalizeUriPath($options['bucketBoundHostname'], '/' . $bucket, true);
+        $resource = $this->normalizeUriPath($options['bucketBoundHostname'], '/' . $bucket, $defaultHost, true);
 
         $scheme = $this->chooseScheme(
             $options['scheme'],
             $options['bucketBoundHostname'],
+            $defaultHost,
             $options['virtualHostedStyle']
         );
 
@@ -521,13 +533,18 @@ class SigningHelper
      *
      * @param string $scheme The scheme provided by the user or defaults.
      * @param string $bucketBoundHostname The bucketBoundHostname provided by the user or defaults.
+     * @param string $defaultHost The default download host for the configured universe domain.
      * @param bool $virtualHostedStyle Whether virtual host style is enabled.
      * @return string
      */
-    private function chooseScheme($scheme, $bucketBoundHostname, $virtualHostedStyle = false)
-    {
+    private function chooseScheme(
+        $scheme,
+        $bucketBoundHostname,
+        string $defaultHost,
+        $virtualHostedStyle = false
+    ) {
         // bucketBoundHostname not used -- always https.
-        if ($bucketBoundHostname === self::DEFAULT_DOWNLOAD_HOST) {
+        if ($bucketBoundHostname === $defaultHost) {
             return 'https';
         }
 
@@ -613,15 +630,16 @@ class SigningHelper
      * Fixes the user input options, filters and validates data.
      *
      * @param array $options Signed URL configuration options.
+     * @param string $defaultHost The default download host for the configured universe domain.
      * @return array
      * @throws \InvalidArgumentException
      */
-    private function normalizeOptions(array $options)
+    private function normalizeOptions(array $options, string $defaultHost)
     {
         $options += [
             'allowPost' => false,
             'cname' => null, //@deprecated
-            'bucketBoundHostname' => self::DEFAULT_DOWNLOAD_HOST,
+            'bucketBoundHostname' => $defaultHost,
             'contentMd5' => null,
             'contentType' => null,
             'forceOpenssl' => false,
@@ -654,7 +672,7 @@ class SigningHelper
         }
 
         // Rewrite deprecated `cname` to new `bucketBoundHostname`.
-        if ($options['cname'] && $options['bucketBoundHostname'] === self::DEFAULT_DOWNLOAD_HOST) {
+        if ($options['cname'] && $options['bucketBoundHostname'] === $defaultHost) {
             $options['bucketBoundHostname'] = $options['cname'];
         }
 
@@ -747,11 +765,17 @@ class SigningHelper
      * @param string $bucketBoundHostname The bucketBoundHostname provided by the user, or the default
      *     value.
      * @param string $resource The GCS resource path (i.e. /bucket/object).
+     * @param string $defaultHost The default download host for the configured universe domain.
+     * @param bool $withTrailingSlash
      * @return string
      */
-    private function normalizeUriPath($bucketBoundHostname, $resource, $withTrailingSlash = false)
-    {
-        if ($bucketBoundHostname !== self::DEFAULT_DOWNLOAD_HOST) {
+    private function normalizeUriPath(
+        $bucketBoundHostname,
+        $resource,
+        string $defaultHost,
+        $withTrailingSlash = false
+    ) {
+        if ($bucketBoundHostname !== $defaultHost) {
             $resourceParts = explode('/', trim($resource, '/'));
             array_shift($resourceParts);
 
@@ -775,12 +799,17 @@ class SigningHelper
      *
      * @param string $resource
      * @param string $bucketBoundHostname
+     * @param string $defaultHost The default download host for the configured universe domain.
      * @param boolean $virtualHostedStyle
      * @return string
      */
-    private function normalizeCanonicalRequestResource($resource, $bucketBoundHostname, $virtualHostedStyle = false)
-    {
-        if ($bucketBoundHostname === self::DEFAULT_DOWNLOAD_HOST && !$virtualHostedStyle) {
+    private function normalizeCanonicalRequestResource(
+        $resource,
+        $bucketBoundHostname,
+        string $defaultHost,
+        $virtualHostedStyle = false
+    ) {
+        if ($bucketBoundHostname === $defaultHost && !$virtualHostedStyle) {
             return $resource;
         }
 
@@ -838,6 +867,22 @@ class SigningHelper
         }
         //@codeCoverageIgnoreEnd
 
+        $expectedUniverse = $this->getUniverseDomain($connection);
+        if ($expectedUniverse === '') {
+            throw new GoogleException('The universe domain cannot be empty.');
+        }
+
+        $credentialsUniverse = $credentials instanceof GetUniverseDomainInterface
+            ? $credentials->getUniverseDomain()
+            : GetUniverseDomainInterface::DEFAULT_UNIVERSE_DOMAIN;
+        if ($credentialsUniverse !== $expectedUniverse) {
+            throw new GoogleException(sprintf(
+                'The configured universe domain (%s) does not match the credential universe domain (%s)',
+                $expectedUniverse,
+                $credentialsUniverse
+            ));
+        }
+
         unset(
             $options['keyFilePath'],
             $options['keyFile'],
@@ -846,6 +891,43 @@ class SigningHelper
         );
 
         return [$credentials, $options];
+    }
+
+    /**
+     * Resolve the universe domain configured on the request wrapper.
+     *
+     * @param ConnectionInterface $connection
+     * @return string
+     */
+    private function getUniverseDomain(ConnectionInterface $connection): string
+    {
+        $rw = $connection->requestWrapper();
+        if ($rw !== null) {
+            return $rw->universeDomain();
+        }
+
+        return getenv('GOOGLE_CLOUD_UNIVERSE_DOMAIN')
+            ?: GetUniverseDomainInterface::DEFAULT_UNIVERSE_DOMAIN;
+    }
+
+    /**
+     * Resolve the default download host for the connection's universe domain.
+     *
+     * @param ConnectionInterface $connection
+     * @return string
+     */
+    private function getDefaultDownloadHost(ConnectionInterface $connection): string
+    {
+        $universeDomain = $this->getUniverseDomain($connection);
+        if ($universeDomain === '') {
+            throw new GoogleException('The universe domain cannot be empty.');
+        }
+
+        return str_replace(
+            'UNIVERSE_DOMAIN',
+            $universeDomain,
+            self::DEFAULT_DOWNLOAD_HOST_TEMPLATE
+        );
     }
 
     /**
