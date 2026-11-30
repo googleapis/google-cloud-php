@@ -1500,6 +1500,87 @@ class GapicClientTraitTest extends TestCase
         );
     }
 
+    /**
+     * @dataProvider provideUniverseDomainAudience
+     */
+    public function testDefaultAudienceUsesUniverseDomain(?string $universeDomain, string $expectedAudience)
+    {
+        $retrySettings = $this->prophesize(RetrySettings::class);
+        $credentialsWrapper = $this->prophesize(CredentialsWrapper::class)
+            ->reveal();
+        $transport = $this->prophesize(TransportInterface::class);
+        $transport
+            ->startUnaryCall(
+                Argument::any(),
+                [
+                    'audience' => $expectedAudience,
+                    'headers' => [],
+                    'credentialsWrapper' => $credentialsWrapper,
+                ]
+            )
+            ->shouldBeCalledOnce()
+            ->willReturn($this->prophesize(PromiseInterface::class)->reveal());
+
+        $client = new UniverseDomainAudienceGapicClient();
+        if ($universeDomain !== null) {
+            $client->set('universeDomain', $universeDomain);
+        }
+        $client->set('credentialsWrapper', $credentialsWrapper);
+        $client->set('agentHeader', []);
+        $client->set(
+            'retrySettings',
+            ['method.name' => $retrySettings->reveal()]
+        );
+        $client->set('transport', $transport->reveal());
+        $client->startCall('method.name', 'decodeType');
+    }
+
+    public function provideUniverseDomainAudience()
+    {
+        return [
+            'default universe domain' => [null, 'https://service.googleapis.com/'],
+            'custom universe domain' => ['example.com', 'https://service.example.com/'],
+        ];
+    }
+
+    public function testDefaultAudienceUsesUniverseDomainFromSetClientOptions()
+    {
+        $retrySettings = $this->prophesize(RetrySettings::class);
+        $credentialsWrapper = $this->prophesize(CredentialsWrapper::class);
+        $credentialsWrapper->getQuotaProject()->willReturn(null);
+        $credentialsWrapper = $credentialsWrapper->reveal();
+        $transport = $this->prophesize(TransportInterface::class);
+        $transport
+            ->startUnaryCall(
+                Argument::any(),
+                Argument::withEntry('audience', 'https://service.example.com/')
+            )
+            ->shouldBeCalledOnce()
+            ->willReturn($this->prophesize(PromiseInterface::class)->reveal());
+
+        $client = new UniverseDomainAudienceGapicClient();
+        $client->setClientOptions([
+            'apiEndpoint' => 'service.example.com:443',
+            'universeDomain' => 'example.com',
+            'serviceName' => 'test.interface.v1.api',
+            'descriptorsConfigPath' => __DIR__ . '/testdata/resources/test_service_descriptor_config.php',
+            'clientConfig' => __DIR__ . '/testdata/resources/test_service_client_config.json',
+            'disableRetries' => false,
+            'credentials' => $credentialsWrapper,
+            'credentialsConfig' => [],
+            'transport' => $transport->reveal(),
+            'transportConfig' => [],
+            'gapicVersion' => '1.0.0',
+            'libName' => 'gccl',
+            'libVersion' => '1.0.0',
+        ]);
+        $client->set(
+            'retrySettings',
+            ['method.name' => $retrySettings->reveal()]
+        );
+        $client->startCall('method.name', 'decodeType');
+    }
+
     public function testSupportedTransportOverrideWithInvalidTransport()
     {
         $this->expectException(ValidationException::class);
@@ -2225,6 +2306,26 @@ class DefaultScopeAndAudienceGapicClient
             ],
         ];
     }
+}
+
+class UniverseDomainAudienceGapicClient
+{
+    use GapicClientTrait {
+        buildClientOptions as public;
+        setClientOptions as public;
+        startCall as public;
+        startOperationsCall as public;
+        getPagedListResponse as public;
+    }
+    use GapicClientStubTrait;
+
+    private const SERVICE_ADDRESS = 'service.googleapis.com';
+    private const SERVICE_ADDRESS_TEMPLATE = 'service.UNIVERSE_DOMAIN';
+
+    public static $serviceScopes = [
+        'default-scope-1',
+        'default-scope-2',
+    ];
 }
 
 class RestOnlyGapicClient

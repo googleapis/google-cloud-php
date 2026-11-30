@@ -50,6 +50,7 @@ use Google\ApiCore\Transport\GrpcTransport;
 use Google\ApiCore\Transport\RestTransport;
 use Google\ApiCore\Transport\TransportInterface;
 use Google\Auth\FetchAuthTokenInterface;
+use Google\Auth\GetUniverseDomainInterface;
 use Google\LongRunning\Client\OperationsClient;
 use Google\LongRunning\Operation;
 use Google\Protobuf\Internal\Message;
@@ -73,6 +74,7 @@ trait GapicClientTrait
     /** @var RetrySettings[] $retrySettings */
     private array $retrySettings = [];
     private string $serviceName = '';
+    private string $universeDomain = GetUniverseDomainInterface::DEFAULT_UNIVERSE_DOMAIN;
     private array $agentHeader = [];
     private array $descriptors = [];
     /** @var array<callable> $prependMiddlewareCallables */
@@ -310,6 +312,8 @@ trait GapicClientTrait
             $options = new ClientOptions($options);
         }
         $this->serviceName = $options['serviceName'];
+        $this->universeDomain = $options['universeDomain']
+            ?? GetUniverseDomainInterface::DEFAULT_UNIVERSE_DOMAIN;
         $this->retrySettings = RetrySettings::load(
             $this->serviceName,
             $options['clientConfig'],
@@ -697,7 +701,7 @@ trait GapicClientTrait
         }
 
         return $callStack($call, $optionalArgs + array_filter([
-            'audience' => self::getDefaultAudience()
+            'audience' => self::getDefaultAudience($this->universeDomain)
         ]));
     }
 
@@ -863,7 +867,7 @@ trait GapicClientTrait
         $this->modifyUnaryCallable($callStack);
         return $callStack($call, $optionalArgs + array_filter([
             'metadataReturnType' => $metadataReturnType,
-            'audience' => self::getDefaultAudience()
+            'audience' => self::getDefaultAudience($this->universeDomain)
         ]));
     }
 
@@ -965,7 +969,7 @@ trait GapicClientTrait
 
         $this->modifyUnaryCallable($callStack);
         return $callStack($call, $optionalArgs + array_filter([
-            'audience' => self::getDefaultAudience()
+            'audience' => self::getDefaultAudience($this->universeDomain)
         ]));
     }
 
@@ -1044,14 +1048,22 @@ trait GapicClientTrait
     }
 
     /**
-     * The SERVICE_ADDRESS constant is set by GAPIC clients
+     * The SERVICE_ADDRESS_TEMPLATE or SERVICE_ADDRESS constant is set by GAPIC clients
      */
-    private static function getDefaultAudience()
+    private static function getDefaultAudience(?string $universeDomain = null): ?string
     {
-        if (!defined('self::SERVICE_ADDRESS')) {
-            return null;
+        if (defined('self::SERVICE_ADDRESS_TEMPLATE')) {
+            $serviceAddress = str_replace(
+                'UNIVERSE_DOMAIN',
+                $universeDomain ?? GetUniverseDomainInterface::DEFAULT_UNIVERSE_DOMAIN,
+                self::SERVICE_ADDRESS_TEMPLATE // @phpstan-ignore-line
+            );
+            return 'https://' . $serviceAddress . '/';
         }
-        return 'https://' . self::SERVICE_ADDRESS . '/'; // @phpstan-ignore-line
+        if (defined('self::SERVICE_ADDRESS')) {
+            return 'https://' . self::SERVICE_ADDRESS . '/'; // @phpstan-ignore-line
+        }
+        return null;
     }
 
     /**
