@@ -1500,6 +1500,36 @@ class GapicClientTraitTest extends TestCase
         );
     }
 
+    public function testDefaultAudienceUsesUniverseDomain()
+    {
+        $retrySettings = $this->prophesize(RetrySettings::class);
+        $credentialsWrapper = $this->prophesize(CredentialsWrapper::class)
+            ->reveal();
+        $transport = $this->prophesize(TransportInterface::class);
+        $transport
+            ->startUnaryCall(
+                Argument::any(),
+                [
+                    'audience' => 'https://service.example.com/',
+                    'headers' => [],
+                    'credentialsWrapper' => $credentialsWrapper,
+                ]
+            )
+            ->shouldBeCalledOnce()
+            ->willReturn($this->prophesize(PromiseInterface::class)->reveal());
+
+        $client = new UniverseDomainAudienceGapicClient();
+        $client->set('universeDomain', 'example.com');
+        $client->set('credentialsWrapper', $credentialsWrapper);
+        $client->set('agentHeader', []);
+        $client->set(
+            'retrySettings',
+            ['method.name' => $retrySettings->reveal()]
+        );
+        $client->set('transport', $transport->reveal());
+        $client->startCall('method.name', 'decodeType');
+    }
+
     public function testSupportedTransportOverrideWithInvalidTransport()
     {
         $this->expectException(ValidationException::class);
@@ -2225,6 +2255,11 @@ class DefaultScopeAndAudienceGapicClient
             ],
         ];
     }
+}
+
+class UniverseDomainAudienceGapicClient extends DefaultScopeAndAudienceGapicClient
+{
+    const SERVICE_ADDRESS_TEMPLATE = 'service.UNIVERSE_DOMAIN';
 }
 
 class RestOnlyGapicClient
