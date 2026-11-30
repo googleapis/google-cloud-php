@@ -20,6 +20,7 @@ namespace Google\Cloud\Datastore;
 use Exception;
 use InvalidArgumentException;
 use SessionHandlerInterface;
+use SessionUpdateTimestampHandlerInterface;
 
 /**
  * Custom session handler backed by Cloud Datastore.
@@ -112,7 +113,9 @@ use SessionHandlerInterface;
  *
  * @see http://php.net/manual/en/class.sessionhandlerinterface.php SessionHandlerInterface
  */
-class DatastoreSessionHandler implements SessionHandlerInterface
+class DatastoreSessionHandler implements
+    SessionHandlerInterface,
+    SessionUpdateTimestampHandlerInterface
 {
     const DEFAULT_GC_LIMIT = 0;
     /*
@@ -216,14 +219,7 @@ class DatastoreSessionHandler implements SessionHandlerInterface
     public function read($id)
     {
         try {
-            $key = $this->datastore->key(
-                $this->kind,
-                $id,
-                array_filter([
-                    'namespaceId' => $this->namespaceId,
-                    'databaseId' => $this->databaseId,
-                ])
-            );
+            $key = $this->sessionKey($id);
             $entity = $this->transaction->lookup($key);
             if ($entity !== null && isset($entity['data'])) {
                 return $entity['data'];
@@ -249,14 +245,7 @@ class DatastoreSessionHandler implements SessionHandlerInterface
     public function write($id, $data)
     {
         try {
-            $key = $this->datastore->key(
-                $this->kind,
-                $id,
-                array_filter([
-                    'namespaceId' => $this->namespaceId,
-                    'databaseId' => $this->databaseId,
-                ])
-            );
+            $key = $this->sessionKey($id);
             $entity = $this->datastore->entity(
                 $key,
                 [
@@ -284,14 +273,7 @@ class DatastoreSessionHandler implements SessionHandlerInterface
     public function destroy($id)
     {
         try {
-            $key = $this->datastore->key(
-                $this->kind,
-                $id,
-                array_filter([
-                    'namespaceId' => $this->namespaceId,
-                    'databaseId' => $this->databaseId,
-                ])
-            );
+            $key = $this->sessionKey($id);
             $this->transaction->delete($key);
             $this->transaction->commit();
         } catch (Exception $e) {
@@ -302,6 +284,42 @@ class DatastoreSessionHandler implements SessionHandlerInterface
             return false;
         }
         return true;
+    }
+
+    /**
+     * Validate that a session ID exists in Cloud Datastore.
+     *
+     * @param string $id The session ID to validate.
+     * @return bool
+     */
+    public function validateId(string $id): bool
+    {
+        if ($id === '') {
+            return false;
+        }
+
+        try {
+            $key = $this->sessionKey($id);
+            return $this->transaction->lookup($key) !== null;
+        } catch (Exception $e) {
+            trigger_error(
+                sprintf('Datastore lookup failed: %s', $e->getMessage()),
+                E_USER_WARNING
+            );
+        }
+        return false;
+    }
+
+    /**
+     * Update the timestamp of a session in Cloud Datastore.
+     *
+     * @param string $id The session ID.
+     * @param string $data The serialized session data.
+     * @return bool
+     */
+    public function updateTimestamp(string $id, string $data): bool
+    {
+        return $this->write($id, $data);
     }
 
     /**
@@ -343,5 +361,18 @@ class DatastoreSessionHandler implements SessionHandlerInterface
             return false;
         }
         return count($keys);
+    }
+
+    private function sessionKey(string $id): Key
+    {
+        return $this->datastore->key(
+            $this->kind,
+            $id,
+            array_filter([
+                'namespaceId' => $this->namespaceId,
+                'databaseId' => $this->databaseId,
+                'identifierType' => Key::TYPE_NAME,
+            ])
+        );
     }
 }
