@@ -705,6 +705,7 @@ class DatastoreSessionHandlerTest extends TestCase
             ->willReturn(new LookupResponse());
 
         $client = new DatastoreClient([
+            'credentials' => Fixtures::KEYFILE_STUB_FIXTURE(),
             'projectId' => 'projectid',
             'datastoreClient' => $gapicClient->reveal(),
         ]);
