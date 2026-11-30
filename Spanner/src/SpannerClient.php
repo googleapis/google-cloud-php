@@ -1074,14 +1074,13 @@ class SpannerClient
         }
 
         $universeDomain = $options['universeDomain'] ?? GetUniverseDomainInterface::DEFAULT_UNIVERSE_DOMAIN;
-        if ($universeDomain !== GetUniverseDomainInterface::DEFAULT_UNIVERSE_DOMAIN) {
-            return;
-        }
-
-        if (!empty($options['apiEndpoint'])
+        if ($universeDomain !== GetUniverseDomainInterface::DEFAULT_UNIVERSE_DOMAIN
+            || !empty($options['apiEndpoint'])
             || !empty($options['hasEmulator'])
             || ($options['credentials'] ?? null) instanceof InsecureCredentialsWrapper
         ) {
+            // Opt out of built-in metrics because OtlpMetricsExporter only targets
+            // the default Google Cloud Telemetry endpoint (googleapis.com).
             return;
         }
 
