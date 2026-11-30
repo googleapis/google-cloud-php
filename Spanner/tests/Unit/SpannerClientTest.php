@@ -17,14 +17,11 @@
 
 namespace Google\Cloud\Spanner\Tests\Unit;
 
-use Google\ApiCore\CredentialsWrapper;
 use Google\ApiCore\InsecureCredentialsWrapper;
 use Google\ApiCore\OperationResponse;
 use Google\ApiCore\Page;
 use Google\ApiCore\PagedListResponse;
 use Google\Auth\Cache\MemoryCacheItemPool;
-use Google\Auth\Credentials\ServiceAccountCredentials;
-use Google\Auth\FetchAuthTokenCache;
 use Google\Cloud\Core\Int64;
 use Google\Cloud\Core\Iterator\ItemIterator;
 use Google\Cloud\Core\LongRunning\LongRunningOperation;
@@ -1052,52 +1049,5 @@ class SpannerClientTest extends TestCase
             'gapicSpannerClient' => $gapicSpannerClient->reveal(),
             'enableBuiltInMetrics' => true,
         ]);
-    }
-
-    public function testBuildMetricsCredentialsPreservesCredentialsConfig()
-    {
-        $keyFile = json_decode(file_get_contents(Fixtures::KEYFILE_STUB_FIXTURE()), true);
-        $authHttpHandler = static fn () => null;
-        $authCache = new MemoryCacheItemPool();
-
-        $client = new SpannerClient([
-            'projectId' => self::PROJECT,
-            'credentials' => $keyFile,
-        ]);
-
-        $reflection = new ReflectionClass($client);
-        $method = $reflection->getMethod('buildMetricsCredentials');
-
-        /** @var CredentialsWrapper $wrapper */
-        $wrapper = $method->invoke($client, null, [
-            'credentialsConfig' => [
-                'keyFile' => $keyFile,
-                'quotaProject' => 'custom-quota-project',
-                'authHttpHandler' => $authHttpHandler,
-                'authCache' => $authCache,
-                'scopes' => [SpannerClient::FULL_CONTROL_SCOPE],
-                'defaultScopes' => [SpannerClient::ADMIN_SCOPE],
-            ],
-        ]);
-
-        $this->assertSame('custom-quota-project', $wrapper->getQuotaProject());
-
-        $wrapperRef = new ReflectionClass(CredentialsWrapper::class);
-        $handlerProp = $wrapperRef->getProperty('authHttpHandler');
-        $this->assertSame($authHttpHandler, $handlerProp->getValue($wrapper));
-
-        $fetcherProp = $wrapperRef->getProperty('credentialsFetcher');
-        $cachedFetcher = $fetcherProp->getValue($wrapper);
-        $this->assertInstanceOf(FetchAuthTokenCache::class, $cachedFetcher);
-
-        $cacheProp = (new ReflectionClass(FetchAuthTokenCache::class))->getProperty('cache');
-        $this->assertSame($authCache, $cacheProp->getValue($cachedFetcher));
-
-        $innerFetcher = $cachedFetcher->getFetcher();
-        $this->assertInstanceOf(ServiceAccountCredentials::class, $innerFetcher);
-        $this->assertSame(
-            $keyFile['client_email'] . '.https://www.googleapis.com/auth/monitoring.write',
-            $innerFetcher->getCacheKey()
-        );
     }
 }

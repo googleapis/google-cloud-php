@@ -1204,11 +1204,11 @@ class SpannerClient
         string|array|FetchAuthTokenInterface|CredentialsWrapper|null $credentials,
         array $options
     ): CredentialsWrapper {
-        $credentialsConfig = $options['credentialsConfig'] ?? [];
-        $credentialsConfig['scopes'] = [
-            self::MONITORING_WRITE_SCOPE,
+        $credentialsConfig = [
+            'scopes' => [
+                self::MONITORING_WRITE_SCOPE
+            ]
         ];
-        unset($credentialsConfig['defaultScopes']);
 
         $universeDomain = $options['universeDomain'] ?? GetUniverseDomainInterface::DEFAULT_UNIVERSE_DOMAIN;
 
