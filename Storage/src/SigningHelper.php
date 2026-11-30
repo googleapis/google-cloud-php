@@ -652,6 +652,14 @@ class SigningHelper
             throw new \InvalidArgumentException('$options.method must be one of `GET`, `PUT` or `DELETE`.');
         }
 
+        $allowedSchemes = ['http', 'https'];
+        if (is_string($options['scheme'])) {
+            $options['scheme'] = strtolower($options['scheme']);
+        }
+        if (!in_array($options['scheme'], $allowedSchemes, true)) {
+            throw new \InvalidArgumentException('$options.scheme must be one of `http` or `https`.');
+        }
+
         if ($options['method'] === 'POST' && !$options['allowPost']) {
             throw new \InvalidArgumentException(
                 'Invalid method. To create an upload URI, use StorageObject::signedUploadUrl().'
