@@ -342,6 +342,8 @@ class FetchAuthTokenCache implements
             && !$this->fetcher instanceof Credentials\GCECredentials
         ) {
             $universeDomain = $this->fetcher->getUniverseDomain();
+            // Omit the default universe domain to preserve existing cache keys
+            // and avoid unnecessary cache misses on upgrade.
             if ($universeDomain !== '' && $universeDomain !== GetUniverseDomainInterface::DEFAULT_UNIVERSE_DOMAIN) {
                 $parts[] = $universeDomain;
             }
