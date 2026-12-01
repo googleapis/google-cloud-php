@@ -18,6 +18,7 @@
 namespace Google\Cloud\BigQuery\Connection;
 
 use Exception;
+use Google\ApiCore\Options\ClientOptions;
 use Google\Auth\GetUniverseDomainInterface;
 use Google\Auth\HttpHandler\HttpHandlerFactory;
 use Google\Cloud\BigQuery\BigQueryClient;
@@ -76,7 +77,7 @@ class Rest implements ConnectionInterface
             'logger' => null,
             // If the user has not supplied a universe domain, use the environment variable if set.
             // Otherwise, use the default ("googleapis.com").
-            'universeDomain' => getenv('GOOGLE_CLOUD_UNIVERSE_DOMAIN')
+            'universeDomain' => getenv(ClientOptions::UNIVERSE_DOMAIN_ENV_VAR)
                 ?: GetUniverseDomainInterface::DEFAULT_UNIVERSE_DOMAIN,
         ];
 
