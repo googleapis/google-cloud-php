@@ -8,6 +8,7 @@ use Prophecy\Util\StringUtil;
 /**
  * ArrayHasSameValuesToken implements TokenInterface and is used for testing
  *
+ * @deprecated Unused internal test helper.
  * @experimental
  * @internal
  */

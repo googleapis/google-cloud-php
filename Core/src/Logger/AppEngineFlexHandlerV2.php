@@ -25,6 +25,9 @@ use Monolog\Logger;
  *
  * If you are using Monolog 1.x, use {@see \Google\Cloud\Core\Logger\AppEngineFlexHandler} instead.
  * If you are using Monolog 3.x, use {@see \Google\Cloud\Core\Logger\AppEngineFlexHandlerV3} instead.
+ * @deprecated Legacy App Engine flexible file-based logging handler; use
+ *     `\Google\Cloud\Logging\LoggingClient::psrBatchLogger()` or structured
+ *     stdout logging instead.
  * @internal
  */
 class AppEngineFlexHandlerV2 extends StreamHandler
