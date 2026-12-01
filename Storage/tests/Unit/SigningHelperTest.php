@@ -577,6 +577,27 @@ class SigningHelperTest extends TestCase
                 ['bucketBoundHostname' => 'example.com', 'scheme' => 'ftp'],
                 null,
                 \InvalidArgumentException::class
+            ], [
+                ['bucketBoundHostname' => 'example.com', 'scheme' => 123],
+                null,
+                \InvalidArgumentException::class
+            ], [
+                ['bucketBoundHostname' => 'example.com', 'scheme' => true],
+                null,
+                \InvalidArgumentException::class
+            ], [
+                ['bucketBoundHostname' => 'example.com', 'scheme' => ['http']],
+                null,
+                \InvalidArgumentException::class
+            ], [
+                ['bucketBoundHostname' => 'HTTPS://example.com'],
+                ['bucketBoundHostname' => 'example.com', 'scheme' => 'https']
+            ], [
+                ['bucketBoundHostname' => 'HTTP://example.com'],
+                ['bucketBoundHostname' => 'example.com', 'scheme' => 'http']
+            ], [
+                ['bucketBoundHostname' => 'ftp://example.com'],
+                ['bucketBoundHostname' => 'example.com', 'scheme' => 'https']
             ]
         ];
     }
