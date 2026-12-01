@@ -649,6 +649,53 @@ class ClientOptionsTraitTest extends TestCase
         ]);
     }
 
+    /**
+     * @dataProvider provideMtlsAlwaysWithUniverseDomainThrowsException
+     * @runInSeparateProcess
+     */
+    public function testMtlsAlwaysWithUniverseDomainThrowsException(array $options, array $envVars)
+    {
+        foreach ($envVars as $envVar) {
+            putenv($envVar);
+        }
+
+        $this->expectException(ValidationException::class);
+        $this->expectExceptionMessage('mTLS is not supported outside the "googleapis.com" universe');
+
+        $this->universeDomainClientStub->buildClientOptions($options);
+    }
+
+    public function provideMtlsAlwaysWithUniverseDomainThrowsException()
+    {
+        return [
+            'explicit universeDomain option' => [
+                ['universeDomain' => 'foo.com'],
+                ['GOOGLE_API_USE_MTLS_ENDPOINT=always'],
+            ],
+            'GOOGLE_CLOUD_UNIVERSE_DOMAIN env var' => [
+                [],
+                [
+                    'GOOGLE_API_USE_MTLS_ENDPOINT=always',
+                    'GOOGLE_CLOUD_UNIVERSE_DOMAIN=bar.com',
+                ],
+            ],
+        ];
+    }
+
+    /**
+     * @runInSeparateProcess
+     */
+    public function testMtlsNeverWithUniverseDomainUsesTemplate()
+    {
+        putenv('GOOGLE_API_USE_MTLS_ENDPOINT=never');
+
+        $updatedOptions = $this->universeDomainClientStub->buildClientOptions([
+            'universeDomain' => 'foo.com',
+        ]);
+
+        $this->assertEquals('stub.foo.com', $updatedOptions['apiEndpoint']);
+    }
+
     public function testBuildClientOptionsTwice()
     {
         $options = $this->clientStub->buildClientOptions([]);
