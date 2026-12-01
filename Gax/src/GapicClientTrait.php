@@ -359,7 +359,7 @@ trait GapicClientTrait
             $this->credentialsWrapper = new InsecureCredentialsWrapper();
         } else {
             $enableRegionalAccessBoundary = filter_var(
-                getenv('GOOGLE_AUTH_TRUST_BOUNDARY_ENABLE_EXPERIMENT'),
+                getenv(ClientOptions::TRUST_BOUNDARY_ENV_VAR),
                 FILTER_VALIDATE_BOOLEAN
             );
             $isRegional = str_ends_with($options['apiEndpoint'], '.rep.googleapis.com')

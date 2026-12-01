@@ -235,7 +235,7 @@ trait ClientOptionsTrait
 
         // If the user has not supplied a universe domain, use the environment variable if set.
         // Otherwise, use the default ("googleapis.com").
-        $options['universeDomain'] ??= getenv('GOOGLE_CLOUD_UNIVERSE_DOMAIN')
+        $options['universeDomain'] ??= getenv(ClientOptions::UNIVERSE_DOMAIN_ENV_VAR)
             ?: GetUniverseDomainInterface::DEFAULT_UNIVERSE_DOMAIN;
 
         // mTLS: It is not valid to configure mTLS outside of "googleapis.com" (yet)
@@ -288,7 +288,7 @@ trait ClientOptionsTrait
 
     private function shouldUseMtlsEndpoint(array $options)
     {
-        $mtlsEndpointEnvVar = getenv('GOOGLE_API_USE_MTLS_ENDPOINT');
+        $mtlsEndpointEnvVar = getenv(ClientOptions::MTLS_ENDPOINT_ENV_VAR);
         if ('always' === $mtlsEndpointEnvVar) {
             return true;
         }

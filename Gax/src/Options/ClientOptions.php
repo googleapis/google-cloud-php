@@ -63,6 +63,12 @@ class ClientOptions implements ArrayAccess, OptionsInterface
 {
     use OptionsTrait;
 
+    public const UNIVERSE_DOMAIN_ENV_VAR = 'GOOGLE_CLOUD_UNIVERSE_DOMAIN';
+    public const MTLS_ENDPOINT_ENV_VAR = 'GOOGLE_API_USE_MTLS_ENDPOINT';
+
+    /** @experimental */
+    public const TRUST_BOUNDARY_ENV_VAR = 'GOOGLE_AUTH_TRUST_BOUNDARY_ENABLE_EXPERIMENT';
+
     private ?string $apiEndpoint;
 
     private bool $disableRetries;
