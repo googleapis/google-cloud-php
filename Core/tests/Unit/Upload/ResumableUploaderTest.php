@@ -387,22 +387,17 @@ class ResumableUploaderTest extends TestCase
 
     public function testThrowsExceptionWithFailedUpload()
     {
-        $this->expectException(GoogleException::class);
-        $this->expectExceptionMessageMatches(
-            '/^Upload failed\. Please use getResumeUri\(\) to retrieve the URI to resume your upload\.$/'
-        );
-
         $resumeUriResponse = new Response(200, ['Location' => 'theResumeUri']);
 
         $this->requestWrapper->send(
             Argument::which('getMethod', 'POST'),
             Argument::type('array')
-        )->willReturn($resumeUriResponse);
+        )->willReturn($resumeUriResponse)->shouldBeCalledTimes(1);
 
         $this->requestWrapper->send(
             Argument::which('getMethod', 'PUT'),
             Argument::type('array')
-        )->willThrow(GoogleException::class);
+        )->willThrow(GoogleException::class)->shouldBeCalledTimes(1);
 
         $uploader = new ResumableUploader(
             $this->requestWrapper->reveal(),
@@ -410,7 +405,16 @@ class ResumableUploaderTest extends TestCase
             'http://www.example.com'
         );
 
-        $uploader->upload();
+        try {
+            $uploader->upload();
+            $this->fail('Expected GoogleException was not thrown.');
+        } catch (GoogleException $e) {
+            $this->assertSame(
+                'Upload failed. Please use getResumeUri() to retrieve the URI to resume your upload.',
+                $e->getMessage()
+            );
+            $this->assertSame('theResumeUri', $uploader->getResumeUri());
+        }
     }
 
     /**

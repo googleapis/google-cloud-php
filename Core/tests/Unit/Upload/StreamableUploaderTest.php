@@ -21,7 +21,9 @@ use Google\Cloud\Core\Exception\GoogleException;
 use Google\Cloud\Core\Exception\ServiceException;
 use Google\Cloud\Core\RequestWrapper;
 use Google\Cloud\Core\Upload\StreamableUploader;
+use GuzzleHttp\Exception\RequestException;
 use GuzzleHttp\Psr7\BufferStream;
+use GuzzleHttp\Psr7\Request;
 use GuzzleHttp\Psr7\Response;
 use Prophecy\Argument;
 use Psr\Http\Message\RequestInterface;
@@ -126,22 +128,26 @@ class StreamableUploaderTest extends TestCase
 
     public function testThrowsExceptionWithFailedUpload()
     {
-        $this->expectException(GoogleException::class);
-        $this->expectExceptionMessageMatches(
-            '/^Upload failed\. Please use getResumeUri\(\) to retrieve the URI to resume your upload\.$/'
-        );
-
         $resumeUriResponse = new Response(200, ['Location' => 'theResumeUri']);
+        $requestException = RequestException::create(
+            new Request('PUT', 'theResumeUri'),
+            new Response(500)
+        );
+        $serviceException = new ServiceException(
+            $requestException->getMessage(),
+            $requestException->getCode(),
+            $requestException
+        );
 
         $this->requestWrapper->send(
             Argument::which('getMethod', 'POST'),
             Argument::type('array')
-        )->willReturn($resumeUriResponse)->shouldBeCalled();
+        )->willReturn($resumeUriResponse)->shouldBeCalledTimes(1);
 
         $this->requestWrapper->send(
             Argument::which('getMethod', 'PUT'),
             Argument::type('array')
-        )->willThrow(new ServiceException('backend error', 500))->shouldBeCalled();
+        )->willThrow($serviceException)->shouldBeCalledTimes(1);
 
         $uploader = new StreamableUploader(
             $this->requestWrapper->reveal(),
@@ -149,7 +155,19 @@ class StreamableUploaderTest extends TestCase
             'http://www.example.com'
         );
 
-        $uploader->upload();
+        try {
+            $uploader->upload();
+            $this->fail('Expected GoogleException was not thrown.');
+        } catch (GoogleException $e) {
+            $this->assertSame(
+                'Upload failed. Please use getResumeUri() to retrieve the URI to resume your upload.',
+                $e->getMessage()
+            );
+            $this->assertSame(500, $e->getCode());
+            $this->assertNull($e->getPrevious());
+            $this->assertStringNotContainsString('theResumeUri', (string) $e);
+            $this->assertSame('theResumeUri', $uploader->getResumeUri());
+        }
     }
 
     public function testLastChunkSendsCorrectHeaders()
