@@ -213,7 +213,6 @@ class CredentialsWrapper implements HeaderCredentialsInterface, ProjectIdProvide
         }
 
         $this->checkUniverseDomain();
-        
         if ($this->credentialsFetcher instanceof ProjectIdProviderInterface) {
             return $this->credentialsFetcher->getProjectId($httpHandler);
         }
