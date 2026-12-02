@@ -28,7 +28,9 @@ use Google\Cloud\ApiHub\V1\Client\ApiHubClient;
 use Google\Cloud\ApiHub\V1\DeleteDeploymentRequest;
 
 /**
- * Delete a deployment resource in the API hub.
+ * Deletes a deployment resource in the API hub. A deployment can only be
+ * deleted after its links to any versions, specs, and API operations have
+ * been removed.
  *
  * @param string $formattedName The name of the deployment resource to delete.
  *                              Format: `projects/{project}/locations/{location}/deployments/{deployment}`

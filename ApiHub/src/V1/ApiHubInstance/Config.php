@@ -47,6 +47,13 @@ class Config extends \Google\Protobuf\Internal\Message
      * Generated from protobuf field <code>.google.cloud.apihub.v1.ApiHubInstance.Config.EncryptionType encryption_type = 4 [(.google.api.field_behavior) = OPTIONAL];</code>
      */
     protected $encryption_type = 0;
+    /**
+     * Optional. The configuration for syncing MCP data in the API Hub instance
+     * to the Agent Registry.
+     *
+     * Generated from protobuf field <code>.google.cloud.apihub.v1.ApiHubInstance.Config.AgentRegistrySyncConfig agent_registry_sync_config = 5 [(.google.api.field_behavior) = OPTIONAL];</code>
+     */
+    protected $agent_registry_sync_config = null;
 
     /**
      * Constructor.
@@ -70,6 +77,9 @@ class Config extends \Google\Protobuf\Internal\Message
      *           Optional. Encryption type for the region. If the encryption type is CMEK,
      *           the cmek_key_name must be provided. If no encryption type is provided,
      *           GMEK will be used.
+     *     @type \Google\Cloud\ApiHub\V1\ApiHubInstance\Config\AgentRegistrySyncConfig $agent_registry_sync_config
+     *           Optional. The configuration for syncing MCP data in the API Hub instance
+     *           to the Agent Registry.
      * }
      */
     public function __construct($data = NULL) {
@@ -193,6 +203,44 @@ class Config extends \Google\Protobuf\Internal\Message
     {
         GPBUtil::checkEnum($var, \Google\Cloud\ApiHub\V1\ApiHubInstance\Config\EncryptionType::class);
         $this->encryption_type = $var;
+
+        return $this;
+    }
+
+    /**
+     * Optional. The configuration for syncing MCP data in the API Hub instance
+     * to the Agent Registry.
+     *
+     * Generated from protobuf field <code>.google.cloud.apihub.v1.ApiHubInstance.Config.AgentRegistrySyncConfig agent_registry_sync_config = 5 [(.google.api.field_behavior) = OPTIONAL];</code>
+     * @return \Google\Cloud\ApiHub\V1\ApiHubInstance\Config\AgentRegistrySyncConfig|null
+     */
+    public function getAgentRegistrySyncConfig()
+    {
+        return $this->agent_registry_sync_config;
+    }
+
+    public function hasAgentRegistrySyncConfig()
+    {
+        return isset($this->agent_registry_sync_config);
+    }
+
+    public function clearAgentRegistrySyncConfig()
+    {
+        unset($this->agent_registry_sync_config);
+    }
+
+    /**
+     * Optional. The configuration for syncing MCP data in the API Hub instance
+     * to the Agent Registry.
+     *
+     * Generated from protobuf field <code>.google.cloud.apihub.v1.ApiHubInstance.Config.AgentRegistrySyncConfig agent_registry_sync_config = 5 [(.google.api.field_behavior) = OPTIONAL];</code>
+     * @param \Google\Cloud\ApiHub\V1\ApiHubInstance\Config\AgentRegistrySyncConfig $var
+     * @return $this
+     */
+    public function setAgentRegistrySyncConfig($var)
+    {
+        GPBUtil::checkMessage($var, \Google\Cloud\ApiHub\V1\ApiHubInstance\Config\AgentRegistrySyncConfig::class);
+        $this->agent_registry_sync_config = $var;
 
         return $this;
     }

@@ -45,7 +45,7 @@ class SearchAgentsRequest extends \Google\Protobuf\Internal\Message
      * | skills.tags        | No  | Yes | No  | Included       |
      * | skills.examples    | No  | Yes | No  | Included       |
      * Examples:
-     * * `agentId="urn:agent:projects-123:projects:123:locations:us-central1:reasoningEngines:1234"`
+     * * `agentId="urn:agent:projects-123:projects:123:locations:us-central1:aiplatform:reasoningEngines:1234"`
      *   to find the agent with the specified agent ID.
      * * `name:important` to find agents whose name contains `important` as a
      *   word.
@@ -125,7 +125,7 @@ class SearchAgentsRequest extends \Google\Protobuf\Internal\Message
      *           | skills.tags        | No  | Yes | No  | Included       |
      *           | skills.examples    | No  | Yes | No  | Included       |
      *           Examples:
-     *           * `agentId="urn:agent:projects-123:projects:123:locations:us-central1:reasoningEngines:1234"`
+     *           * `agentId="urn:agent:projects-123:projects:123:locations:us-central1:aiplatform:reasoningEngines:1234"`
      *             to find the agent with the specified agent ID.
      *           * `name:important` to find agents whose name contains `important` as a
      *             word.
@@ -203,7 +203,7 @@ class SearchAgentsRequest extends \Google\Protobuf\Internal\Message
      * | skills.tags        | No  | Yes | No  | Included       |
      * | skills.examples    | No  | Yes | No  | Included       |
      * Examples:
-     * * `agentId="urn:agent:projects-123:projects:123:locations:us-central1:reasoningEngines:1234"`
+     * * `agentId="urn:agent:projects-123:projects:123:locations:us-central1:aiplatform:reasoningEngines:1234"`
      *   to find the agent with the specified agent ID.
      * * `name:important` to find agents whose name contains `important` as a
      *   word.
@@ -244,7 +244,7 @@ class SearchAgentsRequest extends \Google\Protobuf\Internal\Message
      * | skills.tags        | No  | Yes | No  | Included       |
      * | skills.examples    | No  | Yes | No  | Included       |
      * Examples:
-     * * `agentId="urn:agent:projects-123:projects:123:locations:us-central1:reasoningEngines:1234"`
+     * * `agentId="urn:agent:projects-123:projects:123:locations:us-central1:aiplatform:reasoningEngines:1234"`
      *   to find the agent with the specified agent ID.
      * * `name:important` to find agents whose name contains `important` as a
      *   word.

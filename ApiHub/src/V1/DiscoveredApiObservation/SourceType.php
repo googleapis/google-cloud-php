@@ -20,13 +20,13 @@ class SourceType
      */
     const SOURCE_TYPE_UNSPECIFIED = 0;
     /**
-     * GCP external load balancer.
+     * Google Cloud external load balancer.
      *
      * Generated from protobuf enum <code>GCP_XLB = 1;</code>
      */
     const GCP_XLB = 1;
     /**
-     * GCP internal load balancer.
+     * Google Cloud internal load balancer.
      *
      * Generated from protobuf enum <code>GCP_ILB = 2;</code>
      */

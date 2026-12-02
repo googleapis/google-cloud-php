@@ -5,6 +5,45 @@
     "protoPackage": "google.cloud.secretmanager.v1",
     "libraryPackage": "Google\\Cloud\\SecretManager\\V1",
     "services": {
+        "SecretOperationsService": {
+            "clients": {
+                "grpc": {
+                    "libraryClient": "SecretOperationsServiceClient",
+                    "rpcs": {
+                        "CreateBackup": {
+                            "methods": [
+                                "createBackup"
+                            ]
+                        },
+                        "DeleteBackup": {
+                            "methods": [
+                                "deleteBackup"
+                            ]
+                        },
+                        "GetBackup": {
+                            "methods": [
+                                "getBackup"
+                            ]
+                        },
+                        "ListBackups": {
+                            "methods": [
+                                "listBackups"
+                            ]
+                        },
+                        "RestoreBackup": {
+                            "methods": [
+                                "restoreBackup"
+                            ]
+                        },
+                        "UpdateBackup": {
+                            "methods": [
+                                "updateBackup"
+                            ]
+                        }
+                    }
+                }
+            }
+        },
         "SecretManagerService": {
             "clients": {
                 "grpc": {

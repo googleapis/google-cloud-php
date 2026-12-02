@@ -71,6 +71,21 @@ return [
                     ],
                 ],
             ],
+            'CreateGatewayAdvertisedRoute' => [
+                'method' => 'post',
+                'uriTemplate' => '/v1/{parent=projects/*/locations/*/spokes/*}/gatewayAdvertisedRoutes',
+                'body' => 'gateway_advertised_route',
+                'placeholders' => [
+                    'parent' => [
+                        'getters' => [
+                            'getParent',
+                        ],
+                    ],
+                ],
+                'queryParams' => [
+                    'gateway_advertised_route_id',
+                ],
+            ],
             'CreateHub' => [
                 'method' => 'post',
                 'uriTemplate' => '/v1/{parent=projects/*/locations/global}/hubs',
@@ -101,6 +116,17 @@ return [
                     'spoke_id',
                 ],
             ],
+            'DeleteGatewayAdvertisedRoute' => [
+                'method' => 'delete',
+                'uriTemplate' => '/v1/{name=projects/*/locations/*/spokes/*/gatewayAdvertisedRoutes/*}',
+                'placeholders' => [
+                    'name' => [
+                        'getters' => [
+                            'getName',
+                        ],
+                    ],
+                ],
+            ],
             'DeleteHub' => [
                 'method' => 'delete',
                 'uriTemplate' => '/v1/{name=projects/*/locations/global/hubs/*}',
@@ -115,6 +141,17 @@ return [
             'DeleteSpoke' => [
                 'method' => 'delete',
                 'uriTemplate' => '/v1/{name=projects/*/locations/*/spokes/*}',
+                'placeholders' => [
+                    'name' => [
+                        'getters' => [
+                            'getName',
+                        ],
+                    ],
+                ],
+            ],
+            'GetGatewayAdvertisedRoute' => [
+                'method' => 'get',
+                'uriTemplate' => '/v1/{name=projects/*/locations/*/spokes/*/gatewayAdvertisedRoutes/*}',
                 'placeholders' => [
                     'name' => [
                         'getters' => [
@@ -174,6 +211,17 @@ return [
                     'name' => [
                         'getters' => [
                             'getName',
+                        ],
+                    ],
+                ],
+            ],
+            'ListGatewayAdvertisedRoutes' => [
+                'method' => 'get',
+                'uriTemplate' => '/v1/{parent=projects/*/locations/*/spokes/*}/gatewayAdvertisedRoutes',
+                'placeholders' => [
+                    'parent' => [
+                        'getters' => [
+                            'getParent',
                         ],
                     ],
                 ],
@@ -274,6 +322,19 @@ return [
                 'placeholders' => [
                     'name' => [
                         'getters' => [
+                            'getName',
+                        ],
+                    ],
+                ],
+            ],
+            'UpdateGatewayAdvertisedRoute' => [
+                'method' => 'patch',
+                'uriTemplate' => '/v1/{gateway_advertised_route.name=projects/*/locations/*/spokes/*/gatewayAdvertisedRoutes/*}',
+                'body' => 'gateway_advertised_route',
+                'placeholders' => [
+                    'gateway_advertised_route.name' => [
+                        'getters' => [
+                            'getGatewayAdvertisedRoute',
                             'getName',
                         ],
                     ],

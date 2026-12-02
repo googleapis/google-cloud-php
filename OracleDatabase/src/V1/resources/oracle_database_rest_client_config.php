@@ -1288,6 +1288,19 @@ return [
                     ],
                 ],
             ],
+            'UpdateOdbDnsZone' => [
+                'method' => 'patch',
+                'uriTemplate' => '/v1/{odb_dns_zone.name=projects/*/locations/*/odbNetworks/*/odbDnsZones/*}',
+                'body' => 'odb_dns_zone',
+                'placeholders' => [
+                    'odb_dns_zone.name' => [
+                        'getters' => [
+                            'getOdbDnsZone',
+                            'getName',
+                        ],
+                    ],
+                ],
+            ],
             'UpdateOdbNetwork' => [
                 'method' => 'patch',
                 'uriTemplate' => '/v1/{odb_network.name=projects/*/locations/*/odbNetworks/*}',

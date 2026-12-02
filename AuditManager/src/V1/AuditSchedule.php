@@ -12,6 +12,7 @@ use Google\Protobuf\RepeatedField;
  * An audit schedule, in one of the following formats:
  * * `projects/{project}/locations/{location}/auditSchedules/{audit_schedule}`
  * * `folders/{folder}/locations/{location}/auditSchedules/{audit_schedule}`
+ * * `organizations/{organization}/locations/{location}/auditSchedules/{audit_schedule}`
  *
  * Generated from protobuf message <code>google.cloud.auditmanager.v1.AuditSchedule</code>
  */
@@ -108,6 +109,13 @@ class AuditSchedule extends \Google\Protobuf\Internal\Message
      * Generated from protobuf field <code>map<string, .google.cloud.auditmanager.v1.ParameterOverrides> parameter_overrides = 14 [(.google.api.field_behavior) = OPTIONAL];</code>
      */
     private $parameter_overrides;
+    /**
+     * Optional. Formats in which to export each scheduled audit report, in
+     * addition to the ODF report. Each format can be listed only once.
+     *
+     * Generated from protobuf field <code>repeated .google.cloud.auditmanager.v1.ReportExportFormat report_export_formats = 15 [(.google.api.field_behavior) = OPTIONAL];</code>
+     */
+    private $report_export_formats;
 
     /**
      * Constructor.
@@ -154,6 +162,9 @@ class AuditSchedule extends \Google\Protobuf\Internal\Message
      *           at execution time. For example,
      *           `{"organizations/123/locations/global/cloudControls/control-1":
      *           {parameters: [...]}}`
+     *     @type int[] $report_export_formats
+     *           Optional. Formats in which to export each scheduled audit report, in
+     *           addition to the ODF report. Each format can be listed only once.
      * }
      */
     public function __construct($data = NULL) {
@@ -571,6 +582,34 @@ class AuditSchedule extends \Google\Protobuf\Internal\Message
     {
         $arr = GPBUtil::checkMapField($var, \Google\Protobuf\Internal\GPBType::STRING, \Google\Protobuf\Internal\GPBType::MESSAGE, \Google\Cloud\AuditManager\V1\ParameterOverrides::class);
         $this->parameter_overrides = $arr;
+
+        return $this;
+    }
+
+    /**
+     * Optional. Formats in which to export each scheduled audit report, in
+     * addition to the ODF report. Each format can be listed only once.
+     *
+     * Generated from protobuf field <code>repeated .google.cloud.auditmanager.v1.ReportExportFormat report_export_formats = 15 [(.google.api.field_behavior) = OPTIONAL];</code>
+     * @return RepeatedField<int>
+     */
+    public function getReportExportFormats()
+    {
+        return $this->report_export_formats;
+    }
+
+    /**
+     * Optional. Formats in which to export each scheduled audit report, in
+     * addition to the ODF report. Each format can be listed only once.
+     *
+     * Generated from protobuf field <code>repeated .google.cloud.auditmanager.v1.ReportExportFormat report_export_formats = 15 [(.google.api.field_behavior) = OPTIONAL];</code>
+     * @param int[] $var
+     * @return $this
+     */
+    public function setReportExportFormats($var)
+    {
+        $arr = GPBUtil::checkRepeatedField($var, \Google\Protobuf\Internal\GPBType::ENUM, \Google\Cloud\AuditManager\V1\ReportExportFormat::class);
+        $this->report_export_formats = $arr;
 
         return $this;
     }
