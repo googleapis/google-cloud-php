@@ -317,6 +317,10 @@ ML-DSA ([FIPS 204](https://csrc.nist.gov/pubs/fips/204/final)) signatures are su
 `ML-DSA-44`, `ML-DSA-65` and `ML-DSA-87` algorithms defined in [RFC 9964](https://www.rfc-editor.org/rfc/rfc9964).
 Signing and verifying with these algorithms requires PHP 8.4 or later with OpenSSL 3.5 or later.
 
+ML-DSA public keys and signatures are significantly larger than RSA or ECDSA (for example, an
+`ML-DSA-87` public key is 2592 bytes and its signature is 4627 bytes), so signed tokens are several
+kilobytes long.
+
 ```php
 use Firebase\JWT\JWT;
 use Firebase\JWT\Key;
@@ -339,6 +343,19 @@ echo "Encode:\n" . print_r($jwt, true) . "\n";
 
 $decoded = JWT::decode($jwt, new Key($publicKey, 'ML-DSA-65'));
 echo "Decode:\n" . print_r((array) $decoded, true) . "\n";
+```
+
+ML-DSA public keys are represented as JWKs with `"kty": "AKP"` (Algorithm Key Pair), a required
+`"alg"` parameter, and the base64url-encoded public key in `"pub"`. `JWK::parseKey()` and
+`JWK::parseKeySet()` accept these:
+
+```json
+{
+    "kid": "Suiu29qbfuaBaR4Ats-c6XQBePB_OpAxAwcTR_0KXVM",
+    "kty": "AKP",
+    "alg": "ML-DSA-65",
+    "pub": "QksvJn5Y1bO..."
+}
 ```
 
 ## Using JWKs
@@ -419,7 +436,8 @@ try {
     // provided algorithm is unsupported OR
     // provided key is invalid OR
     // unknown error thrown in openSSL or libsodium OR
-    // libsodium is required but not available.
+    // libsodium is required but not available OR
+    // PHP 8.4+ with OpenSSL 3.5+ is required for ML-DSA.
 } catch (SignatureInvalidException $e) {
     // provided JWT signature verification failed.
 } catch (BeforeValidException $e) {

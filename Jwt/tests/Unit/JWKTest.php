@@ -290,6 +290,53 @@ class JWKTest extends TestCase
         }
     }
 
+    public function testParseMlDsaJwkKeySet()
+    {
+        $examples = json_decode(file_get_contents(__DIR__ . '/data/ml-dsa-rfc9964-examples.json'), true);
+        $jwks = array_column($examples, 'jwk');
+
+        $keys = JWK::parseKeySet(['keys' => $jwks]);
+
+        $this->assertCount(3, $keys);
+        foreach ($jwks as $jwk) {
+            $this->assertArrayHasKey($jwk['kid'], $keys);
+            $this->assertSame($jwk['alg'], $keys[$jwk['kid']]->getAlgorithm());
+        }
+    }
+
+    public function testParseAkpJwkMissingAlgIsNotDefaulted()
+    {
+        $this->expectException(UnexpectedValueException::class);
+        $this->expectExceptionMessage('AKP keys must contain an "alg" parameter');
+
+        $jwk = [
+            'kty' => 'AKP',
+            'pub' => JWT::urlsafeB64Encode(str_repeat("\x00", 1312)),
+        ];
+
+        JWK::parseKey($jwk, 'ML-DSA-44');
+    }
+
+    public function testParseAkpJwkWithUnsupportedAlgorithmIsSkipped()
+    {
+        $unsupportedAkp = [
+            'kid' => 'unsupported-akp-alg',
+            'kty' => 'AKP',
+            'alg' => 'SLH-DSA-SHA2-128s',
+            'pub' => 'ZmFrZQ',
+        ];
+
+        $this->assertNull(JWK::parseKey($unsupportedAkp));
+
+        $jwkSet = json_decode(file_get_contents(__DIR__ . '/data/rsa-jwkset.json'), true);
+        $jwkSet['keys'][] = $unsupportedAkp;
+
+        $keys = JWK::parseKeySet($jwkSet);
+
+        $this->assertArrayHasKey('jwk1', $keys);
+        $this->assertArrayNotHasKey('unsupported-akp-alg', $keys);
+    }
+
     /** @dataProvider provideInvalidAkpJwk */
     public function testParseInvalidAkpJwkThrowsException(array $jwk, string $exception, string $message)
     {
@@ -314,10 +361,10 @@ class JWKTest extends TestCase
                 UnexpectedValueException::class,
                 'Key data must be for a public key',
             ],
-            'unsupported algorithm' => [
-                ['kty' => 'AKP', 'alg' => 'SLH-DSA-SHA2-128s', 'pub' => $pub],
+            'unsupported ML-DSA parameter set' => [
+                ['kty' => 'AKP', 'alg' => 'ML-DSA-99', 'pub' => $pub],
                 DomainException::class,
-                'Unrecognised or unsupported AKP algorithm',
+                'Unrecognised or unsupported ML-DSA parameter set',
             ],
             'missing pub' => [
                 ['kty' => 'AKP', 'alg' => 'ML-DSA-44'],
@@ -327,7 +374,12 @@ class JWKTest extends TestCase
             'invalid pub length' => [
                 ['kty' => 'AKP', 'alg' => 'ML-DSA-65', 'pub' => $pub],
                 UnexpectedValueException::class,
-                'Invalid public key length for ML-DSA-65',
+                'AKP public key for ML-DSA-65 must be 1952 bytes, 1312 bytes given',
+            ],
+            'off-by-one pub length' => [
+                ['kty' => 'AKP', 'alg' => 'ML-DSA-44', 'pub' => JWT::urlsafeB64Encode(str_repeat("\x00", 1311))],
+                UnexpectedValueException::class,
+                'AKP public key for ML-DSA-44 must be 1312 bytes, 1311 bytes given',
             ],
         ];
     }

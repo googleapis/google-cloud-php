@@ -44,6 +44,15 @@ class JWT
     ];
 
     /**
+     * ML-DSA signature sizes in bytes (FIPS 204, Table 2; RFC 9964, Section 5).
+     */
+    private const ML_DSA_SIGNATURE_LENGTH = [
+        'ML-DSA-44' => 2420,
+        'ML-DSA-65' => 3309,
+        'ML-DSA-87' => 4627,
+    ];
+
+    /**
      * When checking nbf, iat or expiration times,
      * we want to provide some extra leeway time to
      * account for clock skew.
@@ -364,6 +373,9 @@ class JWT
                 $key = openssl_pkey_get_public($keyMaterial);
                 if (str_starts_with($alg, 'ML-DSA')) {
                     self::validateMlDsaKey($key, $alg);
+                    if (self::safeStrlen($signature) !== self::ML_DSA_SIGNATURE_LENGTH[$alg]) {
+                        return false;
+                    }
                     // ML-DSA signs the message directly, so no digest algorithm is used
                     $algorithm = 0;
                 }

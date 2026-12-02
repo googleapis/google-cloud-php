@@ -896,17 +896,41 @@ class JWTTest extends TestCase
     {
         $this->skipUnlessMlDsaIsSupported();
 
+        $expectedSigLengths = [
+            'ML-DSA-44' => 2420,
+            'ML-DSA-65' => 3309,
+            'ML-DSA-87' => 4627,
+        ];
+
         $privateKey = file_get_contents(__DIR__ . '/data/' . strtolower($alg) . '-private.pem');
         $publicKey = file_get_contents(__DIR__ . '/data/' . strtolower($alg) . '-public.pem');
 
         $payload = ['foo' => 'bar'];
         $encoded = JWT::encode($payload, $privateKey, $alg);
 
+        $this->assertSame(
+            $expectedSigLengths[$alg],
+            \strlen(JWT::urlsafeB64Decode(explode('.', $encoded)[2]))
+        );
+
         // Verify decoding succeeds with a PEM string and with an OpenSSLAsymmetricKey
         $decoded = JWT::decode($encoded, new Key($publicKey, $alg));
         $this->assertSame('bar', $decoded->foo);
 
         $decoded = JWT::decode($encoded, new Key(openssl_pkey_get_public($publicKey), $alg));
+        $this->assertSame('bar', $decoded->foo);
+    }
+
+    /** @dataProvider provideMlDsa */
+    public function testMlDsaEncodeDecodeWithGeneratedKeys(string $alg): void
+    {
+        $this->skipUnlessMlDsaIsSupported();
+
+        list($privateKey, $publicKey) = $this->generateMlDsaKeyPair($alg);
+
+        $encoded = JWT::encode(['foo' => 'bar'], $privateKey, $alg);
+        $decoded = JWT::decode($encoded, new Key($publicKey, $alg));
+
         $this->assertSame('bar', $decoded->foo);
     }
 
@@ -926,6 +950,58 @@ class JWTTest extends TestCase
 
         $this->expectException(SignatureInvalidException::class);
         JWT::decode($tampered, new Key($publicKey, $alg));
+    }
+
+    /** @dataProvider provideMlDsa */
+    public function testMlDsaTamperedSignature(string $alg): void
+    {
+        $this->skipUnlessMlDsaIsSupported();
+
+        $privateKey = file_get_contents(__DIR__ . '/data/' . strtolower($alg) . '-private.pem');
+        $publicKey = file_get_contents(__DIR__ . '/data/' . strtolower($alg) . '-public.pem');
+
+        $encoded = JWT::encode(['foo' => 'bar'], $privateKey, $alg);
+        list($headb64, $bodyb64, $cryptob64) = explode('.', $encoded);
+
+        $sig = JWT::urlsafeB64Decode($cryptob64);
+        $offset = \intdiv(\strlen($sig), 2);
+        $sig[$offset] = $sig[$offset] === 'a' ? 'b' : 'a';
+        $tampered = $headb64 . '.' . $bodyb64 . '.' . JWT::urlsafeB64Encode($sig);
+
+        $this->expectException(SignatureInvalidException::class);
+        JWT::decode($tampered, new Key($publicKey, $alg));
+    }
+
+    /** @dataProvider provideMlDsa */
+    public function testMlDsaTruncatedSignature(string $alg): void
+    {
+        $this->skipUnlessMlDsaIsSupported();
+
+        $privateKey = file_get_contents(__DIR__ . '/data/' . strtolower($alg) . '-private.pem');
+        $publicKey = file_get_contents(__DIR__ . '/data/' . strtolower($alg) . '-public.pem');
+
+        $encoded = JWT::encode(['foo' => 'bar'], $privateKey, $alg);
+        list($headb64, $bodyb64, $cryptob64) = explode('.', $encoded);
+
+        $sig = substr(JWT::urlsafeB64Decode($cryptob64), 0, -1);
+        $truncated = $headb64 . '.' . $bodyb64 . '.' . JWT::urlsafeB64Encode($sig);
+
+        $this->expectException(SignatureInvalidException::class);
+        JWT::decode($truncated, new Key($publicKey, $alg));
+    }
+
+    /** @dataProvider provideMlDsa */
+    public function testMlDsaWrongPublicKey(string $alg): void
+    {
+        $this->skipUnlessMlDsaIsSupported();
+
+        list($privateKey) = $this->generateMlDsaKeyPair($alg);
+        $otherPublicKey = file_get_contents(__DIR__ . '/data/' . strtolower($alg) . '-public.pem');
+
+        $encoded = JWT::encode(['foo' => 'bar'], $privateKey, $alg);
+
+        $this->expectException(SignatureInvalidException::class);
+        JWT::decode($encoded, new Key($otherPublicKey, $alg));
     }
 
     /** @dataProvider provideMlDsaRfc9964Examples */
@@ -972,6 +1048,39 @@ class JWTTest extends TestCase
         JWT::decode($encoded, new Key($publicKey, 'ML-DSA-44'));
     }
 
+    public function testMlDsaCrossParameterSetDecodeThrowsException(): void
+    {
+        $this->skipUnlessMlDsaIsSupported();
+
+        $privateKey = file_get_contents(__DIR__ . '/data/ml-dsa-44-private.pem');
+        $encoded = JWT::encode(['foo' => 'bar'], $privateKey, 'ML-DSA-44');
+
+        $this->expectException(UnexpectedValueException::class);
+        $this->expectExceptionMessage('Incorrect key for this algorithm');
+
+        $publicKey = file_get_contents(__DIR__ . '/data/ml-dsa-65-public.pem');
+        JWT::decode($encoded, new Key($publicKey, 'ML-DSA-65'));
+    }
+
+    public function testMlDsaPublicKeyRejectedForSigning(): void
+    {
+        $this->skipUnlessMlDsaIsSupported();
+
+        $this->expectException(DomainException::class);
+        $this->expectExceptionMessage('OpenSSL unable to validate key');
+
+        $publicKey = file_get_contents(__DIR__ . '/data/ml-dsa-44-public.pem');
+        JWT::sign('message', $publicKey, 'ML-DSA-44');
+    }
+
+    public function testMlDsaUnsupportedParameterSetThrowsException(): void
+    {
+        $this->expectException(DomainException::class);
+        $this->expectExceptionMessage('Algorithm not supported');
+
+        JWT::sign('message', 'key', 'ML-DSA-45');
+    }
+
     public function provideMlDsa()
     {
         return [
@@ -987,6 +1096,23 @@ class JWTTest extends TestCase
         foreach ($examples as $example) {
             yield $example['jwk']['alg'] => [$example['jwk'], $example['jws']];
         }
+    }
+
+    /**
+     * @return array{string, string} A fresh [privatePem, publicPem] pair derived from a random 32-byte seed
+     */
+    private function generateMlDsaKeyPair(string $alg): array
+    {
+        $fixture = file_get_contents(__DIR__ . '/data/' . strtolower($alg) . '-private.pem');
+        $b64 = preg_replace('/-----[^-]+-----|\s+/', '', $fixture);
+        $der = substr(base64_decode($b64), 0, -32) . random_bytes(32);
+        $privatePem = \sprintf(
+            "-----BEGIN PRIVATE KEY-----\n%s\n-----END PRIVATE KEY-----\n",
+            wordwrap(base64_encode($der), 64, "\n", true)
+        );
+        $details = openssl_pkey_get_details(openssl_pkey_get_private($privatePem));
+
+        return [$privatePem, $details['key']];
     }
 
     private function skipUnlessMlDsaIsSupported(): void

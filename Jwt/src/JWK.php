@@ -120,7 +120,8 @@ class JWK
             throw new UnexpectedValueException('JWK must contain a "kty" parameter');
         }
 
-        if (!isset($jwk['alg'])) {
+        $algProvided = isset($jwk['alg']);
+        if (!$algProvided) {
             if (\is_null($defaultAlg)) {
                 // The "alg" parameter is optional in a KTY, but an algorithm is required
                 // for parsing in this library. Use the $defaultAlg parameter when parsing the
@@ -193,13 +194,24 @@ class JWK
                 $publicKey = JWT::convertBase64urlToBase64($jwk['x']);
                 return new Key($publicKey, $jwk['alg']);
             case 'AKP':
+                if (!$algProvided) {
+                    // RFC 9964 Section 3 requires "alg" on AKP keys because it identifies
+                    // the algorithm and parameter set, so it cannot be defaulted.
+                    throw new UnexpectedValueException('AKP keys must contain an "alg" parameter');
+                }
+
                 if (isset($jwk['priv'])) {
                     // The key is actually a private key
                     throw new UnexpectedValueException('Key data must be for a public key');
                 }
 
                 if (!isset(self::AKP_ALGORITHMS[$jwk['alg']])) {
-                    throw new DomainException('Unrecognised or unsupported AKP algorithm');
+                    if (\str_starts_with((string) $jwk['alg'], 'ML-DSA')) {
+                        throw new DomainException('Unrecognised or unsupported ML-DSA parameter set');
+                    }
+                    // AKP is not limited to ML-DSA (RFC 9964), so skip unknown algorithms
+                    // instead of invalidating the rest of the key set.
+                    return null;
                 }
 
                 if (empty($jwk['pub'])) {
@@ -272,8 +284,14 @@ class JWK
     {
         list($oid, $length) = self::AKP_ALGORITHMS[$alg];
         $publicKey = JWT::urlsafeB64Decode($pub);
-        if (\strlen($publicKey) !== $length) {
-            throw new UnexpectedValueException('Invalid public key length for ' . $alg);
+        $actualLength = \strlen($publicKey);
+        if ($actualLength !== $length) {
+            throw new UnexpectedValueException(\sprintf(
+                'AKP public key for %s must be %d bytes, %d bytes given',
+                $alg,
+                $length,
+                $actualLength
+            ));
         }
 
         $pem =
