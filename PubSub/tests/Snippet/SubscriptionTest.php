@@ -106,7 +106,7 @@ class SubscriptionTest extends SnippetTestCase
         $authToken = 'foobar';
         $email = 'foo@bar.com';
         $token = $this->prophesize(AccessToken::class);
-        $token->verify($authToken)
+        $token->verify($authToken, ['audience' => 'https://example.com/push'])
             ->shouldBeCalled()
             ->willReturn([
                 'email' => $email
@@ -127,7 +127,7 @@ class SubscriptionTest extends SnippetTestCase
 
         $authToken = 'foobar';
         $token = $this->prophesize(AccessToken::class);
-        $token->verify($authToken)
+        $token->verify($authToken, ['audience' => 'https://example.com/push'])
             ->shouldBeCalled()
             ->willReturn(false);
 
