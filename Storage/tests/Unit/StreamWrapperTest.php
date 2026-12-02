@@ -572,14 +572,19 @@ class StreamWrapperTest extends TestCase
         ?array $contextOptions,
         array $objectInfo,
         int $expectedInfoCalls,
+        array $expectedInfoOptions,
+        array $expectedDeleteOptions,
+        array $expectedTailUploadOptions,
         array $expectedComposeOptions
     ) {
         $object = $this->prophesize(StorageObject::class);
-        $object->info()->shouldBeCalledTimes($expectedInfoCalls)->willReturn($objectInfo);
+        $object->info($expectedInfoOptions)
+            ->shouldBeCalledTimes($expectedInfoCalls)
+            ->willReturn($objectInfo);
         $this->bucket->object('file.txt')->willReturn($object->reveal());
 
         $tailObject = $this->prophesize(StorageObject::class);
-        $tailObject->delete()->shouldBeCalledTimes(1);
+        $tailObject->delete($expectedDeleteOptions)->shouldBeCalledTimes(1);
         $this->bucket->object('file.txt~')->willReturn($tailObject->reveal());
 
         $uploader = $this->prophesize(StreamableUploader::class);
@@ -587,7 +592,7 @@ class StreamWrapperTest extends TestCase
         $uploader->upload()->shouldBeCalledTimes(1);
         $this->bucket->getStreamableUploader(
             Argument::any(),
-            ($contextOptions ?? []) + ['name' => 'file.txt~']
+            $expectedTailUploadOptions + ['name' => 'file.txt~']
         )->shouldBeCalledTimes(1)->willReturn($uploader->reveal());
 
         $this->bucket->compose(['file.txt', 'file.txt~'], 'file.txt', $expectedComposeOptions)
@@ -602,11 +607,17 @@ class StreamWrapperTest extends TestCase
 
     public function appendComposeOptionsProvider()
     {
+        $key = base64_encode('example-32-byte-aes256-key-value');
+        $hash = base64_encode(hash('SHA256', base64_decode($key), true));
+
         return [
             'no context options' => [
                 null,
                 ['size' => 10, 'contentType' => 'text/plain'],
                 2,
+                [],
+                [],
+                [],
                 ['metadata' => ['contentType' => 'text/plain']],
             ],
             'context options and metadata without contentType' => [
@@ -616,6 +627,12 @@ class StreamWrapperTest extends TestCase
                 ],
                 ['size' => 10, 'contentType' => 'text/plain'],
                 2,
+                ['userProject' => 'example-project'],
+                ['userProject' => 'example-project'],
+                [
+                    'userProject' => 'example-project',
+                    'metadata' => ['cacheControl' => 'no-cache'],
+                ],
                 [
                     'userProject' => 'example-project',
                     'metadata' => [
@@ -634,6 +651,15 @@ class StreamWrapperTest extends TestCase
                 ],
                 ['size' => 10, 'contentType' => 'text/plain'],
                 1,
+                ['userProject' => 'example-project'],
+                ['userProject' => 'example-project'],
+                [
+                    'userProject' => 'example-project',
+                    'metadata' => [
+                        'contentType' => 'application/json',
+                        'cacheControl' => 'no-cache',
+                    ],
+                ],
                 [
                     'userProject' => 'example-project',
                     'metadata' => [
@@ -642,18 +668,207 @@ class StreamWrapperTest extends TestCase
                     ],
                 ],
             ],
-            'preconditions and destination removed before compose' => [
+            'encryption, predefinedAcl, and request options forwarded selectively' => [
                 [
                     'userProject' => 'example-project',
+                    'encryptionKey' => $key,
+                    'encryptionKeySHA256' => $hash,
+                    'predefinedAcl' => 'private',
+                    'restOptions' => ['timeout' => 5],
+                    'retries' => 5,
+                    'retryStrategy' => 'retry_always',
+                ],
+                ['size' => 10, 'contentType' => 'text/plain'],
+                2,
+                [
+                    'userProject' => 'example-project',
+                    'encryptionKey' => $key,
+                    'encryptionKeySHA256' => $hash,
+                    'restOptions' => ['timeout' => 5],
+                    'retries' => 5,
+                    'retryStrategy' => 'retry_always',
+                ],
+                [
+                    'userProject' => 'example-project',
+                    'restOptions' => ['timeout' => 5],
+                    'retries' => 5,
+                    'retryStrategy' => 'retry_always',
+                ],
+                [
+                    'userProject' => 'example-project',
+                    'encryptionKey' => $key,
+                    'encryptionKeySHA256' => $hash,
+                    'predefinedAcl' => 'private',
+                    'restOptions' => ['timeout' => 5],
+                    'retries' => 5,
+                    'retryStrategy' => 'retry_always',
+                ],
+                [
+                    'userProject' => 'example-project',
+                    'encryptionKey' => $key,
+                    'encryptionKeySHA256' => $hash,
+                    'predefinedAcl' => 'private',
+                    'restOptions' => ['timeout' => 5],
+                    'retries' => 5,
+                    'retryStrategy' => 'retry_always',
+                    'metadata' => ['contentType' => 'text/plain'],
+                ],
+            ],
+            'top-level kmsKeyName ignored while metadata kmsKeyName promoted' => [
+                [
+                    'userProject' => 'example-project',
+                    'kmsKeyName' => 'projects/p/locations/l/keyRings/kr/cryptoKeys/ignored',
+                    'metadata' => [
+                        'kmsKeyName' => 'projects/p/locations/l/keyRings/kr/cryptoKeys/k',
+                        'cacheControl' => 'no-cache',
+                    ],
+                ],
+                ['size' => 10, 'contentType' => 'text/plain'],
+                2,
+                ['userProject' => 'example-project'],
+                ['userProject' => 'example-project'],
+                [
+                    'userProject' => 'example-project',
+                    'kmsKeyName' => 'projects/p/locations/l/keyRings/kr/cryptoKeys/ignored',
+                    'metadata' => [
+                        'kmsKeyName' => 'projects/p/locations/l/keyRings/kr/cryptoKeys/k',
+                        'cacheControl' => 'no-cache',
+                    ],
+                ],
+                [
+                    'userProject' => 'example-project',
+                    'kmsKeyName' => 'projects/p/locations/l/keyRings/kr/cryptoKeys/k',
+                    'metadata' => [
+                        'cacheControl' => 'no-cache',
+                        'contentType' => 'text/plain',
+                    ],
+                ],
+            ],
+            'top-level retention and contexts moved into metadata '
+            . 'while retention and holds stripped from tail upload' => [
+                [
+                    'userProject' => 'example-project',
+                    'retention' => [
+                        'mode' => 'Unlocked',
+                        'retainUntilTime' => '2030-01-01T00:00:00Z',
+                    ],
+                    'contexts' => [
+                        'custom' => ['env' => ['value' => 'staging']],
+                    ],
+                    'metadata' => [
+                        'temporaryHold' => true,
+                        'eventBasedHold' => true,
+                    ],
+                ],
+                ['size' => 10, 'contentType' => 'text/plain'],
+                2,
+                ['userProject' => 'example-project'],
+                ['userProject' => 'example-project'],
+                [
+                    'userProject' => 'example-project',
+                    'contexts' => [
+                        'custom' => ['env' => ['value' => 'staging']],
+                    ],
+                    'metadata' => [],
+                ],
+                [
+                    'userProject' => 'example-project',
+                    'metadata' => [
+                        'temporaryHold' => true,
+                        'eventBasedHold' => true,
+                        'retention' => [
+                            'mode' => 'Unlocked',
+                            'retainUntilTime' => '2030-01-01T00:00:00Z',
+                        ],
+                        'contexts' => [
+                            'custom' => ['env' => ['value' => 'staging']],
+                        ],
+                        'contentType' => 'text/plain',
+                    ],
+                ],
+            ],
+            'top-level retention and contexts take precedence over metadata values' => [
+                [
+                    'userProject' => 'example-project',
+                    'retention' => [
+                        'mode' => 'Unlocked',
+                        'retainUntilTime' => '2030-01-01T00:00:00Z',
+                    ],
+                    'contexts' => [
+                        'custom' => ['env' => ['value' => 'preferred']],
+                    ],
+                    'metadata' => [
+                        'retention' => [
+                            'mode' => 'Locked',
+                            'retainUntilTime' => '2031-01-01T00:00:00Z',
+                        ],
+                        'contexts' => [
+                            'custom' => ['env' => ['value' => 'fallback']],
+                        ],
+                    ],
+                ],
+                ['size' => 10, 'contentType' => 'text/plain'],
+                2,
+                ['userProject' => 'example-project'],
+                ['userProject' => 'example-project'],
+                [
+                    'userProject' => 'example-project',
+                    'contexts' => [
+                        'custom' => ['env' => ['value' => 'preferred']],
+                    ],
+                    'metadata' => [
+                        'contexts' => [
+                            'custom' => ['env' => ['value' => 'fallback']],
+                        ],
+                    ],
+                ],
+                [
+                    'userProject' => 'example-project',
+                    'metadata' => [
+                        'retention' => [
+                            'mode' => 'Unlocked',
+                            'retainUntilTime' => '2030-01-01T00:00:00Z',
+                        ],
+                        'contexts' => [
+                            'custom' => ['env' => ['value' => 'preferred']],
+                        ],
+                        'contentType' => 'text/plain',
+                    ],
+                ],
+            ],
+            'disallowed compose keys and preconditions removed before compose' => [
+                [
+                    'userProject' => 'example-project',
+                    'kmsKeyName' => 'projects/p/locations/l/keyRings/kr/cryptoKeys/ignored',
                     'destination' => ['contentType' => 'text/csv'],
+                    'destinationBucket' => 'other-bucket',
+                    'destinationObject' => 'other.txt',
+                    'destinationPredefinedAcl' => 'publicRead',
+                    'sourceObjects' => [['name' => 'other-source.txt']],
+                    'deleteSourceObjects' => true,
                     'ifGenerationMatch' => 0,
                     'ifGenerationNotMatch' => 1,
                     'ifMetagenerationMatch' => 2,
                     'ifMetagenerationNotMatch' => 3,
+                    'chunkSize' => 262144,
                     'metadata' => ['cacheControl' => 'no-cache'],
                 ],
                 ['size' => 10, 'contentType' => 'text/plain'],
                 2,
+                ['userProject' => 'example-project'],
+                ['userProject' => 'example-project'],
+                [
+                    'userProject' => 'example-project',
+                    'kmsKeyName' => 'projects/p/locations/l/keyRings/kr/cryptoKeys/ignored',
+                    'destination' => ['contentType' => 'text/csv'],
+                    'destinationBucket' => 'other-bucket',
+                    'destinationObject' => 'other.txt',
+                    'destinationPredefinedAcl' => 'publicRead',
+                    'sourceObjects' => [['name' => 'other-source.txt']],
+                    'deleteSourceObjects' => true,
+                    'chunkSize' => 262144,
+                    'metadata' => ['cacheControl' => 'no-cache'],
+                ],
                 [
                     'userProject' => 'example-project',
                     'metadata' => [
@@ -662,10 +877,25 @@ class StreamWrapperTest extends TestCase
                     ],
                 ],
             ],
-            'empty stored contentType falls back to octet-stream' => [
+            'missing stored contentType falls back to octet-stream' => [
                 ['userProject' => 'example-project'],
                 ['size' => 10],
                 2,
+                ['userProject' => 'example-project'],
+                ['userProject' => 'example-project'],
+                ['userProject' => 'example-project'],
+                [
+                    'userProject' => 'example-project',
+                    'metadata' => ['contentType' => 'application/octet-stream'],
+                ],
+            ],
+            'empty stored contentType falls back to octet-stream' => [
+                ['userProject' => 'example-project'],
+                ['size' => 10, 'contentType' => ''],
+                2,
+                ['userProject' => 'example-project'],
+                ['userProject' => 'example-project'],
+                ['userProject' => 'example-project'],
                 [
                     'userProject' => 'example-project',
                     'metadata' => ['contentType' => 'application/octet-stream'],
@@ -677,54 +907,155 @@ class StreamWrapperTest extends TestCase
     /**
      * @group storageWrite
      */
-    public function testFlushForwardsContextOptionsToCompose()
+    public function testAppendOnEmptyObjectPreservesPrimaryUploadPreconditions()
     {
         $contextOptions = [
             'userProject' => 'example-project',
             'ifGenerationMatch' => 0,
-            'metadata' => [
-                'contentType' => 'application/json',
-                'cacheControl' => 'no-cache',
-            ],
         ];
-        $this->bucket->object('file.txt')->shouldNotBeCalled();
 
-        $tailObject = $this->prophesize(StorageObject::class);
-        $tailObject->delete()->shouldBeCalledTimes(1);
-        $this->bucket->object('file.txt~')->willReturn($tailObject->reveal());
+        $object = $this->prophesize(StorageObject::class);
+        $object->info(['userProject' => 'example-project'])
+            ->shouldBeCalledTimes(1)
+            ->willReturn(['size' => 0]);
+        $this->bucket->object('file.txt')->willReturn($object->reveal());
+        $this->bucket->object('file.txt~')->shouldNotBeCalled();
+        $this->bucket->compose(Argument::cetera())->shouldNotBeCalled();
 
-        $uploader1 = $this->prophesize(StreamableUploader::class);
-        $uploader1->getResumeUri()->willReturn('https://resume-uri-1/');
-        $uploader1->upload()->shouldBeCalledTimes(1);
+        $uploader = $this->prophesize(StreamableUploader::class);
+        $uploader->getResumeUri()->willReturn('https://resume-uri/');
+        $uploader->upload()->shouldBeCalledTimes(1);
         $this->bucket->getStreamableUploader(
             Argument::any(),
             $contextOptions + ['name' => 'file.txt']
-        )->shouldBeCalledTimes(1)->willReturn($uploader1->reveal());
+        )->shouldBeCalledTimes(1)->willReturn($uploader->reveal());
 
-        $uploader2 = $this->prophesize(StreamableUploader::class);
-        $uploader2->getResumeUri()->willReturn('https://resume-uri-2/');
-        $uploader2->upload()->shouldBeCalledTimes(1);
+        $fp = fopen(
+            'gs://my_bucket/file.txt',
+            'a',
+            false,
+            stream_context_create(['gs' => $contextOptions])
+        );
+        $this->assertEquals(7, fwrite($fp, 'initial'));
+        $this->assertTrue(fclose($fp));
+    }
 
-        $uploader3 = $this->prophesize(StreamableUploader::class);
+    /**
+     * @group storageWrite
+     * @dataProvider flushComposeProvider
+     */
+    public function testFlushForwardsContextOptionsToCompose(
+        array $contextOptions,
+        int $flushCount,
+        int $expectedInfoCalls,
+        array $expectedTailUploadOptions,
+        array $expectedComposeOptions
+    ) {
+        if ($expectedInfoCalls > 0) {
+            $object = $this->prophesize(StorageObject::class);
+            $object->info(['userProject' => 'example-project'])
+                ->shouldBeCalledTimes($expectedInfoCalls)
+                ->willReturn(['contentType' => 'text/plain']);
+            $this->bucket->object('file.txt')->willReturn($object->reveal());
+        } else {
+            $this->bucket->object('file.txt')->shouldNotBeCalled();
+        }
+
+        $tailObject = $this->prophesize(StorageObject::class);
+        $tailObject->delete(['userProject' => 'example-project'])->shouldBeCalledTimes(1);
+        $this->bucket->object('file.txt~')->willReturn($tailObject->reveal());
+
+        $primaryUploader = $this->prophesize(StreamableUploader::class);
+        $primaryUploader->getResumeUri()->willReturn('https://resume-uri-1/');
+        $primaryUploader->upload()->shouldBeCalledTimes(1);
         $this->bucket->getStreamableUploader(
             Argument::any(),
-            $contextOptions + ['name' => 'file.txt~']
-        )->shouldBeCalledTimes(2)->willReturn($uploader2->reveal(), $uploader3->reveal());
+            $contextOptions + ['name' => 'file.txt']
+        )->shouldBeCalledTimes(1)->willReturn($primaryUploader->reveal());
 
-        $expectedComposeOptions = $contextOptions;
-        unset($expectedComposeOptions['ifGenerationMatch']);
+        $tailUploaders = [];
+        for ($i = 0; $i < $flushCount; $i++) {
+            $tailUploader = $this->prophesize(StreamableUploader::class);
+            if ($i < $flushCount - 1) {
+                $tailUploader->getResumeUri()->willReturn('https://resume-uri-tail-' . ($i + 1) . '/');
+                $tailUploader->upload()->shouldBeCalledTimes(1);
+            }
+            $tailUploaders[] = $tailUploader->reveal();
+        }
+
+        $this->bucket->getStreamableUploader(
+            Argument::any(),
+            $expectedTailUploadOptions + ['name' => 'file.txt~']
+        )->shouldBeCalledTimes($flushCount)->willReturn(...$tailUploaders);
+
         $this->bucket->compose(['file.txt', 'file.txt~'], 'file.txt', $expectedComposeOptions)
-            ->shouldBeCalledTimes(1);
+            ->shouldBeCalledTimes($flushCount - 1);
 
         $context = stream_context_create([
             'gs' => ['flush' => true] + $contextOptions,
         ]);
         $fp = fopen('gs://my_bucket/file.txt', 'w', false, $context);
-        $this->assertEquals(5, fwrite($fp, 'part1'));
-        $this->assertTrue(fflush($fp));
-        $this->assertEquals(5, fwrite($fp, 'part2'));
-        $this->assertTrue(fflush($fp));
+        for ($i = 1; $i <= $flushCount; $i++) {
+            $this->assertEquals(5, fwrite($fp, 'part' . $i));
+            $this->assertTrue(fflush($fp));
+        }
         $this->assertTrue(fclose($fp));
+    }
+
+    public function flushComposeProvider()
+    {
+        return [
+            'metadata contentType skips object info' => [
+                [
+                    'userProject' => 'example-project',
+                    'ifGenerationMatch' => 0,
+                    'metadata' => [
+                        'contentType' => 'application/json',
+                        'cacheControl' => 'no-cache',
+                    ],
+                ],
+                2,
+                0,
+                [
+                    'userProject' => 'example-project',
+                    'metadata' => [
+                        'contentType' => 'application/json',
+                        'cacheControl' => 'no-cache',
+                    ],
+                ],
+                [
+                    'userProject' => 'example-project',
+                    'metadata' => [
+                        'contentType' => 'application/json',
+                        'cacheControl' => 'no-cache',
+                    ],
+                ],
+            ],
+            'multiple flushes without metadata contentType reuse object info' => [
+                [
+                    'userProject' => 'example-project',
+                    'ifGenerationMatch' => 0,
+                    'metadata' => [
+                        'cacheControl' => 'no-cache',
+                    ],
+                ],
+                3,
+                1,
+                [
+                    'userProject' => 'example-project',
+                    'metadata' => [
+                        'cacheControl' => 'no-cache',
+                    ],
+                ],
+                [
+                    'userProject' => 'example-project',
+                    'metadata' => [
+                        'cacheControl' => 'no-cache',
+                        'contentType' => 'text/plain',
+                    ],
+                ],
+            ],
+        ];
     }
 
     private function mockObjectData($file, $data, $bucket = null)
