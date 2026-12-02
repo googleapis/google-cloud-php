@@ -17,15 +17,7 @@ class DocsAddonManifest
         \GPBMetadata\Google\Api\FieldBehavior::initOnce();
         \GPBMetadata\Google\Apps\Script\Type\ExtensionPoint::initOnce();
         $pool->internalAddGeneratedFile(
-            '
-Õ
-6google/apps/script/type/docs/docs_addon_manifest.protogoogle.apps.script.type.docs-google/apps/script/type/extension_point.proto"·
-DocsAddOnManifestI
-homepage_trigger (2/.google.apps.script.type.HomepageExtensionPointW
-on_file_scope_granted_trigger (20.google.apps.script.type.docs.DocsExtensionPoint"/
-DocsExtensionPoint
-run_function (	BàABÚ
- com.google.apps.script.type.docsBDocsAddOnManifestProtoPZ;google.golang.org/genproto/googleapis/apps/script/type/docsªGoogle.Apps.Script.Type.DocsÊGoogle\\Apps\\Script\\Type\\Docsê Google::Apps::Script::Type::Docsbproto3'
+            "\x0A\xD6\x04\x0A6google/apps/script/type/docs/docs_addon_manifest.proto\x12\x1Cgoogle.apps.script.type.docs\x1A-google/apps/script/type/extension_point.proto\"\xB7\x01\x0A\x11DocsAddOnManifest\x12I\x0A\x10homepage_trigger\x18\x01 \x01(\x0B2/.google.apps.script.type.HomepageExtensionPoint\x12W\x0A\x1Don_file_scope_granted_trigger\x18\x02 \x01(\x0B20.google.apps.script.type.docs.DocsExtensionPoint\"0\x0A\x12DocsExtensionPoint\x12\x1A\x0A\x0Crun_function\x18\x01 \x01(\x09B\x04\xE2A\x01\x02B\xDA\x01\x0A com.google.apps.script.type.docsB\x16DocsAddOnManifestProtoP\x01Z;google.golang.org/genproto/googleapis/apps/script/type/docs\xAA\x02\x1CGoogle.Apps.Script.Type.Docs\xCA\x02\x1CGoogle\\Apps\\Script\\Type\\Docs\xEA\x02 Google::Apps::Script::Type::Docsb\x06proto3"
         , true);
 
         static::$is_initialized = true;

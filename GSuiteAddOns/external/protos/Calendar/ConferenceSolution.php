@@ -5,8 +5,8 @@
 namespace Google\Apps\Script\Type\Calendar;
 
 use Google\Protobuf\Internal\GPBType;
-use Google\Protobuf\Internal\RepeatedField;
 use Google\Protobuf\Internal\GPBUtil;
+use Google\Protobuf\RepeatedField;
 
 /**
  * Defines conference related values.
