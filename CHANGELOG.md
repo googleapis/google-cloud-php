@@ -1,5 +1,275 @@
 # Changelog
 
+## 0.354.0
+
+<details><summary>googleads/ad-manager 0.17.0</summary>
+
+
+
+### Features
+
+* update API sources and regenerate ([#9849](https://github.com/googleapis/google-cloud-php/issues/9849)) ([7ccea8f](https://github.com/googleapis/google-cloud-php/commit/7ccea8f7903fb2e56b17ed65bfb883e92fdbaebc))
+
+</details>
+
+<details><summary>googleads/data-manager 0.12.0</summary>
+
+
+
+### Features
+
+* update API sources and regenerate ([#9849](https://github.com/googleapis/google-cloud-php/issues/9849)) ([7ccea8f](https://github.com/googleapis/google-cloud-php/commit/7ccea8f7903fb2e56b17ed65bfb883e92fdbaebc))
+
+</details>
+
+<details><summary>google/auth 1.55.4</summary>
+
+
+
+### Bug Fixes
+
+* add PHP 8.6 support ([#9864](https://github.com/googleapis/google-cloud-php/issues/9864)) ([af30d27](https://github.com/googleapis/google-cloud-php/commit/af30d273c8e0535ce46cb66552df29d4ad236ec1))
+* **Auth:** apply ADC universe domain to impersonated source credentials ([#9862](https://github.com/googleapis/google-cloud-php/issues/9862)) ([8bb6105](https://github.com/googleapis/google-cloud-php/commit/8bb61059b0855cbf7a6e07590b0a7ceef9899124))
+* **Auth:** include fetcher cache key and universe domain in token cache keys ([#9878](https://github.com/googleapis/google-cloud-php/issues/9878)) ([e485d74](https://github.com/googleapis/google-cloud-php/commit/e485d74ab60d5bcb13311e1845f8bdbef470c0bf))
+* **Auth:** read universe_domain in ServiceAccountJwtAccessCredentials ([#9899](https://github.com/googleapis/google-cloud-php/issues/9899)) ([d3bb038](https://github.com/googleapis/google-cloud-php/commit/d3bb0380a3b33651195dc05dde7d8e998e6aefca))
+
+
+### Documentation
+
+* **Auth:** clarify audience option behavior in AccessToken::verify() ([#9898](https://github.com/googleapis/google-cloud-php/issues/9898)) ([b7189d9](https://github.com/googleapis/google-cloud-php/commit/b7189d9db066900a764a92271f11d378e07bfa37))
+* **Auth:** note default universe domain support for AccessToken::revoke ([#9861](https://github.com/googleapis/google-cloud-php/issues/9861)) ([1b7abb2](https://github.com/googleapis/google-cloud-php/commit/1b7abb28e120115314db11b2b5bf25b58f1bd21c))
+
+</details>
+
+<details><summary>google/cloud-bigquery 1.39.4</summary>
+
+
+
+### Bug Fixes
+
+* add PHP 8.6 support ([#9864](https://github.com/googleapis/google-cloud-php/issues/9864)) ([af30d27](https://github.com/googleapis/google-cloud-php/commit/af30d273c8e0535ce46cb66552df29d4ad236ec1))
+
+</details>
+
+<details><summary>google/cloud-ces 0.6.0</summary>
+
+
+
+### Features
+
+* update API sources and regenerate ([#9849](https://github.com/googleapis/google-cloud-php/issues/9849)) ([7ccea8f](https://github.com/googleapis/google-cloud-php/commit/7ccea8f7903fb2e56b17ed65bfb883e92fdbaebc))
+
+</details>
+
+<details><summary>google/cloud-chronicle 0.9.0</summary>
+
+
+
+### Features
+
+* update API sources and regenerate ([#9849](https://github.com/googleapis/google-cloud-php/issues/9849)) ([7ccea8f](https://github.com/googleapis/google-cloud-php/commit/7ccea8f7903fb2e56b17ed65bfb883e92fdbaebc))
+
+</details>
+
+<details><summary>google/cloud-compute 2.19.0</summary>
+
+
+
+### Features
+
+* update API sources and regenerate ([#9849](https://github.com/googleapis/google-cloud-php/issues/9849)) ([7ccea8f](https://github.com/googleapis/google-cloud-php/commit/7ccea8f7903fb2e56b17ed65bfb883e92fdbaebc))
+
+</details>
+
+<details><summary>google/cloud-core 1.74.1</summary>
+
+
+
+### Bug Fixes
+
+* add PHP 8.6 support ([#9864](https://github.com/googleapis/google-cloud-php/issues/9864)) ([af30d27](https://github.com/googleapis/google-cloud-php/commit/af30d273c8e0535ce46cb66552df29d4ad236ec1))
+
+</details>
+
+<details><summary>google/cloud-dataplex 1.17.0</summary>
+
+
+
+### Features
+
+* update API sources and regenerate ([#9849](https://github.com/googleapis/google-cloud-php/issues/9849)) ([7ccea8f](https://github.com/googleapis/google-cloud-php/commit/7ccea8f7903fb2e56b17ed65bfb883e92fdbaebc))
+
+</details>
+
+<details><summary>google/cloud-datastore 2.4.1</summary>
+
+
+
+### Bug Fixes
+
+* add PHP 8.6 support ([#9864](https://github.com/googleapis/google-cloud-php/issues/9864)) ([af30d27](https://github.com/googleapis/google-cloud-php/commit/af30d273c8e0535ce46cb66552df29d4ad236ec1))
+
+</details>
+
+<details><summary>google/cloud-discoveryengine 1.18.0</summary>
+
+
+
+### Features
+
+* update API sources and regenerate ([#9849](https://github.com/googleapis/google-cloud-php/issues/9849)) ([7ccea8f](https://github.com/googleapis/google-cloud-php/commit/7ccea8f7903fb2e56b17ed65bfb883e92fdbaebc))
+
+</details>
+
+<details><summary>google/cloud-firestore 2.4.1</summary>
+
+
+
+### Bug Fixes
+
+* add PHP 8.6 support ([#9864](https://github.com/googleapis/google-cloud-php/issues/9864)) ([af30d27](https://github.com/googleapis/google-cloud-php/commit/af30d273c8e0535ce46cb66552df29d4ad236ec1))
+
+</details>
+
+<details><summary>google/gax 1.52.1</summary>
+
+
+
+### Bug Fixes
+
+* add PHP 8.6 support ([#9864](https://github.com/googleapis/google-cloud-php/issues/9864)) ([af30d27](https://github.com/googleapis/google-cloud-php/commit/af30d273c8e0535ce46cb66552df29d4ad236ec1))
+* **Gax:** check universe domain before fetching project ID ([#9889](https://github.com/googleapis/google-cloud-php/issues/9889)) ([0d84e1d](https://github.com/googleapis/google-cloud-php/commit/0d84e1d3e6fa79abd5c3b6b18477b1d924e57671))
+* **Gax:** reject mTLS endpoints outside default universe domain ([#9887](https://github.com/googleapis/google-cloud-php/issues/9887)) ([5f13e6a](https://github.com/googleapis/google-cloud-php/commit/5f13e6af6d0c6942fffa6db3162083cddb677db3))
+
+</details>
+
+<details><summary>google/cloud-geminidataanalytics 0.17.0</summary>
+
+
+
+### Features
+
+* update API sources and regenerate ([#9849](https://github.com/googleapis/google-cloud-php/issues/9849)) ([7ccea8f](https://github.com/googleapis/google-cloud-php/commit/7ccea8f7903fb2e56b17ed65bfb883e92fdbaebc))
+
+</details>
+
+<details><summary>google/cloud-hypercomputecluster 0.6.0</summary>
+
+
+
+### Features
+
+* update API sources and regenerate ([#9849](https://github.com/googleapis/google-cloud-php/issues/9849)) ([7ccea8f](https://github.com/googleapis/google-cloud-php/commit/7ccea8f7903fb2e56b17ed65bfb883e92fdbaebc))
+
+</details>
+
+<details><summary>google/cloud-kms 2.15.0</summary>
+
+
+
+### Features
+
+* update API sources and regenerate ([#9849](https://github.com/googleapis/google-cloud-php/issues/9849)) ([7ccea8f](https://github.com/googleapis/google-cloud-php/commit/7ccea8f7903fb2e56b17ed65bfb883e92fdbaebc))
+
+</details>
+
+<details><summary>google/cloud-memorystore 0.18.0</summary>
+
+
+
+### Features
+
+* update API sources and regenerate ([#9849](https://github.com/googleapis/google-cloud-php/issues/9849)) ([7ccea8f](https://github.com/googleapis/google-cloud-php/commit/7ccea8f7903fb2e56b17ed65bfb883e92fdbaebc))
+
+</details>
+
+<details><summary>google/cloud-network-management 2.14.0</summary>
+
+
+
+### Features
+
+* update API sources and regenerate ([#9849](https://github.com/googleapis/google-cloud-php/issues/9849)) ([7ccea8f](https://github.com/googleapis/google-cloud-php/commit/7ccea8f7903fb2e56b17ed65bfb883e92fdbaebc))
+
+</details>
+
+<details><summary>google/cloud-oracledatabase 0.15.0</summary>
+
+
+
+### Features
+
+* update API sources and regenerate ([#9849](https://github.com/googleapis/google-cloud-php/issues/9849)) ([7ccea8f](https://github.com/googleapis/google-cloud-php/commit/7ccea8f7903fb2e56b17ed65bfb883e92fdbaebc))
+
+</details>
+
+<details><summary>google/cloud-pubsub 2.25.0</summary>
+
+
+
+### Features
+
+* update API sources and regenerate ([#9849](https://github.com/googleapis/google-cloud-php/issues/9849)) ([7ccea8f](https://github.com/googleapis/google-cloud-php/commit/7ccea8f7903fb2e56b17ed65bfb883e92fdbaebc))
+
+
+### Bug Fixes
+
+* add PHP 8.6 support ([#9864](https://github.com/googleapis/google-cloud-php/issues/9864)) ([af30d27](https://github.com/googleapis/google-cloud-php/commit/af30d273c8e0535ce46cb66552df29d4ad236ec1))
+
+
+### Documentation
+
+* **Auth:** clarify audience option behavior in AccessToken::verify() ([#9898](https://github.com/googleapis/google-cloud-php/issues/9898)) ([b7189d9](https://github.com/googleapis/google-cloud-php/commit/b7189d9db066900a764a92271f11d378e07bfa37))
+
+</details>
+
+<details><summary>google/cloud-run 1.15.0</summary>
+
+
+
+### Features
+
+* update API sources and regenerate ([#9849](https://github.com/googleapis/google-cloud-php/issues/9849)) ([7ccea8f](https://github.com/googleapis/google-cloud-php/commit/7ccea8f7903fb2e56b17ed65bfb883e92fdbaebc))
+
+</details>
+
+<details><summary>google/cloud-spanner 2.12.1</summary>
+
+
+
+### Bug Fixes
+
+* add PHP 8.6 support ([#9864](https://github.com/googleapis/google-cloud-php/issues/9864)) ([af30d27](https://github.com/googleapis/google-cloud-php/commit/af30d273c8e0535ce46cb66552df29d4ad236ec1))
+* **Spanner:** disable built-in metrics for custom endpoints and emulator ([#9867](https://github.com/googleapis/google-cloud-php/issues/9867)) ([ad1de30](https://github.com/googleapis/google-cloud-php/commit/ad1de306a5e81594af33d67502ddb790ee91f24d))
+* **Spanner:** disable built-in metrics outside default universe domain ([#9860](https://github.com/googleapis/google-cloud-php/issues/9860)) ([7f3c21c](https://github.com/googleapis/google-cloud-php/commit/7f3c21c4e9f5ec432141f3e7b448d81431f3aa99))
+
+
+### Documentation
+
+* **Spanner:** note redundant universe domain check in OtlpMetricsExporter ([#9885](https://github.com/googleapis/google-cloud-php/issues/9885)) ([fc86aaf](https://github.com/googleapis/google-cloud-php/commit/fc86aaff3960a017567a34708468b1df1fff94fd))
+
+</details>
+
+<details><summary>google/cloud-sql-admin 1.17.0</summary>
+
+
+
+### Features
+
+* update API sources and regenerate ([#9849](https://github.com/googleapis/google-cloud-php/issues/9849)) ([7ccea8f](https://github.com/googleapis/google-cloud-php/commit/7ccea8f7903fb2e56b17ed65bfb883e92fdbaebc))
+
+</details>
+
+<details><summary>google/cloud-vectorsearch 0.11.0</summary>
+
+
+
+### Features
+
+* update API sources and regenerate ([#9849](https://github.com/googleapis/google-cloud-php/issues/9849)) ([7ccea8f](https://github.com/googleapis/google-cloud-php/commit/7ccea8f7903fb2e56b17ed65bfb883e92fdbaebc))
+
+</details>
+
 ## 0.353.0
 
 <details><summary>google/cloud-ai-platform 1.68.0</summary>
