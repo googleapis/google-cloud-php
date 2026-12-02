@@ -55,6 +55,14 @@
         "library_type": "GAPIC_AUTO",
         "api_shortname": "agentregistry"
     },
+    "AgentRegistryEndpoint": {
+        "language": "php",
+        "distribution_name": "google/cloud-agentregistryendpoint",
+        "release_level": "preview",
+        "client_documentation": "https://cloud.google.com/php/docs/reference/cloud-agentregistryendpoint/latest",
+        "library_type": "GAPIC_AUTO",
+        "api_shortname": "agentregistryendpoint"
+    },
     "AiPlatform": {
         "language": "php",
         "distribution_name": "google/cloud-ai-platform",
