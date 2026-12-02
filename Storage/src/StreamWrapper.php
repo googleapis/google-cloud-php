@@ -561,16 +561,27 @@ class StreamWrapper
         ];
 
         $destinationBucket = $destination['host'];
-        $destinationPath = substr($destination['path'], 1);
+        $destinationPath = ltrim($destination['path'], '/');
 
         // loop through to rename file and children, if given path is a directory.
         $objects = $this->bucket->objects([
             'prefix' => $this->file
         ]);
 
+        $sourcePrefix = $this->makeDirectory($this->file);
+        $sourcePrefixLen = strlen($sourcePrefix);
+        $sourceIsDir = str_ends_with($this->file, '/');
+        $destinationPrefix = $this->makeDirectory($destinationPath);
+
         foreach ($objects as $obj) {
             $oldName = $obj->name();
-            $newPath = str_replace($this->file, $destinationPath, $oldName);
+            if (!$sourceIsDir && $oldName === $this->file) {
+                $newPath = $destinationPath;
+            } elseif (str_starts_with($oldName, $sourcePrefix)) {
+                $newPath = $destinationPrefix . substr($oldName, $sourcePrefixLen);
+            } else {
+                continue;
+            }
             try {
                 $obj->rename($newPath, [
                     'destinationBucket' => $destinationBucket
