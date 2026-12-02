@@ -305,19 +305,20 @@ class JWT
                     return self::signPS256($key, $msg);
                 }
                 $signature = '';
-                $key = openssl_pkey_get_private($key);
-                if (str_starts_with($alg, 'ML-DSA')) {
-                    self::validateMlDsaKey($key, $alg);
-                    // ML-DSA signs the message directly, so no digest algorithm is used
-                    $algorithm = 0;
-                }
-                if (!$key) {
+                if (!$key = openssl_pkey_get_private($key)) {
+                    if (str_starts_with($alg, 'ML-DSA') && \OPENSSL_VERSION_NUMBER < 0x30500000) {
+                        throw new DomainException('OpenSSL 3.5 or later is required for ML-DSA support');
+                    }
                     throw new DomainException('OpenSSL unable to validate key');
                 }
                 if (str_starts_with($alg, 'RS')) {
                     self::validateRsaKeyLength($key);
                 } elseif (str_starts_with($alg, 'ES')) {
                     self::validateEcKeyLength($key, $alg);
+                } elseif (str_starts_with($alg, 'ML-DSA')) {
+                    self::validateMlDsaKey($key, $alg);
+                    // ML-DSA signs the message directly, so no digest algorithm is used
+                    $algorithm = 0;
                 }
                 $success = \openssl_sign($msg, $signature, $key, $algorithm);
                 if (!$success) {
@@ -370,22 +371,23 @@ class JWT
                 if ($alg === 'PS256') {
                     return self::verifyPS256($keyMaterial, $msg, $signature);
                 }
-                $key = openssl_pkey_get_public($keyMaterial);
-                if (str_starts_with($alg, 'ML-DSA')) {
-                    self::validateMlDsaKey($key, $alg);
-                    if (self::safeStrlen($signature) !== self::ML_DSA_SIGNATURE_LENGTH[$alg]) {
-                        return false;
+                if (!$key = openssl_pkey_get_public($keyMaterial)) {
+                    if (str_starts_with($alg, 'ML-DSA') && \OPENSSL_VERSION_NUMBER < 0x30500000) {
+                        throw new DomainException('OpenSSL 3.5 or later is required for ML-DSA support');
                     }
-                    // ML-DSA signs the message directly, so no digest algorithm is used
-                    $algorithm = 0;
-                }
-                if (!$key) {
                     throw new DomainException('OpenSSL unable to validate key');
                 }
                 if (str_starts_with($alg, 'RS')) {
                     self::validateRsaKeyLength($key);
                 } elseif (str_starts_with($alg, 'ES')) {
                     self::validateEcKeyLength($key, $alg);
+                } elseif (str_starts_with($alg, 'ML-DSA')) {
+                    self::validateMlDsaKey($key, $alg);
+                    if (self::safeStrlen($signature) !== self::ML_DSA_SIGNATURE_LENGTH[$alg]) {
+                        return false;
+                    }
+                    // ML-DSA signs the message directly, so no digest algorithm is used
+                    $algorithm = 0;
                 }
                 $success = \openssl_verify($msg, $signature, $keyMaterial, $algorithm);
                 if ($success === 1) {
@@ -784,24 +786,18 @@ class JWT
     /**
      * Validate that an ML-DSA key matches the parameter set of the algorithm
      *
-     * @param OpenSSLAsymmetricKey|false $key ML-DSA key material
+     * @param OpenSSLAsymmetricKey $key ML-DSA key material
      * @param string $algorithm The algorithm
      * @throws DomainException ML-DSA is not supported or the provided key does not match the algorithm
      */
     private static function validateMlDsaKey(
-        #[\SensitiveParameter] OpenSSLAsymmetricKey|false $key,
+        #[\SensitiveParameter] OpenSSLAsymmetricKey $key,
         string $algorithm
     ): void {
         if (\PHP_VERSION_ID < 80400) {
             // openssl_sign() and openssl_verify() only accept 0 (no digest) as the algorithm
             // for pure signature schemes such as ML-DSA as of PHP 8.4.
             throw new DomainException('PHP 8.4 or later is required for ML-DSA support');
-        }
-        if (!$key) {
-            if (\OPENSSL_VERSION_NUMBER < 0x30500000) {
-                throw new DomainException('OpenSSL 3.5 or later is required for ML-DSA support');
-            }
-            throw new DomainException('OpenSSL unable to validate key');
         }
         if (!$keyDetails = openssl_pkey_get_details($key)) {
             throw new DomainException('Unable to validate key');
