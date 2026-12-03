@@ -104,7 +104,7 @@ class BatchJob implements JobInterface
         $this->setupSignalHandlers();
 
         $sysvKey = $this->getSysvKey($this->id);
-        $q = msg_get_queue($sysvKey);
+        $q = msg_get_queue($sysvKey, 0600);
         $items = [];
         $lastInvoked = microtime(true);
         $maxSize = is_array($stat = @msg_stat_queue($q)) && isset($stat['msg_qbytes'])
@@ -131,8 +131,9 @@ class BatchJob implements JobInterface
                 if ($type === self::$typeDirect) {
                     $items[] = $message;
                 } elseif ($type === self::$typeFile) {
-                    $items[] = unserialize(file_get_contents($message));
-                    @unlink($message);
+                    if ($this->readTypeFileMessage($message, $item)) {
+                        $items[] = $item;
+                    }
                 }
             } elseif ($this->isMsgTooBig($errorcode)) {
                 $this->drainOversizedMessage($q, $maxSize);
@@ -209,6 +210,53 @@ class BatchJob implements JobInterface
     public function getBatchSize()
     {
         return $this->batchSize;
+    }
+
+    /**
+     * Validate, read, unserialize, and remove a $typeFile spillover message.
+     *
+     * @access private
+     * @internal
+     *
+     * @param mixed $message The file path received from the SysV queue.
+     * @param mixed $item Output parameter populated with the unserialized item.
+     * @return bool True if the file was valid and successfully read.
+     */
+    public function readTypeFileMessage($message, &$item): bool
+    {
+        if (!is_string($message) || $message === '') {
+            return false;
+        }
+
+        $tempDir = realpath(sys_get_temp_dir());
+        $fileDir = realpath(dirname($message));
+        if ($tempDir === false || $fileDir !== $tempDir) {
+            return false;
+        }
+
+        if (!str_starts_with(basename($message), 'Item')) {
+            return false;
+        }
+
+        clearstatcache(true, $message);
+        $stat = @lstat($message);
+        if ($stat === false || ($stat['mode'] & 0170000) !== 0100000) {
+            return false;
+        }
+
+        if (function_exists('posix_geteuid') && $stat['uid'] !== posix_geteuid()) {
+            return false;
+        }
+
+        $contents = @file_get_contents($message);
+        if ($contents === false) {
+            return false;
+        }
+
+        @unlink($message);
+        $item = @unserialize($contents);
+
+        return $item !== false || $contents === 'b:0;';
     }
 
     /**
