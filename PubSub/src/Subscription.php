@@ -88,7 +88,9 @@ use InvalidArgumentException;
  *
  * // Using the Access Token utility requires installation of the `phpseclib/phpseclib` dependency at version 2.
  * $accessTokenUtility = new AccessToken();
- * $payload = $accessTokenUtility->verify($jwt);
+ * $payload = $accessTokenUtility->verify($jwt, [
+ *     'audience' => 'https://example.com/push',
+ * ]);
  * if (!$payload) {
  *     throw new \RuntimeException('Could not verify token!');
  * }
@@ -618,7 +620,7 @@ class Subscription
         if (!$updateMaskPaths) {
             $excludes = ['name', 'topic'];
             $iterator = new \RecursiveIteratorIterator(
-                new \RecursiveArrayIterator($data),
+                new \RecursiveArrayIterator($data, \RecursiveArrayIterator::CHILD_ARRAYS_ONLY),
                 \RecursiveIteratorIterator::CHILD_FIRST
             );
             foreach ($iterator as $leafValue) {

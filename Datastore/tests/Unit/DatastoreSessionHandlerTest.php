@@ -891,6 +891,16 @@ class DatastoreSessionHandlerTest extends TestCase
         $this->assertFalse($ret);
     }
 
+    public function testCreateSid()
+    {
+        $datastoreSessionHandler = new DatastoreSessionHandler(
+            $this->datastore->reveal()
+        );
+        $sid = $datastoreSessionHandler->create_sid();
+        $this->assertIsString($sid);
+        $this->assertNotEmpty($sid);
+    }
+
     private function expectWarningUsingErrorhandler()
     {
         set_error_handler(static function (int $errno, string $errstr): never {

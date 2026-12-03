@@ -19,6 +19,7 @@ namespace Google\Cloud\Datastore;
 
 use Exception;
 use InvalidArgumentException;
+use RuntimeException;
 use SessionHandlerInterface;
 use SessionUpdateTimestampHandlerInterface;
 
@@ -287,42 +288,6 @@ class DatastoreSessionHandler implements
     }
 
     /**
-     * Validate that a session ID exists in Cloud Datastore.
-     *
-     * @param string $id The session ID to validate.
-     * @return bool
-     */
-    public function validateId(string $id): bool
-    {
-        if ($id === '') {
-            return false;
-        }
-
-        try {
-            $key = $this->sessionKey($id);
-            return $this->transaction->lookup($key) !== null;
-        } catch (Exception $e) {
-            trigger_error(
-                sprintf('Datastore lookup failed: %s', $e->getMessage()),
-                E_USER_WARNING
-            );
-        }
-        return false;
-    }
-
-    /**
-     * Update the timestamp of a session in Cloud Datastore.
-     *
-     * @param string $id The session ID.
-     * @param string $data The serialized session data.
-     * @return bool
-     */
-    public function updateTimestamp(string $id, string $data): bool
-    {
-        return $this->write($id, $data);
-    }
-
-    /**
      * Delete the old session data from Cloud Datastore.
      */
     #[\ReturnTypeWillChange]
@@ -361,6 +326,57 @@ class DatastoreSessionHandler implements
             return false;
         }
         return count($keys);
+    }
+
+    /**
+     * Create a new session ID.
+     *
+     * @return string
+     */
+    // phpcs:ignore PSR1.Methods.CamelCapsMethodName.NotCamelCaps
+    public function create_sid(): string
+    {
+        $id = session_create_id();
+        if ($id === false) {
+            throw new RuntimeException('Failed to create session ID.');
+        }
+        return $id;
+    }
+
+    /**
+     * Validate a session ID.
+     *
+     * @param string $id Identifier used for the session.
+     * @return bool
+     */
+    public function validateId(string $id): bool
+    {
+        if ($id === '') {
+            return false;
+        }
+
+        try {
+            $key = $this->sessionKey($id);
+            return $this->transaction->lookup($key) !== null;
+        } catch (Exception $e) {
+            trigger_error(
+                sprintf('Datastore lookup failed: %s', $e->getMessage()),
+                E_USER_WARNING
+            );
+        }
+        return false;
+    }
+
+    /**
+     * Update the timestamp of a session in Cloud Datastore.
+     *
+     * @param string $id The session ID.
+     * @param string $data The serialized session data.
+     * @return bool
+     */
+    public function updateTimestamp(string $id, string $data): bool
+    {
+        return $this->write($id, $data);
     }
 
     private function sessionKey(string $id): Key

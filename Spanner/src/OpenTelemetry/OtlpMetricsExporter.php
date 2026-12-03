@@ -74,6 +74,9 @@ class OtlpMetricsExporter implements PushMetricExporterInterface, AggregationTem
         array $options = [],
         ?PushMetricExporterInterface $otlpExporter = null
     ) {
+        // Redundant safety check: SpannerClient::configureMetrics() already checks
+        // universeDomain (including GOOGLE_CLOUD_UNIVERSE_DOMAIN) before instantiating
+        // this @internal exporter, so this check isn't strictly necessary.
         $universeDomain = $options['universeDomain'] ?? GetUniverseDomainInterface::DEFAULT_UNIVERSE_DOMAIN;
         if ($universeDomain !== GetUniverseDomainInterface::DEFAULT_UNIVERSE_DOMAIN) {
             return;
