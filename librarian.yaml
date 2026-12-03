@@ -12,7 +12,7 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 language: php
-version: v0.52.0
+version: v0.54.0
 sources:
   googleapis:
     commit: a74d0502444d12c07abc7ed95f90ebb52950e918
