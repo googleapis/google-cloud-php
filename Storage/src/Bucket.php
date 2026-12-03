@@ -1637,7 +1637,21 @@ class Bucket
      *     @type array $queryParams Additional query parameters to be included
      *           as part of the signed URL query string. For allowed values,
      *           see [Reference Headers](https://cloud.google.com/storage/docs/xml-api/reference-headers#query).
-     *     @type string $version One of "v2" or "v4". *Defaults to** `"v2"`.
+     *           **Warning:** For V2 Signed URLs, query parameters are not
+     *           used to compute the signature and can be added, removed, or
+     *           altered after the URL has been signed. V4 signing
+     *           (`'version' => 'v4'`) is recommended instead, as query
+     *           parameters cannot be added, removed, or otherwise altered after
+     *           a V4 signature is generated. See
+     *           [Canonical Requests](https://cloud.google.com/storage/docs/authentication/canonical-requests)
+     *           and [V2 Signing Process](https://cloud.google.com/storage/docs/access-control/signed-urls-v2).
+     *     @type string $version One of "v2" or "v4". **Defaults to** `"v2"`.
+     *           V4 signing (`'version' => 'v4'`) is recommended, particularly
+     *           when supplying query parameters, because V2 Signed URLs do not
+     *           include query parameters in the signature calculation (so query
+     *           parameters can be added, removed, or altered after signing),
+     *           whereas query parameters cannot be added, removed, or otherwise
+     *           altered after a V4 signature is generated.
      * }
      * @return string
      * @throws \InvalidArgumentException If the given expiration is invalid or in the past.

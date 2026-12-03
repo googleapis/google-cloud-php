@@ -63,6 +63,11 @@ class SigningHelper
     /**
      * Sign using the version inferred from `$options.version`.
      *
+     * **Defaults to** `"v2"`. V4 signing (`'version' => 'v4'`) is recommended,
+     * particularly when supplying query parameters (`$options['queryParams']`),
+     * as V2 Signed URLs do not include query parameters in the signature
+     * calculation and allow them to be added, removed, or altered after signing.
+     *
      * @param ConnectionInterface $connection A connection to the Cloud Storage
      *        API. This object is created by StorageClient,
      *        and should not be instantiated outside of this client.
@@ -113,6 +118,16 @@ class SigningHelper
      * Sign a URL using Google Signed URLs v2.
      *
      * This method will be deprecated in the future.
+     *
+     * **Warning:** For V2 Signed URLs, query parameters (`$options['queryParams']`)
+     * are not used to compute the signature and can be added, removed, or
+     * altered after the URL has been signed. V4 signing
+     * ({@see SigningHelper::v4Sign()}, or `'version' => 'v4'`) is recommended
+     * instead, as query parameters cannot be added, removed, or otherwise
+     * altered after a V4 signature is generated.
+     *
+     * @see https://cloud.google.com/storage/docs/authentication/canonical-requests Canonical Requests
+     * @see https://cloud.google.com/storage/docs/access-control/signed-urls-v2 V2 Signing Process
      *
      * @param ConnectionInterface $connection A connection to the Cloud Storage
      *        API. This object is created by StorageClient,
@@ -504,6 +519,10 @@ class SigningHelper
 
     /**
      * Creates a canonical request for a V2 Signed URL.
+     *
+     * Note that V2 Signed URL canonical requests do not include query
+     * parameters in the signature calculation; prefer V4 signing when
+     * supplying query parameters.
      *
      * NOTE: While in most cases `PHP_EOL` is preferable to a system-specific
      * character, in this case `\n` is required.
