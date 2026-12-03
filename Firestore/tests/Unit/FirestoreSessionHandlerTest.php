@@ -766,6 +766,50 @@ class FirestoreSessionHandlerTest extends TestCase
         $this->assertFalse($firestoreSessionHandler->validateId('sessionid'));
     }
 
+    /**
+     * @dataProvider provideInvalidSessionIds
+     */
+    public function testInvalidSessionIdIsRejected(string $invalidId)
+    {
+        $this->gapicClient->beginTransaction(
+            Argument::that(function (BeginTransactionRequest $request) {
+                $this->assertEquals($this->dbName(), $request->getDatabase());
+                return true;
+            }),
+            Argument::any()
+        )
+            ->shouldBeCalledTimes(1)
+            ->willReturn(self::generateProto(BeginTransactionResponse::class, ['transaction' => '']));
+
+        $this->gapicClient->batchGetDocuments(Argument::any(), Argument::any())
+            ->shouldNotBeCalled();
+        $this->gapicClient->commit(Argument::any(), Argument::any())
+            ->shouldNotBeCalled();
+
+        $firestoreSessionHandler = new FirestoreSessionHandler(
+            $this->gapicClient->reveal(),
+            $this->valueMapper->reveal(),
+            self::PROJECT,
+            self::DATABASE
+        );
+
+        $firestoreSessionHandler->open(self::SESSION_SAVE_PATH, self::SESSION_NAME);
+        $this->assertSame('', $firestoreSessionHandler->read($invalidId));
+        $this->assertFalse($firestoreSessionHandler->write($invalidId, 'sessiondata'));
+        $this->assertFalse($firestoreSessionHandler->destroy($invalidId));
+        $this->assertFalse($firestoreSessionHandler->validateId($invalidId));
+    }
+
+    public function provideInvalidSessionIds(): array
+    {
+        return [
+            'empty' => [''],
+            'single slash' => ['/'],
+            'odd slashes' => ['a/b'],
+            'even slashes (nested path)' => ['a/sub/b'],
+        ];
+    }
+
     private function expectWarningUsingErrorhandler()
     {
         set_error_handler(static function (int $errno, string $errstr): never {

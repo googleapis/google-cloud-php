@@ -266,6 +266,10 @@ class FirestoreSessionHandler implements SessionHandlerInterface
     #[\ReturnTypeWillChange]
     public function read($id)
     {
+        if (!$this->isValidDocumentId((string) $id)) {
+            return '';
+        }
+
         $this->id = $id;
         try {
             $docRef = $this->getDocumentReference(
@@ -301,6 +305,10 @@ class FirestoreSessionHandler implements SessionHandlerInterface
     #[\ReturnTypeWillChange]
     public function write($id, $data)
     {
+        if (!$this->isValidDocumentId((string) $id)) {
+            return false;
+        }
+
         $docRef = $this->getDocumentReference(
             $this->gapicClient,
             $this->valueMapper,
@@ -324,6 +332,10 @@ class FirestoreSessionHandler implements SessionHandlerInterface
     #[\ReturnTypeWillChange]
     public function destroy($id)
     {
+        if (!$this->isValidDocumentId((string) $id)) {
+            return false;
+        }
+
         $docRef = $this->getDocumentReference(
             $this->gapicClient,
             $this->valueMapper,
@@ -430,6 +442,10 @@ class FirestoreSessionHandler implements SessionHandlerInterface
      */
     public function validateId(string $id): bool
     {
+        if (!$this->isValidDocumentId($id)) {
+            return false;
+        }
+
         try {
             $docRef = $this->getDocumentReference(
                 $this->gapicClient,
@@ -502,5 +518,16 @@ class FirestoreSessionHandler implements SessionHandlerInterface
     private function docId($id)
     {
         return sprintf('%s/%s', $this->collectionId(), $id);
+    }
+
+    /**
+     * Check whether a session ID is valid for use as a Firestore document ID.
+     *
+     * @param string $id Identifier used for the session.
+     * @return bool
+     */
+    private function isValidDocumentId(string $id): bool
+    {
+        return $id !== '' && !str_contains($id, '/');
     }
 }
