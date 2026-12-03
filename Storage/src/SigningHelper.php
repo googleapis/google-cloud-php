@@ -63,6 +63,13 @@ class SigningHelper
     /**
      * Sign using the version inferred from `$options.version`.
      *
+     * **Defaults to** `"v2"`. **Warning:** The legacy V2 signing process isn't
+     * considered secure and lacks the security protections of V4 signing. For
+     * stronger security, use the
+     * [V4 signing process](https://cloud.google.com/storage/docs/access-control/signed-urls)
+     * (`'version' => 'v4'`) instead and migrate any existing V2 signed URL
+     * workflows to V4.
+     *
      * @param ConnectionInterface $connection A connection to the Cloud Storage
      *        API. This object is created by StorageClient,
      *        and should not be instantiated outside of this client.
@@ -113,6 +120,14 @@ class SigningHelper
      * Sign a URL using Google Signed URLs v2.
      *
      * This method will be deprecated in the future.
+     *
+     * **Warning:** The legacy V2 signing process isn't considered secure and
+     * lacks the security protections of V4 signing. For stronger security, use
+     * the V4 signing process ({@see SigningHelper::v4Sign()}, or
+     * `'version' => 'v4'`) instead and migrate any existing V2 signed URL
+     * workflows to V4.
+     *
+     * @see https://cloud.google.com/storage/docs/access-control/signed-urls Signed URLs
      *
      * @param ConnectionInterface $connection A connection to the Cloud Storage
      *        API. This object is created by StorageClient,
@@ -504,6 +519,11 @@ class SigningHelper
 
     /**
      * Creates a canonical request for a V2 Signed URL.
+     *
+     * **Warning:** The legacy V2 signing process isn't considered secure and
+     * lacks the security protections of V4 signing. For stronger security, use
+     * the [V4 signing process](https://cloud.google.com/storage/docs/access-control/signed-urls)
+     * instead and migrate any existing V2 signed URL workflows to V4.
      *
      * NOTE: While in most cases `PHP_EOL` is preferable to a system-specific
      * character, in this case `\n` is required.
