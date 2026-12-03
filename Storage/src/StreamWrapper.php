@@ -694,7 +694,7 @@ class StreamWrapper
     public function stream_flush()
     {
         if (!$this->flushing) {
-            return false;
+            return true;
         }
 
         if (!$this->dirty) {
