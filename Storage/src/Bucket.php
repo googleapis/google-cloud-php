@@ -1747,9 +1747,8 @@ class Bucket
      *           hostname is provided via `$options.bucketBoundHostname`. When
      *           omitted, if a custom bucketBoundHostname includes an
      *           `http://` or `https://` prefix, that scheme is preserved;
-     *           otherwise, **defaults to** `https`. CNAME-aliased bucket
-     *           hostnames serve HTTP only; set this option to `http` when
-     *           using one.
+     *           otherwise, **defaults to** `http`. In all other cases,
+     *           **defaults to** `https`.
      *     @type string|array $scopes One or more authentication scopes to be
      *           used with a key file. This option is ignored unless
      *           `$options.keyFile` or `$options.keyFilePath` is set.

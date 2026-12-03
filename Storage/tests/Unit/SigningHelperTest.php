@@ -294,7 +294,7 @@ class SigningHelperTest extends TestCase
     /**
      * @dataProvider hostnames
      */
-    public function testV4BucketBoundHostnameFix($bucketBoundHostname, $expected = null, $expectedScheme = 'https')
+    public function testV4BucketBoundHostnameFix($bucketBoundHostname, $expected = null, $expectedScheme = 'http')
     {
         $credentials = $this->createCredentialsMock();
         $expires = time() + 2;
@@ -379,11 +379,11 @@ class SigningHelperTest extends TestCase
     public function hostnames()
     {
         return [
-            ['example.com', null, 'https'],
-            ['foo.example.com', null, 'https'],
+            ['example.com', null, 'http'],
+            ['foo.example.com', null, 'http'],
             ['https://example.com', 'example.com', 'https'],
             ['http://example.com', 'example.com', 'http'],
-            ['//example.com', 'example.com', 'https']
+            ['//example.com', 'example.com', 'http']
         ];
     }
 
@@ -538,7 +538,7 @@ class SigningHelperTest extends TestCase
                 ['method' => 'POST'], null, \InvalidArgumentException::class
             ], [
                 ['bucketBoundHostname' => 'example.com'],
-                ['bucketBoundHostname' => 'example.com', 'scheme' => 'https']
+                ['bucketBoundHostname' => 'example.com', 'scheme' => 'http']
             ], [
                 ['bucketBoundHostname' => 'https://example.com'],
                 ['bucketBoundHostname' => 'example.com', 'scheme' => 'https']
@@ -547,7 +547,7 @@ class SigningHelperTest extends TestCase
                 ['bucketBoundHostname' => 'example.com', 'scheme' => 'http']
             ], [
                 ['bucketBoundHostname' => '//example.com'],
-                ['bucketBoundHostname' => 'example.com', 'scheme' => 'https']
+                ['bucketBoundHostname' => 'example.com', 'scheme' => 'http']
             ], [
                 ['cname' => 'https://example.com'],
                 ['bucketBoundHostname' => 'example.com', 'scheme' => 'https']
@@ -556,10 +556,10 @@ class SigningHelperTest extends TestCase
                 ['bucketBoundHostname' => 'example.com', 'scheme' => 'http']
             ], [
                 ['bucketBoundHostname' => 'example.com', 'scheme' => null],
-                ['bucketBoundHostname' => 'example.com', 'scheme' => 'https']
-            ], [
-                ['bucketBoundHostname' => 'http://example.com', 'scheme' => null],
                 ['bucketBoundHostname' => 'example.com', 'scheme' => 'http']
+            ], [
+                ['bucketBoundHostname' => 'https://example.com', 'scheme' => null],
+                ['bucketBoundHostname' => 'example.com', 'scheme' => 'https']
             ], [
                 ['bucketBoundHostname' => 'https://example.com', 'scheme' => 'http'],
                 ['bucketBoundHostname' => 'example.com', 'scheme' => 'http']
@@ -567,8 +567,8 @@ class SigningHelperTest extends TestCase
                 ['bucketBoundHostname' => 'http://example.com', 'scheme' => 'https'],
                 ['bucketBoundHostname' => 'example.com', 'scheme' => 'https']
             ], [
-                ['bucketBoundHostname' => 'example.com', 'scheme' => 'HTTP'],
-                ['bucketBoundHostname' => 'example.com', 'scheme' => 'http']
+                ['bucketBoundHostname' => 'example.com', 'scheme' => 'HTTPS'],
+                ['bucketBoundHostname' => 'example.com', 'scheme' => 'https']
             ], [
                 ['bucketBoundHostname' => 'example.com', 'scheme' => ''],
                 null,
@@ -597,7 +597,7 @@ class SigningHelperTest extends TestCase
                 ['bucketBoundHostname' => 'example.com', 'scheme' => 'http']
             ], [
                 ['bucketBoundHostname' => 'ftp://example.com'],
-                ['bucketBoundHostname' => 'example.com', 'scheme' => 'https']
+                ['bucketBoundHostname' => 'example.com', 'scheme' => 'http']
             ]
         ];
     }

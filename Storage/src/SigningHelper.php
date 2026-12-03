@@ -536,7 +536,7 @@ class SigningHelper
             return 'https';
         }
 
-        // not virtual hosted style, and custom hostname -- use default (https) or user choice.
+        // not virtual hosted style, and custom hostname -- use default (http) or user choice.
         return $scheme;
     }
 
@@ -640,8 +640,8 @@ class SigningHelper
             'responseType' => null,
             'saveAsName' => null,
 
-            // Defaults to https unless scheme is set or the custom hostname has an http:// or https:// prefix.
-            'scheme' => 'https',
+            // Defaults to http unless scheme is set or the custom hostname has an http:// or https:// prefix.
+            'scheme' => 'http',
             'timestamp' => null,
             'virtualHostedStyle' => false,
         ];

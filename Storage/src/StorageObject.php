@@ -881,11 +881,12 @@ class StorageObject
      *
      * ```
      * // Using Bucket-Bound hostnames
-     * // By default, a custom bucket-bound hostname will use `https` as the scheme,
-     * // or preserve an `http`/`https` prefix from `$options.bucketBoundHostname`.
+     * // By default, a custom bucket-bound hostname will use `http` as the schema rather than `https`.
+     * // In order to get an https URI, we need to specify the proper scheme.
      * $url = $object->signedUrl(new \DateTime('tomorrow'), [
      *     'version' => 'v4',
-     *     'bucketBoundHostname' => 'cdn.example.com'
+     *     'bucketBoundHostname' => 'cdn.example.com',
+     *     'scheme' => 'https'
      * ]);
      * ```
      *
@@ -990,8 +991,8 @@ class StorageObject
      *           `$options.bucketBoundHostname`; `v2` signed URLs always use
      *           `https`. When omitted, an `http://` or `https://` prefix on the
      *           custom bucketBoundHostname is preserved; otherwise,
-     *           **defaults to** `https`. CNAME-aliased bucket hostnames serve
-     *           HTTP only; set this option to `http` when using one.
+     *           **defaults to** `http`. In all other cases, **defaults to**
+     *           `https`.
      *     @type string|array $scopes One or more authentication scopes to be
      *           used with a key file. This option is ignored unless
      *           `$options.keyFile` or `$options.keyFilePath` is set.
