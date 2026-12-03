@@ -479,6 +479,48 @@ class OperationTest extends TestCase
         $this->assertEquals($keys[10]->path()[0]['id'], $found[9]->key()->path()[0]['id']);
     }
 
+    public function testLookupWithSortDistinguishesIdAndName()
+    {
+        $idKey = new Key('test-project', [
+            'path' => [['kind' => 'K', 'id' => 42]],
+        ]);
+        $nameKey = new Key('test-project', [
+            'path' => [['kind' => 'K', 'name' => '42']],
+        ]);
+
+        // Return entities in reverse order to verify sorting and no collision
+        $this->gapicClient->lookup(Argument::any(), Argument::any())
+            ->willReturn(self::generateProto(LookupResponse::class, [
+                'found' => [
+                    [
+                        'entity' => [
+                            'key' => ['path' => [['kind' => 'K', 'name' => '42']]],
+                            'properties' => ['marker' => ['stringValue' => 'NAME_ENTITY']],
+                        ],
+                    ],
+                    [
+                        'entity' => [
+                            'key' => ['path' => [['kind' => 'K', 'id' => '42']]],
+                            'properties' => ['marker' => ['stringValue' => 'ID_ENTITY']],
+                        ],
+                    ],
+                ],
+            ]));
+
+        $res = $this->operation->lookup([$idKey, $nameKey], [
+            'sort' => true,
+        ]);
+
+        $found = $res['found'];
+        $this->assertCount(2, $found);
+        $this->assertEquals('ID_ENTITY', $found[0]['marker']);
+        $this->assertArrayHasKey('id', $found[0]->key()->path()[0]);
+        $this->assertEquals(42, $found[0]->key()->path()[0]['id']);
+        $this->assertEquals('NAME_ENTITY', $found[1]['marker']);
+        $this->assertArrayHasKey('name', $found[1]->key()->path()[0]);
+        $this->assertEquals('42', $found[1]->key()->path()[0]['name']);
+    }
+
     public function testLookupInvalidKey()
     {
         $this->expectException(InvalidArgumentException::class);

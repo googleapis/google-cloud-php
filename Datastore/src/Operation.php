@@ -978,17 +978,46 @@ class Operation
     {
         $map = [];
         foreach ($entities as $entity) {
-            $map[(string) $entity->key()] = $entity;
+            $map[$this->sortEntitiesKey($entity->key())] = $entity;
         }
 
         $ret = [];
         foreach ($keys as $key) {
-            if (isset($map[(string) $key])) {
-                $ret[] = $map[(string) $key];
+            $hash = $this->sortEntitiesKey($key);
+            if (isset($map[$hash])) {
+                $ret[] = $map[$hash];
             }
         }
 
         return $ret;
+    }
+
+    /**
+     * Build a collision-free string identifier for a Key path, for use as an
+     * array index in {@see sortEntities()}. `Key::__toString()` is not suitable
+     * here because it renders `id=42` and `name='42'` identically.
+     *
+     * @param Key $key
+     * @return string
+     */
+    private function sortEntitiesKey(Key $key): string
+    {
+        $parts = [];
+        foreach ($key->path() as $element) {
+            if (isset($element['id'])) {
+                $type = Key::TYPE_ID;
+                $identifier = $element['id'];
+            } elseif (isset($element['name'])) {
+                $type = Key::TYPE_NAME;
+                $identifier = $element['name'];
+            } else {
+                $type = '';
+                $identifier = '';
+            }
+            $parts[] = [$element['kind'], $type, (string) $identifier];
+        }
+
+        return (string) json_encode($parts);
     }
 
     /**
