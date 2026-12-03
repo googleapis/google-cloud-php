@@ -1,5 +1,421 @@
 # Changelog
 
+## 0.354.0
+
+<details><summary>googleads/ad-manager 0.17.0</summary>
+
+
+
+### Features
+
+* Added `inventoryUrlTargeting`, `dateTimeRangeTargeting`, `dayPartTargeting`, `contextualTargeting`, `publisherProvidedSignalsTargeting`, and `buyerUserListTargeting` to `Targeting` ([#9849](https://github.com/googleapis/google-cloud-php/issues/9849)) ([7ccea8f](https://github.com/googleapis/google-cloud-php/commit/7ccea8f7903fb2e56b17ed65bfb883e92fdbaebc))
+* Added `InventoryUrl` resource ([#9849](https://github.com/googleapis/google-cloud-php/issues/9849)) ([7ccea8f](https://github.com/googleapis/google-cloud-php/commit/7ccea8f7903fb2e56b17ed65bfb883e92fdbaebc))
+* Added `AudienceSegmentCategoryService` ([#9849](https://github.com/googleapis/google-cloud-php/issues/9849)) ([7ccea8f](https://github.com/googleapis/google-cloud-php/commit/7ccea8f7903fb2e56b17ed65bfb883e92fdbaebc))
+* Added support for `InventorySizeTargeting` ([#9849](https://github.com/googleapis/google-cloud-php/issues/9849)) ([7ccea8f](https://github.com/googleapis/google-cloud-php/commit/7ccea8f7903fb2e56b17ed65bfb883e92fdbaebc))
+* Added `allocationDeliveryProfile` to `LineItem` ([#9849](https://github.com/googleapis/google-cloud-php/issues/9849)) ([7ccea8f](https://github.com/googleapis/google-cloud-php/commit/7ccea8f7903fb2e56b17ed65bfb883e92fdbaebc))
+* Added `AllocationDeliveryProfile` resource ([#9849](https://github.com/googleapis/google-cloud-php/issues/9849)) ([7ccea8f](https://github.com/googleapis/google-cloud-php/commit/7ccea8f7903fb2e56b17ed65bfb883e92fdbaebc))
+* Added `Order.endTimeUnlimited` and deprecated `Order.unlimitedEndTime` ([#9849](https://github.com/googleapis/google-cloud-php/issues/9849)) ([7ccea8f](https://github.com/googleapis/google-cloud-php/commit/7ccea8f7903fb2e56b17ed65bfb883e92fdbaebc))
+* Added LineItems on `RunDeliveryForecast` and `RunAvailabilityForecast` in ForecastService ([#9849](https://github.com/googleapis/google-cloud-php/issues/9849)) ([7ccea8f](https://github.com/googleapis/google-cloud-php/commit/7ccea8f7903fb2e56b17ed65bfb883e92fdbaebc))
+* Added `YieldPartnerService` with `GetYieldPartner` and `ListYieldPartners` ([#9849](https://github.com/googleapis/google-cloud-php/issues/9849)) ([7ccea8f](https://github.com/googleapis/google-cloud-php/commit/7ccea8f7903fb2e56b17ed65bfb883e92fdbaebc))
+* Added `ForecastAdjustmentService` ([#9849](https://github.com/googleapis/google-cloud-php/issues/9849)) ([7ccea8f](https://github.com/googleapis/google-cloud-php/commit/7ccea8f7903fb2e56b17ed65bfb883e92fdbaebc))
+* Added `TrafficForecastSegmentService` ([#9849](https://github.com/googleapis/google-cloud-php/issues/9849)) ([7ccea8f](https://github.com/googleapis/google-cloud-php/commit/7ccea8f7903fb2e56b17ed65bfb883e92fdbaebc))
+* Added `EUROPEAN_REGULATIONS_NON_BLOCKING_MESSAGES_SHOWN` report metric ([#9849](https://github.com/googleapis/google-cloud-php/issues/9849)) ([7ccea8f](https://github.com/googleapis/google-cloud-php/commit/7ccea8f7903fb2e56b17ed65bfb883e92fdbaebc))
+* Added `BEGIN_TO_RENDER_IMPRESSIONS` report metrics ([#9849](https://github.com/googleapis/google-cloud-php/issues/9849)) ([7ccea8f](https://github.com/googleapis/google-cloud-php/commit/7ccea8f7903fb2e56b17ed65bfb883e92fdbaebc))
+* Deprecate EntitySignalsMapping.audience_segment_id ([#9849](https://github.com/googleapis/google-cloud-php/issues/9849)) ([7ccea8f](https://github.com/googleapis/google-cloud-php/commit/7ccea8f7903fb2e56b17ed65bfb883e92fdbaebc))
+* Deprecate EntitySignalsMapping.content_bundle_id ([#9849](https://github.com/googleapis/google-cloud-php/issues/9849)) ([7ccea8f](https://github.com/googleapis/google-cloud-php/commit/7ccea8f7903fb2e56b17ed65bfb883e92fdbaebc))
+* Deprecate EntitySignalsMapping.custom_targeting_value_id ([#9849](https://github.com/googleapis/google-cloud-php/issues/9849)) ([7ccea8f](https://github.com/googleapis/google-cloud-php/commit/7ccea8f7903fb2e56b17ed65bfb883e92fdbaebc))
+* Deprecate EntitySignalsMapping.taxonomy_category_ids ([#9849](https://github.com/googleapis/google-cloud-php/issues/9849)) ([7ccea8f](https://github.com/googleapis/google-cloud-php/commit/7ccea8f7903fb2e56b17ed65bfb883e92fdbaebc))
+* Deprecate EntitySignalsMapping.rejected_taxonomy_category_ids ([#9849](https://github.com/googleapis/google-cloud-php/issues/9849)) ([7ccea8f](https://github.com/googleapis/google-cloud-php/commit/7ccea8f7903fb2e56b17ed65bfb883e92fdbaebc))
+* A new dimension `LINE_ITEM_TYPE_EXTENDED` is added to enum `Dimension` ([#9849](https://github.com/googleapis/google-cloud-php/issues/9849)) ([7ccea8f](https://github.com/googleapis/google-cloud-php/commit/7ccea8f7903fb2e56b17ed65bfb883e92fdbaebc))
+* A new dimension `LINE_ITEM_TYPE_EXTENDED_ALL` is added to enum `Dimension` ([#9849](https://github.com/googleapis/google-cloud-php/issues/9849)) ([7ccea8f](https://github.com/googleapis/google-cloud-php/commit/7ccea8f7903fb2e56b17ed65bfb883e92fdbaebc))
+* A new dimension `LINE_ITEM_TYPE_EXTENDED_NAME` is added to enum `Dimension` ([#9849](https://github.com/googleapis/google-cloud-php/issues/9849)) ([7ccea8f](https://github.com/googleapis/google-cloud-php/commit/7ccea8f7903fb2e56b17ed65bfb883e92fdbaebc))
+* added new PUBLIC metric: EUROPEAN_REGULATIONS_FALLBACK_MESSAGES_SHOWN ([#9849](https://github.com/googleapis/google-cloud-php/issues/9849)) ([7ccea8f](https://github.com/googleapis/google-cloud-php/commit/7ccea8f7903fb2e56b17ed65bfb883e92fdbaebc))
+* Added `ChangeEventService` ([#9849](https://github.com/googleapis/google-cloud-php/issues/9849)) ([7ccea8f](https://github.com/googleapis/google-cloud-php/commit/7ccea8f7903fb2e56b17ed65bfb883e92fdbaebc))
+* Added write and preview operations for `LineItemCreativeAssociation` ([#9849](https://github.com/googleapis/google-cloud-php/issues/9849)) ([7ccea8f](https://github.com/googleapis/google-cloud-php/commit/7ccea8f7903fb2e56b17ed65bfb883e92fdbaebc))
+* Added support for filtering on `thirdPartyAudienceSegment.licenseType` in `ListAudienceSegments` ([#9849](https://github.com/googleapis/google-cloud-php/issues/9849)) ([7ccea8f](https://github.com/googleapis/google-cloud-php/commit/7ccea8f7903fb2e56b17ed65bfb883e92fdbaebc))
+* Added `key` and `createTime` fields to `DaiAuthenticationKey` ([#9849](https://github.com/googleapis/google-cloud-php/issues/9849)) ([7ccea8f](https://github.com/googleapis/google-cloud-php/commit/7ccea8f7903fb2e56b17ed65bfb883e92fdbaebc))
+* Added `SPONSORED_PRODUCT` report dimensions and metrics ([#9849](https://github.com/googleapis/google-cloud-php/issues/9849)) ([7ccea8f](https://github.com/googleapis/google-cloud-php/commit/7ccea8f7903fb2e56b17ed65bfb883e92fdbaebc))
+* Added create and update methods for `Creative` ([#9849](https://github.com/googleapis/google-cloud-php/issues/9849)) ([7ccea8f](https://github.com/googleapis/google-cloud-php/commit/7ccea8f7903fb2e56b17ed65bfb883e92fdbaebc))
+* Added `targetedVerticals` and `excludedVerticals` to `ContextualTargeting` ([#9849](https://github.com/googleapis/google-cloud-php/issues/9849)) ([7ccea8f](https://github.com/googleapis/google-cloud-php/commit/7ccea8f7903fb2e56b17ed65bfb883e92fdbaebc))
+* Added `AdCategory` resource ([#9849](https://github.com/googleapis/google-cloud-php/issues/9849)) ([7ccea8f](https://github.com/googleapis/google-cloud-php/commit/7ccea8f7903fb2e56b17ed65bfb883e92fdbaebc))
+* Added `YieldGroupService` ([#9849](https://github.com/googleapis/google-cloud-php/issues/9849)) ([7ccea8f](https://github.com/googleapis/google-cloud-php/commit/7ccea8f7903fb2e56b17ed65bfb883e92fdbaebc))
+* Added `ProposalService` ([#9849](https://github.com/googleapis/google-cloud-php/issues/9849)) ([7ccea8f](https://github.com/googleapis/google-cloud-php/commit/7ccea8f7903fb2e56b17ed65bfb883e92fdbaebc))
+* Added the `CURATOR` enum value to `ReportDefinition.TimeZoneSource` to run reports in the time zone from the curator's account settings. ([#9849](https://github.com/googleapis/google-cloud-php/issues/9849)) ([7ccea8f](https://github.com/googleapis/google-cloud-php/commit/7ccea8f7903fb2e56b17ed65bfb883e92fdbaebc))
+* Added `adSpot` to `VideoPosition` ([#9849](https://github.com/googleapis/google-cloud-php/issues/9849)) ([7ccea8f](https://github.com/googleapis/google-cloud-php/commit/7ccea8f7903fb2e56b17ed65bfb883e92fdbaebc))
+
+
+### Documentation
+
+* Fix broken links and formatting in Ad Manager API documentation ([#9849](https://github.com/googleapis/google-cloud-php/issues/9849)) ([7ccea8f](https://github.com/googleapis/google-cloud-php/commit/7ccea8f7903fb2e56b17ed65bfb883e92fdbaebc))
+* Add additional documentation to AudienceSegmentService#ListAudienceSegmentsRequest.filter ([#9849](https://github.com/googleapis/google-cloud-php/issues/9849)) ([7ccea8f](https://github.com/googleapis/google-cloud-php/commit/7ccea8f7903fb2e56b17ed65bfb883e92fdbaebc))
+* Changed `YieldAdSource.ad_source_id` field behavior from `OUTPUT_ONLY` to `OPTIONAL` and `NON_EMPTY_DEFAULT` ([#9849](https://github.com/googleapis/google-cloud-php/issues/9849)) ([7ccea8f](https://github.com/googleapis/google-cloud-php/commit/7ccea8f7903fb2e56b17ed65bfb883e92fdbaebc))
+* Updated `VideoPosition.podPosition` and `VideoPosition.bumperType` comments to reference `adSpot` ([#9849](https://github.com/googleapis/google-cloud-php/issues/9849)) ([7ccea8f](https://github.com/googleapis/google-cloud-php/commit/7ccea8f7903fb2e56b17ed65bfb883e92fdbaebc))
+
+</details>
+
+<details><summary>googleads/data-manager 0.12.0</summary>
+
+
+
+### Features
+
+* add `ReportingService` with the `RetrievePartnerMatchReport` method for retrieving Partner Match reports for data partners ([#9849](https://github.com/googleapis/google-cloud-php/issues/9849)) ([7ccea8f](https://github.com/googleapis/google-cloud-php/commit/7ccea8f7903fb2e56b17ed65bfb883e92fdbaebc))
+* add `PartnerMatchReportEntry` and related messages (`PartnerMatchAdvertiserAccount`, `PartnerMatchCampaign`, `PartnerMatchAdGroup`, `PartnerMatchUserList`, `PartnerMatchLineItem`) for Partner Match report rows ([#9849](https://github.com/googleapis/google-cloud-php/issues/9849)) ([7ccea8f](https://github.com/googleapis/google-cloud-php/commit/7ccea8f7903fb2e56b17ed65bfb883e92fdbaebc))
+* add `CallInfo` message and `call_info` field to `Event` for sending information about the phone call that led to an event ([#9849](https://github.com/googleapis/google-cloud-php/issues/9849)) ([7ccea8f](https://github.com/googleapis/google-cloud-php/commit/7ccea8f7903fb2e56b17ed65bfb883e92fdbaebc))
+* add `lead_id` to `AdIdentifiers` for sending the Google-generated ID issued when a user submits a lead form ([#9849](https://github.com/googleapis/google-cloud-php/issues/9849)) ([7ccea8f](https://github.com/googleapis/google-cloud-php/commit/7ccea8f7903fb2e56b17ed65bfb883e92fdbaebc))
+* add `record_indices` to `ErrorCount` and `WarningCount` to identify the records in the request that had each error or warning reason ([#9849](https://github.com/googleapis/google-cloud-php/issues/9849)) ([7ccea8f](https://github.com/googleapis/google-cloud-php/commit/7ccea8f7903fb2e56b17ed65bfb883e92fdbaebc))
+* add `INVALID_DATE`, `ENCRYPTION_NOT_SUPPORTED`, `UNSUPPORTED_ACCOUNT_TYPE_FOR_USER_LIST_DIRECT_LICENSE`, `DUPLICATE_ELEMENTS`, `UNSUPPORTED_BASELINE_LOCATION`, and `CONVERSION_PRECEDES_CALL` values to the `ErrorReason` enum ([#9849](https://github.com/googleapis/google-cloud-php/issues/9849)) ([7ccea8f](https://github.com/googleapis/google-cloud-php/commit/7ccea8f7903fb2e56b17ed65bfb883e92fdbaebc))
+* deprecate the unused `REQUIRED_PREREQUISITE_LINK_MISSING` value of the `ErrorReason` enum ([#9849](https://github.com/googleapis/google-cloud-php/issues/9849)) ([7ccea8f](https://github.com/googleapis/google-cloud-php/commit/7ccea8f7903fb2e56b17ed65bfb883e92fdbaebc))
+* add `PROCESSING_ERROR_REASON_DESTINATION_TOO_RECENTLY_CREATED`, `PROCESSING_ERROR_REASON_EXPIRED_CLICK`, `PROCESSING_ERROR_REASON_TOO_RECENT_CALL`, `PROCESSING_ERROR_REASON_EXPIRED_CALL`, and `PROCESSING_ERROR_REASON_INVALID_CALL` values to the `ProcessingErrorReason` enum ([#9849](https://github.com/googleapis/google-cloud-php/issues/9849)) ([7ccea8f](https://github.com/googleapis/google-cloud-php/commit/7ccea8f7903fb2e56b17ed65bfb883e92fdbaebc))
+* add `PROCESSING_WARNING_REASON_CUSTOM_VARIABLE_NOT_ENABLED` and `PROCESSING_WARNING_REASON_CUSTOM_VARIABLE_NOT_PREDEFINED` values to the `ProcessingWarningReason` enum ([#9849](https://github.com/googleapis/google-cloud-php/issues/9849)) ([7ccea8f](https://github.com/googleapis/google-cloud-php/commit/7ccea8f7903fb2e56b17ed65bfb883e92fdbaebc))
+* add `INVALID_NUMBER_FORMAT` value to the `WarningReason` enum ([#9849](https://github.com/googleapis/google-cloud-php/issues/9849)) ([7ccea8f](https://github.com/googleapis/google-cloud-php/commit/7ccea8f7903fb2e56b17ed65bfb883e92fdbaebc))
+
+
+### Documentation
+
+* document the required `login-account` authorization header for the `IngestAdEvents` method ([#9849](https://github.com/googleapis/google-cloud-php/issues/9849)) ([7ccea8f](https://github.com/googleapis/google-cloud-php/commit/7ccea8f7903fb2e56b17ed65bfb883e92fdbaebc))
+* update the descriptions of the estimated member count fields of `UserList` to clarify that they count active members over the last 30 days ([#9849](https://github.com/googleapis/google-cloud-php/issues/9849)) ([7ccea8f](https://github.com/googleapis/google-cloud-php/commit/7ccea8f7903fb2e56b17ed65bfb883e92fdbaebc))
+* update the description of `USER_IDENTIFIER_LIMIT_EXCEEDED` to refer to records instead of audience members ([#9849](https://github.com/googleapis/google-cloud-php/issues/9849)) ([7ccea8f](https://github.com/googleapis/google-cloud-php/commit/7ccea8f7903fb2e56b17ed65bfb883e92fdbaebc))
+* update links to Google Analytics recommended events and user properties documentation ([#9849](https://github.com/googleapis/google-cloud-php/issues/9849)) ([7ccea8f](https://github.com/googleapis/google-cloud-php/commit/7ccea8f7903fb2e56b17ed65bfb883e92fdbaebc))
+
+</details>
+
+<details><summary>google/auth 1.55.4</summary>
+
+
+
+### Bug Fixes
+
+* add PHP 8.6 support ([#9864](https://github.com/googleapis/google-cloud-php/issues/9864)) ([af30d27](https://github.com/googleapis/google-cloud-php/commit/af30d273c8e0535ce46cb66552df29d4ad236ec1))
+* **Auth:** apply ADC universe domain to impersonated source credentials ([#9862](https://github.com/googleapis/google-cloud-php/issues/9862)) ([8bb6105](https://github.com/googleapis/google-cloud-php/commit/8bb61059b0855cbf7a6e07590b0a7ceef9899124))
+* **Auth:** include fetcher cache key and universe domain in token cache keys ([#9878](https://github.com/googleapis/google-cloud-php/issues/9878)) ([e485d74](https://github.com/googleapis/google-cloud-php/commit/e485d74ab60d5bcb13311e1845f8bdbef470c0bf))
+* **Auth:** read universe_domain in ServiceAccountJwtAccessCredentials ([#9899](https://github.com/googleapis/google-cloud-php/issues/9899)) ([d3bb038](https://github.com/googleapis/google-cloud-php/commit/d3bb0380a3b33651195dc05dde7d8e998e6aefca))
+
+
+### Documentation
+
+* **Auth:** clarify audience option behavior in AccessToken::verify() ([#9898](https://github.com/googleapis/google-cloud-php/issues/9898)) ([b7189d9](https://github.com/googleapis/google-cloud-php/commit/b7189d9db066900a764a92271f11d378e07bfa37))
+* **Auth:** note default universe domain support for AccessToken::revoke ([#9861](https://github.com/googleapis/google-cloud-php/issues/9861)) ([1b7abb2](https://github.com/googleapis/google-cloud-php/commit/1b7abb28e120115314db11b2b5bf25b58f1bd21c))
+
+</details>
+
+<details><summary>google/cloud-bigquery 1.39.4</summary>
+
+
+
+### Bug Fixes
+
+* add PHP 8.6 support ([#9864](https://github.com/googleapis/google-cloud-php/issues/9864)) ([af30d27](https://github.com/googleapis/google-cloud-php/commit/af30d273c8e0535ce46cb66552df29d4ad236ec1))
+
+</details>
+
+<details><summary>google/cloud-ces 0.6.0</summary>
+
+
+
+### Features
+
+* Add api_authentication, stateful_agent, input_variable_mapping, and output_variable_mapping to RemoteAgentTool ([#9849](https://github.com/googleapis/google-cloud-php/issues/9849)) ([7ccea8f](https://github.com/googleapis/google-cloud-php/commit/7ccea8f7903fb2e56b17ed65bfb883e92fdbaebc))
+
+</details>
+
+<details><summary>google/cloud-chronicle 0.9.0</summary>
+
+
+
+### Features
+
+* Introduce v1 client library support for Chronicle SearchService ([#9849](https://github.com/googleapis/google-cloud-php/issues/9849)) ([7ccea8f](https://github.com/googleapis/google-cloud-php/commit/7ccea8f7903fb2e56b17ed65bfb883e92fdbaebc))
+
+</details>
+
+<details><summary>google/cloud-compute 2.19.0</summary>
+
+
+
+### Features
+
+* update Compute Engine v1 API artifacts to revision 20261026 and api_version 2026-11-01 ([#9849](https://github.com/googleapis/google-cloud-php/issues/9849)) ([7ccea8f](https://github.com/googleapis/google-cloud-php/commit/7ccea8f7903fb2e56b17ed65bfb883e92fdbaebc))
+* add GetIamPolicy, SetIamPolicy, and TestIamPermissions RPCs to RegionSslPolicies and SslPolicies services ([#9849](https://github.com/googleapis/google-cloud-php/issues/9849)) ([7ccea8f](https://github.com/googleapis/google-cloud-php/commit/7ccea8f7903fb2e56b17ed65bfb883e92fdbaebc))
+* add BackendServiceDynamicForwarding message and dynamic_forwarding field to BackendService ([#9849](https://github.com/googleapis/google-cloud-php/issues/9849)) ([7ccea8f](https://github.com/googleapis/google-cloud-php/commit/7ccea8f7903fb2e56b17ed65bfb883e92fdbaebc))
+* add ConfidentialParavisorConfig message and confidential_paravisor_config field to ConfidentialInstanceConfig ([#9849](https://github.com/googleapis/google-cloud-php/issues/9849)) ([7ccea8f](https://github.com/googleapis/google-cloud-php/commit/7ccea8f7903fb2e56b17ed65bfb883e92fdbaebc))
+* add DynamicCompressionPolicy and ImageOptimizationPolicy messages and fields to HttpRouteAction ([#9849](https://github.com/googleapis/google-cloud-php/issues/9849)) ([7ccea8f](https://github.com/googleapis/google-cloud-php/commit/7ccea8f7903fb2e56b17ed65bfb883e92fdbaebc))
+* add backend_service, content_type, and http_status fields to CacheInvalidationRule and BYPASS_CACHE to CachePolicy.CacheMode ([#9849](https://github.com/googleapis/google-cloud-php/issues/9849)) ([7ccea8f](https://github.com/googleapis/google-cloud-php/commit/7ccea8f7903fb2e56b17ed65bfb883e92fdbaebc))
+* add I_p_addresses, availability_group, child_forwarding_rules, and parent_forwarding_rule fields to ForwardingRule ([#9849](https://github.com/googleapis/google-cloud-php/issues/9849)) ([7ccea8f](https://github.com/googleapis/google-cloud-php/commit/7ccea8f7903fb2e56b17ed65bfb883e92fdbaebc))
+* add source_machine_image, source_machine_image_disk_device_name, source_machine_image_encryption_key, and source_machine_image_id fields to Disk ([#9849](https://github.com/googleapis/google-cloud-php/issues/9849)) ([7ccea8f](https://github.com/googleapis/google-cloud-php/commit/7ccea8f7903fb2e56b17ed65bfb883e92fdbaebc))
+* add excluded_disks and included_disks fields to MachineImageParams ([#9849](https://github.com/googleapis/google-cloud-php/issues/9849)) ([7ccea8f](https://github.com/googleapis/google-cloud-php/commit/7ccea8f7903fb2e56b17ed65bfb883e92fdbaebc))
+* add UrlMapStatus and UrlMapQuotaUsage messages and status and quota_usage fields to UrlMap and UrlMapValidationResult ([#9849](https://github.com/googleapis/google-cloud-php/issues/9849)) ([7ccea8f](https://github.com/googleapis/google-cloud-php/commit/7ccea8f7903fb2e56b17ed65bfb883e92fdbaebc))
+* add protection_tier field to Scheduling and ResourceStatusScheduling, purpose field to PublicDelegatedPrefix and PublicDelegatedPrefixPublicDelegatedSubPrefix, policy_source field to FirewallPolicy, flow_management field to WireProperties, and identity_type field to WorkloadIdentityConfig ([#9849](https://github.com/googleapis/google-cloud-php/issues/9849)) ([7ccea8f](https://github.com/googleapis/google-cloud-php/commit/7ccea8f7903fb2e56b17ed65bfb883e92fdbaebc))
+* add ip_collection field to AccessConfig, network_attachment and service_class_id fields to Address, additional_tags field to Network, and depreferenced field to RouterStatusBgpPeerStatus ([#9849](https://github.com/googleapis/google-cloud-php/issues/9849)) ([7ccea8f](https://github.com/googleapis/google-cloud-php/commit/7ccea8f7903fb2e56b17ed65bfb883e92fdbaebc))
+* add MEMORY_OPTIMIZED_X5 values to Commitment.Type, EXTERNAL_PASSTHROUGH to BackendService and ForwardingRule LoadBalancingScheme, and new enum values to Address.Purpose, InstanceGroupManagerStatusAcceleratorTopology.State, NetworkAttachmentConnectedEndpoint.Status, NetworkProfileNetworkFeatures.AddressPurposes, and UpcomingMaintenance.MaintenanceReasons ([#9849](https://github.com/googleapis/google-cloud-php/issues/9849)) ([7ccea8f](https://github.com/googleapis/google-cloud-php/commit/7ccea8f7903fb2e56b17ed65bfb883e92fdbaebc))
+
+
+### Documentation
+
+* update documentation in proto definitions ([#9849](https://github.com/googleapis/google-cloud-php/issues/9849)) ([7ccea8f](https://github.com/googleapis/google-cloud-php/commit/7ccea8f7903fb2e56b17ed65bfb883e92fdbaebc))
+
+</details>
+
+<details><summary>google/cloud-core 1.74.1</summary>
+
+
+
+### Bug Fixes
+
+* add PHP 8.6 support ([#9864](https://github.com/googleapis/google-cloud-php/issues/9864)) ([af30d27](https://github.com/googleapis/google-cloud-php/commit/af30d273c8e0535ce46cb66552df29d4ad236ec1))
+
+</details>
+
+<details><summary>google/cloud-dataplex 1.17.0</summary>
+
+
+
+### Features
+
+* **dataplex:** Add `DataProductResult` message and `data_product_result` field to `DataDocumentationResult` ([#9849](https://github.com/googleapis/google-cloud-php/issues/9849)) ([7ccea8f](https://github.com/googleapis/google-cloud-php/commit/7ccea8f7903fb2e56b17ed65bfb883e92fdbaebc))
+
+</details>
+
+<details><summary>google/cloud-datastore 2.4.1</summary>
+
+
+
+### Bug Fixes
+
+* add PHP 8.6 support ([#9864](https://github.com/googleapis/google-cloud-php/issues/9864)) ([af30d27](https://github.com/googleapis/google-cloud-php/commit/af30d273c8e0535ce46cb66552df29d4ad236ec1))
+
+</details>
+
+<details><summary>google/cloud-discoveryengine 1.18.0</summary>
+
+
+
+### Bug Fixes
+
+* mark CmekConfig.kms_key as REQUIRED ([#9849](https://github.com/googleapis/google-cloud-php/issues/9849)) ([7ccea8f](https://github.com/googleapis/google-cloud-php/commit/7ccea8f7903fb2e56b17ed65bfb883e92fdbaebc))
+
+
+### Documentation
+
+* note that CmekConfig.kms_key is required ([#9849](https://github.com/googleapis/google-cloud-php/issues/9849)) ([7ccea8f](https://github.com/googleapis/google-cloud-php/commit/7ccea8f7903fb2e56b17ed65bfb883e92fdbaebc))
+
+</details>
+
+<details><summary>google/cloud-firestore 2.4.1</summary>
+
+
+
+### Bug Fixes
+
+* add PHP 8.6 support ([#9864](https://github.com/googleapis/google-cloud-php/issues/9864)) ([af30d27](https://github.com/googleapis/google-cloud-php/commit/af30d273c8e0535ce46cb66552df29d4ad236ec1))
+
+</details>
+
+<details><summary>google/gax 1.52.1</summary>
+
+
+
+### Bug Fixes
+
+* add PHP 8.6 support ([#9864](https://github.com/googleapis/google-cloud-php/issues/9864)) ([af30d27](https://github.com/googleapis/google-cloud-php/commit/af30d273c8e0535ce46cb66552df29d4ad236ec1))
+* **Gax:** check universe domain before fetching project ID ([#9889](https://github.com/googleapis/google-cloud-php/issues/9889)) ([0d84e1d](https://github.com/googleapis/google-cloud-php/commit/0d84e1d3e6fa79abd5c3b6b18477b1d924e57671))
+* **Gax:** reject mTLS endpoints outside default universe domain ([#9887](https://github.com/googleapis/google-cloud-php/issues/9887)) ([5f13e6a](https://github.com/googleapis/google-cloud-php/commit/5f13e6af6d0c6942fffa6db3162083cddb677db3))
+
+</details>
+
+<details><summary>google/cloud-geminidataanalytics 0.17.0</summary>
+
+
+
+### Features
+
+* add ListMessagesRequest.pending_write_wait_skipped to skip waiting for in-flight writes on the most recent turn ([#9849](https://github.com/googleapis/google-cloud-php/issues/9849)) ([7ccea8f](https://github.com/googleapis/google-cloud-php/commit/7ccea8f7903fb2e56b17ed65bfb883e92fdbaebc))
+
+
+### Documentation
+
+* clarify BigQuery Agent Analytics field behavior and validation on DataAgent ([#9849](https://github.com/googleapis/google-cloud-php/issues/9849)) ([7ccea8f](https://github.com/googleapis/google-cloud-php/commit/7ccea8f7903fb2e56b17ed65bfb883e92fdbaebc))
+
+</details>
+
+<details><summary>google/cloud-hypercomputecluster 0.6.0</summary>
+
+
+
+### Features
+
+* add ComputeEngineOrchestrator, ManagedInstanceGroup, ExistingInstances, and Disk messages to v1beta ([#9849](https://github.com/googleapis/google-cloud-php/issues/9849)) ([7ccea8f](https://github.com/googleapis/google-cloud-php/commit/7ccea8f7903fb2e56b17ed65bfb883e92fdbaebc))
+* add ListNodes RPC and Node, SlurmNodeDetails, and ComputeEngineNodeDetails messages to v1beta ([#9849](https://github.com/googleapis/google-cloud-php/issues/9849)) ([7ccea8f](https://github.com/googleapis/google-cloud-php/commit/7ccea8f7903fb2e56b17ed65bfb883e92fdbaebc))
+* add BootDisk, PerformClusterNodeMaintenanceRequest, and OperationProgress steps to v1beta ([#9849](https://github.com/googleapis/google-cloud-php/issues/9849)) ([7ccea8f](https://github.com/googleapis/google-cloud-php/commit/7ccea8f7903fb2e56b17ed65bfb883e92fdbaebc))
+* add existing_instances.networks to ComputeEngineOrchestrator in v1beta ([#9849](https://github.com/googleapis/google-cloud-php/issues/9849)) ([7ccea8f](https://github.com/googleapis/google-cloud-php/commit/7ccea8f7903fb2e56b17ed65bfb883e92fdbaebc))
+
+
+### Bug Fixes
+
+* update Lustre resource reference type to lustre.googleapis.com/Instance and mark SlurmNodeSet.compute_id as REQUIRED ([#9849](https://github.com/googleapis/google-cloud-php/issues/9849)) ([7ccea8f](https://github.com/googleapis/google-cloud-php/commit/7ccea8f7903fb2e56b17ed65bfb883e92fdbaebc))
+
+
+### Documentation
+
+* update documentation and resource definitions in v1beta proto definitions ([#9849](https://github.com/googleapis/google-cloud-php/issues/9849)) ([7ccea8f](https://github.com/googleapis/google-cloud-php/commit/7ccea8f7903fb2e56b17ed65bfb883e92fdbaebc))
+
+</details>
+
+<details><summary>google/cloud-kms 2.15.0</summary>
+
+
+
+### Features
+
+* Add enum attestation format for additional firmware ([#9849](https://github.com/googleapis/google-cloud-php/issues/9849)) ([7ccea8f](https://github.com/googleapis/google-cloud-php/commit/7ccea8f7903fb2e56b17ed65bfb883e92fdbaebc))
+
+</details>
+
+<details><summary>google/cloud-memorystore 0.18.0</summary>
+
+
+
+### Features
+
+* add IpVersion enum and ip_version field on PscAutoConnection for IPv6 PSC endpoints ([#9849](https://github.com/googleapis/google-cloud-php/issues/9849)) ([7ccea8f](https://github.com/googleapis/google-cloud-php/commit/7ccea8f7903fb2e56b17ed65bfb883e92fdbaebc))
+
+
+### Bug Fixes
+
+* update ip_address format annotation on PscAutoConnection and PscConnection to IPV4_OR_IPV6 ([#9849](https://github.com/googleapis/google-cloud-php/issues/9849)) ([7ccea8f](https://github.com/googleapis/google-cloud-php/commit/7ccea8f7903fb2e56b17ed65bfb883e92fdbaebc))
+
+</details>
+
+<details><summary>google/cloud-network-management 2.14.0</summary>
+
+
+
+### Documentation
+
+* Document URI formats ([#9849](https://github.com/googleapis/google-cloud-php/issues/9849)) ([7ccea8f](https://github.com/googleapis/google-cloud-php/commit/7ccea8f7903fb2e56b17ed65bfb883e92fdbaebc))
+
+</details>
+
+<details><summary>google/cloud-oracledatabase 0.15.0</summary>
+
+
+
+### Features
+
+* add Workload Identity Connector, DatabaseConnection, ExecuteSql, FlexComponent, DbSystemComputePerformance and Update RPCs to the Oracle Database v1 API ([#9849](https://github.com/googleapis/google-cloud-php/issues/9849)) ([7ccea8f](https://github.com/googleapis/google-cloud-php/commit/7ccea8f7903fb2e56b17ed65bfb883e92fdbaebc))
+
+
+### Documentation
+
+* update field comments to note immutable and input-only fields on Oracle Database v1 resources and Update requests ([#9849](https://github.com/googleapis/google-cloud-php/issues/9849)) ([7ccea8f](https://github.com/googleapis/google-cloud-php/commit/7ccea8f7903fb2e56b17ed65bfb883e92fdbaebc))
+
+</details>
+
+<details><summary>google/cloud-pubsub 2.25.0</summary>
+
+
+
+### Features
+
+* Add `ZSTD` to `Compression.CompressionAlgorithm` ([#9849](https://github.com/googleapis/google-cloud-php/issues/9849)) ([7ccea8f](https://github.com/googleapis/google-cloud-php/commit/7ccea8f7903fb2e56b17ed65bfb883e92fdbaebc))
+
+
+### Bug Fixes
+
+* add PHP 8.6 support ([#9864](https://github.com/googleapis/google-cloud-php/issues/9864)) ([af30d27](https://github.com/googleapis/google-cloud-php/commit/af30d273c8e0535ce46cb66552df29d4ad236ec1))
+
+
+### Documentation
+
+* **Auth:** clarify audience option behavior in AccessToken::verify() ([#9898](https://github.com/googleapis/google-cloud-php/issues/9898)) ([b7189d9](https://github.com/googleapis/google-cloud-php/commit/b7189d9db066900a764a92271f11d378e07bfa37))
+
+</details>
+
+<details><summary>google/cloud-run 1.15.0</summary>
+
+
+
+### Features
+
+* add DISK medium to EmptyDirVolumeSource ([#9849](https://github.com/googleapis/google-cloud-php/issues/9849)) ([7ccea8f](https://github.com/googleapis/google-cloud-php/commit/7ccea8f7903fb2e56b17ed65bfb883e92fdbaebc))
+* add ambient_networking to Service ([#9849](https://github.com/googleapis/google-cloud-php/issues/9849)) ([7ccea8f](https://github.com/googleapis/google-cloud-php/commit/7ccea8f7903fb2e56b17ed65bfb883e92fdbaebc))
+* add workload_identity_config to Service and Jobs to support Agent Identity ([#9849](https://github.com/googleapis/google-cloud-php/issues/9849)) ([7ccea8f](https://github.com/googleapis/google-cloud-php/commit/7ccea8f7903fb2e56b17ed65bfb883e92fdbaebc))
+* add sandbox_launcher and sandboxes fields to support launching sandboxes from a container ([#9849](https://github.com/googleapis/google-cloud-php/issues/9849)) ([7ccea8f](https://github.com/googleapis/google-cloud-php/commit/7ccea8f7903fb2e56b17ed65bfb883e92fdbaebc))
+* add functional_type to Service and Job ([#9849](https://github.com/googleapis/google-cloud-php/issues/9849)) ([7ccea8f](https://github.com/googleapis/google-cloud-php/commit/7ccea8f7903fb2e56b17ed65bfb883e92fdbaebc))
+* add ssh_enabled to Service and Instance ([#9849](https://github.com/googleapis/google-cloud-php/issues/9849)) ([7ccea8f](https://github.com/googleapis/google-cloud-php/commit/7ccea8f7903fb2e56b17ed65bfb883e92fdbaebc))
+* add inlined_source to SourceCode ([#9849](https://github.com/googleapis/google-cloud-php/issues/9849)) ([7ccea8f](https://github.com/googleapis/google-cloud-php/commit/7ccea8f7903fb2e56b17ed65bfb883e92fdbaebc))
+* add SourceUpload service with UploadSource RPC ([#9849](https://github.com/googleapis/google-cloud-php/issues/9849)) ([7ccea8f](https://github.com/googleapis/google-cloud-php/commit/7ccea8f7903fb2e56b17ed65bfb883e92fdbaebc))
+* add UpdateInstance and IAM policy RPCs, restart_policy and default_uri_disabled to Instance ([#9849](https://github.com/googleapis/google-cloud-php/issues/9849)) ([7ccea8f](https://github.com/googleapis/google-cloud-php/commit/7ccea8f7903fb2e56b17ed65bfb883e92fdbaebc))
+* add instance_reason to Condition ([#9849](https://github.com/googleapis/google-cloud-php/issues/9849)) ([7ccea8f](https://github.com/googleapis/google-cloud-php/commit/7ccea8f7903fb2e56b17ed65bfb883e92fdbaebc))
+* add delay_execution to ExecutionTemplate and RunJobRequest overrides ([#9849](https://github.com/googleapis/google-cloud-php/issues/9849)) ([7ccea8f](https://github.com/googleapis/google-cloud-php/commit/7ccea8f7903fb2e56b17ed65bfb883e92fdbaebc))
+* add force_new_revision to UpdateServiceRequest ([#9849](https://github.com/googleapis/google-cloud-php/issues/9849)) ([7ccea8f](https://github.com/googleapis/google-cloud-php/commit/7ccea8f7903fb2e56b17ed65bfb883e92fdbaebc))
+* add cpu_utilization and concurrency_utilization to RevisionScaling ([#9849](https://github.com/googleapis/google-cloud-php/issues/9849)) ([7ccea8f](https://github.com/googleapis/google-cloud-php/commit/7ccea8f7903fb2e56b17ed65bfb883e92fdbaebc))
+* add client and client_version to RevisionTemplate, ExecutionTemplate and WorkerPoolRevisionTemplate ([#9849](https://github.com/googleapis/google-cloud-php/issues/9849)) ([7ccea8f](https://github.com/googleapis/google-cloud-php/commit/7ccea8f7903fb2e56b17ed65bfb883e92fdbaebc))
+* make service_id, job_id, worker_pool_id and instance_id optional in create requests ([#9849](https://github.com/googleapis/google-cloud-php/issues/9849)) ([7ccea8f](https://github.com/googleapis/google-cloud-php/commit/7ccea8f7903fb2e56b17ed65bfb883e92fdbaebc))
+
+
+### Documentation
+
+* update EmptyDirVolumeSource comment to describe disk-backed storage ([#9849](https://github.com/googleapis/google-cloud-php/issues/9849)) ([7ccea8f](https://github.com/googleapis/google-cloud-php/commit/7ccea8f7903fb2e56b17ed65bfb883e92fdbaebc))
+* clarify accepted values for EmptyDirVolumeSource.medium ([#9849](https://github.com/googleapis/google-cloud-php/issues/9849)) ([7ccea8f](https://github.com/googleapis/google-cloud-php/commit/7ccea8f7903fb2e56b17ed65bfb883e92fdbaebc))
+* update comments for Instances, Instance, Container, VolumeMount, CloudSqlInstance, GCSVolumeSource, launch_stage, worker_pool, and the resource ID fields in create requests ([#9849](https://github.com/googleapis/google-cloud-php/issues/9849)) ([7ccea8f](https://github.com/googleapis/google-cloud-php/commit/7ccea8f7903fb2e56b17ed65bfb883e92fdbaebc))
+
+</details>
+
+<details><summary>google/cloud-spanner 2.12.1</summary>
+
+
+
+### Bug Fixes
+
+* add PHP 8.6 support ([#9864](https://github.com/googleapis/google-cloud-php/issues/9864)) ([af30d27](https://github.com/googleapis/google-cloud-php/commit/af30d273c8e0535ce46cb66552df29d4ad236ec1))
+* **Spanner:** disable built-in metrics for custom endpoints and emulator ([#9867](https://github.com/googleapis/google-cloud-php/issues/9867)) ([ad1de30](https://github.com/googleapis/google-cloud-php/commit/ad1de306a5e81594af33d67502ddb790ee91f24d))
+* **Spanner:** disable built-in metrics outside default universe domain ([#9860](https://github.com/googleapis/google-cloud-php/issues/9860)) ([7f3c21c](https://github.com/googleapis/google-cloud-php/commit/7f3c21c4e9f5ec432141f3e7b448d81431f3aa99))
+
+
+### Documentation
+
+* **Spanner:** note redundant universe domain check in OtlpMetricsExporter ([#9885](https://github.com/googleapis/google-cloud-php/issues/9885)) ([fc86aaf](https://github.com/googleapis/google-cloud-php/commit/fc86aaff3960a017567a34708468b1df1fff94fd))
+
+</details>
+
+<details><summary>google/cloud-sql-admin 1.17.0</summary>
+
+
+
+### Features
+
+* add Start and Stop RPCs to SqlInstancesService ([#9849](https://github.com/googleapis/google-cloud-php/issues/9849)) ([7ccea8f](https://github.com/googleapis/google-cloud-php/commit/7ccea8f7903fb2e56b17ed65bfb883e92fdbaebc))
+* add ExecuteSqlReadOnly RPC to SqlInstancesService ([#9849](https://github.com/googleapis/google-cloud-php/issues/9849)) ([7ccea8f](https://github.com/googleapis/google-cloud-php/commit/7ccea8f7903fb2e56b17ed65bfb883e92fdbaebc))
+* add ReconcileNetworking RPC to SqlInstancesService ([#9849](https://github.com/googleapis/google-cloud-php/issues/9849)) ([7ccea8f](https://github.com/googleapis/google-cloud-php/commit/7ccea8f7903fb2e56b17ed65bfb883e92fdbaebc))
+* add SqlInstancesStartRequest and SqlInstancesStopRequest message definitions ([#9849](https://github.com/googleapis/google-cloud-php/issues/9849)) ([7ccea8f](https://github.com/googleapis/google-cloud-php/commit/7ccea8f7903fb2e56b17ed65bfb883e92fdbaebc))
+* add WorkloadReplayConfig and WorkloadCaptureConfig message definitions ([#9849](https://github.com/googleapis/google-cloud-php/issues/9849)) ([7ccea8f](https://github.com/googleapis/google-cloud-php/commit/7ccea8f7903fb2e56b17ed65bfb883e92fdbaebc))
+* add SqlInstancesExecuteSqlReadOnlyRequest and SqlInstancesExecuteSqlReadOnlyResponse message definitions ([#9849](https://github.com/googleapis/google-cloud-php/issues/9849)) ([7ccea8f](https://github.com/googleapis/google-cloud-php/commit/7ccea8f7903fb2e56b17ed65bfb883e92fdbaebc))
+* add SqlInstancesReconcileNetworkingRequest and PscDnsReconcileNetworkingRequest message definitions ([#9849](https://github.com/googleapis/google-cloud-php/issues/9849)) ([7ccea8f](https://github.com/googleapis/google-cloud-php/commit/7ccea8f7903fb2e56b17ed65bfb883e92fdbaebc))
+* add workload_replay_config and workload_capture_config fields to DatabaseInstance ([#9849](https://github.com/googleapis/google-cloud-php/issues/9849)) ([7ccea8f](https://github.com/googleapis/google-cloud-php/commit/7ccea8f7903fb2e56b17ed65bfb883e92fdbaebc))
+* add RECONCILE_NETWORKING value to SqlOperationType enum ([#9849](https://github.com/googleapis/google-cloud-php/issues/9849)) ([7ccea8f](https://github.com/googleapis/google-cloud-php/commit/7ccea8f7903fb2e56b17ed65bfb883e92fdbaebc))
+* add MsdtcRpcAuthMode enum definition ([#9849](https://github.com/googleapis/google-cloud-php/issues/9849)) ([7ccea8f](https://github.com/googleapis/google-cloud-php/commit/7ccea8f7903fb2e56b17ed65bfb883e92fdbaebc))
+* add msdtc_enabled and msdtc_rpc_auth_mode fields to Settings ([#9849](https://github.com/googleapis/google-cloud-php/issues/9849)) ([7ccea8f](https://github.com/googleapis/google-cloud-php/commit/7ccea8f7903fb2e56b17ed65bfb883e92fdbaebc))
+* add source_instance field to WorkloadCapture ([#9849](https://github.com/googleapis/google-cloud-php/issues/9849)) ([7ccea8f](https://github.com/googleapis/google-cloud-php/commit/7ccea8f7903fb2e56b17ed65bfb883e92fdbaebc))
+
+</details>
+
+<details><summary>google/cloud-vectorsearch 0.11.0</summary>
+
+
+
+### Features
+
+* Added structured query support to text search via `TextSearch.structured_query` (`StructuredQuery`, `TextQuery`, `UnaryQuery`, `CombinedQuery`, `QueryEnhancement`) ([#9849](https://github.com/googleapis/google-cloud-php/issues/9849)) ([7ccea8f](https://github.com/googleapis/google-cloud-php/commit/7ccea8f7903fb2e56b17ed65bfb883e92fdbaebc))
+
+
+### Documentation
+
+* Documented filter expression syntax, supported operators, nesting limits and ANN vs. KNN filter restrictions ([#9849](https://github.com/googleapis/google-cloud-php/issues/9849)) ([7ccea8f](https://github.com/googleapis/google-cloud-php/commit/7ccea8f7903fb2e56b17ed65bfb883e92fdbaebc))
+* Clarified that `OutputFields` are opt-in and that `"*"` returns all fields ([#9849](https://github.com/googleapis/google-cloud-php/issues/9849)) ([7ccea8f](https://github.com/googleapis/google-cloud-php/commit/7ccea8f7903fb2e56b17ed65bfb883e92fdbaebc))
+
+</details>
+
 ## 0.353.0
 
 <details><summary>google/cloud-ai-platform 1.68.0</summary>
