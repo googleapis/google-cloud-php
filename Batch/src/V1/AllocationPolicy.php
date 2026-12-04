@@ -83,6 +83,14 @@ class AllocationPolicy extends \Google\Protobuf\Internal\Message
      * Generated from protobuf field <code>repeated string tags = 11 [(.google.api.field_behavior) = OPTIONAL];</code>
      */
     private $tags;
+    /**
+     * Optional. The instance flexibility policy for the job. This configuration
+     * overrides the `instances` configuration. Only allowed in job level. Not
+     * allowed in task group level.
+     *
+     * Generated from protobuf field <code>.google.cloud.batch.v1.AllocationPolicy.InstanceFlexibilityPolicy instance_flexibility_policy = 12 [(.google.api.field_behavior) = OPTIONAL];</code>
+     */
+    protected $instance_flexibility_policy = null;
 
     /**
      * Constructor.
@@ -129,6 +137,10 @@ class AllocationPolicy extends \Google\Protobuf\Internal\Message
      *           The tags identify valid sources or targets for network firewalls.
      *           Each tag must be 1-63 characters long, and comply with
      *           [RFC1035](https://www.ietf.org/rfc/rfc1035.txt).
+     *     @type \Google\Cloud\Batch\V1\AllocationPolicy\InstanceFlexibilityPolicy $instance_flexibility_policy
+     *           Optional. The instance flexibility policy for the job. This configuration
+     *           overrides the `instances` configuration. Only allowed in job level. Not
+     *           allowed in task group level.
      * }
      */
     public function __construct($data = NULL) {
@@ -404,6 +416,46 @@ class AllocationPolicy extends \Google\Protobuf\Internal\Message
     {
         $arr = GPBUtil::checkRepeatedField($var, \Google\Protobuf\Internal\GPBType::STRING);
         $this->tags = $arr;
+
+        return $this;
+    }
+
+    /**
+     * Optional. The instance flexibility policy for the job. This configuration
+     * overrides the `instances` configuration. Only allowed in job level. Not
+     * allowed in task group level.
+     *
+     * Generated from protobuf field <code>.google.cloud.batch.v1.AllocationPolicy.InstanceFlexibilityPolicy instance_flexibility_policy = 12 [(.google.api.field_behavior) = OPTIONAL];</code>
+     * @return \Google\Cloud\Batch\V1\AllocationPolicy\InstanceFlexibilityPolicy|null
+     */
+    public function getInstanceFlexibilityPolicy()
+    {
+        return $this->instance_flexibility_policy;
+    }
+
+    public function hasInstanceFlexibilityPolicy()
+    {
+        return isset($this->instance_flexibility_policy);
+    }
+
+    public function clearInstanceFlexibilityPolicy()
+    {
+        unset($this->instance_flexibility_policy);
+    }
+
+    /**
+     * Optional. The instance flexibility policy for the job. This configuration
+     * overrides the `instances` configuration. Only allowed in job level. Not
+     * allowed in task group level.
+     *
+     * Generated from protobuf field <code>.google.cloud.batch.v1.AllocationPolicy.InstanceFlexibilityPolicy instance_flexibility_policy = 12 [(.google.api.field_behavior) = OPTIONAL];</code>
+     * @param \Google\Cloud\Batch\V1\AllocationPolicy\InstanceFlexibilityPolicy $var
+     * @return $this
+     */
+    public function setInstanceFlexibilityPolicy($var)
+    {
+        GPBUtil::checkMessage($var, \Google\Cloud\Batch\V1\AllocationPolicy\InstanceFlexibilityPolicy::class);
+        $this->instance_flexibility_policy = $var;
 
         return $this;
     }

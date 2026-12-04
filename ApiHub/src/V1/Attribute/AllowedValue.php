@@ -24,8 +24,8 @@ class AllowedValue extends \Google\Protobuf\Internal\Message
      * * If not provided, a system generated id derived from the display name
      * will be used. In this case, the service will handle conflict resolution
      * by adding a system generated suffix in case of duplicates.
-     * This value should be 4-63 characters, and valid characters
-     * are /[a-z][0-9]-/.
+     * This value should be 3-500 characters, and valid characters
+     * are /[a-z][A-Z][0-9]-_/.
      *
      * Generated from protobuf field <code>string id = 1 [(.google.api.field_behavior) = REQUIRED];</code>
      */
@@ -64,8 +64,8 @@ class AllowedValue extends \Google\Protobuf\Internal\Message
      *           * If not provided, a system generated id derived from the display name
      *           will be used. In this case, the service will handle conflict resolution
      *           by adding a system generated suffix in case of duplicates.
-     *           This value should be 4-63 characters, and valid characters
-     *           are /[a-z][0-9]-/.
+     *           This value should be 3-500 characters, and valid characters
+     *           are /[a-z][A-Z][0-9]-_/.
      *     @type string $display_name
      *           Required. The display name of the allowed value.
      *     @type string $description
@@ -88,8 +88,8 @@ class AllowedValue extends \Google\Protobuf\Internal\Message
      * * If not provided, a system generated id derived from the display name
      * will be used. In this case, the service will handle conflict resolution
      * by adding a system generated suffix in case of duplicates.
-     * This value should be 4-63 characters, and valid characters
-     * are /[a-z][0-9]-/.
+     * This value should be 3-500 characters, and valid characters
+     * are /[a-z][A-Z][0-9]-_/.
      *
      * Generated from protobuf field <code>string id = 1 [(.google.api.field_behavior) = REQUIRED];</code>
      * @return string
@@ -107,8 +107,8 @@ class AllowedValue extends \Google\Protobuf\Internal\Message
      * * If not provided, a system generated id derived from the display name
      * will be used. In this case, the service will handle conflict resolution
      * by adding a system generated suffix in case of duplicates.
-     * This value should be 4-63 characters, and valid characters
-     * are /[a-z][0-9]-/.
+     * This value should be 3-500 characters, and valid characters
+     * are /[a-z][A-Z][0-9]-_/.
      *
      * Generated from protobuf field <code>string id = 1 [(.google.api.field_behavior) = REQUIRED];</code>
      * @param string $var

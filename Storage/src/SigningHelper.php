@@ -390,6 +390,7 @@ class SigningHelper
      *        {@see Bucket::generateSignedPostPolicyV4()} for details.
      * @return array An associative array, containing (string) `uri` and
      *        (array) `fields` keys.
+     * @throws \InvalidArgumentException If the policy cannot be JSON encoded.
      */
     public function v4PostPolicy(
         ConnectionInterface $connection,
@@ -464,7 +465,7 @@ class SigningHelper
             'expiration' => $expirationTimestamp
         ];
 
-        $json = str_replace('\\\u', '\\u', json_encode($policy, JSON_UNESCAPED_SLASHES));
+        $json = self::jsonEncode($policy, JSON_UNESCAPED_SLASHES);
         $stringToSign = base64_encode($json);
 
         $signature = bin2hex(base64_decode($credentials->signBlob($stringToSign, [
@@ -635,6 +636,11 @@ class SigningHelper
      */
     private function normalizeOptions(array $options, string $defaultHost)
     {
+        $explicitScheme = isset($options['scheme']);
+        if (!$explicitScheme) {
+            unset($options['scheme']);
+        }
+
         $options += [
             'allowPost' => false,
             'cname' => null, //@deprecated
@@ -652,7 +658,7 @@ class SigningHelper
             'responseType' => null,
             'saveAsName' => null,
 
-            // note that in almost every case this default will be overridden.
+            // Defaults to http unless scheme is set or the custom hostname has an http:// or https:// prefix.
             'scheme' => 'http',
             'timestamp' => null,
             'virtualHostedStyle' => false,
@@ -662,6 +668,14 @@ class SigningHelper
         $options['method'] = strtoupper($options['method']);
         if (!in_array($options['method'], $allowedMethods)) {
             throw new \InvalidArgumentException('$options.method must be one of `GET`, `PUT` or `DELETE`.');
+        }
+
+        $allowedSchemes = ['http', 'https'];
+        if (is_string($options['scheme'])) {
+            $options['scheme'] = strtolower($options['scheme']);
+        }
+        if (!in_array($options['scheme'], $allowedSchemes, true)) {
+            throw new \InvalidArgumentException('$options.scheme must be one of `http` or `https`.');
         }
 
         if ($options['method'] === 'POST' && !$options['allowPost']) {
@@ -675,9 +689,13 @@ class SigningHelper
             $options['bucketBoundHostname'] = $options['cname'];
         }
 
-        // strip protocol from hostname.
+        // strip protocol from hostname, preserving scheme if not explicitly set.
         $hostnameParts = explode('//', $options['bucketBoundHostname']);
         if (count($hostnameParts) > 1) {
+            $prefix = strtolower($hostnameParts[0]);
+            if (!$explicitScheme && in_array($prefix, ['http:', 'https:'], true)) {
+                $options['scheme'] = substr($prefix, 0, -1);
+            }
             $options['bucketBoundHostname'] = $hostnameParts[1];
         }
 

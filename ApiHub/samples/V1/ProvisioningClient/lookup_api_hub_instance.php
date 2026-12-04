@@ -29,13 +29,13 @@ use Google\Cloud\ApiHub\V1\LookupApiHubInstanceRequest;
 use Google\Cloud\ApiHub\V1\LookupApiHubInstanceResponse;
 
 /**
- * Looks up an Api Hub instance in a given GCP project. There will always be
- * only one Api Hub instance for a GCP project across all locations.
+ * Looks up an Api Hub instance in a given Google Cloud project. There will
+ * always be only one Api Hub instance for a Google Cloud project across all
+ * locations.
  *
- * @param string $formattedParent There will always be only one Api Hub instance for a GCP project
- *                                across all locations.
- *                                The parent resource for the Api Hub instance resource.
- *                                Format: `projects/{project}/locations/{location}`
+ * @param string $formattedParent There will always be only one Api Hub instance for a Google Cloud
+ *                                project across all locations. The parent resource for the Api Hub instance
+ *                                resource. Format: `projects/{project}/locations/{location}`
  *                                Please see {@see ProvisioningClient::locationName()} for help formatting this field.
  */
 function lookup_api_hub_instance_sample(string $formattedParent): void

@@ -686,6 +686,19 @@ return [
                     ],
                 ],
             ],
+            'UpdateThreadReadState' => [
+                'callType' => \Google\ApiCore\Call::UNARY_CALL,
+                'responseType' => 'Google\Apps\Chat\V1\ThreadReadState',
+                'headerParams' => [
+                    [
+                        'keyName' => 'thread_read_state.name',
+                        'fieldAccessors' => [
+                            'getThreadReadState',
+                            'getName',
+                        ],
+                    ],
+                ],
+            ],
             'UploadAttachment' => [
                 'callType' => \Google\ApiCore\Call::UNARY_CALL,
                 'responseType' => 'Google\Apps\Chat\V1\UploadAttachmentResponse',

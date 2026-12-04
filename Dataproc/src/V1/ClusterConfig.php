@@ -219,6 +219,7 @@ class ClusterConfig extends \Google\Protobuf\Internal\Message
      * Generated from protobuf field <code>.google.cloud.dataproc.v1.FlexibleInstanceGroupConfig secondary_worker_flexible_config = 33 [(.google.api.field_behavior) = OPTIONAL];</code>
      */
     protected $secondary_worker_flexible_config = null;
+    protected $provisioning_config;
 
     /**
      * Constructor.
@@ -300,6 +301,9 @@ class ClusterConfig extends \Google\Protobuf\Internal\Message
      *           Optional. The config for Dataproc metrics.
      *     @type \Google\Cloud\Dataproc\V1\AuxiliaryNodeGroup[] $auxiliary_node_groups
      *           Optional. The node group settings.
+     *     @type \Google\Cloud\Dataproc\V1\SchedulingConfig $scheduling_config
+     *           Optional. Config for scheduling the resources to be allocated when
+     *           available.
      *     @type \Google\Cloud\Dataproc\V1\FlexibleInstanceGroupConfig $master_flexible_config
      *           Optional. The High Obtainability (HO) config settings for the cluster's
      *           master instances.
@@ -1036,6 +1040,39 @@ class ClusterConfig extends \Google\Protobuf\Internal\Message
     }
 
     /**
+     * Optional. Config for scheduling the resources to be allocated when
+     * available.
+     *
+     * Generated from protobuf field <code>.google.cloud.dataproc.v1.SchedulingConfig scheduling_config = 26 [(.google.api.field_behavior) = OPTIONAL];</code>
+     * @return \Google\Cloud\Dataproc\V1\SchedulingConfig|null
+     */
+    public function getSchedulingConfig()
+    {
+        return $this->readOneof(26);
+    }
+
+    public function hasSchedulingConfig()
+    {
+        return $this->hasOneof(26);
+    }
+
+    /**
+     * Optional. Config for scheduling the resources to be allocated when
+     * available.
+     *
+     * Generated from protobuf field <code>.google.cloud.dataproc.v1.SchedulingConfig scheduling_config = 26 [(.google.api.field_behavior) = OPTIONAL];</code>
+     * @param \Google\Cloud\Dataproc\V1\SchedulingConfig $var
+     * @return $this
+     */
+    public function setSchedulingConfig($var)
+    {
+        GPBUtil::checkMessage($var, \Google\Cloud\Dataproc\V1\SchedulingConfig::class);
+        $this->writeOneof(26, $var);
+
+        return $this;
+    }
+
+    /**
      * Optional. The High Obtainability (HO) config settings for the cluster's
      * master instances.
      * In High Obtainability (HO) mode, flexible configs are the single source of
@@ -1213,6 +1250,14 @@ class ClusterConfig extends \Google\Protobuf\Internal\Message
         $this->secondary_worker_flexible_config = $var;
 
         return $this;
+    }
+
+    /**
+     * @return string
+     */
+    public function getProvisioningConfig()
+    {
+        return $this->whichOneof("provisioning_config");
     }
 
 }

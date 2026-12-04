@@ -21,6 +21,12 @@ class ScanConfig extends \Google\Protobuf\Internal\Message
      * Generated from protobuf field <code>.google.cloud.securesourcemanager.v1.Repository.ScanConfig.SecretScanConfig secret_scan_config = 1 [(.google.api.field_behavior) = OPTIONAL];</code>
      */
     protected $secret_scan_config = null;
+    /**
+     * Optional. Configuration for vulnerability scanning.
+     *
+     * Generated from protobuf field <code>.google.cloud.securesourcemanager.v1.Repository.ScanConfig.VulnerabilityScanConfig vulnerability_scan_config = 2 [(.google.api.field_behavior) = OPTIONAL];</code>
+     */
+    protected $vulnerability_scan_config = null;
 
     /**
      * Constructor.
@@ -30,6 +36,8 @@ class ScanConfig extends \Google\Protobuf\Internal\Message
      *
      *     @type \Google\Cloud\SecureSourceManager\V1\Repository\ScanConfig\SecretScanConfig $secret_scan_config
      *           Optional. Configuration for secret scanning.
+     *     @type \Google\Cloud\SecureSourceManager\V1\Repository\ScanConfig\VulnerabilityScanConfig $vulnerability_scan_config
+     *           Optional. Configuration for vulnerability scanning.
      * }
      */
     public function __construct($data = NULL) {
@@ -69,6 +77,42 @@ class ScanConfig extends \Google\Protobuf\Internal\Message
     {
         GPBUtil::checkMessage($var, \Google\Cloud\SecureSourceManager\V1\Repository\ScanConfig\SecretScanConfig::class);
         $this->secret_scan_config = $var;
+
+        return $this;
+    }
+
+    /**
+     * Optional. Configuration for vulnerability scanning.
+     *
+     * Generated from protobuf field <code>.google.cloud.securesourcemanager.v1.Repository.ScanConfig.VulnerabilityScanConfig vulnerability_scan_config = 2 [(.google.api.field_behavior) = OPTIONAL];</code>
+     * @return \Google\Cloud\SecureSourceManager\V1\Repository\ScanConfig\VulnerabilityScanConfig|null
+     */
+    public function getVulnerabilityScanConfig()
+    {
+        return $this->vulnerability_scan_config;
+    }
+
+    public function hasVulnerabilityScanConfig()
+    {
+        return isset($this->vulnerability_scan_config);
+    }
+
+    public function clearVulnerabilityScanConfig()
+    {
+        unset($this->vulnerability_scan_config);
+    }
+
+    /**
+     * Optional. Configuration for vulnerability scanning.
+     *
+     * Generated from protobuf field <code>.google.cloud.securesourcemanager.v1.Repository.ScanConfig.VulnerabilityScanConfig vulnerability_scan_config = 2 [(.google.api.field_behavior) = OPTIONAL];</code>
+     * @param \Google\Cloud\SecureSourceManager\V1\Repository\ScanConfig\VulnerabilityScanConfig $var
+     * @return $this
+     */
+    public function setVulnerabilityScanConfig($var)
+    {
+        GPBUtil::checkMessage($var, \Google\Cloud\SecureSourceManager\V1\Repository\ScanConfig\VulnerabilityScanConfig::class);
+        $this->vulnerability_scan_config = $var;
 
         return $this;
     }

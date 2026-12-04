@@ -603,6 +603,22 @@ return [
                     'update_mask',
                 ],
             ],
+            'UpdateThreadReadState' => [
+                'method' => 'patch',
+                'uriTemplate' => '/v1/{thread_read_state.name=users/*/spaces/*/threads/*/threadReadState}',
+                'body' => 'thread_read_state',
+                'placeholders' => [
+                    'thread_read_state.name' => [
+                        'getters' => [
+                            'getThreadReadState',
+                            'getName',
+                        ],
+                    ],
+                ],
+                'queryParams' => [
+                    'update_mask',
+                ],
+            ],
             'UploadAttachment' => [
                 'method' => 'post',
                 'uriTemplate' => '/v1/{parent=spaces/*}/attachments:upload',

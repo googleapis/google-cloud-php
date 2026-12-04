@@ -26,7 +26,7 @@ class PluginInstance extends \Google\Protobuf\Internal\Message
      */
     protected $name = '';
     /**
-     * Required. The display name for this plugin instance. Max length is 255
+     * Required. The display name for this plugin instance. Max length is 500
      * characters.
      *
      * Generated from protobuf field <code>string display_name = 2 [(.google.api.field_behavior) = REQUIRED];</code>
@@ -85,13 +85,21 @@ class PluginInstance extends \Google\Protobuf\Internal\Message
     protected $update_time = null;
     /**
      * Optional. The source project id of the plugin instance. This will be the id
-     * of runtime project in case of gcp based plugins and org id in case of non
-     * gcp based plugins. This field will be a required field for Google provided
-     * on-ramp plugins.
+     * of runtime project in case of Google Cloud based plugins and org id in case
+     * of non-Google Cloud based plugins. This field will be a required field for
+     * Google provided on-ramp plugins.
      *
      * Generated from protobuf field <code>string source_project_id = 11 [(.google.api.field_behavior) = OPTIONAL];</code>
      */
     protected $source_project_id = '';
+    /**
+     * Optional. The source environment's config present in the gateway instance
+     * linked to the plugin instance. The key is the `source_environment` name
+     * from the SourceEnvironment message.
+     *
+     * Generated from protobuf field <code>map<string, .google.cloud.apihub.v1.SourceEnvironment> source_environments_config = 12 [(.google.api.field_behavior) = OPTIONAL];</code>
+     */
+    private $source_environments_config;
 
     /**
      * Constructor.
@@ -104,7 +112,7 @@ class PluginInstance extends \Google\Protobuf\Internal\Message
      *           Format:
      *           `projects/{project}/locations/{location}/plugins/{plugin}/instances/{instance}`
      *     @type string $display_name
-     *           Required. The display name for this plugin instance. Max length is 255
+     *           Required. The display name for this plugin instance. Max length is 500
      *           characters.
      *     @type \Google\Cloud\ApiHub\V1\AuthConfig $auth_config
      *           Optional. The authentication information for this plugin instance.
@@ -131,9 +139,13 @@ class PluginInstance extends \Google\Protobuf\Internal\Message
      *           updated.
      *     @type string $source_project_id
      *           Optional. The source project id of the plugin instance. This will be the id
-     *           of runtime project in case of gcp based plugins and org id in case of non
-     *           gcp based plugins. This field will be a required field for Google provided
-     *           on-ramp plugins.
+     *           of runtime project in case of Google Cloud based plugins and org id in case
+     *           of non-Google Cloud based plugins. This field will be a required field for
+     *           Google provided on-ramp plugins.
+     *     @type array|\Google\Protobuf\Internal\MapField $source_environments_config
+     *           Optional. The source environment's config present in the gateway instance
+     *           linked to the plugin instance. The key is the `source_environment` name
+     *           from the SourceEnvironment message.
      * }
      */
     public function __construct($data = NULL) {
@@ -172,7 +184,7 @@ class PluginInstance extends \Google\Protobuf\Internal\Message
     }
 
     /**
-     * Required. The display name for this plugin instance. Max length is 255
+     * Required. The display name for this plugin instance. Max length is 500
      * characters.
      *
      * Generated from protobuf field <code>string display_name = 2 [(.google.api.field_behavior) = REQUIRED];</code>
@@ -184,7 +196,7 @@ class PluginInstance extends \Google\Protobuf\Internal\Message
     }
 
     /**
-     * Required. The display name for this plugin instance. Max length is 255
+     * Required. The display name for this plugin instance. Max length is 500
      * characters.
      *
      * Generated from protobuf field <code>string display_name = 2 [(.google.api.field_behavior) = REQUIRED];</code>
@@ -431,9 +443,9 @@ class PluginInstance extends \Google\Protobuf\Internal\Message
 
     /**
      * Optional. The source project id of the plugin instance. This will be the id
-     * of runtime project in case of gcp based plugins and org id in case of non
-     * gcp based plugins. This field will be a required field for Google provided
-     * on-ramp plugins.
+     * of runtime project in case of Google Cloud based plugins and org id in case
+     * of non-Google Cloud based plugins. This field will be a required field for
+     * Google provided on-ramp plugins.
      *
      * Generated from protobuf field <code>string source_project_id = 11 [(.google.api.field_behavior) = OPTIONAL];</code>
      * @return string
@@ -445,9 +457,9 @@ class PluginInstance extends \Google\Protobuf\Internal\Message
 
     /**
      * Optional. The source project id of the plugin instance. This will be the id
-     * of runtime project in case of gcp based plugins and org id in case of non
-     * gcp based plugins. This field will be a required field for Google provided
-     * on-ramp plugins.
+     * of runtime project in case of Google Cloud based plugins and org id in case
+     * of non-Google Cloud based plugins. This field will be a required field for
+     * Google provided on-ramp plugins.
      *
      * Generated from protobuf field <code>string source_project_id = 11 [(.google.api.field_behavior) = OPTIONAL];</code>
      * @param string $var
@@ -457,6 +469,36 @@ class PluginInstance extends \Google\Protobuf\Internal\Message
     {
         GPBUtil::checkString($var, True);
         $this->source_project_id = $var;
+
+        return $this;
+    }
+
+    /**
+     * Optional. The source environment's config present in the gateway instance
+     * linked to the plugin instance. The key is the `source_environment` name
+     * from the SourceEnvironment message.
+     *
+     * Generated from protobuf field <code>map<string, .google.cloud.apihub.v1.SourceEnvironment> source_environments_config = 12 [(.google.api.field_behavior) = OPTIONAL];</code>
+     * @return \Google\Protobuf\Internal\MapField
+     */
+    public function getSourceEnvironmentsConfig()
+    {
+        return $this->source_environments_config;
+    }
+
+    /**
+     * Optional. The source environment's config present in the gateway instance
+     * linked to the plugin instance. The key is the `source_environment` name
+     * from the SourceEnvironment message.
+     *
+     * Generated from protobuf field <code>map<string, .google.cloud.apihub.v1.SourceEnvironment> source_environments_config = 12 [(.google.api.field_behavior) = OPTIONAL];</code>
+     * @param array|\Google\Protobuf\Internal\MapField $var
+     * @return $this
+     */
+    public function setSourceEnvironmentsConfig($var)
+    {
+        $arr = GPBUtil::checkMapField($var, \Google\Protobuf\Internal\GPBType::STRING, \Google\Protobuf\Internal\GPBType::MESSAGE, \Google\Cloud\ApiHub\V1\SourceEnvironment::class);
+        $this->source_environments_config = $arr;
 
         return $this;
     }

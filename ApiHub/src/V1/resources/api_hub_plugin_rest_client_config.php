@@ -173,6 +173,18 @@ return [
                     ],
                 ],
             ],
+            'ManagePluginInstanceSourceData' => [
+                'method' => 'post',
+                'uriTemplate' => '/v1/{name=projects/*/locations/*/plugins/*/instances/*}:manageSourceData',
+                'body' => '*',
+                'placeholders' => [
+                    'name' => [
+                        'getters' => [
+                            'getName',
+                        ],
+                    ],
+                ],
+            ],
             'UpdatePluginInstance' => [
                 'method' => 'patch',
                 'uriTemplate' => '/v1/{plugin_instance.name=projects/*/locations/*/plugins/*/instances/*}',

@@ -1151,6 +1151,21 @@ class Bucket
      *     @type array $metadata Metadata to apply to the composed object. The
      *           available options for metadata are outlined at the
      *           [JSON API docs](https://cloud.google.com/storage/docs/json_api/v1/objects/insert#request-body).
+     *     @type string $kmsKeyName Resource name of the Cloud KMS key that will
+     *           be used to encrypt the composed object. Should be in the format
+     *           `projects/my-project/locations/kr-location/keyRings/my-kr/cryptoKeys/my-key`.
+     *           Please note the KMS key ring must use the same location as the
+     *           bucket.
+     *     @type string $encryptionKey A base64 encoded AES-256 customer-supplied
+     *           encryption key. If you would prefer to manage encryption
+     *           utilizing the Cloud Key Management Service (KMS) please use the
+     *           `$kmsKeyName` setting. Please note if using KMS the key ring
+     *           must use the same location as the bucket.
+     *     @type string $encryptionKeySHA256 Base64 encoded SHA256 hash of the
+     *           customer-supplied encryption key. This value will be calculated
+     *           from the `encryptionKey` on your behalf if not provided, but
+     *           for best performance it is recommended to pass in a cached
+     *           version of the already calculated SHA.
      *     @type string $ifGenerationMatch Makes the operation conditional on whether the object's current generation
      *           matches the given value.
      *     @type string $ifMetagenerationMatch Makes the operation conditional on whether the object's current
@@ -1197,8 +1212,12 @@ class Bucket
             throw new \InvalidArgumentException('A content type could not be detected and must be provided manually.');
         }
 
+        $encryptionKey = $options['encryptionKey'] ?? null;
+        $encryptionKeySHA256 = $options['encryptionKeySHA256'] ?? null;
+
         unset($options['metadata']);
         unset($options['predefinedAcl']);
+        $options = $this->formatEncryptionHeaders($options);
 
         $response = $this->connection->composeObject(array_filter($options));
 
@@ -1209,7 +1228,9 @@ class Bucket
             $response['generation'],
             $response + array_filter([
                 'requesterProjectId' => $this->identity['userProject']
-            ])
+            ]),
+            $encryptionKey,
+            $encryptionKeySHA256
         );
     }
 
@@ -1743,9 +1764,12 @@ class Bucket
      *           Regardless of the method used, it is always your responsibility to validate
      *           configurations received from external sources.
      *           @see https://cloud.google.com/docs/authentication/external/externally-sourced-credentials
-     *           hostname is provided via `$options.bucketBoundHostname`. If a
-     *           custom bucketBoundHostname is provided, **defaults to** `http`.
-     *           In all other cases, **defaults to** `https`.
+     *     @type string $scheme Either `http` or `https`. Only used if a custom
+     *           hostname is provided via `$options.bucketBoundHostname`. When
+     *           omitted, if a custom bucketBoundHostname includes an
+     *           `http://` or `https://` prefix, that scheme is preserved;
+     *           otherwise, **defaults to** `http`. In all other cases,
+     *           **defaults to** `https`.
      *     @type string|array $scopes One or more authentication scopes to be
      *           used with a key file. This option is ignored unless
      *           `$options.keyFile` or `$options.keyFilePath` is set.
