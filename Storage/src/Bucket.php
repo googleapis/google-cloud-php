@@ -1764,9 +1764,12 @@ class Bucket
      *           Regardless of the method used, it is always your responsibility to validate
      *           configurations received from external sources.
      *           @see https://cloud.google.com/docs/authentication/external/externally-sourced-credentials
-     *           hostname is provided via `$options.bucketBoundHostname`. If a
-     *           custom bucketBoundHostname is provided, **defaults to** `http`.
-     *           In all other cases, **defaults to** `https`.
+     *     @type string $scheme Either `http` or `https`. Only used if a custom
+     *           hostname is provided via `$options.bucketBoundHostname`. When
+     *           omitted, if a custom bucketBoundHostname includes an
+     *           `http://` or `https://` prefix, that scheme is preserved;
+     *           otherwise, **defaults to** `http`. In all other cases,
+     *           **defaults to** `https`.
      *     @type string|array $scopes One or more authentication scopes to be
      *           used with a key file. This option is ignored unless
      *           `$options.keyFile` or `$options.keyFilePath` is set.
