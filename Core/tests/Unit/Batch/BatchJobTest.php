@@ -124,4 +124,64 @@ class BatchJobTest extends TestCase
 
         msg_remove_queue($q);
     }
+
+    public function testReadTypeFileMessageValidFile()
+    {
+        $job = new BatchJob('testing', array($this, 'runJob'), 1);
+        $tempFile = tempnam(sys_get_temp_dir(), 'Item');
+        file_put_contents($tempFile, serialize(['foo' => 'bar']));
+
+        $item = null;
+        $this->assertTrue($job->readTypeFileMessage($tempFile, $item));
+        $this->assertSame(['foo' => 'bar'], $item);
+        $this->assertFileDoesNotExist($tempFile);
+    }
+
+    public function testReadTypeFileMessageRejectsInvalidPaths()
+    {
+        $job = new BatchJob('testing', array($this, 'runJob'), 1);
+
+        // Non-string / empty
+        $item = null;
+        $this->assertFalse($job->readTypeFileMessage('', $item));
+        $this->assertFalse($job->readTypeFileMessage(123, $item));
+
+        // File outside sys_get_temp_dir() must not be read or deleted
+        $this->assertFalse($job->readTypeFileMessage(__FILE__, $item));
+        $this->assertFileExists(__FILE__);
+
+        // File in sys_get_temp_dir() without the 'Item' prefix must not be read or deleted
+        $otherFile = tempnam(sys_get_temp_dir(), 'Other');
+        file_put_contents($otherFile, serialize('secret'));
+        try {
+            $this->assertFalse($job->readTypeFileMessage($otherFile, $item));
+            $this->assertFileExists($otherFile);
+        } finally {
+            @unlink($otherFile);
+        }
+    }
+
+    public function testReadTypeFileMessageRejectsSymlink()
+    {
+        if (PHP_OS_FAMILY === 'Windows') {
+            $this->markTestSkipped('Cannot test symlinks on Windows');
+        }
+
+        $job = new BatchJob('testing', array($this, 'runJob'), 1);
+        $targetFile = tempnam(sys_get_temp_dir(), 'Other');
+        file_put_contents($targetFile, serialize('secret'));
+        $symlinkPath = sys_get_temp_dir() . '/ItemSymlinkTest' . getmypid();
+        @unlink($symlinkPath);
+        symlink($targetFile, $symlinkPath);
+
+        try {
+            $item = null;
+            $this->assertFalse($job->readTypeFileMessage($symlinkPath, $item));
+            $this->assertTrue(is_link($symlinkPath));
+            $this->assertFileExists($targetFile);
+        } finally {
+            @unlink($symlinkPath);
+            @unlink($targetFile);
+        }
+    }
 }
