@@ -18,6 +18,7 @@
 namespace Google\Cloud\Storage;
 
 use Google\Cloud\Core\ArrayTrait;
+use Google\Cloud\Core\Exception\GoogleException;
 use Google\Cloud\Core\Exception\NotFoundException;
 use Google\Cloud\Core\Timestamp;
 use Google\Cloud\Core\Upload\SignedUrlUploader;
@@ -1005,6 +1006,8 @@ class StorageObject
      *           `storage.googleapis.com/mybucket`. **Defaults to** `false`.
      * }
      * @return string
+     * @throws GoogleException If the configured universe domain does not match
+     *         the credentials universe domain.
      * @throws \InvalidArgumentException If the given expiration is invalid or in the past.
      * @throws \InvalidArgumentException If the given `$options.method` is not valid.
      * @throws \InvalidArgumentException If the given `$options.scheme` is not valid.
@@ -1154,6 +1157,8 @@ class StorageObject
      *     @type string $version One of "v2" or "v4". **Defaults to** `"v2"`.
      * }
      * @return string
+     * @throws GoogleException If the configured universe domain does not match
+     *         the credentials universe domain.
      */
     public function signedUploadUrl($expires, array $options = [])
     {
@@ -1280,6 +1285,8 @@ class StorageObject
      *     @type string $version One of "v2" or "v4". **Defaults to** `"v2"`.
      * }
      * @return string
+     * @throws GoogleException If the configured universe domain does not match
+     *         the credentials universe domain.
      */
     public function beginSignedUploadSession(array $options = [])
     {
