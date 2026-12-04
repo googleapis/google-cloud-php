@@ -97,7 +97,13 @@ class FieldPathTest extends TestCase
             ['manual.escaping.`isn\'t`.wrong',  'manual.escaping.`isn\'t`.wrong'],
             ['foo.bar',                         new FieldPath(['foo', 'bar'])],
             ['`hello.world`',                   new FieldPath(['hello.world'])],
-            ['get.`$$$$`.do.`things#`',         new FieldPath(['get', '$$$$', 'do', 'things#'])]
+            ['get.`$$$$`.do.`things#`',         new FieldPath(['get', '$$$$', 'do', 'things#'])],
+            ['`\`a\`.\`b\``',                   new FieldPath(['`a`.`b`'])],
+            ['`\`a\`.\`__name__\``',            new FieldPath(['`a`.`__name__`'])],
+            ['`\`x\`\`y\``',                    new FieldPath(['`x``y`'])],
+            ['`\`a\\\\\``',                     new FieldPath(['`a\\`'])],
+            ['`\`\``',                          new FieldPath(['``'])],
+            ['`a\\`b`',                         new FieldPath(['`a\\`b`'])],
         ];
     }
 }
