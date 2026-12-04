@@ -920,7 +920,8 @@ class RequestWrapperTest extends TestCase
         $wrapper->send(new Request('GET', 'http://www.example.com'));
         $wrapper->checkUniverseDomain($matching->reveal());
 
-        $mismatched = $this->prophesize(GetUniverseDomainInterface::class);
+        $mismatched = $this->prophesize(FetchAuthTokenInterface::class);
+        $mismatched->willImplement(GetUniverseDomainInterface::class);
         $mismatched->getUniverseDomain()->willReturn('googleapis.com');
 
         $this->expectException(GoogleException::class);

@@ -1082,7 +1082,7 @@ class SigningHelperTest extends TestCase
         $return = base64_encode('SIGNATURE');
 
         $credentials->signBlob(Argument::type('string'), Argument::type('array'))
-            ->shouldBeCalledTimes(2)
+            ->shouldBeCalledTimes(3)
             ->willReturn($return);
 
         $conn = $this->mockConnection($credentials->reveal(), null, 'example.com');
@@ -1094,6 +1094,11 @@ class SigningHelperTest extends TestCase
             'virtualHostedStyle' => true,
         ]);
         $this->assertSame('https://' . self::BUCKET . '.storage.example.com/', $vhPolicy['url']);
+
+        $cnamePolicy = $this->helper->v4PostPolicy($conn, $expires, $resource, [
+            'cname' => 'cdn.example.com',
+        ]);
+        $this->assertSame('http://cdn.example.com/', $cnamePolicy['url']);
     }
 
     public function testGetSigningCredentialsRejectsUniverseDomainMismatch()

@@ -532,10 +532,10 @@ class RequestWrapper
     /**
      * Verify that the expected universe domain matches the universe domain from the credentials.
      *
-     * @param FetchAuthTokenInterface|GetUniverseDomainInterface|object|null $credentialsFetcher
+     * @param FetchAuthTokenInterface|null $credentialsFetcher
      * @throws GoogleException
      */
-    public function checkUniverseDomain($credentialsFetcher = null): void
+    public function checkUniverseDomain(?FetchAuthTokenInterface $credentialsFetcher = null): void
     {
         if ($this->universeDomain === '') {
             throw new GoogleException('The universe domain cannot be empty.');

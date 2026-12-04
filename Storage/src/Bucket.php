@@ -1640,6 +1640,8 @@ class Bucket
      *     @type string $version One of "v2" or "v4". *Defaults to** `"v2"`.
      * }
      * @return string
+     * @throws GoogleException If the configured universe domain does not match
+     *         the credentials universe domain.
      * @throws \InvalidArgumentException If the given expiration is invalid or in the past.
      * @throws \InvalidArgumentException If the given `$options.method` is not valid.
      * @throws \InvalidArgumentException If the given `$options.keyFilePath` is not valid.
@@ -1779,6 +1781,8 @@ class Bucket
      * }
      * @return array An associative array, containing (string) `uri` and
      *        (array) `fields` keys.
+     * @throws GoogleException If the configured universe domain does not match
+     *         the credentials universe domain.
      */
     public function generateSignedPostPolicyV4($objectName, $expires, array $options = [])
     {

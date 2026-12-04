@@ -20,6 +20,7 @@ namespace Google\Cloud\Storage;
 use Google\Auth\CredentialsLoader;
 use Google\Auth\SignBlobInterface;
 use Google\Cloud\Core\ArrayTrait;
+use Google\Cloud\Core\Exception\GoogleException;
 use Google\Cloud\Core\Exception\ServiceException;
 use Google\Cloud\Core\JsonTrait;
 use Google\Cloud\Core\RequestWrapper;
@@ -77,6 +78,8 @@ class SigningHelper
      *        {@see StorageObject::signedUrl()} for
      *        details.
      * @return string
+     * @throws GoogleException If the configured universe domain does not match
+     *        the credentials universe domain.
      * @throws \InvalidArgumentException
      * @throws \RuntimeException If required data could not be gathered from
      *        credentials.
@@ -128,6 +131,8 @@ class SigningHelper
      *        {@see StorageObject::signedUrl()} for
      *        details.
      * @return string
+     * @throws GoogleException If the configured universe domain does not match
+     *        the credentials universe domain.
      * @throws \InvalidArgumentException
      * @throws \RuntimeException If required data could not be gathered from
      *        credentials.
@@ -228,6 +233,8 @@ class SigningHelper
      *        {@see StorageObject::signedUrl()} for
      *        details.
      * @return string
+     * @throws GoogleException If the configured universe domain does not match
+     *        the credentials universe domain.
      * @throws \InvalidArgumentException
      * @throws \RuntimeException If required data could not be gathered from
      *        credentials.
@@ -390,6 +397,8 @@ class SigningHelper
      *        {@see Bucket::generateSignedPostPolicyV4()} for details.
      * @return array An associative array, containing (string) `uri` and
      *        (array) `fields` keys.
+     * @throws GoogleException If the configured universe domain does not match
+     *        the credentials universe domain.
      * @throws \InvalidArgumentException If the policy cannot be JSON encoded.
      */
     public function v4PostPolicy(
@@ -844,6 +853,8 @@ class SigningHelper
      * @param array $options Configuration options.
      * @return array A list containing a credentials object at index 0 and the
      *        modified options at index 1.
+     * @throws GoogleException If the configured universe domain does not match
+     *        the credentials universe domain.
      * @throws \RuntimeException If the credentials type is not valid for signing.
      * @throws \InvalidArgumentException If a keyfile is given and is not valid.
      */
