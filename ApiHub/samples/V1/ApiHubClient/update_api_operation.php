@@ -40,6 +40,18 @@ use Google\Protobuf\FieldMask;
  * * [details.http_operation.method][ApiOperation.details.http_operation.method]
  * * [details.deprecated][ApiOperation.details.deprecated]
  * * [attributes][google.cloud.apihub.v1.ApiOperation.attributes]
+ * * [details.mcp_tool.title][ApiOperation.details.mcp_tool.title]
+ * * [details.mcp_tool.description][ApiOperation.details.mcp_tool.description]
+ * * [details.mcp_tool.input_schema][ApiOperation.details.mcp_tool.input_schema]
+ * * [details.mcp_tool.output_schema][ApiOperation.details.mcp_tool.output_schema]
+ * * [details.input_schema][ApiOperation.details.input_schema]
+ * * [details.output_schema][ApiOperation.details.output_schema]
+ * * [details.mcp_tool.annotations.title][ApiOperation.details.mcp_tool.annotations.title]
+ * * [details.mcp_tool.annotations.read_only_hint][ApiOperation.details.mcp_tool.annotations.read_only_hint]
+ * * [details.mcp_tool.annotations.destructive_hint][ApiOperation.details.mcp_tool.annotations.destructive_hint]
+ * * [details.mcp_tool.annotations.idempotent_hint][ApiOperation.details.mcp_tool.annotations.idempotent_hint]
+ * * [details.mcp_tool.annotations.open_world_hint][ApiOperation.details.mcp_tool.annotations.open_world_hint]
+ * * [details.mcp_tool.annotations.additional_hints][ApiOperation.details.mcp_tool.annotations.additional_hints]
  *
  * The
  * [update_mask][google.cloud.apihub.v1.UpdateApiOperationRequest.update_mask]

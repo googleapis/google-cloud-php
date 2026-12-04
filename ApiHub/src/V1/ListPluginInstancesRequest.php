@@ -35,6 +35,8 @@ class ListPluginInstancesRequest extends \Google\Protobuf\Internal\Message
      * The following fields in the `PluginInstances` are eligible for filtering:
      *   * `state` - The state of the Plugin Instance. Allowed
      *   comparison operators: `=`.
+     *   * `source_project_id` - The source project id of the Plugin Instance.
+     *   Allowed comparison operators: `=`.
      * A filter function is also supported in the filter string. The filter
      * function is `id(name)`. The `id(name)` function returns the id of the
      * resource name. For example, `id(name) = \"plugin-instance-1\"` is
@@ -111,6 +113,8 @@ class ListPluginInstancesRequest extends \Google\Protobuf\Internal\Message
      *           The following fields in the `PluginInstances` are eligible for filtering:
      *             * `state` - The state of the Plugin Instance. Allowed
      *             comparison operators: `=`.
+     *             * `source_project_id` - The source project id of the Plugin Instance.
+     *             Allowed comparison operators: `=`.
      *           A filter function is also supported in the filter string. The filter
      *           function is `id(name)`. The `id(name)` function returns the id of the
      *           resource name. For example, `id(name) = \"plugin-instance-1\"` is
@@ -185,6 +189,8 @@ class ListPluginInstancesRequest extends \Google\Protobuf\Internal\Message
      * The following fields in the `PluginInstances` are eligible for filtering:
      *   * `state` - The state of the Plugin Instance. Allowed
      *   comparison operators: `=`.
+     *   * `source_project_id` - The source project id of the Plugin Instance.
+     *   Allowed comparison operators: `=`.
      * A filter function is also supported in the filter string. The filter
      * function is `id(name)`. The `id(name)` function returns the id of the
      * resource name. For example, `id(name) = \"plugin-instance-1\"` is
@@ -219,6 +225,8 @@ class ListPluginInstancesRequest extends \Google\Protobuf\Internal\Message
      * The following fields in the `PluginInstances` are eligible for filtering:
      *   * `state` - The state of the Plugin Instance. Allowed
      *   comparison operators: `=`.
+     *   * `source_project_id` - The source project id of the Plugin Instance.
+     *   Allowed comparison operators: `=`.
      * A filter function is also supported in the filter string. The filter
      * function is `id(name)`. The `id(name)` function returns the id of the
      * resource name. For example, `id(name) = \"plugin-instance-1\"` is

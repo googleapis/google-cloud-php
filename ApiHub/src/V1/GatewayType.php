@@ -61,6 +61,18 @@ class GatewayType
      * Generated from protobuf enum <code>OTHERS = 7;</code>
      */
     const OTHERS = 7;
+    /**
+     * The gateway type is AWS API Gateway.
+     *
+     * Generated from protobuf enum <code>AWS_API_GATEWAY = 8;</code>
+     */
+    const AWS_API_GATEWAY = 8;
+    /**
+     * The gateway type is Azure API Management.
+     *
+     * Generated from protobuf enum <code>AZURE_API_MANAGEMENT = 9;</code>
+     */
+    const AZURE_API_MANAGEMENT = 9;
 
     private static $valueToName = [
         self::GATEWAY_TYPE_UNSPECIFIED => 'GATEWAY_TYPE_UNSPECIFIED',
@@ -71,6 +83,8 @@ class GatewayType
         self::CLOUD_ENDPOINTS => 'CLOUD_ENDPOINTS',
         self::API_DISCOVERY => 'API_DISCOVERY',
         self::OTHERS => 'OTHERS',
+        self::AWS_API_GATEWAY => 'AWS_API_GATEWAY',
+        self::AZURE_API_MANAGEMENT => 'AZURE_API_MANAGEMENT',
     ];
 
     public static function name($value)

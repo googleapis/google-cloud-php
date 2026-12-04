@@ -24,14 +24,14 @@ class ExternalApi extends \Google\Protobuf\Internal\Message
      */
     protected $name = '';
     /**
-     * Required. Display name of the external API. Max length is 63 characters
+     * Required. Display name of the external API. Max length is 500 characters
      * (Unicode Code Points).
      *
      * Generated from protobuf field <code>string display_name = 2 [(.google.api.field_behavior) = REQUIRED];</code>
      */
     protected $display_name = '';
     /**
-     * Optional. Description of the external API. Max length is 2000 characters
+     * Optional. Description of the external API. Max length is 500000 characters
      * (Unicode Code Points).
      *
      * Generated from protobuf field <code>string description = 3 [(.google.api.field_behavior) = OPTIONAL];</code>
@@ -87,10 +87,10 @@ class ExternalApi extends \Google\Protobuf\Internal\Message
      *           Identifier. Format:
      *           `projects/{project}/locations/{location}/externalApi/{externalApi}`.
      *     @type string $display_name
-     *           Required. Display name of the external API. Max length is 63 characters
+     *           Required. Display name of the external API. Max length is 500 characters
      *           (Unicode Code Points).
      *     @type string $description
-     *           Optional. Description of the external API. Max length is 2000 characters
+     *           Optional. Description of the external API. Max length is 500000 characters
      *           (Unicode Code Points).
      *     @type string[] $endpoints
      *           Optional. List of endpoints on which this API is accessible.
@@ -143,7 +143,7 @@ class ExternalApi extends \Google\Protobuf\Internal\Message
     }
 
     /**
-     * Required. Display name of the external API. Max length is 63 characters
+     * Required. Display name of the external API. Max length is 500 characters
      * (Unicode Code Points).
      *
      * Generated from protobuf field <code>string display_name = 2 [(.google.api.field_behavior) = REQUIRED];</code>
@@ -155,7 +155,7 @@ class ExternalApi extends \Google\Protobuf\Internal\Message
     }
 
     /**
-     * Required. Display name of the external API. Max length is 63 characters
+     * Required. Display name of the external API. Max length is 500 characters
      * (Unicode Code Points).
      *
      * Generated from protobuf field <code>string display_name = 2 [(.google.api.field_behavior) = REQUIRED];</code>
@@ -171,7 +171,7 @@ class ExternalApi extends \Google\Protobuf\Internal\Message
     }
 
     /**
-     * Optional. Description of the external API. Max length is 2000 characters
+     * Optional. Description of the external API. Max length is 500000 characters
      * (Unicode Code Points).
      *
      * Generated from protobuf field <code>string description = 3 [(.google.api.field_behavior) = OPTIONAL];</code>
@@ -183,7 +183,7 @@ class ExternalApi extends \Google\Protobuf\Internal\Message
     }
 
     /**
-     * Optional. Description of the external API. Max length is 2000 characters
+     * Optional. Description of the external API. Max length is 500000 characters
      * (Unicode Code Points).
      *
      * Generated from protobuf field <code>string description = 3 [(.google.api.field_behavior) = OPTIONAL];</code>

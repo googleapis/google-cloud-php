@@ -47,6 +47,8 @@ class OperationDetails extends \Google\Protobuf\Internal\Message
      *
      *     @type \Google\Cloud\ApiHub\V1\HttpOperation $http_operation
      *           The HTTP Operation.
+     *     @type \Google\Cloud\ApiHub\V1\McpTool $mcp_tool
+     *           The MCP Tool Operation.
      *     @type string $description
      *           Optional. Description of the operation behavior.
      *           For OpenAPI spec, this will map to `operation.description` in the
@@ -91,6 +93,37 @@ class OperationDetails extends \Google\Protobuf\Internal\Message
     {
         GPBUtil::checkMessage($var, \Google\Cloud\ApiHub\V1\HttpOperation::class);
         $this->writeOneof(4, $var);
+
+        return $this;
+    }
+
+    /**
+     * The MCP Tool Operation.
+     *
+     * Generated from protobuf field <code>.google.cloud.apihub.v1.McpTool mcp_tool = 5;</code>
+     * @return \Google\Cloud\ApiHub\V1\McpTool|null
+     */
+    public function getMcpTool()
+    {
+        return $this->readOneof(5);
+    }
+
+    public function hasMcpTool()
+    {
+        return $this->hasOneof(5);
+    }
+
+    /**
+     * The MCP Tool Operation.
+     *
+     * Generated from protobuf field <code>.google.cloud.apihub.v1.McpTool mcp_tool = 5;</code>
+     * @param \Google\Cloud\ApiHub\V1\McpTool $var
+     * @return $this
+     */
+    public function setMcpTool($var)
+    {
+        GPBUtil::checkMessage($var, \Google\Cloud\ApiHub\V1\McpTool::class);
+        $this->writeOneof(5, $var);
 
         return $this;
     }
