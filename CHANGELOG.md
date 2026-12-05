@@ -1,5 +1,230 @@
 # Changelog
 
+## 0.355.0
+
+<details><summary>google/cloud-agentregistry 0.4.0</summary>
+
+
+
+### Features
+
+* update API sources and regenerate ([#9892](https://github.com/googleapis/google-cloud-php/issues/9892)) ([d2f4f80](https://github.com/googleapis/google-cloud-php/commit/d2f4f80a3e857dbe8c09d9ab6b3096b5455ad61a))
+
+</details>
+
+<details><summary>google/cloud-agentregistryendpoint 0.1.0</summary>
+
+
+
+### Features
+
+* **AgentRegistryEndpoint:** add google/cloud/agentregistryendpoint/v1 ([#9893](https://github.com/googleapis/google-cloud-php/issues/9893)) ([ff8c071](https://github.com/googleapis/google-cloud-php/commit/ff8c071f2e5d42b4e1f773da729c3e533071b8ba))
+
+</details>
+
+<details><summary>google/cloud-ai-platform 1.69.0</summary>
+
+
+
+### Features
+
+* update API sources and regenerate ([#9892](https://github.com/googleapis/google-cloud-php/issues/9892)) ([d2f4f80](https://github.com/googleapis/google-cloud-php/commit/d2f4f80a3e857dbe8c09d9ab6b3096b5455ad61a))
+
+</details>
+
+<details><summary>google/cloud-apihub 0.7.0</summary>
+
+
+
+### Features
+
+* update API sources and regenerate ([#9892](https://github.com/googleapis/google-cloud-php/issues/9892)) ([d2f4f80](https://github.com/googleapis/google-cloud-php/commit/d2f4f80a3e857dbe8c09d9ab6b3096b5455ad61a))
+
+</details>
+
+<details><summary>google/cloud-apphub 0.8.0</summary>
+
+
+
+### Features
+
+* update API sources and regenerate ([#9892](https://github.com/googleapis/google-cloud-php/issues/9892)) ([d2f4f80](https://github.com/googleapis/google-cloud-php/commit/d2f4f80a3e857dbe8c09d9ab6b3096b5455ad61a))
+
+</details>
+
+<details><summary>google/apps-chat 0.32.0</summary>
+
+
+
+### Features
+
+* update API sources and regenerate ([#9892](https://github.com/googleapis/google-cloud-php/issues/9892)) ([d2f4f80](https://github.com/googleapis/google-cloud-php/commit/d2f4f80a3e857dbe8c09d9ab6b3096b5455ad61a))
+
+</details>
+
+<details><summary>google/cloud-auditmanager 0.7.0</summary>
+
+
+
+### Features
+
+* update API sources and regenerate ([#9892](https://github.com/googleapis/google-cloud-php/issues/9892)) ([d2f4f80](https://github.com/googleapis/google-cloud-php/commit/d2f4f80a3e857dbe8c09d9ab6b3096b5455ad61a))
+
+</details>
+
+<details><summary>google/auth 1.55.5</summary>
+
+
+
+### Bug Fixes
+
+* **Auth:** treat empty cache files as misses in FileSystemCacheItemPool ([#9905](https://github.com/googleapis/google-cloud-php/issues/9905)) ([5c5cabf](https://github.com/googleapis/google-cloud-php/commit/5c5cabf0314da00f8cb758979e103006f0fed3ef))
+
+</details>
+
+<details><summary>google/cloud-batch 1.8.0</summary>
+
+
+
+### Features
+
+* update API sources and regenerate ([#9892](https://github.com/googleapis/google-cloud-php/issues/9892)) ([d2f4f80](https://github.com/googleapis/google-cloud-php/commit/d2f4f80a3e857dbe8c09d9ab6b3096b5455ad61a))
+
+</details>
+
+<details><summary>google/cloud-bigtable 2.33.0</summary>
+
+
+
+### Features
+
+* update API sources and regenerate ([#9892](https://github.com/googleapis/google-cloud-php/issues/9892)) ([d2f4f80](https://github.com/googleapis/google-cloud-php/commit/d2f4f80a3e857dbe8c09d9ab6b3096b5455ad61a))
+
+</details>
+
+<details><summary>google/cloud-chronicle 0.10.0</summary>
+
+
+
+### Features
+
+* update API sources and regenerate ([#9892](https://github.com/googleapis/google-cloud-php/issues/9892)) ([d2f4f80](https://github.com/googleapis/google-cloud-php/commit/d2f4f80a3e857dbe8c09d9ab6b3096b5455ad61a))
+
+</details>
+
+<details><summary>google/cloud-compute 2.20.0</summary>
+
+
+
+### Features
+
+* update API sources and regenerate ([#9892](https://github.com/googleapis/google-cloud-php/issues/9892)) ([d2f4f80](https://github.com/googleapis/google-cloud-php/commit/d2f4f80a3e857dbe8c09d9ab6b3096b5455ad61a))
+
+</details>
+
+<details><summary>google/cloud-dataform 0.20.0</summary>
+
+
+
+### Features
+
+* update API sources and regenerate ([#9892](https://github.com/googleapis/google-cloud-php/issues/9892)) ([d2f4f80](https://github.com/googleapis/google-cloud-php/commit/d2f4f80a3e857dbe8c09d9ab6b3096b5455ad61a))
+
+</details>
+
+<details><summary>google/cloud-dataproc 4.4.0</summary>
+
+
+
+### Features
+
+* update API sources and regenerate ([#9892](https://github.com/googleapis/google-cloud-php/issues/9892)) ([d2f4f80](https://github.com/googleapis/google-cloud-php/commit/d2f4f80a3e857dbe8c09d9ab6b3096b5455ad61a))
+
+</details>
+
+<details><summary>google/cloud-discoveryengine 1.19.0</summary>
+
+
+
+### Features
+
+* update API sources and regenerate ([#9892](https://github.com/googleapis/google-cloud-php/issues/9892)) ([d2f4f80](https://github.com/googleapis/google-cloud-php/commit/d2f4f80a3e857dbe8c09d9ab6b3096b5455ad61a))
+
+</details>
+
+<details><summary>google/cloud-gsuite-addons 1.4.0</summary>
+
+
+
+### Features
+
+* **GSuiteAddOns:** add google/apps/script/type/meet ([#9897](https://github.com/googleapis/google-cloud-php/issues/9897)) ([3e3b814](https://github.com/googleapis/google-cloud-php/commit/3e3b81467c919d85f1b63e537cb1ef84959fde49))
+* update API sources and regenerate ([#9892](https://github.com/googleapis/google-cloud-php/issues/9892)) ([d2f4f80](https://github.com/googleapis/google-cloud-php/commit/d2f4f80a3e857dbe8c09d9ab6b3096b5455ad61a))
+
+</details>
+
+<details><summary>google/cloud-network-connectivity 2.8.0</summary>
+
+
+
+### Features
+
+* update API sources and regenerate ([#9892](https://github.com/googleapis/google-cloud-php/issues/9892)) ([d2f4f80](https://github.com/googleapis/google-cloud-php/commit/d2f4f80a3e857dbe8c09d9ab6b3096b5455ad61a))
+
+</details>
+
+<details><summary>google/cloud-oracledatabase 0.16.0</summary>
+
+
+
+### Features
+
+* update API sources and regenerate ([#9892](https://github.com/googleapis/google-cloud-php/issues/9892)) ([d2f4f80](https://github.com/googleapis/google-cloud-php/commit/d2f4f80a3e857dbe8c09d9ab6b3096b5455ad61a))
+
+</details>
+
+<details><summary>google/cloud-secret-manager 2.8.0</summary>
+
+
+
+### Features
+
+* update API sources and regenerate ([#9892](https://github.com/googleapis/google-cloud-php/issues/9892)) ([d2f4f80](https://github.com/googleapis/google-cloud-php/commit/d2f4f80a3e857dbe8c09d9ab6b3096b5455ad61a))
+
+</details>
+
+<details><summary>google/cloud-securesourcemanager 1.13.0</summary>
+
+
+
+### Features
+
+* update API sources and regenerate ([#9892](https://github.com/googleapis/google-cloud-php/issues/9892)) ([d2f4f80](https://github.com/googleapis/google-cloud-php/commit/d2f4f80a3e857dbe8c09d9ab6b3096b5455ad61a))
+
+</details>
+
+<details><summary>google/cloud-storage 2.7.1</summary>
+
+
+
+### Bug Fixes
+
+* **Storage:** align custom hostname URL scheme handling in SigningHelper ([#9875](https://github.com/googleapis/google-cloud-php/issues/9875)) ([c555af0](https://github.com/googleapis/google-cloud-php/commit/c555af04399df0410c3bf60418e5fa19e56fd75f))
+* **storage:** align stream wrapper and bucket compose option handling ([#9870](https://github.com/googleapis/google-cloud-php/issues/9870)) ([dc74732](https://github.com/googleapis/google-cloud-php/commit/dc7473277cc473929540c8b06bad90d95d34f11f))
+* **storage:** serialize v4 post policy with JsonTrait::jsonEncode ([#9871](https://github.com/googleapis/google-cloud-php/issues/9871)) ([47930d2](https://github.com/googleapis/google-cloud-php/commit/47930d278076de64c8cd1ba6c6aafd14e92999b7))
+
+</details>
+
+<details><summary>google/cloud-universalledger 0.1.0</summary>
+
+
+
+### Features
+
+* **UniversalLedger:** add google/cloud/universalledger/v1 ([#9894](https://github.com/googleapis/google-cloud-php/issues/9894)) ([9d21111](https://github.com/googleapis/google-cloud-php/commit/9d211119035d4903fbb12263eb86088da9b07826))
+
+</details>
+
 ## 0.354.0
 
 <details><summary>googleads/ad-manager 0.17.0</summary>
