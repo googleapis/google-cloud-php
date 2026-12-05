@@ -1913,6 +1913,16 @@ libraries:
           proto_package: google.cloud.translation
     copyright_year: "2026"
     output: Translate
+  - name: universalledger
+    version: 0.0.0
+    apis:
+      - path: google/cloud/universalledger/v1
+        php:
+          additional_protos:
+            - google/cloud/location/locations.proto
+          staging_subdir: v1
+    copyright_year: "2026"
+    output: UniversalLedger
   - name: vectorsearch
     version: 0.8.0
     apis:
