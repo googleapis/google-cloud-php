@@ -17,6 +17,7 @@
 
 namespace Google\Cloud\Storage\Connection;
 
+use Google\ApiCore\Options\ClientOptions;
 use Google\Auth\GetUniverseDomainInterface;
 use Google\Cloud\Core\RequestBuilder;
 use Google\Cloud\Core\RestTrait;
@@ -131,7 +132,7 @@ class Rest implements ConnectionInterface
             'apiEndpoint' => null,
             // If the user has not supplied a universe domain, use the environment variable if set.
             // Otherwise, use the default ("googleapis.com").
-            'universeDomain' => getenv('GOOGLE_CLOUD_UNIVERSE_DOMAIN')
+            'universeDomain' => getenv(ClientOptions::UNIVERSE_DOMAIN_ENV_VAR)
                 ?: GetUniverseDomainInterface::DEFAULT_UNIVERSE_DOMAIN,
             // Cloud Storage needs to provide a default scope because the Storage
             // API does not accept JWTs with "audience"

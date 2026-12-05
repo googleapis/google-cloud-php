@@ -18,6 +18,7 @@
 namespace Google\Cloud\Core;
 
 use Google\ApiCore\CredentialsWrapper;
+use Google\ApiCore\Options\ClientOptions;
 use Google\Auth\GetUniverseDomainInterface;
 use Google\Cloud\Core\Exception\NotFoundException;
 use Google\Cloud\Core\Exception\ServiceException;
@@ -115,7 +116,7 @@ trait GrpcTrait
                 // If the universe domain hasn't been explicitly set, check the the environment variable,
                 // otherwise assume GDU ("googleapis.com").
                 $universeDomain
-                    ?: getenv('GOOGLE_CLOUD_UNIVERSE_DOMAIN')
+                    ?: getenv(ClientOptions::UNIVERSE_DOMAIN_ENV_VAR)
                     ?: GetUniverseDomainInterface::DEFAULT_UNIVERSE_DOMAIN
             );
         } else {
