@@ -17,15 +17,7 @@ class SlidesAddonManifest
         \GPBMetadata\Google\Api\FieldBehavior::initOnce();
         \GPBMetadata\Google\Apps\Script\Type\ExtensionPoint::initOnce();
         $pool->internalAddGeneratedFile(
-            '
-ï
-:google/apps/script/type/slides/slides_addon_manifest.protogoogle.apps.script.type.slides-google/apps/script/type/extension_point.proto"½
-SlidesAddOnManifestI
-homepage_trigger (2/.google.apps.script.type.HomepageExtensionPoint[
-on_file_scope_granted_trigger (24.google.apps.script.type.slides.SlidesExtensionPoint"1
-SlidesExtensionPoint
-run_function (	BàABæ
-"com.google.apps.script.type.slidesBSlidesAddOnManifestProtoPZ=google.golang.org/genproto/googleapis/apps/script/type/slidesªGoogle.Apps.Script.Type.SlidesÊGoogle\\Apps\\Script\\Type\\Slidesê"Google::Apps::Script::Type::Slidesbproto3'
+            "\x0A\xF0\x04\x0A:google/apps/script/type/slides/slides_addon_manifest.proto\x12\x1Egoogle.apps.script.type.slides\x1A-google/apps/script/type/extension_point.proto\"\xBD\x01\x0A\x13SlidesAddOnManifest\x12I\x0A\x10homepage_trigger\x18\x01 \x01(\x0B2/.google.apps.script.type.HomepageExtensionPoint\x12[\x0A\x1Don_file_scope_granted_trigger\x18\x02 \x01(\x0B24.google.apps.script.type.slides.SlidesExtensionPoint\"2\x0A\x14SlidesExtensionPoint\x12\x1A\x0A\x0Crun_function\x18\x01 \x01(\x09B\x04\xE2A\x01\x02B\xE6\x01\x0A\"com.google.apps.script.type.slidesB\x18SlidesAddOnManifestProtoP\x01Z=google.golang.org/genproto/googleapis/apps/script/type/slides\xAA\x02\x1EGoogle.Apps.Script.Type.Slides\xCA\x02\x1EGoogle\\Apps\\Script\\Type\\Slides\xEA\x02\"Google::Apps::Script::Type::Slidesb\x06proto3"
         , true);
 
         static::$is_initialized = true;

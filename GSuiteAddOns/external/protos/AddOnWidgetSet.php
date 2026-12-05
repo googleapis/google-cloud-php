@@ -5,8 +5,8 @@
 namespace Google\Apps\Script\Type;
 
 use Google\Protobuf\Internal\GPBType;
-use Google\Protobuf\Internal\RepeatedField;
 use Google\Protobuf\Internal\GPBUtil;
+use Google\Protobuf\RepeatedField;
 
 /**
  * The widget subset used by an add-on.
@@ -28,7 +28,7 @@ class AddOnWidgetSet extends \Google\Protobuf\Internal\Message
      * @param array $data {
      *     Optional. Data for populating the Message object.
      *
-     *     @type array<int>|\Google\Protobuf\Internal\RepeatedField $used_widgets
+     *     @type int[] $used_widgets
      *           The list of widgets used in an add-on.
      * }
      */
@@ -41,7 +41,7 @@ class AddOnWidgetSet extends \Google\Protobuf\Internal\Message
      * The list of widgets used in an add-on.
      *
      * Generated from protobuf field <code>repeated .google.apps.script.type.AddOnWidgetSet.WidgetType used_widgets = 1;</code>
-     * @return \Google\Protobuf\Internal\RepeatedField
+     * @return RepeatedField<int>
      */
     public function getUsedWidgets()
     {
@@ -52,7 +52,7 @@ class AddOnWidgetSet extends \Google\Protobuf\Internal\Message
      * The list of widgets used in an add-on.
      *
      * Generated from protobuf field <code>repeated .google.apps.script.type.AddOnWidgetSet.WidgetType used_widgets = 1;</code>
-     * @param array<int>|\Google\Protobuf\Internal\RepeatedField $var
+     * @param int[] $var
      * @return $this
      */
     public function setUsedWidgets($var)
