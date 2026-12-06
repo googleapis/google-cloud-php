@@ -28,12 +28,8 @@ use Google\Auth\HttpHandler\HttpHandlerFactory;
 use GuzzleHttp\Psr7\Request;
 use GuzzleHttp\Psr7\Utils;
 use InvalidArgumentException;
-use phpseclib3\Crypt\PublicKeyLoader as PublicKeyLoader3;
 use phpseclib3\Crypt\RSA as RSA3;
-use phpseclib3\Math\BigInteger as BigInteger3;
-use phpseclib4\Crypt\PublicKeyLoader as PublicKeyLoader4;
 use phpseclib4\Crypt\RSA as RSA4;
-use phpseclib4\Math\BigInteger as BigInteger4;
 use Psr\Cache\CacheItemPoolInterface;
 use RuntimeException;
 use SimpleJWT\InvalidTokenException;
@@ -416,9 +412,10 @@ class AccessToken
      */
     private function loadPhpsecPublicKey(string $modulus, string $exponent): string
     {
-        $usePhpsec4 = class_exists(RSA4::class);
-        $publicKeyLoader = $usePhpsec4 ? PublicKeyLoader4::class : PublicKeyLoader3::class;
-        $bigInteger = $usePhpsec4 ? BigInteger4::class : BigInteger3::class;
+        /** @var string $phpseclib */
+        $phpseclib = class_exists(RSA4::class) ? 'phpseclib4' : 'phpseclib3';
+        $publicKeyLoader = $phpseclib . '\\Crypt\\PublicKeyLoader';
+        $bigInteger = $phpseclib . '\\Math\\BigInteger';
 
         $key = $publicKeyLoader::load([
             'n' => new $bigInteger($this->callJwtStatic('urlsafeB64Decode', [

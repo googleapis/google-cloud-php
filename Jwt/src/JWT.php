@@ -788,7 +788,6 @@ class JWT
         $publicKeyLoader = $phpseclib . '\\Crypt\\PublicKeyLoader';
         $rsaClass = $phpseclib . '\\Crypt\\RSA';
 
-        /** @var \phpseclib3\Crypt\RSA\PrivateKey $rsa */
         $rsa = $publicKeyLoader::load($key);
 
         return $rsa->withPadding($rsaClass::SIGNATURE_PSS)
@@ -827,7 +826,6 @@ class JWT
         $publicKeyLoader = $phpseclib . '\\Crypt\\PublicKeyLoader';
         $rsaClass = $phpseclib . '\\Crypt\\RSA';
 
-        /** @var \phpseclib3\Crypt\RSA\PublicKey $rsa */
         $rsa = $publicKeyLoader::load($key);
 
         return $rsa->withPadding($rsaClass::SIGNATURE_PSS)
