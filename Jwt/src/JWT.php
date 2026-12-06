@@ -157,6 +157,13 @@ class JWT
             throw new UnexpectedValueException('Incorrect key for this algorithm');
         }
         if (\in_array($header->alg, ['ES256', 'ES256K', 'ES384'], true)) {
+            // RFC 7518 section 3.4: the signature is the fixed-width concatenation
+            // R || S (64 octets for ES256/ES256K, 96 for ES384). Reject any other
+            // length so padded or trailing-byte variants of a valid signature
+            // (a different token for the same signature) are not accepted.
+            if (\strlen($sig) !== ($header->alg === 'ES384' ? 96 : 64)) {
+                throw new SignatureInvalidException('Signature verification failed');
+            }
             // OpenSSL expects an ASN.1 DER sequence for ES256/ES256K/ES384 signatures
             $sig = self::signatureToDER($sig);
         }
