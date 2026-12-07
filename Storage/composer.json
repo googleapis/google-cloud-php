@@ -6,6 +6,7 @@
     "require": {
         "php": "^8.2",
         "google/cloud-core": "^1.72.0",
+        "google/gax": "^1.53.0",
         "ramsey/uuid": "^4.2.3"
     },
     "require-dev": {
