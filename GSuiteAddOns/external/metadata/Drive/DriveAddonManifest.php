@@ -16,15 +16,7 @@ class DriveAddonManifest
         }
         \GPBMetadata\Google\Apps\Script\Type\ExtensionPoint::initOnce();
         $pool->internalAddGeneratedFile(
-            '
-ª
-8google/apps/script/type/drive/drive_addon_manifest.protogoogle.apps.script.type.drive"¶
-DriveAddOnManifestI
-homepage_trigger (2/.google.apps.script.type.HomepageExtensionPointU
-on_items_selected_trigger (22.google.apps.script.type.drive.DriveExtensionPoint"+
-DriveExtensionPoint
-run_function (	Bà
-!com.google.apps.script.type.driveBDriveAddOnManifestProtoPZ<google.golang.org/genproto/googleapis/apps/script/type/driveªGoogle.Apps.Script.Type.DriveÊGoogle\\Apps\\Script\\Type\\Driveê!Google::Apps::Script::Type::Drivebproto3'
+            "\x0A\xAA\x04\x0A8google/apps/script/type/drive/drive_addon_manifest.proto\x12\x1Dgoogle.apps.script.type.drive\"\xB6\x01\x0A\x12DriveAddOnManifest\x12I\x0A\x10homepage_trigger\x18\x01 \x01(\x0B2/.google.apps.script.type.HomepageExtensionPoint\x12U\x0A\x19on_items_selected_trigger\x18\x02 \x01(\x0B22.google.apps.script.type.drive.DriveExtensionPoint\"+\x0A\x13DriveExtensionPoint\x12\x14\x0A\x0Crun_function\x18\x01 \x01(\x09B\xE0\x01\x0A!com.google.apps.script.type.driveB\x17DriveAddOnManifestProtoP\x01Z<google.golang.org/genproto/googleapis/apps/script/type/drive\xAA\x02\x1DGoogle.Apps.Script.Type.Drive\xCA\x02\x1DGoogle\\Apps\\Script\\Type\\Drive\xEA\x02!Google::Apps::Script::Type::Driveb\x06proto3"
         , true);
 
         static::$is_initialized = true;

@@ -20,7 +20,7 @@ class HttpAuthorizationHeader
      */
     const HTTP_AUTHORIZATION_HEADER_UNSPECIFIED = 0;
     /**
-     * Send an ID token for the project-specific Google Workspace Add-ons system
+     * Send an ID token for the project-specific Google Workspace add-ons system
      * service account (default)
      *
      * Generated from protobuf enum <code>SYSTEM_ID_TOKEN = 1;</code>

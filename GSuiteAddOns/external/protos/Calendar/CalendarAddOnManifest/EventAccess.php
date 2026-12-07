@@ -78,3 +78,4 @@ class EventAccess
         return constant($const);
     }
 }
+

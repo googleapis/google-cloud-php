@@ -61,3 +61,4 @@ class DraftAccess
         return constant($const);
     }
 }
+

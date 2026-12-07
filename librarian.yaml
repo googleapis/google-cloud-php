@@ -84,6 +84,14 @@ libraries:
           staging_subdir: v1
     copyright_year: "2026"
     output: AgentRegistry
+  - name: agentregistryendpoint
+    version: 0.0.0
+    apis:
+      - path: google/cloud/agentregistryendpoint/v1
+        php:
+          staging_subdir: v1
+    copyright_year: "2026"
+    output: AgentRegistryEndpoint
   - name: aiplatform
     version: 1.66.0
     apis:
@@ -1027,6 +1035,10 @@ libraries:
     version: 1.2.1
     apis:
       - path: google/cloud/gsuiteaddons/v1
+      - path: google/apps/script/type
+        php:
+          generate_gapic: false
+          staging_subdir: apps-script-type
     copyright_year: "2026"
     output: GSuiteAddOns
   - name: hypercomputecluster
@@ -1905,6 +1917,16 @@ libraries:
           proto_package: google.cloud.translation
     copyright_year: "2026"
     output: Translate
+  - name: universalledger
+    version: 0.0.0
+    apis:
+      - path: google/cloud/universalledger/v1
+        php:
+          additional_protos:
+            - google/cloud/location/locations.proto
+          staging_subdir: v1
+    copyright_year: "2026"
+    output: UniversalLedger
   - name: vectorsearch
     version: 0.8.0
     apis:

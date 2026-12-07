@@ -5,8 +5,8 @@
 namespace Google\Apps\Script\Type\Gmail;
 
 use Google\Protobuf\Internal\GPBType;
-use Google\Protobuf\Internal\RepeatedField;
 use Google\Protobuf\Internal\GPBUtil;
+use Google\Protobuf\RepeatedField;
 
 /**
  * Properties customizing the appearance and execution of a Gmail add-on.
@@ -75,9 +75,9 @@ class GmailAddOnManifest extends \Google\Protobuf\Internal\Message
      *           content when this add-on declares more targeted triggers.
      *           If present, this overrides the configuration from
      *           `addOns.common.homepageTrigger`.
-     *     @type array<\Google\Apps\Script\Type\Gmail\ContextualTrigger>|\Google\Protobuf\Internal\RepeatedField $contextual_triggers
+     *     @type \Google\Apps\Script\Type\Gmail\ContextualTrigger[] $contextual_triggers
      *           Defines the set of conditions that trigger the add-on.
-     *     @type array<\Google\Apps\Script\Type\Gmail\UniversalAction>|\Google\Protobuf\Internal\RepeatedField $universal_actions
+     *     @type \Google\Apps\Script\Type\Gmail\UniversalAction[] $universal_actions
      *           Defines set of [universal
      *           actions](/gmail/add-ons/how-tos/universal-actions) for the add-on. The user
      *           triggers universal actions from the add-on toolbar menu.
@@ -151,7 +151,7 @@ class GmailAddOnManifest extends \Google\Protobuf\Internal\Message
      * Defines the set of conditions that trigger the add-on.
      *
      * Generated from protobuf field <code>repeated .google.apps.script.type.gmail.ContextualTrigger contextual_triggers = 3;</code>
-     * @return \Google\Protobuf\Internal\RepeatedField
+     * @return RepeatedField<\Google\Apps\Script\Type\Gmail\ContextualTrigger>
      */
     public function getContextualTriggers()
     {
@@ -162,7 +162,7 @@ class GmailAddOnManifest extends \Google\Protobuf\Internal\Message
      * Defines the set of conditions that trigger the add-on.
      *
      * Generated from protobuf field <code>repeated .google.apps.script.type.gmail.ContextualTrigger contextual_triggers = 3;</code>
-     * @param array<\Google\Apps\Script\Type\Gmail\ContextualTrigger>|\Google\Protobuf\Internal\RepeatedField $var
+     * @param \Google\Apps\Script\Type\Gmail\ContextualTrigger[] $var
      * @return $this
      */
     public function setContextualTriggers($var)
@@ -179,7 +179,7 @@ class GmailAddOnManifest extends \Google\Protobuf\Internal\Message
      * triggers universal actions from the add-on toolbar menu.
      *
      * Generated from protobuf field <code>repeated .google.apps.script.type.gmail.UniversalAction universal_actions = 4;</code>
-     * @return \Google\Protobuf\Internal\RepeatedField
+     * @return RepeatedField<\Google\Apps\Script\Type\Gmail\UniversalAction>
      */
     public function getUniversalActions()
     {
@@ -192,7 +192,7 @@ class GmailAddOnManifest extends \Google\Protobuf\Internal\Message
      * triggers universal actions from the add-on toolbar menu.
      *
      * Generated from protobuf field <code>repeated .google.apps.script.type.gmail.UniversalAction universal_actions = 4;</code>
-     * @param array<\Google\Apps\Script\Type\Gmail\UniversalAction>|\Google\Protobuf\Internal\RepeatedField $var
+     * @param \Google\Apps\Script\Type\Gmail\UniversalAction[] $var
      * @return $this
      */
     public function setUniversalActions($var)

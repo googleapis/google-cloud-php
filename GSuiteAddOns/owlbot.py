@@ -30,6 +30,11 @@ dest = Path().resolve()
 # Added so that we can pass copy_excludes in the owlbot_main() call
 _tracked_paths.add(src)
 
+type_src = src / "apps-script-type/proto/src"
+if type_src.exists():
+    s.move([type_src / "Google/Apps/Script/Type"], dest / "external/protos", merge=php._merge)
+    s.move([type_src / "GPBMetadata/Google/Apps/Script/Type"], dest / "external/metadata", merge=php._merge)
+
 php.owlbot_main(src=src, dest=dest)
 
 # format generated clients

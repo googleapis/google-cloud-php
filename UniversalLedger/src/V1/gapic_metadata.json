@@ -1,0 +1,53 @@
+{
+    "schema": "1.0",
+    "comment": "This file maps proto services\/RPCs to the corresponding library clients\/methods",
+    "language": "php",
+    "protoPackage": "google.cloud.universalledger.v1",
+    "libraryPackage": "Google\\Cloud\\UniversalLedger\\V1",
+    "services": {
+        "UniversalLedger": {
+            "clients": {
+                "grpc": {
+                    "libraryClient": "UniversalLedgerClient",
+                    "rpcs": {
+                        "GetEndpoint": {
+                            "methods": [
+                                "getEndpoint"
+                            ]
+                        },
+                        "ListEndpoints": {
+                            "methods": [
+                                "listEndpoints"
+                            ]
+                        },
+                        "QueryAccount": {
+                            "methods": [
+                                "queryAccount"
+                            ]
+                        },
+                        "QueryData": {
+                            "methods": [
+                                "queryData"
+                            ]
+                        },
+                        "QueryTransactionState": {
+                            "methods": [
+                                "queryTransactionState"
+                            ]
+                        },
+                        "SubmitOperationalTransaction": {
+                            "methods": [
+                                "submitOperationalTransaction"
+                            ]
+                        },
+                        "SubmitTransaction": {
+                            "methods": [
+                                "submitTransaction"
+                            ]
+                        }
+                    }
+                }
+            }
+        }
+    }
+}

@@ -59,7 +59,8 @@ class BatchRunnerTest extends TestCase
             sys_get_temp_dir(),
             getmypid()
         );
-        @mkdir(self::$testDir);
+        @mkdir(self::$testDir, 0700);
+        @chmod(self::$testDir, 0700);
         putenv('GOOGLE_CLOUD_BATCH_DAEMON_FAILURE_DIR=' . self::$testDir);
         $daemon_command = 'exec ' . __DIR__
             . '/../../../bin/google-cloud-batch daemon';
