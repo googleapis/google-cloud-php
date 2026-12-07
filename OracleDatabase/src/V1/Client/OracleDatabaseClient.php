@@ -162,6 +162,7 @@ use Google\Cloud\OracleDatabase\V1\UpdateExascaleDbStorageVaultRequest;
 use Google\Cloud\OracleDatabase\V1\UpdateGoldengateConnectionAssignmentRequest;
 use Google\Cloud\OracleDatabase\V1\UpdateGoldengateConnectionRequest;
 use Google\Cloud\OracleDatabase\V1\UpdateGoldengateDeploymentRequest;
+use Google\Cloud\OracleDatabase\V1\UpdateOdbDnsZoneRequest;
 use Google\Cloud\OracleDatabase\V1\UpdateOdbNetworkRequest;
 use Google\Cloud\OracleDatabase\V1\UpdateOdbSubnetRequest;
 use Google\LongRunning\Client\OperationsClient;
@@ -284,6 +285,7 @@ use Psr\Log\LoggerInterface;
  * @method PromiseInterface<OperationResponse> updateGoldengateConnectionAsync(UpdateGoldengateConnectionRequest $request, array $optionalArgs = [])
  * @method PromiseInterface<OperationResponse> updateGoldengateConnectionAssignmentAsync(UpdateGoldengateConnectionAssignmentRequest $request, array $optionalArgs = [])
  * @method PromiseInterface<OperationResponse> updateGoldengateDeploymentAsync(UpdateGoldengateDeploymentRequest $request, array $optionalArgs = [])
+ * @method PromiseInterface<OperationResponse> updateOdbDnsZoneAsync(UpdateOdbDnsZoneRequest $request, array $optionalArgs = [])
  * @method PromiseInterface<OperationResponse> updateOdbNetworkAsync(UpdateOdbNetworkRequest $request, array $optionalArgs = [])
  * @method PromiseInterface<OperationResponse> updateOdbSubnetAsync(UpdateOdbSubnetRequest $request, array $optionalArgs = [])
  * @method PromiseInterface<Location> getLocationAsync(GetLocationRequest $request, array $optionalArgs = [])
@@ -3914,6 +3916,32 @@ final class OracleDatabaseClient
         array $callOptions = []
     ): OperationResponse {
         return $this->startApiCall('UpdateGoldengateDeployment', $request, $callOptions)->wait();
+    }
+
+    /**
+     * Updates the `labels` of a single ODB DNS Zone.
+     *
+     * The async variant is {@see OracleDatabaseClient::updateOdbDnsZoneAsync()} .
+     *
+     * @example samples/V1/OracleDatabaseClient/update_odb_dns_zone.php
+     *
+     * @param UpdateOdbDnsZoneRequest $request     A request to house fields associated with the call.
+     * @param array                   $callOptions {
+     *     Optional.
+     *
+     *     @type RetrySettings|array $retrySettings
+     *           Retry settings to use for this call. Can be a {@see RetrySettings} object, or an
+     *           associative array of retry settings parameters. See the documentation on
+     *           {@see RetrySettings} for example usage.
+     * }
+     *
+     * @return OperationResponse<OdbDnsZone>
+     *
+     * @throws ApiException Thrown if the API call fails.
+     */
+    public function updateOdbDnsZone(UpdateOdbDnsZoneRequest $request, array $callOptions = []): OperationResponse
+    {
+        return $this->startApiCall('UpdateOdbDnsZone', $request, $callOptions)->wait();
     }
 
     /**

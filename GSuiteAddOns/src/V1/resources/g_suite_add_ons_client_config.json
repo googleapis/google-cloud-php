@@ -64,6 +64,11 @@
                     "retry_codes_name": "no_retry_2_codes",
                     "retry_params_name": "no_retry_2_params"
                 },
+                "GetChatAppConfig": {
+                    "timeout_millis": 10000,
+                    "retry_codes_name": "retry_policy_1_codes",
+                    "retry_params_name": "retry_policy_1_params"
+                },
                 "GetDeployment": {
                     "timeout_millis": 10000,
                     "retry_codes_name": "retry_policy_1_codes",
@@ -90,6 +95,11 @@
                     "retry_params_name": "retry_policy_1_params"
                 },
                 "UninstallDeployment": {
+                    "timeout_millis": 10000,
+                    "retry_codes_name": "retry_policy_1_codes",
+                    "retry_params_name": "retry_policy_1_params"
+                },
+                "UpdateChatAppConfig": {
                     "timeout_millis": 10000,
                     "retry_codes_name": "retry_policy_1_codes",
                     "retry_params_name": "retry_policy_1_params"

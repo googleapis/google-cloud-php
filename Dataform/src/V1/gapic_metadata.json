@@ -75,6 +75,11 @@
                                 "createWorkspace"
                             ]
                         },
+                        "CreateWorkspaceLongRunning": {
+                            "methods": [
+                                "createWorkspaceLongRunning"
+                            ]
+                        },
                         "DeleteFolder": {
                             "methods": [
                                 "deleteFolder"

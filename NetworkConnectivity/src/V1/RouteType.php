@@ -41,12 +41,20 @@ class RouteType
      * Generated from protobuf enum <code>DYNAMIC_ROUTE = 3;</code>
      */
     const DYNAMIC_ROUTE = 3;
+    /**
+     * The route leads to a destination within the Private Service Connect
+     * Global Google API range of the VPC network.
+     *
+     * Generated from protobuf enum <code>PSC_GLOBAL_GAPI = 4;</code>
+     */
+    const PSC_GLOBAL_GAPI = 4;
 
     private static $valueToName = [
         self::ROUTE_TYPE_UNSPECIFIED => 'ROUTE_TYPE_UNSPECIFIED',
         self::VPC_PRIMARY_SUBNET => 'VPC_PRIMARY_SUBNET',
         self::VPC_SECONDARY_SUBNET => 'VPC_SECONDARY_SUBNET',
         self::DYNAMIC_ROUTE => 'DYNAMIC_ROUTE',
+        self::PSC_GLOBAL_GAPI => 'PSC_GLOBAL_GAPI',
     ];
 
     public static function name($value)

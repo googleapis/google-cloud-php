@@ -47,6 +47,14 @@ class ReportGenerationState
      * Generated from protobuf enum <code>SUMMARY_UNKNOWN = 4;</code>
      */
     const SUMMARY_UNKNOWN = 4;
+    /**
+     * The process completed and the mandatory report was generated, but an
+     * optional additional report export (for example, PDF) failed. The
+     * operation state is `OPERATION_STATE_DONE`.
+     *
+     * Generated from protobuf enum <code>DONE_WITH_ERRORS = 5;</code>
+     */
+    const DONE_WITH_ERRORS = 5;
 
     private static $valueToName = [
         self::REPORT_GENERATION_STATE_UNSPECIFIED => 'REPORT_GENERATION_STATE_UNSPECIFIED',
@@ -54,6 +62,7 @@ class ReportGenerationState
         self::COMPLETED => 'COMPLETED',
         self::FAILED => 'FAILED',
         self::SUMMARY_UNKNOWN => 'SUMMARY_UNKNOWN',
+        self::DONE_WITH_ERRORS => 'DONE_WITH_ERRORS',
     ];
 
     public static function name($value)

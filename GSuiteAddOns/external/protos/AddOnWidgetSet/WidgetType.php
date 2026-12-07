@@ -93,3 +93,4 @@ class WidgetType
         return constant($const);
     }
 }
+

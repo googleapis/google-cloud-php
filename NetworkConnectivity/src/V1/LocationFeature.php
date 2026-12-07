@@ -31,11 +31,25 @@ class LocationFeature
      * Generated from protobuf enum <code>SITE_TO_SITE_SPOKES = 2;</code>
      */
     const SITE_TO_SITE_SPOKES = 2;
+    /**
+     * Gateway spokes are supported in this location.
+     *
+     * Generated from protobuf enum <code>GATEWAY_SPOKES = 3;</code>
+     */
+    const GATEWAY_SPOKES = 3;
+    /**
+     * Supports transports in this location.
+     *
+     * Generated from protobuf enum <code>TRANSPORTS = 4;</code>
+     */
+    const TRANSPORTS = 4;
 
     private static $valueToName = [
         self::LOCATION_FEATURE_UNSPECIFIED => 'LOCATION_FEATURE_UNSPECIFIED',
         self::SITE_TO_CLOUD_SPOKES => 'SITE_TO_CLOUD_SPOKES',
         self::SITE_TO_SITE_SPOKES => 'SITE_TO_SITE_SPOKES',
+        self::GATEWAY_SPOKES => 'GATEWAY_SPOKES',
+        self::TRANSPORTS => 'TRANSPORTS',
     ];
 
     public static function name($value)

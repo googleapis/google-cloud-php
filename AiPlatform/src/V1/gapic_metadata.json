@@ -5,6 +5,110 @@
     "protoPackage": "google.cloud.aiplatform.v1",
     "libraryPackage": "Google\\Cloud\\AIPlatform\\V1",
     "services": {
+        "AgentAnomalyDetectionService": {
+            "clients": {
+                "grpc": {
+                    "libraryClient": "AgentAnomalyDetectionServiceClient",
+                    "rpcs": {
+                        "AggregateAnalyzedSessions": {
+                            "methods": [
+                                "aggregateAnalyzedSessions"
+                            ]
+                        },
+                        "ClearTrainingData": {
+                            "methods": [
+                                "clearTrainingData"
+                            ]
+                        },
+                        "CreateAgentAnomalyDetectionScope": {
+                            "methods": [
+                                "createAgentAnomalyDetectionScope"
+                            ]
+                        },
+                        "DeleteAgentAnomalyDetectionScope": {
+                            "methods": [
+                                "deleteAgentAnomalyDetectionScope"
+                            ]
+                        },
+                        "DisableMonitoredAgent": {
+                            "methods": [
+                                "disableMonitoredAgent"
+                            ]
+                        },
+                        "EnableMonitoredAgent": {
+                            "methods": [
+                                "enableMonitoredAgent"
+                            ]
+                        },
+                        "GetAgentAnomalyDetectionScope": {
+                            "methods": [
+                                "getAgentAnomalyDetectionScope"
+                            ]
+                        },
+                        "GetAnalyzedInvocation": {
+                            "methods": [
+                                "getAnalyzedInvocation"
+                            ]
+                        },
+                        "GetAnalyzedSession": {
+                            "methods": [
+                                "getAnalyzedSession"
+                            ]
+                        },
+                        "GetMonitoredAgent": {
+                            "methods": [
+                                "getMonitoredAgent"
+                            ]
+                        },
+                        "ListAgentAnomalyDetectionScopes": {
+                            "methods": [
+                                "listAgentAnomalyDetectionScopes"
+                            ]
+                        },
+                        "ListAnalyzedInvocations": {
+                            "methods": [
+                                "listAnalyzedInvocations"
+                            ]
+                        },
+                        "ListAnalyzedSessions": {
+                            "methods": [
+                                "listAnalyzedSessions"
+                            ]
+                        },
+                        "ListMonitoredAgents": {
+                            "methods": [
+                                "listMonitoredAgents"
+                            ]
+                        },
+                        "GetLocation": {
+                            "methods": [
+                                "getLocation"
+                            ]
+                        },
+                        "ListLocations": {
+                            "methods": [
+                                "listLocations"
+                            ]
+                        },
+                        "GetIamPolicy": {
+                            "methods": [
+                                "getIamPolicy"
+                            ]
+                        },
+                        "SetIamPolicy": {
+                            "methods": [
+                                "setIamPolicy"
+                            ]
+                        },
+                        "TestIamPermissions": {
+                            "methods": [
+                                "testIamPermissions"
+                            ]
+                        }
+                    }
+                }
+            }
+        },
         "DataFoundryService": {
             "clients": {
                 "grpc": {

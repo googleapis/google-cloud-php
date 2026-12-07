@@ -5,8 +5,8 @@
 namespace Google\Apps\Script\Type;
 
 use Google\Protobuf\Internal\GPBType;
-use Google\Protobuf\Internal\RepeatedField;
 use Google\Protobuf\Internal\GPBUtil;
+use Google\Protobuf\RepeatedField;
 
 /**
  * Format for declaring a universal action menu item extension point.

@@ -75,7 +75,7 @@ class Group extends \Google\Protobuf\Internal\Message
      * They use the following form:
      * `projects/{project_number}/locations/global/hubs/{hub_id}/routeTables/{route_table_id}`
      *
-     * Generated from protobuf field <code>string route_table = 9 [(.google.api.field_behavior) = OUTPUT_ONLY];</code>
+     * Generated from protobuf field <code>string route_table = 9 [(.google.api.field_behavior) = OUTPUT_ONLY, (.google.api.resource_reference) = {</code>
      */
     protected $route_table = '';
 
@@ -376,7 +376,7 @@ class Group extends \Google\Protobuf\Internal\Message
      * They use the following form:
      * `projects/{project_number}/locations/global/hubs/{hub_id}/routeTables/{route_table_id}`
      *
-     * Generated from protobuf field <code>string route_table = 9 [(.google.api.field_behavior) = OUTPUT_ONLY];</code>
+     * Generated from protobuf field <code>string route_table = 9 [(.google.api.field_behavior) = OUTPUT_ONLY, (.google.api.resource_reference) = {</code>
      * @return string
      */
     public function getRouteTable()
@@ -389,7 +389,7 @@ class Group extends \Google\Protobuf\Internal\Message
      * They use the following form:
      * `projects/{project_number}/locations/global/hubs/{hub_id}/routeTables/{route_table_id}`
      *
-     * Generated from protobuf field <code>string route_table = 9 [(.google.api.field_behavior) = OUTPUT_ONLY];</code>
+     * Generated from protobuf field <code>string route_table = 9 [(.google.api.field_behavior) = OUTPUT_ONLY, (.google.api.resource_reference) = {</code>
      * @param string $var
      * @return $this
      */

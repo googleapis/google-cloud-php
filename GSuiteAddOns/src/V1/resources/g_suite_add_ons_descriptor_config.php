@@ -59,6 +59,18 @@ return [
                     ],
                 ],
             ],
+            'GetChatAppConfig' => [
+                'callType' => \Google\ApiCore\Call::UNARY_CALL,
+                'responseType' => 'Google\Cloud\GSuiteAddOns\V1\ChatAppConfig',
+                'headerParams' => [
+                    [
+                        'keyName' => 'name',
+                        'fieldAccessors' => [
+                            'getName',
+                        ],
+                    ],
+                ],
+            ],
             'GetDeployment' => [
                 'callType' => \Google\ApiCore\Call::UNARY_CALL,
                 'responseType' => 'Google\Cloud\GSuiteAddOns\V1\Deployment',
@@ -140,11 +152,26 @@ return [
                     ],
                 ],
             ],
+            'UpdateChatAppConfig' => [
+                'callType' => \Google\ApiCore\Call::UNARY_CALL,
+                'responseType' => 'Google\Cloud\GSuiteAddOns\V1\ChatAppConfig',
+                'headerParams' => [
+                    [
+                        'keyName' => 'chat_app_config.name',
+                        'fieldAccessors' => [
+                            'getChatAppConfig',
+                            'getName',
+                        ],
+                    ],
+                ],
+            ],
             'templateMap' => [
                 'authorization' => 'projects/{project}/authorization',
+                'chatAppConfig' => 'projects/{project}/chatAppConfig',
                 'deployment' => 'projects/{project}/deployments/{deployment}',
                 'installStatus' => 'projects/{project}/deployments/{deployment}/installStatus',
                 'project' => 'projects/{project}',
+                'topic' => 'projects/{project}/topics/{topic}',
             ],
         ],
     ],
