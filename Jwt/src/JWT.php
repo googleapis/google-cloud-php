@@ -153,11 +153,11 @@ class JWT
         }
 
         $kid = property_exists($header, 'kid') ? $header->kid : null;
-        if ($kid !== null && !\is_string($kid)) {
-            throw new UnexpectedValueException('"kid" must be a string');
+        if ($kid !== null && !\is_scalar($kid)) {
+            throw new UnexpectedValueException('"kid" must be a scalar');
         }
 
-        $key = self::getKey($keyOrKeyArray, $kid);
+        $key = self::getKey($keyOrKeyArray, $kid !== null ? (string) $kid : null);
 
         // Check the algorithm
         if (!self::constantTimeEquals($key->getAlgorithm(), $header->alg)) {

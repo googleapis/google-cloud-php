@@ -435,6 +435,14 @@ class JWTTest extends TestCase
         JWT::decode($token, ['a' => new Key($this->hmacKey->getKeyMaterial(), 'HS256')]);
     }
 
+    public function testNumericKidHeaderIsCoercedToString()
+    {
+        $key = $this->hmacKey->getKeyMaterial();
+        $token = JWT::encode(['message' => 'abc'], $key, 'HS256', null, ['kid' => 123]);
+        $decoded = JWT::decode($token, ['123' => new Key($key, 'HS256')]);
+        $this->assertSame('abc', $decoded->message);
+    }
+
     public function provideNonScalarHeaderValues()
     {
         return [
