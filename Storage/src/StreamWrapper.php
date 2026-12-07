@@ -568,6 +568,7 @@ class StreamWrapper
             'prefix' => $this->file
         ]);
 
+        $sourceBucket = $this->bucket->name();
         $sourcePrefix = $this->makeDirectory($this->file);
         $sourcePrefixLen = strlen($sourcePrefix);
         $sourceIsDir = str_ends_with($this->file, '/');
@@ -580,6 +581,9 @@ class StreamWrapper
             } elseif (str_starts_with($oldName, $sourcePrefix)) {
                 $newPath = $destinationPrefix . substr($oldName, $sourcePrefixLen);
             } else {
+                continue;
+            }
+            if ($destinationBucket === $sourceBucket && $newPath === $oldName) {
                 continue;
             }
             try {

@@ -44,6 +44,7 @@ class StreamWrapperTest extends TestCase
     {
         $this->client = $this->prophesize(StorageClient::class);
         $this->bucket = $this->prophesize(Bucket::class);
+        $this->bucket->name()->willReturn('my_bucket');
         $this->client->bucket('my_bucket')->willReturn($this->bucket->reveal());
 
         StreamWrapper::register($this->client->reveal());
@@ -416,7 +417,6 @@ class StreamWrapperTest extends TestCase
     public function testMkDirCreatesBucket()
     {
         $this->bucket->exists()->willReturn(false);
-        $this->bucket->name()->willReturn('my_bucket');
         $this->mockBucketInfoUbl(false);
         $this->client->createBucket('my_bucket', [
             'predefinedAcl' => 'publicRead',
@@ -545,85 +545,124 @@ class StreamWrapperTest extends TestCase
         $this->assertTrue(rename('gs://my_bucket/foo', 'gs://another_bucket/nested/folder'));
     }
 
-    public function testRenameMatchesExactObjectName()
-    {
-        $object = $this->prophesize(StorageObject::class);
-        $object->name()->willReturn('dir/item');
-        $object->rename('dir/item_renamed', ['destinationBucket' => 'my_bucket'])->shouldBeCalledOnce();
+    /**
+     * @dataProvider renamePathMatchingProvider
+     */
+    public function testRenamePathMatching(
+        string $from,
+        string $to,
+        string $expectedPrefix,
+        string $expectedDestinationBucket,
+        array $objectRenames
+    ) {
+        $objects = [];
+        foreach ($objectRenames as [$oldName, $newPath]) {
+            $object = $this->prophesize(StorageObject::class);
+            $object->name()->willReturn($oldName);
+            if ($newPath === null) {
+                $object->rename(Argument::any(), Argument::any())->shouldNotBeCalled();
+            } else {
+                $object->rename($newPath, ['destinationBucket' => $expectedDestinationBucket])
+                    ->shouldBeCalledOnce();
+            }
+            $objects[] = $object->reveal();
+        }
 
-        $sibling = $this->prophesize(StorageObject::class);
-        $sibling->name()->willReturn('dir/item_extra');
-        $sibling->rename(Argument::any(), Argument::any())->shouldNotBeCalled();
+        $this->mockDirectoryListing($expectedPrefix, $objects, false);
 
-        $this->mockDirectoryListing('dir/item', [
-            $object->reveal(),
-            $sibling->reveal(),
-        ], false);
-
-        $this->assertTrue(rename('gs://my_bucket/dir/item', 'gs://my_bucket/dir/item_renamed'));
+        $this->assertTrue(rename($from, $to));
     }
 
-    public function testRenameMatchesDirectoryBoundaryAndLeadingPrefix()
+    public function renamePathMatchingProvider()
     {
-        $child = $this->prophesize(StorageObject::class);
-        $child->name()->willReturn('foo/sub/foo.txt');
-        $child->rename('bar/sub/foo.txt', ['destinationBucket' => 'my_bucket'])->shouldBeCalledOnce();
-
-        $siblingDir = $this->prophesize(StorageObject::class);
-        $siblingDir->name()->willReturn('foo_other/file.txt');
-        $siblingDir->rename(Argument::any(), Argument::any())->shouldNotBeCalled();
-
-        $siblingFile = $this->prophesize(StorageObject::class);
-        $siblingFile->name()->willReturn('foo2');
-        $siblingFile->rename(Argument::any(), Argument::any())->shouldNotBeCalled();
-
-        $this->mockDirectoryListing('foo', [
-            $child->reveal(),
-            $siblingDir->reveal(),
-            $siblingFile->reveal(),
-        ], false);
-
-        $this->assertTrue(rename('gs://my_bucket/foo', 'gs://my_bucket/bar'));
-    }
-
-    public function testRenameDirectoryWithTrailingSlashSource()
-    {
-        $placeholder = $this->prophesize(StorageObject::class);
-        $placeholder->name()->willReturn('dir/');
-        $placeholder->rename('newdir/', ['destinationBucket' => 'my_bucket'])->shouldBeCalledOnce();
-
-        $object = $this->prophesize(StorageObject::class);
-        $object->name()->willReturn('dir/file.txt');
-        $object->rename('newdir/file.txt', ['destinationBucket' => 'my_bucket'])->shouldBeCalledOnce();
-
-        $this->mockDirectoryListing('dir/', [
-            $placeholder->reveal(),
-            $object->reveal(),
-        ], false);
-
-        $this->assertTrue(rename('gs://my_bucket/dir/', 'gs://my_bucket/newdir'));
-    }
-
-    public function testRenameDirectoryWithTrailingSlashDestination()
-    {
-        $object = $this->prophesize(StorageObject::class);
-        $object->name()->willReturn('dir/file2.txt');
-        $object->rename('newdir/file2.txt', ['destinationBucket' => 'my_bucket'])->shouldBeCalledOnce();
-
-        $this->mockDirectoryListing('dir', [$object->reveal()], false);
-
-        $this->assertTrue(rename('gs://my_bucket/dir', 'gs://my_bucket/newdir/'));
-    }
-
-    public function testRenameBucketRootToPrefix()
-    {
-        $object = $this->prophesize(StorageObject::class);
-        $object->name()->willReturn('foo.txt');
-        $object->rename('archive/foo.txt', ['destinationBucket' => 'another_bucket'])->shouldBeCalledOnce();
-
-        $this->mockDirectoryListing('', [$object->reveal()], false);
-
-        $this->assertTrue(rename('gs://my_bucket', 'gs://another_bucket/archive'));
+        return [
+            'exact object name' => [
+                'gs://my_bucket/dir/item',
+                'gs://my_bucket/dir/item_renamed',
+                'dir/item',
+                'my_bucket',
+                [
+                    ['dir/item', 'dir/item_renamed'],
+                    ['dir/item_extra', null],
+                ],
+            ],
+            'directory boundary and leading prefix' => [
+                'gs://my_bucket/foo',
+                'gs://my_bucket/bar',
+                'foo',
+                'my_bucket',
+                [
+                    ['foo/sub/foo.txt', 'bar/sub/foo.txt'],
+                    ['foo/sub/foo/file.txt', 'bar/sub/foo/file.txt'],
+                    ['foo_other/file.txt', null],
+                    ['foo2', null],
+                ],
+            ],
+            'same-bucket normalized directory no-op' => [
+                'gs://my_bucket/dir',
+                'gs://my_bucket/dir/',
+                'dir',
+                'my_bucket',
+                [
+                    ['dir/file.txt', null],
+                ],
+            ],
+            'same-bucket identical object path no-op' => [
+                'gs://my_bucket/dir/item',
+                'gs://my_bucket/dir/item',
+                'dir/item',
+                'my_bucket',
+                [
+                    ['dir/item', null],
+                ],
+            ],
+            'cross-bucket identical object path' => [
+                'gs://my_bucket/dir/item',
+                'gs://another_bucket/dir/item',
+                'dir/item',
+                'another_bucket',
+                [
+                    ['dir/item', 'dir/item'],
+                ],
+            ],
+            'multiple leading slashes on destination' => [
+                'gs://my_bucket/dir/item',
+                'gs://my_bucket//dir/item_renamed',
+                'dir/item',
+                'my_bucket',
+                [
+                    ['dir/item', 'dir/item_renamed'],
+                ],
+            ],
+            'trailing slash on source directory' => [
+                'gs://my_bucket/dir/',
+                'gs://my_bucket/newdir',
+                'dir/',
+                'my_bucket',
+                [
+                    ['dir/', 'newdir/'],
+                    ['dir/file.txt', 'newdir/file.txt'],
+                ],
+            ],
+            'trailing slash on destination directory' => [
+                'gs://my_bucket/dir',
+                'gs://my_bucket/newdir/',
+                'dir',
+                'my_bucket',
+                [
+                    ['dir/file2.txt', 'newdir/file2.txt'],
+                ],
+            ],
+            'bucket root to prefix' => [
+                'gs://my_bucket',
+                'gs://another_bucket/archive',
+                '',
+                'another_bucket',
+                [
+                    ['foo.txt', 'archive/foo.txt'],
+                ],
+            ],
+        ];
     }
 
     public function testCanSpecifyChunkSizeViaContext()
