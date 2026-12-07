@@ -22,6 +22,9 @@ use Google\Cloud\Core\SysvTrait;
 /**
  * A trait to assist in the registering and processing of simple jobs.
  *
+ * @deprecated No longer used by Google Cloud clients; implement
+ *     `\Google\Cloud\Core\Batch\JobInterface` directly or run long-lived PHP
+ *     workers under a process supervisor (e.g. supervisord or systemd).
  * @experimental The experimental flag means that while we believe this method
  *      or class is ready for use, it may change before release in backwards-
  *      incompatible ways. Please use with caution, and test thoroughly when

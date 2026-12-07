@@ -24,6 +24,10 @@ use Google\Cloud\Core\Iterator\PageIterator;
  * Provide Long Running Operation support to Google Cloud PHP Clients.
  *
  * This trait should be used by a user-facing client which implements LRO.
+ *
+ * @deprecated No longer used; use GAPIC long-running operations via
+ *     `\Google\ApiCore\OperationResponse` and
+ *     `\Google\LongRunning\Client\OperationsClient` instead.
  */
 trait LROTrait
 {
