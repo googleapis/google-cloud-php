@@ -89,6 +89,16 @@ class StreamableUploader extends ResumableUploader
             );
         }
 
+        if ($response->getStatusCode() === 308) {
+            $this->getNextRangeStartFromIncompleteResponse(
+                $response,
+                $this->rangeStart,
+                '*',
+                $isFinalRequest,
+                $writeSize
+            );
+        }
+
         // reset the buffer with the remaining contents
         $this->rangeStart += $writeSize;
 

@@ -49,7 +49,7 @@ class SignedUrlUploaderTest extends TestCase
 
     public function testGetResumeUri()
     {
-        $resumeUri = 'theResumeUri';
+        $resumeUri = 'http://www.example.com/resume';
         $response = new Response(200, ['Location' => $resumeUri]);
 
         $this->requestWrapper->send(

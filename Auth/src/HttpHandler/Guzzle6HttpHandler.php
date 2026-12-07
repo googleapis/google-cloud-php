@@ -19,6 +19,7 @@ namespace Google\Auth\HttpHandler;
 use Google\Auth\Logging\LoggingTrait;
 use Google\Auth\Logging\RpcLogEvent;
 use GuzzleHttp\ClientInterface;
+use GuzzleHttp\Exception\BadResponseException;
 use Psr\Http\Message\RequestInterface;
 use Psr\Http\Message\ResponseInterface;
 use Psr\Log\LoggerInterface;
@@ -59,6 +60,7 @@ class Guzzle6HttpHandler
      */
     public function __invoke(RequestInterface $request, array $options = [])
     {
+        $options += ['allow_redirects' => false];
         $requestEvent = null;
 
         if ($this->logger) {
@@ -66,6 +68,7 @@ class Guzzle6HttpHandler
         }
 
         $response = $this->client->send($request, $options);
+        $this->checkRedirectResponse($request, $response, $options);
 
         if ($this->logger) {
             $this->responseLog($response, $requestEvent);
@@ -84,6 +87,7 @@ class Guzzle6HttpHandler
      */
     public function async(RequestInterface $request, array $options = [])
     {
+        $options += ['allow_redirects' => false];
         $requestEvent = null;
 
         if ($this->logger) {
@@ -92,14 +96,44 @@ class Guzzle6HttpHandler
 
         $promise = $this->client->sendAsync($request, $options);
 
-        if ($this->logger) {
-            $promise->then(function (ResponseInterface $response) use ($requestEvent) {
+        return $promise->then(function (ResponseInterface $response) use ($request, $options, $requestEvent) {
+            $this->checkRedirectResponse($request, $response, $options);
+            if ($this->logger && $requestEvent !== null) {
                 $this->responseLog($response, $requestEvent);
-                return $response;
-            });
+            }
+            return $response;
+        });
+    }
+
+    /**
+     * Reject unexpected HTTP 3xx redirect responses when automatic redirects are disabled.
+     *
+     * Preserves 304 Not Modified and 308 Resume Incomplete responses on Content-Range requests.
+     *
+     * @param RequestInterface $request
+     * @param ResponseInterface $response
+     * @param array<mixed> $options
+     * @throws BadResponseException
+     */
+    private function checkRedirectResponse(
+        RequestInterface $request,
+        ResponseInterface $response,
+        array $options
+    ): void {
+        if (($options['allow_redirects'] ?? false) !== false || ($options['http_errors'] ?? true) === false) {
+            return;
         }
 
-        return $promise;
+        $status = $response->getStatusCode();
+        if (in_array($status, [301, 302, 303, 307], true)
+            || ($status === 308 && !$request->hasHeader('Content-Range'))
+        ) {
+            throw new BadResponseException(
+                sprintf('Unexpected redirect response (HTTP %d); automatic redirects are disabled.', $status),
+                $request,
+                $response
+            );
+        }
     }
 
     /**

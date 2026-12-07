@@ -83,7 +83,7 @@ class SignedUrlUploader extends ResumableUploader
 
         $response = $this->requestWrapper->send($request, $this->requestOptions);
 
-        return $this->resumeUri = $response->getHeaderLine('Location');
+        return $this->resumeUri = $this->validateResponseLocation($response);
     }
 
     /**

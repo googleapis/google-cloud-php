@@ -24,8 +24,10 @@ use Google\Cloud\Core\RequestWrapper;
 use GuzzleHttp\Promise\PromiseInterface;
 use GuzzleHttp\Psr7\LimitStream;
 use GuzzleHttp\Psr7\Request;
+use GuzzleHttp\Psr7\Uri;
 use Psr\Http\Message\ResponseInterface;
 use Psr\Http\Message\StreamInterface;
+use Psr\Http\Message\UriInterface;
 
 /**
  * Resumable upload implementation.
@@ -89,6 +91,9 @@ class ResumableUploader extends AbstractUploader
         array $options = []
     ) {
         parent::__construct($requestWrapper, $data, $uri, $options);
+        $this->requestOptions['restOptions'] = ($this->requestOptions['restOptions'] ?? []) + [
+            'allow_redirects' => false,
+        ];
 
         // Set uploadProgressCallback if it's passed as an option.
         if (isset($options['uploadProgressCallback']) && is_callable($options['uploadProgressCallback'])) {
@@ -202,7 +207,15 @@ class ResumableUploader extends AbstractUploader
                 call_user_func($this->uploadProgressCallback, $currStreamLimitSize);
             }
 
-            $rangeStart = $this->getRangeStart($response->getHeaderLine('Range'));
+            if ($response->getStatusCode() === 308) {
+                $rangeStart = $this->getNextRangeStartFromIncompleteResponse(
+                    $response,
+                    $rangeStart,
+                    $size,
+                    $isFinalChunk,
+                    $currStreamLimitSize
+                );
+            }
         } while ($response->getStatusCode() === 308);
 
         return $this->decodeResponse($response);
@@ -260,7 +273,7 @@ class ResumableUploader extends AbstractUploader
 
         $response = $this->requestWrapper->send($request, $this->requestOptions);
 
-        return $this->resumeUri = $response->getHeaderLine('Location');
+        return $this->resumeUri = $this->validateResponseLocation($response);
     }
 
     /**
@@ -276,7 +289,12 @@ class ResumableUploader extends AbstractUploader
             ['Content-Range' => 'bytes */' . $this->data->getSize()]
         );
 
-        return $this->requestWrapper->send($request, $this->requestOptions);
+        $response = $this->requestWrapper->send($request, $this->requestOptions);
+        if ($response->getStatusCode() === 308) {
+            $this->validateResponseLocation($response, false);
+        }
+
+        return $response;
     }
 
     /**
@@ -293,5 +311,165 @@ class ResumableUploader extends AbstractUploader
         }
 
         return (int) explode('-', $rangeHeader)[1] + 1;
+    }
+
+    /**
+     * Validate a Location header returned by the upload endpoint without
+     * exposing raw URI values in exception messages.
+     *
+     * @param ResponseInterface $response
+     * @param bool $required Whether the Location header must be present.
+     * @return string|null
+     * @throws ServiceException
+     */
+    protected function validateResponseLocation(ResponseInterface $response, bool $required = true): ?string
+    {
+        $location = $response->getHeaderLine('Location');
+        if ($location === '' && !$required) {
+            return null;
+        }
+
+        try {
+            return $this->validateResumeUri($location);
+        } catch (\InvalidArgumentException $ex) {
+            throw new ServiceException($ex->getMessage(), (int) $response->getStatusCode());
+        }
+    }
+
+    /**
+     * Validate an HTTP 308 Resume Incomplete response and return the next byte
+     * offset to send.
+     *
+     * @param ResponseInterface $response
+     * @param int $currentRangeStart
+     * @param int|string $totalSize
+     * @param bool $isFinalChunk
+     * @param int $chunkLength
+     * @return int
+     * @throws ServiceException
+     */
+    protected function getNextRangeStartFromIncompleteResponse(
+        ResponseInterface $response,
+        int $currentRangeStart,
+        $totalSize,
+        bool $isFinalChunk,
+        int $chunkLength
+    ): int {
+        $this->validateResponseLocation($response, false);
+
+        if ($isFinalChunk || $chunkLength === 0) {
+            throw new ServiceException(
+                'Resumable upload returned HTTP 308 for a finalizing request.',
+                308
+            );
+        }
+
+        $rangeHeader = trim($response->getHeaderLine('Range'));
+        if ($rangeHeader === '') {
+            throw new ServiceException(
+                'Resumable upload returned HTTP 308 without a Range header.',
+                308
+            );
+        }
+
+        if (preg_match('/\Abytes[= ](\d+)-(\d+)(?:\/\d+)?\z/i', $rangeHeader, $matches) !== 1) {
+            throw new ServiceException(
+                'Resumable upload returned HTTP 308 with an invalid Range header.',
+                308
+            );
+        }
+
+        $nextRangeStart = (int) $matches[2] + 1;
+        if ($nextRangeStart <= $currentRangeStart) {
+            throw new ServiceException(
+                'Resumable upload returned HTTP 308 without advancing byte offset.',
+                308
+            );
+        }
+
+        if ($totalSize !== '*' && $nextRangeStart > (int) $totalSize) {
+            throw new ServiceException(
+                'Resumable upload returned HTTP 308 with an out-of-range byte offset.',
+                308
+            );
+        }
+
+        return $nextRangeStart;
+    }
+
+    /**
+     * Validates that the provided resume URI matches the configured upload
+     * endpoint's scheme, host, port, and userinfo, and returns its canonical
+     * string representation.
+     *
+     * @param string|UriInterface $resumeUri
+     * @return string
+     * @throws \InvalidArgumentException
+     */
+    protected function validateResumeUri($resumeUri): string
+    {
+        $expectedUri = $this->parseEndpointUri($this->uri, 'Configured upload endpoint');
+        $parsedResumeUri = $this->parseEndpointUri($resumeUri, 'Resume URI');
+
+        if ($parsedResumeUri->getScheme() !== $expectedUri->getScheme()
+            || $parsedResumeUri->getHost() !== $expectedUri->getHost()
+            || $parsedResumeUri->getPort() !== $expectedUri->getPort()
+        ) {
+            $expectedOrigin = $expectedUri->getScheme() . '://' . $expectedUri->getHost();
+            if ($expectedUri->getPort() !== null) {
+                $expectedOrigin .= ':' . $expectedUri->getPort();
+            }
+
+            throw new \InvalidArgumentException(sprintf(
+                'Resume URI origin does not match the configured upload endpoint origin (%s).',
+                $expectedOrigin
+            ));
+        }
+
+        if ($parsedResumeUri->getUserInfo() !== $expectedUri->getUserInfo()) {
+            throw new \InvalidArgumentException(
+                'Resume URI userinfo does not match the configured upload endpoint.'
+            );
+        }
+
+        return (string) $parsedResumeUri;
+    }
+
+    /**
+     * Parses and validates an HTTP(S) URI without leaking raw URI values in
+     * exception messages.
+     *
+     * @param mixed $uri
+     * @param string $label
+     * @return Uri
+     * @throws \InvalidArgumentException
+     */
+    private function parseEndpointUri($uri, string $label): Uri
+    {
+        $uriString = (is_string($uri) || $uri instanceof UriInterface) ? (string) $uri : '';
+        if ($uriString === '') {
+            throw new \InvalidArgumentException(sprintf('%s must be a non-empty string or UriInterface.', $label));
+        }
+
+        if (preg_match('/[\x00-\x1F\x7F]/', $uriString) !== 0) {
+            throw new \InvalidArgumentException(sprintf('%s must not contain control characters.', $label));
+        }
+
+        $invalidSchemeOrHostMsg = sprintf('%s must include a valid HTTP(S) scheme and host.', $label);
+        if (preg_match('/\Ahttps?:\/\//i', $uriString) !== 1) {
+            throw new \InvalidArgumentException($invalidSchemeOrHostMsg);
+        }
+
+        try {
+            $parsedUri = new Uri($uriString);
+        } catch (\InvalidArgumentException) {
+            throw new \InvalidArgumentException(sprintf('%s is not a valid URI.', $label));
+        }
+
+        if (!in_array($parsedUri->getScheme(), ['http', 'https'], true) || $parsedUri->getHost() === '') {
+            throw new \InvalidArgumentException($invalidSchemeOrHostMsg);
+        }
+
+        return $parsedUri;
     }
 }
