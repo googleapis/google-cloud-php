@@ -5,8 +5,8 @@
 namespace Google\Apps\Script\Type\Drive;
 
 use Google\Protobuf\Internal\GPBType;
-use Google\Protobuf\Internal\RepeatedField;
 use Google\Protobuf\Internal\GPBUtil;
+use Google\Protobuf\RepeatedField;
 
 /**
  * A generic extension point with common features, e.g. something that simply

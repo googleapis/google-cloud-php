@@ -5,8 +5,8 @@
 namespace Google\Apps\Script\Type\Docs;
 
 use Google\Protobuf\Internal\GPBType;
-use Google\Protobuf\Internal\RepeatedField;
 use Google\Protobuf\Internal\GPBUtil;
+use Google\Protobuf\RepeatedField;
 
 /**
  * Docs add-on manifest.

@@ -5,8 +5,8 @@
 namespace Google\Apps\Script\Type\Slides;
 
 use Google\Protobuf\Internal\GPBType;
-use Google\Protobuf\Internal\RepeatedField;
 use Google\Protobuf\Internal\GPBUtil;
+use Google\Protobuf\RepeatedField;
 
 /**
  * Common format for declaring a Slides add-on's triggers.

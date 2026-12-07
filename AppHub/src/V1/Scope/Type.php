@@ -31,11 +31,18 @@ class Type
      * Generated from protobuf enum <code>GLOBAL = 2;</code>
      */
     const PBGLOBAL = 2;
+    /**
+     * Multi-regional type.
+     *
+     * Generated from protobuf enum <code>MULTI_REGIONAL = 3;</code>
+     */
+    const MULTI_REGIONAL = 3;
 
     private static $valueToName = [
         self::TYPE_UNSPECIFIED => 'TYPE_UNSPECIFIED',
         self::REGIONAL => 'REGIONAL',
         self::PBGLOBAL => 'GLOBAL',
+        self::MULTI_REGIONAL => 'MULTI_REGIONAL',
     ];
 
     public static function name($value)

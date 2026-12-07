@@ -190,6 +190,18 @@ return [
                     'workspace_id',
                 ],
             ],
+            'CreateWorkspaceLongRunning' => [
+                'method' => 'post',
+                'uriTemplate' => '/v1/{parent=projects/*/locations/*/repositories/*}/workspaces:createLongRunning',
+                'body' => 'workspace',
+                'placeholders' => [
+                    'parent' => [
+                        'getters' => [
+                            'getParent',
+                        ],
+                    ],
+                ],
+            ],
             'DeleteFolder' => [
                 'method' => 'delete',
                 'uriTemplate' => '/v1/{name=projects/*/locations/*/folders/*}',

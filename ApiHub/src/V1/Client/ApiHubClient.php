@@ -27,6 +27,7 @@ namespace Google\Cloud\ApiHub\V1\Client;
 use Google\ApiCore\ApiException;
 use Google\ApiCore\CredentialsWrapper;
 use Google\ApiCore\GapicClientTrait;
+use Google\ApiCore\OperationResponse;
 use Google\ApiCore\Options\ClientOptions;
 use Google\ApiCore\PagedListResponse;
 use Google\ApiCore\ResourceHelperTrait;
@@ -37,6 +38,8 @@ use Google\Auth\FetchAuthTokenInterface;
 use Google\Cloud\ApiHub\V1\Api;
 use Google\Cloud\ApiHub\V1\ApiOperation;
 use Google\Cloud\ApiHub\V1\Attribute;
+use Google\Cloud\ApiHub\V1\ConfigureAndDeployServerRequest;
+use Google\Cloud\ApiHub\V1\ConfigureAndDeployServerResponse;
 use Google\Cloud\ApiHub\V1\CreateApiOperationRequest;
 use Google\Cloud\ApiHub\V1\CreateApiRequest;
 use Google\Cloud\ApiHub\V1\CreateAttributeRequest;
@@ -54,6 +57,8 @@ use Google\Cloud\ApiHub\V1\DeleteSpecRequest;
 use Google\Cloud\ApiHub\V1\DeleteVersionRequest;
 use Google\Cloud\ApiHub\V1\Deployment;
 use Google\Cloud\ApiHub\V1\ExternalApi;
+use Google\Cloud\ApiHub\V1\FetchAdditionalSpecContentRequest;
+use Google\Cloud\ApiHub\V1\FetchAdditionalSpecContentResponse;
 use Google\Cloud\ApiHub\V1\GetApiOperationRequest;
 use Google\Cloud\ApiHub\V1\GetApiRequest;
 use Google\Cloud\ApiHub\V1\GetAttributeRequest;
@@ -70,6 +75,7 @@ use Google\Cloud\ApiHub\V1\ListDeploymentsRequest;
 use Google\Cloud\ApiHub\V1\ListExternalApisRequest;
 use Google\Cloud\ApiHub\V1\ListSpecsRequest;
 use Google\Cloud\ApiHub\V1\ListVersionsRequest;
+use Google\Cloud\ApiHub\V1\RetrieveApiViewsRequest;
 use Google\Cloud\ApiHub\V1\SearchResourcesRequest;
 use Google\Cloud\ApiHub\V1\Spec;
 use Google\Cloud\ApiHub\V1\SpecContents;
@@ -84,6 +90,8 @@ use Google\Cloud\ApiHub\V1\Version;
 use Google\Cloud\Location\GetLocationRequest;
 use Google\Cloud\Location\ListLocationsRequest;
 use Google\Cloud\Location\Location;
+use Google\LongRunning\Client\OperationsClient;
+use Google\LongRunning\Operation;
 use GuzzleHttp\Promise\PromiseInterface;
 use Psr\Log\LoggerInterface;
 
@@ -98,6 +106,7 @@ use Psr\Log\LoggerInterface;
  * name, and additionally a parseName method to extract the individual identifiers
  * contained within formatted names that are returned by the API.
  *
+ * @method PromiseInterface<OperationResponse> configureAndDeployServerAsync(ConfigureAndDeployServerRequest $request, array $optionalArgs = [])
  * @method PromiseInterface<Api> createApiAsync(CreateApiRequest $request, array $optionalArgs = [])
  * @method PromiseInterface<ApiOperation> createApiOperationAsync(CreateApiOperationRequest $request, array $optionalArgs = [])
  * @method PromiseInterface<Attribute> createAttributeAsync(CreateAttributeRequest $request, array $optionalArgs = [])
@@ -112,6 +121,7 @@ use Psr\Log\LoggerInterface;
  * @method PromiseInterface<void> deleteExternalApiAsync(DeleteExternalApiRequest $request, array $optionalArgs = [])
  * @method PromiseInterface<void> deleteSpecAsync(DeleteSpecRequest $request, array $optionalArgs = [])
  * @method PromiseInterface<void> deleteVersionAsync(DeleteVersionRequest $request, array $optionalArgs = [])
+ * @method PromiseInterface<FetchAdditionalSpecContentResponse> fetchAdditionalSpecContentAsync(FetchAdditionalSpecContentRequest $request, array $optionalArgs = [])
  * @method PromiseInterface<Api> getApiAsync(GetApiRequest $request, array $optionalArgs = [])
  * @method PromiseInterface<ApiOperation> getApiOperationAsync(GetApiOperationRequest $request, array $optionalArgs = [])
  * @method PromiseInterface<Attribute> getAttributeAsync(GetAttributeRequest $request, array $optionalArgs = [])
@@ -128,6 +138,7 @@ use Psr\Log\LoggerInterface;
  * @method PromiseInterface<PagedListResponse> listExternalApisAsync(ListExternalApisRequest $request, array $optionalArgs = [])
  * @method PromiseInterface<PagedListResponse> listSpecsAsync(ListSpecsRequest $request, array $optionalArgs = [])
  * @method PromiseInterface<PagedListResponse> listVersionsAsync(ListVersionsRequest $request, array $optionalArgs = [])
+ * @method PromiseInterface<PagedListResponse> retrieveApiViewsAsync(RetrieveApiViewsRequest $request, array $optionalArgs = [])
  * @method PromiseInterface<PagedListResponse> searchResourcesAsync(SearchResourcesRequest $request, array $optionalArgs = [])
  * @method PromiseInterface<Api> updateApiAsync(UpdateApiRequest $request, array $optionalArgs = [])
  * @method PromiseInterface<ApiOperation> updateApiOperationAsync(UpdateApiOperationRequest $request, array $optionalArgs = [])
@@ -168,7 +179,13 @@ final class ApiHubClient
      *
      * @internal
      */
-    public static $serviceScopes = ['https://www.googleapis.com/auth/cloud-platform'];
+    public static $serviceScopes = [
+        'https://www.googleapis.com/auth/apihub.readonly',
+        'https://www.googleapis.com/auth/apihub.readwrite',
+        'https://www.googleapis.com/auth/cloud-platform',
+    ];
+
+    private $operationsClient;
 
     private static function getClientDefaults()
     {
@@ -199,6 +216,57 @@ final class ApiHubClient
     private static function supportedTransports()
     {
         return ['rest'];
+    }
+
+    /**
+     * Return an OperationsClient object with the same endpoint as $this.
+     *
+     * @return OperationsClient
+     */
+    public function getOperationsClient()
+    {
+        return $this->operationsClient;
+    }
+
+    /**
+     * Resume an existing long running operation that was previously started by a long
+     * running API method. If $methodName is not provided, or does not match a long
+     * running API method, then the operation can still be resumed, but the
+     * OperationResponse object will not deserialize the final response.
+     *
+     * @param string $operationName The name of the long running operation
+     * @param string $methodName    The name of the method used to start the operation
+     *
+     * @return OperationResponse
+     */
+    public function resumeOperation($operationName, $methodName = null)
+    {
+        $options =
+            $methodName && isset($this->descriptors[$methodName]['longRunning'])
+                ? $this->descriptors[$methodName]['longRunning']
+                : [];
+        $operation = new OperationResponse($operationName, $this->getOperationsClient(), $options);
+        $operation->reload();
+        return $operation;
+    }
+
+    /**
+     * Create the default operation client for the service.
+     *
+     * @param array $options ClientOptions for the client.
+     *
+     * @return OperationsClient
+     */
+    private function createOperationsClient(array $options)
+    {
+        // Unset client-specific configuration options
+        unset($options['serviceName'], $options['clientConfig'], $options['descriptorsConfigPath']);
+
+        if (isset($options['operationsClient'])) {
+            return $options['operationsClient'];
+        }
+
+        return new OperationsClient($options);
     }
 
     /**
@@ -526,6 +594,7 @@ final class ApiHubClient
     {
         $clientOptions = $this->buildClientOptions($options);
         $this->setClientOptions($clientOptions);
+        $this->operationsClient = $this->createOperationsClient($clientOptions);
     }
 
     /** Handles execution of the async variants for each documented method. */
@@ -537,6 +606,38 @@ final class ApiHubClient
 
         array_unshift($args, substr($method, 0, -5));
         return call_user_func_array([$this, 'startAsyncCall'], $args);
+    }
+
+    /**
+     * Configures and deploys a given server config for given target. Currently
+     * this API supports only deploying MCP server in Apigee X. For mcp server
+     * deployment in apigee X, if there is already a mcp proxy deployed, then this
+     * method will try to overwrite it by creating new revision i.e. all existing
+     * tools will be removed and new set of tools will be deployed.
+     *
+     * The async variant is {@see ApiHubClient::configureAndDeployServerAsync()} .
+     *
+     * @example samples/V1/ApiHubClient/configure_and_deploy_server.php
+     *
+     * @param ConfigureAndDeployServerRequest $request     A request to house fields associated with the call.
+     * @param array                           $callOptions {
+     *     Optional.
+     *
+     *     @type RetrySettings|array $retrySettings
+     *           Retry settings to use for this call. Can be a {@see RetrySettings} object, or an
+     *           associative array of retry settings parameters. See the documentation on
+     *           {@see RetrySettings} for example usage.
+     * }
+     *
+     * @return OperationResponse<ConfigureAndDeployServerResponse>
+     *
+     * @throws ApiException Thrown if the API call fails.
+     */
+    public function configureAndDeployServer(
+        ConfigureAndDeployServerRequest $request,
+        array $callOptions = []
+    ): OperationResponse {
+        return $this->startApiCall('ConfigureAndDeployServer', $request, $callOptions)->wait();
     }
 
     /**
@@ -781,6 +882,8 @@ final class ApiHubClient
      * Delete an operation in an API version and we can delete only the
      * operations created via create API. If the operation was created by parsing
      * the spec, then it can be deleted by editing or deleting the spec.
+     * Deleting an operation will also remove any links between the operation and
+     * deployments.
      *
      * The async variant is {@see ApiHubClient::deleteApiOperationAsync()} .
      *
@@ -832,7 +935,9 @@ final class ApiHubClient
     }
 
     /**
-     * Delete a deployment resource in the API hub.
+     * Deletes a deployment resource in the API hub. A deployment can only be
+     * deleted after its links to any versions, specs, and API operations have
+     * been removed.
      *
      * The async variant is {@see ApiHubClient::deleteDeploymentAsync()} .
      *
@@ -882,7 +987,7 @@ final class ApiHubClient
     /**
      * Delete a spec.
      * Deleting a spec will also delete the associated operations from the
-     * version.
+     * version and remove any links between the spec and deployments.
      *
      * The async variant is {@see ApiHubClient::deleteSpecAsync()} .
      *
@@ -928,6 +1033,34 @@ final class ApiHubClient
     public function deleteVersion(DeleteVersionRequest $request, array $callOptions = []): void
     {
         $this->startApiCall('DeleteVersion', $request, $callOptions)->wait();
+    }
+
+    /**
+     * Fetch additional spec content.
+     *
+     * The async variant is {@see ApiHubClient::fetchAdditionalSpecContentAsync()} .
+     *
+     * @example samples/V1/ApiHubClient/fetch_additional_spec_content.php
+     *
+     * @param FetchAdditionalSpecContentRequest $request     A request to house fields associated with the call.
+     * @param array                             $callOptions {
+     *     Optional.
+     *
+     *     @type RetrySettings|array $retrySettings
+     *           Retry settings to use for this call. Can be a {@see RetrySettings} object, or an
+     *           associative array of retry settings parameters. See the documentation on
+     *           {@see RetrySettings} for example usage.
+     * }
+     *
+     * @return FetchAdditionalSpecContentResponse
+     *
+     * @throws ApiException Thrown if the API call fails.
+     */
+    public function fetchAdditionalSpecContent(
+        FetchAdditionalSpecContentRequest $request,
+        array $callOptions = []
+    ): FetchAdditionalSpecContentResponse {
+        return $this->startApiCall('FetchAdditionalSpecContent', $request, $callOptions)->wait();
     }
 
     /**
@@ -1352,6 +1485,32 @@ final class ApiHubClient
     }
 
     /**
+     * Retrieve API views.
+     *
+     * The async variant is {@see ApiHubClient::retrieveApiViewsAsync()} .
+     *
+     * @example samples/V1/ApiHubClient/retrieve_api_views.php
+     *
+     * @param RetrieveApiViewsRequest $request     A request to house fields associated with the call.
+     * @param array                   $callOptions {
+     *     Optional.
+     *
+     *     @type RetrySettings|array $retrySettings
+     *           Retry settings to use for this call. Can be a {@see RetrySettings} object, or an
+     *           associative array of retry settings parameters. See the documentation on
+     *           {@see RetrySettings} for example usage.
+     * }
+     *
+     * @return PagedListResponse
+     *
+     * @throws ApiException Thrown if the API call fails.
+     */
+    public function retrieveApiViews(RetrieveApiViewsRequest $request, array $callOptions = []): PagedListResponse
+    {
+        return $this->startApiCall('RetrieveApiViews', $request, $callOptions);
+    }
+
+    /**
      * Search across API-Hub resources.
      *
      * The async variant is {@see ApiHubClient::searchResourcesAsync()} .
@@ -1391,6 +1550,7 @@ final class ApiHubClient
      * * [maturity_level][google.cloud.apihub.v1.Api.maturity_level]
      * * [api_style][google.cloud.apihub.v1.Api.api_style]
      * * [attributes][google.cloud.apihub.v1.Api.attributes]
+     * * [fingerprint][google.cloud.apihub.v1.Api.fingerprint]
      *
      * The
      * [update_mask][google.cloud.apihub.v1.UpdateApiRequest.update_mask]
@@ -1433,6 +1593,18 @@ final class ApiHubClient
      * * [details.http_operation.method][ApiOperation.details.http_operation.method]
      * * [details.deprecated][ApiOperation.details.deprecated]
      * * [attributes][google.cloud.apihub.v1.ApiOperation.attributes]
+     * * [details.mcp_tool.title][ApiOperation.details.mcp_tool.title]
+     * * [details.mcp_tool.description][ApiOperation.details.mcp_tool.description]
+     * * [details.mcp_tool.input_schema][ApiOperation.details.mcp_tool.input_schema]
+     * * [details.mcp_tool.output_schema][ApiOperation.details.mcp_tool.output_schema]
+     * * [details.input_schema][ApiOperation.details.input_schema]
+     * * [details.output_schema][ApiOperation.details.output_schema]
+     * * [details.mcp_tool.annotations.title][ApiOperation.details.mcp_tool.annotations.title]
+     * * [details.mcp_tool.annotations.read_only_hint][ApiOperation.details.mcp_tool.annotations.read_only_hint]
+     * * [details.mcp_tool.annotations.destructive_hint][ApiOperation.details.mcp_tool.annotations.destructive_hint]
+     * * [details.mcp_tool.annotations.idempotent_hint][ApiOperation.details.mcp_tool.annotations.idempotent_hint]
+     * * [details.mcp_tool.annotations.open_world_hint][ApiOperation.details.mcp_tool.annotations.open_world_hint]
+     * * [details.mcp_tool.annotations.additional_hints][ApiOperation.details.mcp_tool.annotations.additional_hints]
      *
      * The
      * [update_mask][google.cloud.apihub.v1.UpdateApiOperationRequest.update_mask]
@@ -1712,6 +1884,21 @@ final class ApiHubClient
 
     /**
      * Lists information about the supported locations for this service.
+     *
+     * This method lists locations based on the resource scope provided in
+     * the [ListLocationsRequest.name][google.cloud.location.ListLocationsRequest.name] field: *
+     * **Global locations**: If `name` is empty, the method lists the
+     * public locations available to all projects. * **Project-specific
+     * locations**: If `name` follows the format
+     * `projects/{project}`, the method lists locations visible to that
+     * specific project. This includes public, private, or other
+     * project-specific locations enabled for the project.
+     *
+     * For gRPC and client library implementations, the resource name is
+     * passed as the `name` field. For direct service calls, the resource
+     * name is
+     * incorporated into the request path based on the specific service
+     * implementation and version.
      *
      * The async variant is {@see ApiHubClient::listLocationsAsync()} .
      *

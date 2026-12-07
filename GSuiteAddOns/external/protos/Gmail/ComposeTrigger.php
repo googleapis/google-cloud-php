@@ -5,8 +5,8 @@
 namespace Google\Apps\Script\Type\Gmail;
 
 use Google\Protobuf\Internal\GPBType;
-use Google\Protobuf\Internal\RepeatedField;
 use Google\Protobuf\Internal\GPBUtil;
+use Google\Protobuf\RepeatedField;
 
 /**
  * A trigger that activates when user is composing an email.
@@ -35,7 +35,7 @@ class ComposeTrigger extends \Google\Protobuf\Internal\Message
      * @param array $data {
      *     Optional. Data for populating the Message object.
      *
-     *     @type array<\Google\Apps\Script\Type\MenuItemExtensionPoint>|\Google\Protobuf\Internal\RepeatedField $actions
+     *     @type \Google\Apps\Script\Type\MenuItemExtensionPoint[] $actions
      *           Defines the set of actions for compose time add-on. These are actions
      *           that user can trigger on a compose time addon.
      *     @type int $draft_access
@@ -52,7 +52,7 @@ class ComposeTrigger extends \Google\Protobuf\Internal\Message
      * that user can trigger on a compose time addon.
      *
      * Generated from protobuf field <code>repeated .google.apps.script.type.MenuItemExtensionPoint actions = 5;</code>
-     * @return \Google\Protobuf\Internal\RepeatedField
+     * @return RepeatedField<\Google\Apps\Script\Type\MenuItemExtensionPoint>
      */
     public function getActions()
     {
@@ -64,7 +64,7 @@ class ComposeTrigger extends \Google\Protobuf\Internal\Message
      * that user can trigger on a compose time addon.
      *
      * Generated from protobuf field <code>repeated .google.apps.script.type.MenuItemExtensionPoint actions = 5;</code>
-     * @param array<\Google\Apps\Script\Type\MenuItemExtensionPoint>|\Google\Protobuf\Internal\RepeatedField $var
+     * @param \Google\Apps\Script\Type\MenuItemExtensionPoint[] $var
      * @return $this
      */
     public function setActions($var)

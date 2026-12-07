@@ -5,8 +5,8 @@
 namespace Google\Apps\Script\Type\Calendar;
 
 use Google\Protobuf\Internal\GPBType;
-use Google\Protobuf\Internal\RepeatedField;
 use Google\Protobuf\Internal\GPBUtil;
+use Google\Protobuf\RepeatedField;
 
 /**
  * Calendar add-on manifest.
@@ -70,7 +70,7 @@ class CalendarAddOnManifest extends \Google\Protobuf\Internal\Message
      *           content when this add-on declares more targeted triggers.
      *           If present, this overrides the configuration from
      *           `addOns.common.homepageTrigger`.
-     *     @type array<\Google\Apps\Script\Type\Calendar\ConferenceSolution>|\Google\Protobuf\Internal\RepeatedField $conference_solution
+     *     @type \Google\Apps\Script\Type\Calendar\ConferenceSolution[] $conference_solution
      *           Defines conference solutions provided by this add-on.
      *     @type string $create_settings_url_function
      *           An endpoint to execute that creates a URL to the add-on's settings page.
@@ -137,7 +137,7 @@ class CalendarAddOnManifest extends \Google\Protobuf\Internal\Message
      * Defines conference solutions provided by this add-on.
      *
      * Generated from protobuf field <code>repeated .google.apps.script.type.calendar.ConferenceSolution conference_solution = 3;</code>
-     * @return \Google\Protobuf\Internal\RepeatedField
+     * @return RepeatedField<\Google\Apps\Script\Type\Calendar\ConferenceSolution>
      */
     public function getConferenceSolution()
     {
@@ -148,7 +148,7 @@ class CalendarAddOnManifest extends \Google\Protobuf\Internal\Message
      * Defines conference solutions provided by this add-on.
      *
      * Generated from protobuf field <code>repeated .google.apps.script.type.calendar.ConferenceSolution conference_solution = 3;</code>
-     * @param array<\Google\Apps\Script\Type\Calendar\ConferenceSolution>|\Google\Protobuf\Internal\RepeatedField $var
+     * @param \Google\Apps\Script\Type\Calendar\ConferenceSolution[] $var
      * @return $this
      */
     public function setConferenceSolution($var)

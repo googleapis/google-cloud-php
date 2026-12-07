@@ -17,15 +17,7 @@ class SheetsAddonManifest
         \GPBMetadata\Google\Api\FieldBehavior::initOnce();
         \GPBMetadata\Google\Apps\Script\Type\ExtensionPoint::initOnce();
         $pool->internalAddGeneratedFile(
-            '
-ï
-:google/apps/script/type/sheets/sheets_addon_manifest.protogoogle.apps.script.type.sheets-google/apps/script/type/extension_point.proto"½
-SheetsAddOnManifestI
-homepage_trigger (2/.google.apps.script.type.HomepageExtensionPoint[
-on_file_scope_granted_trigger (24.google.apps.script.type.sheets.SheetsExtensionPoint"1
-SheetsExtensionPoint
-run_function (	BàABæ
-"com.google.apps.script.type.sheetsBSheetsAddOnManifestProtoPZ=google.golang.org/genproto/googleapis/apps/script/type/sheetsªGoogle.Apps.Script.Type.SheetsÊGoogle\\Apps\\Script\\Type\\Sheetsê"Google::Apps::Script::Type::Sheetsbproto3'
+            "\x0A\xF0\x04\x0A:google/apps/script/type/sheets/sheets_addon_manifest.proto\x12\x1Egoogle.apps.script.type.sheets\x1A-google/apps/script/type/extension_point.proto\"\xBD\x01\x0A\x13SheetsAddOnManifest\x12I\x0A\x10homepage_trigger\x18\x03 \x01(\x0B2/.google.apps.script.type.HomepageExtensionPoint\x12[\x0A\x1Don_file_scope_granted_trigger\x18\x05 \x01(\x0B24.google.apps.script.type.sheets.SheetsExtensionPoint\"2\x0A\x14SheetsExtensionPoint\x12\x1A\x0A\x0Crun_function\x18\x01 \x01(\x09B\x04\xE2A\x01\x02B\xE6\x01\x0A\"com.google.apps.script.type.sheetsB\x18SheetsAddOnManifestProtoP\x01Z=google.golang.org/genproto/googleapis/apps/script/type/sheets\xAA\x02\x1EGoogle.Apps.Script.Type.Sheets\xCA\x02\x1EGoogle\\Apps\\Script\\Type\\Sheets\xEA\x02\"Google::Apps::Script::Type::Sheetsb\x06proto3"
         , true);
 
         static::$is_initialized = true;

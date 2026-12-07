@@ -30,7 +30,7 @@ jobs:
           composer audit --abandoned=fail -d dev
       - name: Create issue if previous step fails
         if: ${{ failure() && github.ref == 'refs/heads/main' }}
-        uses: googleapis/librarian/.github/actions/create-issue-on-failure@c54791693e09a76a7403f3dc81c7c97782908b3d # v0.53.0
+        uses: googleapis/librarian/.github/actions/create-issue-on-failure@7feec997824e2136c7452b7cdbe64890a9d8654b # v0.54.0
         with:
           title: "Composer Audit check failed on main branch"
           body: |
