@@ -5,8 +5,8 @@
 namespace Google\Cloud\OrgPolicy\V1\Policy;
 
 use Google\Protobuf\Internal\GPBType;
-use Google\Protobuf\Internal\RepeatedField;
 use Google\Protobuf\Internal\GPBUtil;
+use Google\Protobuf\RepeatedField;
 
 /**
  * Used in `policy_type` to specify how `list_policy` behaves at this
@@ -53,7 +53,7 @@ class ListPolicy extends \Google\Protobuf\Internal\Message
      *
      * Generated from protobuf field <code>.google.cloud.orgpolicy.v1.Policy.ListPolicy.AllValues all_values = 3;</code>
      */
-    private $all_values = 0;
+    protected $all_values = 0;
     /**
      * Optional. The Google Cloud Console will try to default to a configuration
      * that matches the value specified in this `Policy`. If `suggested_value`
@@ -62,7 +62,7 @@ class ListPolicy extends \Google\Protobuf\Internal\Message
      *
      * Generated from protobuf field <code>string suggested_value = 4;</code>
      */
-    private $suggested_value = '';
+    protected $suggested_value = '';
     /**
      * Determines the inheritance behavior for this `Policy`.
      * By default, a `ListPolicy` set at a resource supercedes any `Policy` set
@@ -152,7 +152,7 @@ class ListPolicy extends \Google\Protobuf\Internal\Message
      *
      * Generated from protobuf field <code>bool inherit_from_parent = 5;</code>
      */
-    private $inherit_from_parent = false;
+    protected $inherit_from_parent = false;
 
     /**
      * Constructor.
@@ -160,10 +160,10 @@ class ListPolicy extends \Google\Protobuf\Internal\Message
      * @param array $data {
      *     Optional. Data for populating the Message object.
      *
-     *     @type string[]|\Google\Protobuf\Internal\RepeatedField $allowed_values
+     *     @type string[] $allowed_values
      *           List of values allowed  at this resource. Can only be set if `all_values`
      *           is set to `ALL_VALUES_UNSPECIFIED`.
-     *     @type string[]|\Google\Protobuf\Internal\RepeatedField $denied_values
+     *     @type string[] $denied_values
      *           List of values denied at this resource. Can only be set if `all_values`
      *           is set to `ALL_VALUES_UNSPECIFIED`.
      *     @type int $all_values
@@ -271,7 +271,7 @@ class ListPolicy extends \Google\Protobuf\Internal\Message
      * is set to `ALL_VALUES_UNSPECIFIED`.
      *
      * Generated from protobuf field <code>repeated string allowed_values = 1;</code>
-     * @return \Google\Protobuf\Internal\RepeatedField
+     * @return RepeatedField<string>
      */
     public function getAllowedValues()
     {
@@ -283,7 +283,7 @@ class ListPolicy extends \Google\Protobuf\Internal\Message
      * is set to `ALL_VALUES_UNSPECIFIED`.
      *
      * Generated from protobuf field <code>repeated string allowed_values = 1;</code>
-     * @param string[]|\Google\Protobuf\Internal\RepeatedField $var
+     * @param string[] $var
      * @return $this
      */
     public function setAllowedValues($var)
@@ -299,7 +299,7 @@ class ListPolicy extends \Google\Protobuf\Internal\Message
      * is set to `ALL_VALUES_UNSPECIFIED`.
      *
      * Generated from protobuf field <code>repeated string denied_values = 2;</code>
-     * @return \Google\Protobuf\Internal\RepeatedField
+     * @return RepeatedField<string>
      */
     public function getDeniedValues()
     {
@@ -311,7 +311,7 @@ class ListPolicy extends \Google\Protobuf\Internal\Message
      * is set to `ALL_VALUES_UNSPECIFIED`.
      *
      * Generated from protobuf field <code>repeated string denied_values = 2;</code>
-     * @param string[]|\Google\Protobuf\Internal\RepeatedField $var
+     * @param string[] $var
      * @return $this
      */
     public function setDeniedValues($var)
@@ -342,7 +342,7 @@ class ListPolicy extends \Google\Protobuf\Internal\Message
      */
     public function setAllValues($var)
     {
-        GPBUtil::checkEnum($var, \Google\Cloud\OrgPolicy\V1\Policy_ListPolicy_AllValues::class);
+        GPBUtil::checkEnum($var, \Google\Cloud\OrgPolicy\V1\Policy\ListPolicy\AllValues::class);
         $this->all_values = $var;
 
         return $this;
@@ -575,7 +575,4 @@ class ListPolicy extends \Google\Protobuf\Internal\Message
     }
 
 }
-
-// Adding a class alias for backwards compatibility with the previous class name.
-class_alias(ListPolicy::class, \Google\Cloud\OrgPolicy\V1\Policy_ListPolicy::class);
 

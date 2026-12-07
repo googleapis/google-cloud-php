@@ -5,8 +5,8 @@
 namespace Google\Cloud\OrgPolicy\V1\Policy;
 
 use Google\Protobuf\Internal\GPBType;
-use Google\Protobuf\Internal\RepeatedField;
 use Google\Protobuf\Internal\GPBUtil;
+use Google\Protobuf\RepeatedField;
 
 /**
  * Used in `policy_type` to specify how `boolean_policy` will behave at this
@@ -59,7 +59,7 @@ class BooleanPolicy extends \Google\Protobuf\Internal\Message
      *
      * Generated from protobuf field <code>bool enforced = 1;</code>
      */
-    private $enforced = false;
+    protected $enforced = false;
 
     /**
      * Constructor.
@@ -217,7 +217,4 @@ class BooleanPolicy extends \Google\Protobuf\Internal\Message
     }
 
 }
-
-// Adding a class alias for backwards compatibility with the previous class name.
-class_alias(BooleanPolicy::class, \Google\Cloud\OrgPolicy\V1\Policy_BooleanPolicy::class);
 

@@ -5,8 +5,8 @@
 namespace Google\Cloud\OrgPolicy\V1\Policy;
 
 use Google\Protobuf\Internal\GPBType;
-use Google\Protobuf\Internal\RepeatedField;
 use Google\Protobuf\Internal\GPBUtil;
+use Google\Protobuf\RepeatedField;
 
 /**
  * Ignores policies set above this resource and restores the
@@ -40,7 +40,4 @@ class RestoreDefault extends \Google\Protobuf\Internal\Message
     }
 
 }
-
-// Adding a class alias for backwards compatibility with the previous class name.
-class_alias(RestoreDefault::class, \Google\Cloud\OrgPolicy\V1\Policy_RestoreDefault::class);
 

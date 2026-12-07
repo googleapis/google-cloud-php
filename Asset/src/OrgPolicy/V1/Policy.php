@@ -5,8 +5,8 @@
 namespace Google\Cloud\OrgPolicy\V1;
 
 use Google\Protobuf\Internal\GPBType;
-use Google\Protobuf\Internal\RepeatedField;
 use Google\Protobuf\Internal\GPBUtil;
+use Google\Protobuf\RepeatedField;
 
 /**
  * Defines a Cloud Organization `Policy` which is used to specify `Constraints`
@@ -21,7 +21,7 @@ class Policy extends \Google\Protobuf\Internal\Message
      *
      * Generated from protobuf field <code>int32 version = 1;</code>
      */
-    private $version = 0;
+    protected $version = 0;
     /**
      * The name of the `Constraint` the `Policy` is configuring, for example,
      * `constraints/serviceuser.services`.
@@ -29,7 +29,7 @@ class Policy extends \Google\Protobuf\Internal\Message
      *
      * Generated from protobuf field <code>string constraint = 2;</code>
      */
-    private $constraint = '';
+    protected $constraint = '';
     /**
      * An opaque tag indicating the current version of the `Policy`, used for
      * concurrency control.
@@ -46,7 +46,7 @@ class Policy extends \Google\Protobuf\Internal\Message
      *
      * Generated from protobuf field <code>bytes etag = 3;</code>
      */
-    private $etag = '';
+    protected $etag = '';
     /**
      * The time stamp the `Policy` was previously updated. This is set by the
      * server, not specified by the caller, and represents the last time a call to
@@ -55,7 +55,7 @@ class Policy extends \Google\Protobuf\Internal\Message
      *
      * Generated from protobuf field <code>.google.protobuf.Timestamp update_time = 4;</code>
      */
-    private $update_time = null;
+    protected $update_time = null;
     protected $policy_type;
 
     /**
@@ -213,11 +213,21 @@ class Policy extends \Google\Protobuf\Internal\Message
      * be ignored.
      *
      * Generated from protobuf field <code>.google.protobuf.Timestamp update_time = 4;</code>
-     * @return \Google\Protobuf\Timestamp
+     * @return \Google\Protobuf\Timestamp|null
      */
     public function getUpdateTime()
     {
         return $this->update_time;
+    }
+
+    public function hasUpdateTime()
+    {
+        return isset($this->update_time);
+    }
+
+    public function clearUpdateTime()
+    {
+        unset($this->update_time);
     }
 
     /**
@@ -242,11 +252,16 @@ class Policy extends \Google\Protobuf\Internal\Message
      * List of values either allowed or disallowed.
      *
      * Generated from protobuf field <code>.google.cloud.orgpolicy.v1.Policy.ListPolicy list_policy = 5;</code>
-     * @return \Google\Cloud\OrgPolicy\V1\Policy\ListPolicy
+     * @return \Google\Cloud\OrgPolicy\V1\Policy\ListPolicy|null
      */
     public function getListPolicy()
     {
         return $this->readOneof(5);
+    }
+
+    public function hasListPolicy()
+    {
+        return $this->hasOneof(5);
     }
 
     /**
@@ -258,7 +273,7 @@ class Policy extends \Google\Protobuf\Internal\Message
      */
     public function setListPolicy($var)
     {
-        GPBUtil::checkMessage($var, \Google\Cloud\OrgPolicy\V1\Policy_ListPolicy::class);
+        GPBUtil::checkMessage($var, \Google\Cloud\OrgPolicy\V1\Policy\ListPolicy::class);
         $this->writeOneof(5, $var);
 
         return $this;
@@ -268,11 +283,16 @@ class Policy extends \Google\Protobuf\Internal\Message
      * For boolean `Constraints`, whether to enforce the `Constraint` or not.
      *
      * Generated from protobuf field <code>.google.cloud.orgpolicy.v1.Policy.BooleanPolicy boolean_policy = 6;</code>
-     * @return \Google\Cloud\OrgPolicy\V1\Policy\BooleanPolicy
+     * @return \Google\Cloud\OrgPolicy\V1\Policy\BooleanPolicy|null
      */
     public function getBooleanPolicy()
     {
         return $this->readOneof(6);
+    }
+
+    public function hasBooleanPolicy()
+    {
+        return $this->hasOneof(6);
     }
 
     /**
@@ -284,7 +304,7 @@ class Policy extends \Google\Protobuf\Internal\Message
      */
     public function setBooleanPolicy($var)
     {
-        GPBUtil::checkMessage($var, \Google\Cloud\OrgPolicy\V1\Policy_BooleanPolicy::class);
+        GPBUtil::checkMessage($var, \Google\Cloud\OrgPolicy\V1\Policy\BooleanPolicy::class);
         $this->writeOneof(6, $var);
 
         return $this;
@@ -295,11 +315,16 @@ class Policy extends \Google\Protobuf\Internal\Message
      * `Constraint` type.
      *
      * Generated from protobuf field <code>.google.cloud.orgpolicy.v1.Policy.RestoreDefault restore_default = 7;</code>
-     * @return \Google\Cloud\OrgPolicy\V1\Policy\RestoreDefault
+     * @return \Google\Cloud\OrgPolicy\V1\Policy\RestoreDefault|null
      */
     public function getRestoreDefault()
     {
         return $this->readOneof(7);
+    }
+
+    public function hasRestoreDefault()
+    {
+        return $this->hasOneof(7);
     }
 
     /**
@@ -312,7 +337,7 @@ class Policy extends \Google\Protobuf\Internal\Message
      */
     public function setRestoreDefault($var)
     {
-        GPBUtil::checkMessage($var, \Google\Cloud\OrgPolicy\V1\Policy_RestoreDefault::class);
+        GPBUtil::checkMessage($var, \Google\Cloud\OrgPolicy\V1\Policy\RestoreDefault::class);
         $this->writeOneof(7, $var);
 
         return $this;
