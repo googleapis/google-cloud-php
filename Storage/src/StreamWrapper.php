@@ -605,9 +605,11 @@ class StreamWrapper
             } elseif (str_starts_with($oldName, $sourcePrefix)) {
                 $newPath = $destinationPrefix . substr($oldName, $sourcePrefixLen);
             } else {
+                // Skip sibling objects that only share the raw name prefix.
                 continue;
             }
             if ($destinationBucket === $sourceBucket && $newPath === $oldName) {
+                // Skip self-renames; StorageObject::rename() copies then deletes.
                 continue;
             }
             try {
