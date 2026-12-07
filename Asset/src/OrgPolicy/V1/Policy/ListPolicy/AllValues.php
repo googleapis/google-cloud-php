@@ -66,6 +66,3 @@ class AllValues
     }
 }
 
-// Adding a class alias for backwards compatibility with the previous class name.
-class_alias(AllValues::class, \Google\Cloud\OrgPolicy\V1\Policy_ListPolicy_AllValues::class);
-

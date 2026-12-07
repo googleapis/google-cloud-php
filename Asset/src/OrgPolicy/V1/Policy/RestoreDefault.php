@@ -41,6 +41,3 @@ class RestoreDefault extends \Google\Protobuf\Internal\Message
 
 }
 
-// Adding a class alias for backwards compatibility with the previous class name.
-class_alias(RestoreDefault::class, \Google\Cloud\OrgPolicy\V1\Policy_RestoreDefault::class);
-

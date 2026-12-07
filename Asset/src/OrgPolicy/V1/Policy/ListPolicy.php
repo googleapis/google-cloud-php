@@ -576,6 +576,3 @@ class ListPolicy extends \Google\Protobuf\Internal\Message
 
 }
 
-// Adding a class alias for backwards compatibility with the previous class name.
-class_alias(ListPolicy::class, \Google\Cloud\OrgPolicy\V1\Policy_ListPolicy::class);
-

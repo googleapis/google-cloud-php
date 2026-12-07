@@ -11,6 +11,6 @@ if (false) {
      */
     class Policy_RestoreDefault {}
 }
-class_exists(Policy\RestoreDefault::class);
+class_alias(Policy\RestoreDefault::class, Policy_RestoreDefault::class);
 @trigger_error('Google\Cloud\OrgPolicy\V1\Policy_RestoreDefault is deprecated and will be removed in the next major release. Use Google\Cloud\OrgPolicy\V1\Policy\RestoreDefault instead', E_USER_DEPRECATED);
 

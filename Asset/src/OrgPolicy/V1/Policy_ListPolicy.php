@@ -11,6 +11,6 @@ if (false) {
      */
     class Policy_ListPolicy {}
 }
-class_exists(Policy\ListPolicy::class);
+class_alias(Policy\ListPolicy::class, Policy_ListPolicy::class);
 @trigger_error('Google\Cloud\OrgPolicy\V1\Policy_ListPolicy is deprecated and will be removed in the next major release. Use Google\Cloud\OrgPolicy\V1\Policy\ListPolicy instead', E_USER_DEPRECATED);
 

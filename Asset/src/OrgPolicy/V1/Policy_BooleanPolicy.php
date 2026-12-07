@@ -11,6 +11,6 @@ if (false) {
      */
     class Policy_BooleanPolicy {}
 }
-class_exists(Policy\BooleanPolicy::class);
+class_alias(Policy\BooleanPolicy::class, Policy_BooleanPolicy::class);
 @trigger_error('Google\Cloud\OrgPolicy\V1\Policy_BooleanPolicy is deprecated and will be removed in the next major release. Use Google\Cloud\OrgPolicy\V1\Policy\BooleanPolicy instead', E_USER_DEPRECATED);
 
