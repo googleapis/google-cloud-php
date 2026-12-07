@@ -145,7 +145,7 @@ class JWT
         if (empty($header->alg)) {
             throw new UnexpectedValueException('Empty algorithm');
         }
-        if (!\is_string($header->alg) && !\is_int($header->alg)) {
+        if (!\is_string($header->alg)) {
             throw new UnexpectedValueException('Algorithm must be a string');
         }
         if (empty(static::$supported_algs[$header->alg])) {
@@ -153,7 +153,7 @@ class JWT
         }
 
         $kid = property_exists($header, 'kid') ? $header->kid : null;
-        if ($kid !== null && !\is_scalar($kid)) {
+        if ($kid !== null && !\is_string($kid)) {
             throw new UnexpectedValueException('"kid" must be a string');
         }
 
