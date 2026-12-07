@@ -103,8 +103,7 @@ class BatchJob implements JobInterface
     {
         $this->setupSignalHandlers();
 
-        $sysvKey = $this->getSysvKey($this->id);
-        $q = msg_get_queue($sysvKey, 0600);
+        $q = $this->getSysvQueue($this->id);
         $items = [];
         $lastInvoked = microtime(true);
         $maxSize = is_array($stat = @msg_stat_queue($q)) && isset($stat['msg_qbytes'])
@@ -215,14 +214,11 @@ class BatchJob implements JobInterface
     /**
      * Validate, read, unserialize, and remove a $typeFile spillover message.
      *
-     * @access private
-     * @internal
-     *
      * @param mixed $message The file path received from the SysV queue.
      * @param mixed $item Output parameter populated with the unserialized item.
      * @return bool True if the file was valid and successfully read.
      */
-    public function readTypeFileMessage($message, &$item): bool
+    private function readTypeFileMessage($message, &$item): bool
     {
         if (!is_string($message) || $message === '') {
             return false;

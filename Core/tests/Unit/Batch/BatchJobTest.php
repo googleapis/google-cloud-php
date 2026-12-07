@@ -125,6 +125,13 @@ class BatchJobTest extends TestCase
         msg_remove_queue($q);
     }
 
+    private function invokeReadTypeFileMessage(BatchJob $job, $message, &$item): bool
+    {
+        $method = new \ReflectionMethod(BatchJob::class, 'readTypeFileMessage');
+        $args = [$message, &$item];
+        return $method->invokeArgs($job, $args);
+    }
+
     public function testReadTypeFileMessageValidFile()
     {
         $job = new BatchJob('testing', array($this, 'runJob'), 1);
@@ -132,7 +139,7 @@ class BatchJobTest extends TestCase
         file_put_contents($tempFile, serialize(['foo' => 'bar']));
 
         $item = null;
-        $this->assertTrue($job->readTypeFileMessage($tempFile, $item));
+        $this->assertTrue($this->invokeReadTypeFileMessage($job, $tempFile, $item));
         $this->assertSame(['foo' => 'bar'], $item);
         $this->assertFileDoesNotExist($tempFile);
     }
@@ -143,18 +150,18 @@ class BatchJobTest extends TestCase
 
         // Non-string / empty
         $item = null;
-        $this->assertFalse($job->readTypeFileMessage('', $item));
-        $this->assertFalse($job->readTypeFileMessage(123, $item));
+        $this->assertFalse($this->invokeReadTypeFileMessage($job, '', $item));
+        $this->assertFalse($this->invokeReadTypeFileMessage($job, 123, $item));
 
         // File outside sys_get_temp_dir() must not be read or deleted
-        $this->assertFalse($job->readTypeFileMessage(__FILE__, $item));
+        $this->assertFalse($this->invokeReadTypeFileMessage($job, __FILE__, $item));
         $this->assertFileExists(__FILE__);
 
         // File in sys_get_temp_dir() without the 'Item' prefix must not be read or deleted
         $otherFile = tempnam(sys_get_temp_dir(), 'Other');
         file_put_contents($otherFile, serialize('secret'));
         try {
-            $this->assertFalse($job->readTypeFileMessage($otherFile, $item));
+            $this->assertFalse($this->invokeReadTypeFileMessage($job, $otherFile, $item));
             $this->assertFileExists($otherFile);
         } finally {
             @unlink($otherFile);
@@ -176,7 +183,7 @@ class BatchJobTest extends TestCase
 
         try {
             $item = null;
-            $this->assertFalse($job->readTypeFileMessage($symlinkPath, $item));
+            $this->assertFalse($this->invokeReadTypeFileMessage($job, $symlinkPath, $item));
             $this->assertTrue(is_link($symlinkPath));
             $this->assertFileExists($targetFile);
         } finally {

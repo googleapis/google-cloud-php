@@ -47,8 +47,7 @@ class SysvProcessor implements ProcessItemInterface
     public function submit($item, $idNum)
     {
         if (!array_key_exists($idNum, $this->sysvQs)) {
-            $this->sysvQs[$idNum] =
-                msg_get_queue($this->getSysvKey($idNum), 0600);
+            $this->sysvQs[$idNum] = $this->getSysvQueue($idNum);
         }
         $result = @msg_send(
             $this->sysvQs[$idNum],
