@@ -29,8 +29,8 @@ trait ServiceAccountSignerTrait
      * Sign a string using the service account private key.
      *
      * @param string $stringToSign
-     * @param bool $forceOpenssl Whether to use OpenSSL regardless of
-     *        whether phpseclib is installed. **Defaults to** `false`.
+     * @param bool $forceOpenssl Whether to require OpenSSL instead of falling
+     *        back to phpseclib when OpenSSL is not loaded. **Defaults to** `false`.
      * @return string
      */
     public function signBlob($stringToSign, $forceOpenssl = false)
@@ -38,21 +38,17 @@ trait ServiceAccountSignerTrait
         $privateKey = $this->auth->getSigningKey();
 
         $signedString = '';
-        /** @var string|null $phpseclib */
-        $phpseclib = match (true) {
-            class_exists(RSA4::class) => 'phpseclib4',
-            class_exists(RSA3::class) => 'phpseclib3',
-            default => null,
-        };
-        if ($phpseclib && !$forceOpenssl) {
+        if (extension_loaded('openssl')) {
+            openssl_sign($stringToSign, $signedString, $privateKey, 'sha256WithRSAEncryption');
+        } elseif (!$forceOpenssl && (class_exists(RSA4::class) || class_exists(RSA3::class))) {
+            /** @var string $phpseclib */
+            $phpseclib = class_exists(RSA4::class) ? 'phpseclib4' : 'phpseclib3';
             $publicKeyLoader = $phpseclib . '\\Crypt\\PublicKeyLoader';
             $rsaClass = $phpseclib . '\\Crypt\\RSA';
             $key = $publicKeyLoader::load($privateKey);
             $rsa = $key->withHash('sha256')->withPadding($rsaClass::SIGNATURE_PKCS1);
 
             $signedString = $rsa->sign($stringToSign);
-        } elseif (extension_loaded('openssl')) {
-            openssl_sign($stringToSign, $signedString, $privateKey, 'sha256WithRSAEncryption');
         } else {
             // @codeCoverageIgnoreStart
             throw new \RuntimeException('OpenSSL is not installed.');
