@@ -30,6 +30,25 @@ dest = Path().resolve()
 # Added so that we can pass copy_excludes in the owlbot_main() call
 _tracked_paths.add(src)
 
+orgpolicy_src = src / "orgpolicy-v1/proto/src"
+if orgpolicy_src.exists():
+    s.move([orgpolicy_src / "Google/Cloud/OrgPolicy"], dest / "src/OrgPolicy", merge=php._merge)
+    s.move([orgpolicy_src / "GPBMetadata/Google/Cloud/Orgpolicy"], dest / "metadata/Orgpolicy", merge=php._merge)
+    legacy_aliases = {
+        "src/OrgPolicy/V1/Policy/BooleanPolicy.php": ("BooleanPolicy", "Policy_BooleanPolicy"),
+        "src/OrgPolicy/V1/Policy/ListPolicy.php": ("ListPolicy", "Policy_ListPolicy"),
+        "src/OrgPolicy/V1/Policy/ListPolicy/AllValues.php": ("AllValues", "Policy_ListPolicy_AllValues"),
+        "src/OrgPolicy/V1/Policy/RestoreDefault.php": ("RestoreDefault", "Policy_RestoreDefault"),
+    }
+    for rel_path, (cls, alias) in legacy_aliases.items():
+        path = dest / rel_path
+        alias_line = f"class_alias({cls}::class, \\Google\\Cloud\\OrgPolicy\\V1\\{alias}::class);"
+        content = path.read_text()
+        if alias_line not in content:
+            path.write_text(
+                content + f"// Adding a class alias for backwards compatibility with the previous class name.\n{alias_line}\n\n"
+            )
+
 php.owlbot_main(src=src, dest=dest)
 
 # fix protobuf bug (b/418528083)

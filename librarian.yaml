@@ -326,7 +326,16 @@ libraries:
     version: 2.4.1
     apis:
       - path: google/cloud/asset/v1
+      - path: google/cloud/orgpolicy/v1
+        php:
+          generate_gapic: false
+          staging_subdir: orgpolicy-v1
     copyright_year: "2026"
+    keep:
+      - src/OrgPolicy/V1/Policy_BooleanPolicy.php
+      - src/OrgPolicy/V1/Policy_ListPolicy.php
+      - src/OrgPolicy/V1/Policy_ListPolicy_AllValues.php
+      - src/OrgPolicy/V1/Policy_RestoreDefault.php
     output: Asset
   - name: assuredworkloads
     version: 1.2.1

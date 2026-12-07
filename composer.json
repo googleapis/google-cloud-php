@@ -349,7 +349,7 @@
             "GPBMetadata\\Google\\Apps\\Card\\": "AppsChat/metadata/Card",
             "GPBMetadata\\Google\\Apps\\Events\\Subscriptions\\": "AppsEventsSubscriptions/metadata",
             "GPBMetadata\\Google\\Apps\\Meet\\": "AppsMeet/metadata",
-            "GPBMetadata\\Google\\Apps\\Script\\Type\\": "GSuiteAddOns/external/metadata",
+            "GPBMetadata\\Google\\Apps\\Script\\Type\\": "GSuiteAddOns/metadata/Type",
             "GPBMetadata\\Google\\Bigtable\\": "Bigtable/metadata",
             "GPBMetadata\\Google\\Chat\\": "AppsChat/metadata/Chat",
             "GPBMetadata\\Google\\Cloud\\": "CommonProtos/metadata/Cloud",
@@ -467,7 +467,7 @@
             "GPBMetadata\\Google\\Cloud\\Orchestration\\Airflow\\Service\\": "OrchestrationAirflow/metadata",
             "GPBMetadata\\Google\\Cloud\\Orgpolicy\\": [
                 "OrgPolicy/metadata",
-                "Asset/external/metadata/Cloud/Orgpolicy"
+                "Asset/metadata/Orgpolicy"
             ],
             "GPBMetadata\\Google\\Cloud\\Osconfig\\": "OsConfig/metadata",
             "GPBMetadata\\Google\\Cloud\\Oslogin\\": "OsLogin/metadata",
@@ -594,7 +594,7 @@
             "Google\\Apps\\Chat\\": "AppsChat/src/Chat",
             "Google\\Apps\\Events\\Subscriptions\\": "AppsEventsSubscriptions/src",
             "Google\\Apps\\Meet\\": "AppsMeet/src",
-            "Google\\Apps\\Script\\Type\\": "GSuiteAddOns/external/protos",
+            "Google\\Apps\\Script\\Type\\": "GSuiteAddOns/src/Type",
             "Google\\Auth\\": "Auth/src",
             "Google\\Backstory\\": "Chronicle/src/Backstory",
             "Google\\Cloud\\": [
@@ -733,7 +733,7 @@
             "Google\\Cloud\\Orchestration\\Airflow\\Service\\": "OrchestrationAirflow/src",
             "Google\\Cloud\\OrgPolicy\\": [
                 "OrgPolicy/src",
-                "Asset/external/protos/Cloud/OrgPolicy"
+                "Asset/src/OrgPolicy"
             ],
             "Google\\Cloud\\OsConfig\\": "OsConfig/src",
             "Google\\Cloud\\OsLogin\\": "OsLogin/src",

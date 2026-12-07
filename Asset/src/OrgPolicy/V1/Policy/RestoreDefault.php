@@ -5,8 +5,8 @@
 namespace Google\Cloud\OrgPolicy\V1\Policy;
 
 use Google\Protobuf\Internal\GPBType;
-use Google\Protobuf\Internal\RepeatedField;
 use Google\Protobuf\Internal\GPBUtil;
+use Google\Protobuf\RepeatedField;
 
 /**
  * Ignores policies set above this resource and restores the
