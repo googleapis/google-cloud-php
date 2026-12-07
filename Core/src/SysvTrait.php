@@ -86,7 +86,9 @@ trait SysvTrait
                     sprintf('SysV message queue is not owned by the current user: %d', $sysvKey)
                 );
             }
-            if (($stat['msg_perm.mode'] & 0077) !== 0) {
+            if (($stat['msg_perm.mode'] & 0077) !== 0
+                && !@msg_set_queue($queue, ['msg_perm.mode' => 0600])
+            ) {
                 throw new \RuntimeException(
                     sprintf('SysV message queue has insecure permissions (expected 0600): %d', $sysvKey)
                 );

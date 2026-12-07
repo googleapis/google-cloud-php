@@ -91,7 +91,7 @@ class SysvTraitTest extends TestCase
         }
     }
 
-    public function testGetSysvQueueRejectsInsecureExistingQueue()
+    public function testGetSysvQueueTightensInsecureExistingQueue()
     {
         if (!$this->impl->call('isSysvIPCLoaded') || !function_exists('posix_geteuid')) {
             $this->markTestSkipped(
@@ -105,9 +105,9 @@ class SysvTraitTest extends TestCase
         }
         $queue = msg_get_queue($key, 0666);
         try {
-            $this->expectException(\RuntimeException::class);
-            $this->expectExceptionMessage('SysV message queue has insecure permissions');
-            $this->impl->call('getSysvQueue', [100]);
+            $resolved = $this->impl->call('getSysvQueue', [100]);
+            $stat = msg_stat_queue($resolved);
+            $this->assertSame(0, $stat['msg_perm.mode'] & 0077);
         } finally {
             msg_remove_queue($queue);
             putenv('GOOGLE_CLOUD_SYSV_ID');
