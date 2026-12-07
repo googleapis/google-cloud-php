@@ -27,11 +27,9 @@ interface SignBlobInterface extends FetchAuthTokenInterface
      *
      * @param string $stringToSign The string to sign.
      * @param bool $forceOpenssl **Deprecated.** Local signing always prefers
-     *        OpenSSL when loaded (the previous phpseclib check in
-     *        `ServiceAccountSignerTrait` was never matched), so this parameter
-     *        only disables the phpseclib fallback and throws if OpenSSL is not
-     *        installed. Does not apply to signing done using external services.
-     *        **Defaults to** `false`.
+     *        OpenSSL when loaded, so this parameter only disables the phpseclib
+     *        fallback and throws if OpenSSL is not installed. Does not apply to
+     *        signing done using external services. **Defaults to** `false`.
      * @return string The resulting signature. Value should be base64-encoded.
      */
     public function signBlob($stringToSign, $forceOpenssl = false);

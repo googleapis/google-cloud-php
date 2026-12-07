@@ -30,9 +30,9 @@ trait ServiceAccountSignerTrait
      *
      * @param string $stringToSign
      * @param bool $forceOpenssl **Deprecated.** OpenSSL is always preferred
-     *        when loaded (the previous phpseclib check was never matched), so
-     *        this parameter only disables the phpseclib fallback and throws if
-     *        OpenSSL is not installed. **Defaults to** `false`.
+     *        when loaded, so this parameter only disables the phpseclib
+     *        fallback and throws if OpenSSL is not installed. **Defaults to**
+     *        `false`.
      * @return string
      */
     public function signBlob($stringToSign, $forceOpenssl = false)
