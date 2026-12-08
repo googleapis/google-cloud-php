@@ -56,14 +56,7 @@ trait HandleFailureTrait
             );
         }
 
-        if (!is_dir($this->baseDir) && !@mkdir($this->baseDir, 0700, true) && !is_dir($this->baseDir)) {
-            throw new \RuntimeException(
-                sprintf(
-                    'Could not create a directory: %s',
-                    $this->baseDir
-                )
-            );
-        }
+        $this->ensureSafeDirectory($this->baseDir);
 
         // Use getmypid for simplicity.
         $this->failureFile = sprintf(
@@ -71,6 +64,52 @@ trait HandleFailureTrait
             $this->baseDir,
             getmypid()
         );
+    }
+
+    /**
+     * Create (if needed) and verify that the failure directory is a real,
+     * non-symlink directory owned by the current user with 0700 permissions.
+     *
+     * @param string $dir
+     * @throws \RuntimeException
+     */
+    private function ensureSafeDirectory(string $dir): void
+    {
+        clearstatcache(true, $dir);
+        if (@mkdir($dir, 0700, true)) {
+            @chmod($dir, 0700);
+        } else {
+            if (is_link($dir)) {
+                throw new \RuntimeException(
+                    sprintf('Failure directory cannot be a symlink: %s', $dir)
+                );
+            }
+            if (!is_dir($dir)) {
+                throw new \RuntimeException(
+                    sprintf('Could not create a directory: %s', $dir)
+                );
+            }
+        }
+
+        $stat = @lstat($dir);
+        if ($stat === false || ($stat['mode'] & 0170000) !== 0040000) {
+            throw new \RuntimeException(
+                sprintf('Failure directory is not a regular directory: %s', $dir)
+            );
+        }
+
+        if (function_exists('posix_geteuid')) {
+            if ($stat['uid'] !== posix_geteuid()) {
+                throw new \RuntimeException(
+                    sprintf('Failure directory is not owned by the current user: %s', $dir)
+                );
+            }
+            if (($stat['mode'] & 0077) !== 0) {
+                throw new \RuntimeException(
+                    sprintf('Failure directory has insecure permissions (expected 0700): %s', $dir)
+                );
+            }
+        }
     }
 
     /**
@@ -87,9 +126,16 @@ trait HandleFailureTrait
         }
 
         if ($this->failureFile) {
+            clearstatcache(true, $this->failureFile);
+            if (is_link($this->failureFile)) {
+                return;
+            }
             $fp = @fopen($this->failureFile, 'a');
-            @fwrite($fp, json_encode(serialize([$idNum => $items])) . PHP_EOL);
-            @fclose($fp);
+            if ($fp !== false) {
+                @chmod($this->failureFile, 0600);
+                @fwrite($fp, json_encode(serialize([$idNum => $items])) . PHP_EOL);
+                @fclose($fp);
+            }
         }
     }
 
@@ -101,6 +147,19 @@ trait HandleFailureTrait
     private function getFailedFiles()
     {
         $pattern = sprintf('%s/failed-items-*', $this->baseDir);
-        return glob($pattern) ?: [];
+        $files = glob($pattern) ?: [];
+        $euid = function_exists('posix_geteuid') ? posix_geteuid() : null;
+
+        return array_values(array_filter($files, function (string $file) use ($euid): bool {
+            clearstatcache(true, $file);
+            $stat = @lstat($file);
+            if ($stat === false || ($stat['mode'] & 0170000) !== 0100000) {
+                return false;
+            }
+            if ($euid !== null && $stat['uid'] !== $euid) {
+                return false;
+            }
+            return true;
+        }));
     }
 }

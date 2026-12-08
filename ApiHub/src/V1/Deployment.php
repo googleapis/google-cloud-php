@@ -165,7 +165,7 @@ class Deployment extends \Google\Protobuf\Internal\Message
     protected $source_uri = null;
     /**
      * Optional. The project to which the deployment belongs.
-     * For GCP gateways, this will refer to the project identifier.
+     * For Google Cloud gateways, this will refer to the project identifier.
      * For others like Edge/OPDK, this will refer to the org identifier.
      *
      * Generated from protobuf field <code>string source_project = 17 [(.google.api.field_behavior) = OPTIONAL];</code>
@@ -178,6 +178,29 @@ class Deployment extends \Google\Protobuf\Internal\Message
      * Generated from protobuf field <code>string source_environment = 18 [(.google.api.field_behavior) = OPTIONAL];</code>
      */
     protected $source_environment = '';
+    /**
+     * Output only. The specs linked directly to this deployment.
+     * Note: a deployment could serve multiple specs (e.g., across different
+     * revisions of the same underlying gateway configuration).
+     *
+     * Generated from protobuf field <code>repeated string specs = 19 [(.google.api.field_behavior) = OUTPUT_ONLY, (.google.api.resource_reference) = {</code>
+     */
+    private $specs;
+    /**
+     * Output only. The API operations linked directly to this deployment.
+     *
+     * Generated from protobuf field <code>repeated string api_operations = 20 [(.google.api.field_behavior) = OUTPUT_ONLY, (.google.api.resource_reference) = {</code>
+     */
+    private $api_operations;
+    /**
+     * Optional. A revision identifier for the underlying gateway configuration
+     * that this deployment serves. For Apigee gateway variants, this is typically
+     * the proxy revision number populated automatically when the deployment is
+     * discovered.
+     *
+     * Generated from protobuf field <code>string source_revision = 21 [(.google.api.field_behavior) = OPTIONAL];</code>
+     */
+    protected $source_revision = '';
 
     /**
      * Constructor.
@@ -268,11 +291,22 @@ class Deployment extends \Google\Protobuf\Internal\Message
      *           not a directory.
      *     @type string $source_project
      *           Optional. The project to which the deployment belongs.
-     *           For GCP gateways, this will refer to the project identifier.
+     *           For Google Cloud gateways, this will refer to the project identifier.
      *           For others like Edge/OPDK, this will refer to the org identifier.
      *     @type string $source_environment
      *           Optional. The environment at source for the deployment.
      *           For example: prod, dev, staging, etc.
+     *     @type string[] $specs
+     *           Output only. The specs linked directly to this deployment.
+     *           Note: a deployment could serve multiple specs (e.g., across different
+     *           revisions of the same underlying gateway configuration).
+     *     @type string[] $api_operations
+     *           Output only. The API operations linked directly to this deployment.
+     *     @type string $source_revision
+     *           Optional. A revision identifier for the underlying gateway configuration
+     *           that this deployment serves. For Apigee gateway variants, this is typically
+     *           the proxy revision number populated automatically when the deployment is
+     *           discovered.
      * }
      */
     public function __construct($data = NULL) {
@@ -876,7 +910,7 @@ class Deployment extends \Google\Protobuf\Internal\Message
 
     /**
      * Optional. The project to which the deployment belongs.
-     * For GCP gateways, this will refer to the project identifier.
+     * For Google Cloud gateways, this will refer to the project identifier.
      * For others like Edge/OPDK, this will refer to the org identifier.
      *
      * Generated from protobuf field <code>string source_project = 17 [(.google.api.field_behavior) = OPTIONAL];</code>
@@ -889,7 +923,7 @@ class Deployment extends \Google\Protobuf\Internal\Message
 
     /**
      * Optional. The project to which the deployment belongs.
-     * For GCP gateways, this will refer to the project identifier.
+     * For Google Cloud gateways, this will refer to the project identifier.
      * For others like Edge/OPDK, this will refer to the org identifier.
      *
      * Generated from protobuf field <code>string source_project = 17 [(.google.api.field_behavior) = OPTIONAL];</code>
@@ -928,6 +962,94 @@ class Deployment extends \Google\Protobuf\Internal\Message
     {
         GPBUtil::checkString($var, True);
         $this->source_environment = $var;
+
+        return $this;
+    }
+
+    /**
+     * Output only. The specs linked directly to this deployment.
+     * Note: a deployment could serve multiple specs (e.g., across different
+     * revisions of the same underlying gateway configuration).
+     *
+     * Generated from protobuf field <code>repeated string specs = 19 [(.google.api.field_behavior) = OUTPUT_ONLY, (.google.api.resource_reference) = {</code>
+     * @return RepeatedField<string>
+     */
+    public function getSpecs()
+    {
+        return $this->specs;
+    }
+
+    /**
+     * Output only. The specs linked directly to this deployment.
+     * Note: a deployment could serve multiple specs (e.g., across different
+     * revisions of the same underlying gateway configuration).
+     *
+     * Generated from protobuf field <code>repeated string specs = 19 [(.google.api.field_behavior) = OUTPUT_ONLY, (.google.api.resource_reference) = {</code>
+     * @param string[] $var
+     * @return $this
+     */
+    public function setSpecs($var)
+    {
+        $arr = GPBUtil::checkRepeatedField($var, \Google\Protobuf\Internal\GPBType::STRING);
+        $this->specs = $arr;
+
+        return $this;
+    }
+
+    /**
+     * Output only. The API operations linked directly to this deployment.
+     *
+     * Generated from protobuf field <code>repeated string api_operations = 20 [(.google.api.field_behavior) = OUTPUT_ONLY, (.google.api.resource_reference) = {</code>
+     * @return RepeatedField<string>
+     */
+    public function getApiOperations()
+    {
+        return $this->api_operations;
+    }
+
+    /**
+     * Output only. The API operations linked directly to this deployment.
+     *
+     * Generated from protobuf field <code>repeated string api_operations = 20 [(.google.api.field_behavior) = OUTPUT_ONLY, (.google.api.resource_reference) = {</code>
+     * @param string[] $var
+     * @return $this
+     */
+    public function setApiOperations($var)
+    {
+        $arr = GPBUtil::checkRepeatedField($var, \Google\Protobuf\Internal\GPBType::STRING);
+        $this->api_operations = $arr;
+
+        return $this;
+    }
+
+    /**
+     * Optional. A revision identifier for the underlying gateway configuration
+     * that this deployment serves. For Apigee gateway variants, this is typically
+     * the proxy revision number populated automatically when the deployment is
+     * discovered.
+     *
+     * Generated from protobuf field <code>string source_revision = 21 [(.google.api.field_behavior) = OPTIONAL];</code>
+     * @return string
+     */
+    public function getSourceRevision()
+    {
+        return $this->source_revision;
+    }
+
+    /**
+     * Optional. A revision identifier for the underlying gateway configuration
+     * that this deployment serves. For Apigee gateway variants, this is typically
+     * the proxy revision number populated automatically when the deployment is
+     * discovered.
+     *
+     * Generated from protobuf field <code>string source_revision = 21 [(.google.api.field_behavior) = OPTIONAL];</code>
+     * @param string $var
+     * @return $this
+     */
+    public function setSourceRevision($var)
+    {
+        GPBUtil::checkString($var, True);
+        $this->source_revision = $var;
 
         return $this;
     }

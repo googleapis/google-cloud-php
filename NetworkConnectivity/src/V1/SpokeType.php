@@ -45,6 +45,12 @@ class SpokeType
      */
     const VPC_NETWORK = 4;
     /**
+     * Spokes that are NCC gateways.
+     *
+     * Generated from protobuf enum <code>GATEWAY = 5;</code>
+     */
+    const GATEWAY = 5;
+    /**
      * Spokes that are backed by a producer VPC network.
      *
      * Generated from protobuf enum <code>PRODUCER_VPC_NETWORK = 7;</code>
@@ -57,6 +63,7 @@ class SpokeType
         self::INTERCONNECT_ATTACHMENT => 'INTERCONNECT_ATTACHMENT',
         self::ROUTER_APPLIANCE => 'ROUTER_APPLIANCE',
         self::VPC_NETWORK => 'VPC_NETWORK',
+        self::GATEWAY => 'GATEWAY',
         self::PRODUCER_VPC_NETWORK => 'PRODUCER_VPC_NETWORK',
     ];
 

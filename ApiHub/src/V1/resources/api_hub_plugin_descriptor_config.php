@@ -237,6 +237,18 @@ return [
                     ],
                 ],
             ],
+            'ManagePluginInstanceSourceData' => [
+                'callType' => \Google\ApiCore\Call::UNARY_CALL,
+                'responseType' => 'Google\Cloud\ApiHub\V1\ManagePluginInstanceSourceDataResponse',
+                'headerParams' => [
+                    [
+                        'keyName' => 'name',
+                        'fieldAccessors' => [
+                            'getName',
+                        ],
+                    ],
+                ],
+            ],
             'UpdatePluginInstance' => [
                 'callType' => \Google\ApiCore\Call::UNARY_CALL,
                 'responseType' => 'Google\Cloud\ApiHub\V1\PluginInstance',

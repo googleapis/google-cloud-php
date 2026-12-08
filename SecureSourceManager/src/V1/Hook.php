@@ -72,6 +72,13 @@ class Hook extends \Google\Protobuf\Internal\Message
      * Generated from protobuf field <code>string sensitive_query_string = 10 [(.google.api.field_behavior) = OPTIONAL];</code>
      */
     protected $sensitive_query_string = '';
+    /**
+     * Optional. Determines if the hook uses the Repository Service Account to
+     * generate an OIDC ID Token for webhook authentication.
+     *
+     * Generated from protobuf field <code>bool service_account_auth = 11 [(.google.api.field_behavior) = OPTIONAL];</code>
+     */
+    protected $service_account_auth = false;
 
     /**
      * Constructor.
@@ -100,6 +107,9 @@ class Hook extends \Google\Protobuf\Internal\Message
      *           Optional. The trigger option for push events.
      *     @type string $sensitive_query_string
      *           Optional. The sensitive query string to be appended to the target URI.
+     *     @type bool $service_account_auth
+     *           Optional. Determines if the hook uses the Repository Service Account to
+     *           generate an OIDC ID Token for webhook authentication.
      * }
      */
     public function __construct($data = NULL) {
@@ -373,6 +383,34 @@ class Hook extends \Google\Protobuf\Internal\Message
     {
         GPBUtil::checkString($var, True);
         $this->sensitive_query_string = $var;
+
+        return $this;
+    }
+
+    /**
+     * Optional. Determines if the hook uses the Repository Service Account to
+     * generate an OIDC ID Token for webhook authentication.
+     *
+     * Generated from protobuf field <code>bool service_account_auth = 11 [(.google.api.field_behavior) = OPTIONAL];</code>
+     * @return bool
+     */
+    public function getServiceAccountAuth()
+    {
+        return $this->service_account_auth;
+    }
+
+    /**
+     * Optional. Determines if the hook uses the Repository Service Account to
+     * generate an OIDC ID Token for webhook authentication.
+     *
+     * Generated from protobuf field <code>bool service_account_auth = 11 [(.google.api.field_behavior) = OPTIONAL];</code>
+     * @param bool $var
+     * @return $this
+     */
+    public function setServiceAccountAuth($var)
+    {
+        GPBUtil::checkBool($var);
+        $this->service_account_auth = $var;
 
         return $this;
     }

@@ -102,6 +102,7 @@ use Google\Apps\Chat\V1\UpdateSectionRequest;
 use Google\Apps\Chat\V1\UpdateSpaceNotificationSettingRequest;
 use Google\Apps\Chat\V1\UpdateSpaceReadStateRequest;
 use Google\Apps\Chat\V1\UpdateSpaceRequest;
+use Google\Apps\Chat\V1\UpdateThreadReadStateRequest;
 use Google\Apps\Chat\V1\UploadAttachmentRequest;
 use Google\Apps\Chat\V1\UploadAttachmentResponse;
 use Google\Auth\FetchAuthTokenInterface;
@@ -172,6 +173,7 @@ use Psr\Log\LoggerInterface;
  * @method PromiseInterface<Space> updateSpaceAsync(UpdateSpaceRequest $request, array $optionalArgs = [])
  * @method PromiseInterface<SpaceNotificationSetting> updateSpaceNotificationSettingAsync(UpdateSpaceNotificationSettingRequest $request, array $optionalArgs = [])
  * @method PromiseInterface<SpaceReadState> updateSpaceReadStateAsync(UpdateSpaceReadStateRequest $request, array $optionalArgs = [])
+ * @method PromiseInterface<ThreadReadState> updateThreadReadStateAsync(UpdateThreadReadStateRequest $request, array $optionalArgs = [])
  * @method PromiseInterface<UploadAttachmentResponse> uploadAttachmentAsync(UploadAttachmentRequest $request, array $optionalArgs = [])
  */
 final class ChatServiceClient
@@ -3062,6 +3064,43 @@ final class ChatServiceClient
     public function updateSpaceReadState(UpdateSpaceReadStateRequest $request, array $callOptions = []): SpaceReadState
     {
         return $this->startApiCall('UpdateSpaceReadState', $request, $callOptions)->wait();
+    }
+
+    /**
+     * Updates a user's read state within a thread, used to identify read and
+     * unread messages. For an example, see [Update a user's thread read
+     * state](https://developers.google.com/workspace/chat/update-thread-read-state).
+     *
+     * Requires [user
+     * authentication](https://developers.google.com/workspace/chat/authenticate-authorize-chat-user)
+     * with the [authorization
+     * scope](https://developers.google.com/workspace/chat/authenticate-authorize#chat-api-scopes):
+     *
+     * - `https://www.googleapis.com/auth/chat.users.readstate`
+     *
+     * The async variant is {@see ChatServiceClient::updateThreadReadStateAsync()} .
+     *
+     * @example samples/V1/ChatServiceClient/update_thread_read_state.php
+     *
+     * @param UpdateThreadReadStateRequest $request     A request to house fields associated with the call.
+     * @param array                        $callOptions {
+     *     Optional.
+     *
+     *     @type RetrySettings|array $retrySettings
+     *           Retry settings to use for this call. Can be a {@see RetrySettings} object, or an
+     *           associative array of retry settings parameters. See the documentation on
+     *           {@see RetrySettings} for example usage.
+     * }
+     *
+     * @return ThreadReadState
+     *
+     * @throws ApiException Thrown if the API call fails.
+     */
+    public function updateThreadReadState(
+        UpdateThreadReadStateRequest $request,
+        array $callOptions = []
+    ): ThreadReadState {
+        return $this->startApiCall('UpdateThreadReadState', $request, $callOptions)->wait();
     }
 
     /**

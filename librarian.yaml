@@ -12,11 +12,11 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 language: php
-version: v0.54.0
+version: v0.55.0
 sources:
   googleapis:
-    commit: a74d0502444d12c07abc7ed95f90ebb52950e918
-    sha256: 9e619a21b96e142c3d017d9a492463419464677d80026a6bea1809d8217d6ec3
+    commit: ad02046fb8ecad59334ba319a12ea454e6907483
+    sha256: 8085c9c4a6f17000d349ca16a700d77673fa7bcf6a98a4d33a8f624db13e8359
 tools:
   composer:
     - name: google-cloud-php/dev
@@ -84,6 +84,14 @@ libraries:
           staging_subdir: v1
     copyright_year: "2026"
     output: AgentRegistry
+  - name: agentregistryendpoint
+    version: 0.0.0
+    apis:
+      - path: google/cloud/agentregistryendpoint/v1
+        php:
+          staging_subdir: v1
+    copyright_year: "2026"
+    output: AgentRegistryEndpoint
   - name: aiplatform
     version: 1.66.0
     apis:
@@ -318,7 +326,16 @@ libraries:
     version: 2.4.1
     apis:
       - path: google/cloud/asset/v1
+      - path: google/cloud/orgpolicy/v1
+        php:
+          generate_gapic: false
+          staging_subdir: orgpolicy-v1
     copyright_year: "2026"
+    keep:
+      - src/OrgPolicy/V1/Policy_BooleanPolicy.php
+      - src/OrgPolicy/V1/Policy_ListPolicy.php
+      - src/OrgPolicy/V1/Policy_ListPolicy_AllValues.php
+      - src/OrgPolicy/V1/Policy_RestoreDefault.php
     output: Asset
   - name: assuredworkloads
     version: 1.2.1
@@ -1027,6 +1044,10 @@ libraries:
     version: 1.2.1
     apis:
       - path: google/cloud/gsuiteaddons/v1
+      - path: google/apps/script/type
+        php:
+          generate_gapic: false
+          staging_subdir: apps-script-type
     copyright_year: "2026"
     output: GSuiteAddOns
   - name: hypercomputecluster
@@ -1905,6 +1926,16 @@ libraries:
           proto_package: google.cloud.translation
     copyright_year: "2026"
     output: Translate
+  - name: universalledger
+    version: 0.0.0
+    apis:
+      - path: google/cloud/universalledger/v1
+        php:
+          additional_protos:
+            - google/cloud/location/locations.proto
+          staging_subdir: v1
+    copyright_year: "2026"
+    output: UniversalLedger
   - name: vectorsearch
     version: 0.8.0
     apis:

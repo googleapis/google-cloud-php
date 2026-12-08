@@ -16,9 +16,9 @@ use Google\Protobuf\RepeatedField;
 class EndpointSpec extends \Google\Protobuf\Internal\Message
 {
     /**
-     * Required. The type of the endpoint spec content.
+     * Required. Immutable. The type of the endpoint spec content.
      *
-     * Generated from protobuf field <code>.google.cloud.agentregistry.v1.Service.EndpointSpec.Type type = 1 [(.google.api.field_behavior) = REQUIRED];</code>
+     * Generated from protobuf field <code>.google.cloud.agentregistry.v1.Service.EndpointSpec.Type type = 1 [(.google.api.field_behavior) = REQUIRED, (.google.api.field_behavior) = IMMUTABLE];</code>
      */
     protected $type = 0;
     /**
@@ -36,7 +36,7 @@ class EndpointSpec extends \Google\Protobuf\Internal\Message
      *     Optional. Data for populating the Message object.
      *
      *     @type int $type
-     *           Required. The type of the endpoint spec content.
+     *           Required. Immutable. The type of the endpoint spec content.
      *     @type \Google\Protobuf\Struct $content
      *           Optional. The content of the endpoint spec.
      *           Reserved for future use.
@@ -48,9 +48,9 @@ class EndpointSpec extends \Google\Protobuf\Internal\Message
     }
 
     /**
-     * Required. The type of the endpoint spec content.
+     * Required. Immutable. The type of the endpoint spec content.
      *
-     * Generated from protobuf field <code>.google.cloud.agentregistry.v1.Service.EndpointSpec.Type type = 1 [(.google.api.field_behavior) = REQUIRED];</code>
+     * Generated from protobuf field <code>.google.cloud.agentregistry.v1.Service.EndpointSpec.Type type = 1 [(.google.api.field_behavior) = REQUIRED, (.google.api.field_behavior) = IMMUTABLE];</code>
      * @return int
      */
     public function getType()
@@ -59,9 +59,9 @@ class EndpointSpec extends \Google\Protobuf\Internal\Message
     }
 
     /**
-     * Required. The type of the endpoint spec content.
+     * Required. Immutable. The type of the endpoint spec content.
      *
-     * Generated from protobuf field <code>.google.cloud.agentregistry.v1.Service.EndpointSpec.Type type = 1 [(.google.api.field_behavior) = REQUIRED];</code>
+     * Generated from protobuf field <code>.google.cloud.agentregistry.v1.Service.EndpointSpec.Type type = 1 [(.google.api.field_behavior) = REQUIRED, (.google.api.field_behavior) = IMMUTABLE];</code>
      * @param int $var
      * @return $this
      */

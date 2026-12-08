@@ -294,7 +294,7 @@ class SigningHelperTest extends TestCase
     /**
      * @dataProvider hostnames
      */
-    public function testV4BucketBoundHostnameFix($bucketBoundHostname, $expected = null)
+    public function testV4BucketBoundHostnameFix($bucketBoundHostname, $expected = null, $expectedScheme = 'http')
     {
         $credentials = $this->createCredentialsMock();
         $expires = time() + 2;
@@ -316,6 +316,7 @@ class SigningHelperTest extends TestCase
         );
 
         $parts = parse_url($url);
+        $this->assertEquals($expectedScheme, $parts['scheme']);
         $this->assertEquals($expected ?: $bucketBoundHostname, $parts['host']);
     }
 
@@ -378,11 +379,11 @@ class SigningHelperTest extends TestCase
     public function hostnames()
     {
         return [
-            ['example.com'],
-            ['foo.example.com'],
-            ['https://example.com', 'example.com'],
-            ['http://example.com', 'example.com'],
-            ['//example.com', 'example.com']
+            ['example.com', null, 'http'],
+            ['foo.example.com', null, 'http'],
+            ['https://example.com', 'example.com', 'https'],
+            ['http://example.com', 'example.com', 'http'],
+            ['//example.com', 'example.com', 'http']
         ];
     }
 
@@ -425,6 +426,53 @@ class SigningHelperTest extends TestCase
             '',
             null,
             []
+        );
+    }
+
+    public function testV4PostPolicyJsonEncoding()
+    {
+        $value = 'prefix\u0041suffix';
+        $credentials = $this->createCredentialsMock();
+        $now = new \DateTimeImmutable('2020-01-23T04:35:30Z', new \DateTimeZone('UTC'));
+        $expires = (int) $now->format('U') + 10;
+
+        $credentials->signBlob(Argument::type('string'), Argument::type('array'))
+            ->shouldBeCalled()
+            ->willReturn(base64_encode('SIGNATURE'));
+
+        $res = $this->helper->v4PostPolicy(
+            $this->mockConnection($credentials->reveal()),
+            $expires,
+            $this->createResource(self::BUCKET, $value),
+            [
+                'timestamp' => $now,
+                'fields' => ['x-goog-meta-example' => $value],
+            ]
+        );
+
+        $policy = json_decode(base64_decode($res['fields']['policy']), true);
+        $this->assertIsArray($policy);
+        $this->assertContains(['key' => $value], $policy['conditions']);
+        $this->assertContains(['x-goog-meta-example' => $value], $policy['conditions']);
+    }
+
+    public function testV4PostPolicyInvalidEncodingThrowsException()
+    {
+        $this->expectException(\InvalidArgumentException::class);
+        $this->expectExceptionMessage('json_encode error:');
+
+        $credentials = $this->createCredentialsMock();
+        $credentials->signBlob(Argument::cetera())
+            ->shouldNotBeCalled();
+
+        $now = new \DateTimeImmutable('2020-01-23T04:35:30Z', new \DateTimeZone('UTC'));
+        $expires = (int) $now->format('U') + 10;
+
+        $this->helper->v4PostPolicy(
+            $this->mockConnection($credentials->reveal()),
+            $expires,
+            $this->createResource(self::BUCKET, "example-object-\x80"),
+            ['timestamp' => $now]
         );
     }
 
@@ -535,6 +583,68 @@ class SigningHelperTest extends TestCase
                 ['method' => 'Foo'], null, \InvalidArgumentException::class
             ], [
                 ['method' => 'POST'], null, \InvalidArgumentException::class
+            ], [
+                ['bucketBoundHostname' => 'example.com'],
+                ['bucketBoundHostname' => 'example.com', 'scheme' => 'http']
+            ], [
+                ['bucketBoundHostname' => 'https://example.com'],
+                ['bucketBoundHostname' => 'example.com', 'scheme' => 'https']
+            ], [
+                ['bucketBoundHostname' => 'http://example.com'],
+                ['bucketBoundHostname' => 'example.com', 'scheme' => 'http']
+            ], [
+                ['bucketBoundHostname' => '//example.com'],
+                ['bucketBoundHostname' => 'example.com', 'scheme' => 'http']
+            ], [
+                ['cname' => 'https://example.com'],
+                ['bucketBoundHostname' => 'example.com', 'scheme' => 'https']
+            ], [
+                ['cname' => 'http://example.com'],
+                ['bucketBoundHostname' => 'example.com', 'scheme' => 'http']
+            ], [
+                ['bucketBoundHostname' => 'example.com', 'scheme' => null],
+                ['bucketBoundHostname' => 'example.com', 'scheme' => 'http']
+            ], [
+                ['bucketBoundHostname' => 'https://example.com', 'scheme' => null],
+                ['bucketBoundHostname' => 'example.com', 'scheme' => 'https']
+            ], [
+                ['bucketBoundHostname' => 'https://example.com', 'scheme' => 'http'],
+                ['bucketBoundHostname' => 'example.com', 'scheme' => 'http']
+            ], [
+                ['bucketBoundHostname' => 'http://example.com', 'scheme' => 'https'],
+                ['bucketBoundHostname' => 'example.com', 'scheme' => 'https']
+            ], [
+                ['bucketBoundHostname' => 'example.com', 'scheme' => 'HTTPS'],
+                ['bucketBoundHostname' => 'example.com', 'scheme' => 'https']
+            ], [
+                ['bucketBoundHostname' => 'example.com', 'scheme' => ''],
+                null,
+                \InvalidArgumentException::class
+            ], [
+                ['bucketBoundHostname' => 'example.com', 'scheme' => 'ftp'],
+                null,
+                \InvalidArgumentException::class
+            ], [
+                ['bucketBoundHostname' => 'example.com', 'scheme' => 123],
+                null,
+                \InvalidArgumentException::class
+            ], [
+                ['bucketBoundHostname' => 'example.com', 'scheme' => true],
+                null,
+                \InvalidArgumentException::class
+            ], [
+                ['bucketBoundHostname' => 'example.com', 'scheme' => ['http']],
+                null,
+                \InvalidArgumentException::class
+            ], [
+                ['bucketBoundHostname' => 'HTTPS://example.com'],
+                ['bucketBoundHostname' => 'example.com', 'scheme' => 'https']
+            ], [
+                ['bucketBoundHostname' => 'HTTP://example.com'],
+                ['bucketBoundHostname' => 'example.com', 'scheme' => 'http']
+            ], [
+                ['bucketBoundHostname' => 'ftp://example.com'],
+                ['bucketBoundHostname' => 'example.com', 'scheme' => 'http']
             ]
         ];
     }

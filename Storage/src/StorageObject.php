@@ -986,10 +986,13 @@ class StorageObject
      *     @type string $saveAsName The filename to prompt the user to save the
      *           file as when the signed url is accessed. This is ignored if
      *           `$options.responseDisposition` is set.
-     *     @type string $scheme Either `http` or `https`. Only used if a custom
-     *           hostname is provided via `$options.bucketBoundHostname`. If a
-     *           custom bucketBoundHostname is provided, **defaults to** `http`.
-     *           In all other cases, **defaults to** `https`.
+     *     @type string $scheme Either `http` or `https`. Only applies to
+     *           `'version' => 'v4'` URLs with a custom hostname provided via
+     *           `$options.bucketBoundHostname`; `v2` signed URLs always use
+     *           `https`. When omitted, an `http://` or `https://` prefix on the
+     *           custom bucketBoundHostname is preserved; otherwise,
+     *           **defaults to** `http`. In all other cases, **defaults to**
+     *           `https`.
      *     @type string|array $scopes One or more authentication scopes to be
      *           used with a key file. This option is ignored unless
      *           `$options.keyFile` or `$options.keyFilePath` is set.
@@ -1004,6 +1007,7 @@ class StorageObject
      * @return string
      * @throws \InvalidArgumentException If the given expiration is invalid or in the past.
      * @throws \InvalidArgumentException If the given `$options.method` is not valid.
+     * @throws \InvalidArgumentException If the given `$options.scheme` is not valid.
      * @throws \InvalidArgumentException If the given `$options.keyFilePath` is not valid.
      * @throws \InvalidArgumentException If the given custom headers are invalid.
      * @throws \InvalidArgumentException If the keyfile does not contain the required information.
@@ -1141,10 +1145,6 @@ class StorageObject
      *     @type string $saveAsName The filename to prompt the user to save the
      *           file as when the signed url is accessed. This is ignored if
      *           `$options.responseDisposition` is set.
-     *     @type string $scheme Either `http` or `https`. Only used if a custom
-     *           hostname is provided via `$options.bucketBoundHostname`. In all
-     *           other cases, `https` is used. When a custom bucketBoundHostname
-     *           is provided, **defaults to** `http`.
      *     @type string|array $scopes One or more authentication scopes to be
      *           used with a key file. This option is ignored unless
      *           `$options.keyFile` or `$options.keyFilePath` is set.

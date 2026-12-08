@@ -730,12 +730,14 @@ class SecureSourceManagerClientTest extends GeneratedTest
         $disabled = true;
         $uid = 'uid115792';
         $sensitiveQueryString = 'sensitiveQueryString1820021361';
+        $serviceAccountAuth = true;
         $expectedResponse = new Hook();
         $expectedResponse->setName($name);
         $expectedResponse->setTargetUri($targetUri);
         $expectedResponse->setDisabled($disabled);
         $expectedResponse->setUid($uid);
         $expectedResponse->setSensitiveQueryString($sensitiveQueryString);
+        $expectedResponse->setServiceAccountAuth($serviceAccountAuth);
         $anyResponse = new Any();
         $anyResponse->setValue($expectedResponse->serializeToString());
         $completeOperation = new Operation();
@@ -2916,12 +2918,14 @@ class SecureSourceManagerClientTest extends GeneratedTest
         $disabled = true;
         $uid = 'uid115792';
         $sensitiveQueryString = 'sensitiveQueryString1820021361';
+        $serviceAccountAuth = true;
         $expectedResponse = new Hook();
         $expectedResponse->setName($name2);
         $expectedResponse->setTargetUri($targetUri);
         $expectedResponse->setDisabled($disabled);
         $expectedResponse->setUid($uid);
         $expectedResponse->setSensitiveQueryString($sensitiveQueryString);
+        $expectedResponse->setServiceAccountAuth($serviceAccountAuth);
         $transport->addResponse($expectedResponse);
         // Mock request
         $formattedName = $gapicClient->hookName('[PROJECT]', '[LOCATION]', '[REPOSITORY]', '[HOOK]');
@@ -5133,12 +5137,14 @@ class SecureSourceManagerClientTest extends GeneratedTest
         $disabled = true;
         $uid = 'uid115792';
         $sensitiveQueryString = 'sensitiveQueryString1820021361';
+        $serviceAccountAuth = true;
         $expectedResponse = new Hook();
         $expectedResponse->setName($name);
         $expectedResponse->setTargetUri($targetUri);
         $expectedResponse->setDisabled($disabled);
         $expectedResponse->setUid($uid);
         $expectedResponse->setSensitiveQueryString($sensitiveQueryString);
+        $expectedResponse->setServiceAccountAuth($serviceAccountAuth);
         $anyResponse = new Any();
         $anyResponse->setValue($expectedResponse->serializeToString());
         $completeOperation = new Operation();

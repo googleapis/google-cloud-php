@@ -42,6 +42,17 @@ class SpecMetadata extends \Google\Protobuf\Internal\Message
      * Generated from protobuf field <code>.google.protobuf.Timestamp original_update_time = 4 [(.google.api.field_behavior) = REQUIRED];</code>
      */
     protected $original_update_time = null;
+    /**
+     * Optional. The gateway-side URIs of deployments that serve this spec. If
+     * provided, the API Hub service creates links between this spec and the
+     * deployments identified by these URIs. URIs that don't match any known
+     * deployment are ignored; a subsequent ingestion cycle that includes the
+     * missing deployment will re-establish the link. The maximum number of URIs
+     * allowed is 100.
+     *
+     * Generated from protobuf field <code>repeated string deployment_resource_uris = 5 [(.google.api.field_behavior) = OPTIONAL];</code>
+     */
+    private $deployment_resource_uris;
 
     /**
      * Constructor.
@@ -60,6 +71,13 @@ class SpecMetadata extends \Google\Protobuf\Internal\Message
      *     @type \Google\Protobuf\Timestamp $original_update_time
      *           Required. Timestamp indicating when the spec was last updated at the
      *           source.
+     *     @type string[] $deployment_resource_uris
+     *           Optional. The gateway-side URIs of deployments that serve this spec. If
+     *           provided, the API Hub service creates links between this spec and the
+     *           deployments identified by these URIs. URIs that don't match any known
+     *           deployment are ignored; a subsequent ingestion cycle that includes the
+     *           missing deployment will re-establish the link. The maximum number of URIs
+     *           allowed is 100.
      * }
      */
     public function __construct($data = NULL) {
@@ -203,6 +221,42 @@ class SpecMetadata extends \Google\Protobuf\Internal\Message
     {
         GPBUtil::checkMessage($var, \Google\Protobuf\Timestamp::class);
         $this->original_update_time = $var;
+
+        return $this;
+    }
+
+    /**
+     * Optional. The gateway-side URIs of deployments that serve this spec. If
+     * provided, the API Hub service creates links between this spec and the
+     * deployments identified by these URIs. URIs that don't match any known
+     * deployment are ignored; a subsequent ingestion cycle that includes the
+     * missing deployment will re-establish the link. The maximum number of URIs
+     * allowed is 100.
+     *
+     * Generated from protobuf field <code>repeated string deployment_resource_uris = 5 [(.google.api.field_behavior) = OPTIONAL];</code>
+     * @return RepeatedField<string>
+     */
+    public function getDeploymentResourceUris()
+    {
+        return $this->deployment_resource_uris;
+    }
+
+    /**
+     * Optional. The gateway-side URIs of deployments that serve this spec. If
+     * provided, the API Hub service creates links between this spec and the
+     * deployments identified by these URIs. URIs that don't match any known
+     * deployment are ignored; a subsequent ingestion cycle that includes the
+     * missing deployment will re-establish the link. The maximum number of URIs
+     * allowed is 100.
+     *
+     * Generated from protobuf field <code>repeated string deployment_resource_uris = 5 [(.google.api.field_behavior) = OPTIONAL];</code>
+     * @param string[] $var
+     * @return $this
+     */
+    public function setDeploymentResourceUris($var)
+    {
+        $arr = GPBUtil::checkRepeatedField($var, \Google\Protobuf\Internal\GPBType::STRING);
+        $this->deployment_resource_uris = $arr;
 
         return $this;
     }

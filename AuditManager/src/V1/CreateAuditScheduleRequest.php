@@ -17,10 +17,11 @@ use Google\Protobuf\RepeatedField;
 class CreateAuditScheduleRequest extends \Google\Protobuf\Internal\Message
 {
     /**
-     * Required. Project or folder that this audit schedule is for, in one of the
-     * following formats:
+     * Required. Project, folder, or organization that this audit schedule is for,
+     * in one of the following formats:
      * * `projects/{project}/locations/{location}`
      * * `folders/{folder}/locations/{location}`
+     * * `organizations/{organization}/locations/{location}`
      *
      * Generated from protobuf field <code>string parent = 1 [(.google.api.field_behavior) = REQUIRED, (.google.api.resource_reference) = {</code>
      */
@@ -56,11 +57,12 @@ class CreateAuditScheduleRequest extends \Google\Protobuf\Internal\Message
     protected $validate_only = false;
 
     /**
-     * @param string                                      $parent          Required. Project or folder that this audit schedule is for, in one of the
-     *                                                                     following formats:
+     * @param string                                      $parent          Required. Project, folder, or organization that this audit schedule is for,
+     *                                                                     in one of the following formats:
      *
      *                                                                     * `projects/{project}/locations/{location}`
      *                                                                     * `folders/{folder}/locations/{location}`
+     *                                                                     * `organizations/{organization}/locations/{location}`
      *                                                                     Please see {@see AuditManagerClient::folderLocationName()} for help formatting this field.
      * @param \Google\Cloud\AuditManager\V1\AuditSchedule $auditSchedule   Required. Audit schedule to create.
      * @param string                                      $auditScheduleId Required. ID to use for the audit schedule, which becomes the final
@@ -85,10 +87,11 @@ class CreateAuditScheduleRequest extends \Google\Protobuf\Internal\Message
      *     Optional. Data for populating the Message object.
      *
      *     @type string $parent
-     *           Required. Project or folder that this audit schedule is for, in one of the
-     *           following formats:
+     *           Required. Project, folder, or organization that this audit schedule is for,
+     *           in one of the following formats:
      *           * `projects/{project}/locations/{location}`
      *           * `folders/{folder}/locations/{location}`
+     *           * `organizations/{organization}/locations/{location}`
      *     @type \Google\Cloud\AuditManager\V1\AuditSchedule $audit_schedule
      *           Required. Audit schedule to create.
      *     @type string $audit_schedule_id
@@ -114,10 +117,11 @@ class CreateAuditScheduleRequest extends \Google\Protobuf\Internal\Message
     }
 
     /**
-     * Required. Project or folder that this audit schedule is for, in one of the
-     * following formats:
+     * Required. Project, folder, or organization that this audit schedule is for,
+     * in one of the following formats:
      * * `projects/{project}/locations/{location}`
      * * `folders/{folder}/locations/{location}`
+     * * `organizations/{organization}/locations/{location}`
      *
      * Generated from protobuf field <code>string parent = 1 [(.google.api.field_behavior) = REQUIRED, (.google.api.resource_reference) = {</code>
      * @return string
@@ -128,10 +132,11 @@ class CreateAuditScheduleRequest extends \Google\Protobuf\Internal\Message
     }
 
     /**
-     * Required. Project or folder that this audit schedule is for, in one of the
-     * following formats:
+     * Required. Project, folder, or organization that this audit schedule is for,
+     * in one of the following formats:
      * * `projects/{project}/locations/{location}`
      * * `folders/{folder}/locations/{location}`
+     * * `organizations/{organization}/locations/{location}`
      *
      * Generated from protobuf field <code>string parent = 1 [(.google.api.field_behavior) = REQUIRED, (.google.api.resource_reference) = {</code>
      * @param string $var

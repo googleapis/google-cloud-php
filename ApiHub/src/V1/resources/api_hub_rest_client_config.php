@@ -23,6 +23,18 @@
 return [
     'interfaces' => [
         'google.cloud.apihub.v1.ApiHub' => [
+            'ConfigureAndDeployServer' => [
+                'method' => 'post',
+                'uriTemplate' => '/v1/{parent=projects/*/locations/*}/servers:configureAndDeployServer',
+                'body' => '*',
+                'placeholders' => [
+                    'parent' => [
+                        'getters' => [
+                            'getParent',
+                        ],
+                    ],
+                ],
+            ],
             'CreateApi' => [
                 'method' => 'post',
                 'uriTemplate' => '/v1/{parent=projects/*/locations/*}/apis',
@@ -176,6 +188,17 @@ return [
             'DeleteVersion' => [
                 'method' => 'delete',
                 'uriTemplate' => '/v1/{name=projects/*/locations/*/apis/*/versions/*}',
+                'placeholders' => [
+                    'name' => [
+                        'getters' => [
+                            'getName',
+                        ],
+                    ],
+                ],
+            ],
+            'FetchAdditionalSpecContent' => [
+                'method' => 'get',
+                'uriTemplate' => '/v1/{name=projects/*/locations/*/apis/*/versions/*/specs/*}:fetchAdditionalSpecContent',
                 'placeholders' => [
                     'name' => [
                         'getters' => [
@@ -352,6 +375,17 @@ return [
             'ListVersions' => [
                 'method' => 'get',
                 'uriTemplate' => '/v1/{parent=projects/*/locations/*/apis/*}/versions',
+                'placeholders' => [
+                    'parent' => [
+                        'getters' => [
+                            'getParent',
+                        ],
+                    ],
+                ],
+            ],
+            'RetrieveApiViews' => [
+                'method' => 'get',
+                'uriTemplate' => '/v1/{parent=projects/*/locations/*}:retrieveApiViews',
                 'placeholders' => [
                     'parent' => [
                         'getters' => [

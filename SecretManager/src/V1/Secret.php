@@ -156,6 +156,12 @@ class Secret extends \Google\Protobuf\Internal\Message
      * Generated from protobuf field <code>.google.iam.v1.ResourcePolicyMember policy_member = 18 [(.google.api.field_behavior) = OUTPUT_ONLY];</code>
      */
     protected $policy_member = null;
+    /**
+     * Output only. The current state of the Secret.
+     *
+     * Generated from protobuf field <code>.google.cloud.secretmanager.v1.Secret.State state = 19 [(.google.api.field_behavior) = OUTPUT_ONLY];</code>
+     */
+    protected $state = 0;
     protected $expiration;
 
     /**
@@ -252,6 +258,8 @@ class Secret extends \Google\Protobuf\Internal\Message
      *           Output only. Defines the policy member for the secret.
      *           This will be used to check if the caller has the permission to perform
      *           certain operations on the typed secret.
+     *     @type int $state
+     *           Output only. The current state of the Secret.
      * }
      */
     public function __construct($data = NULL) {
@@ -853,6 +861,32 @@ class Secret extends \Google\Protobuf\Internal\Message
     {
         GPBUtil::checkMessage($var, \Google\Cloud\Iam\V1\ResourcePolicyMember::class);
         $this->policy_member = $var;
+
+        return $this;
+    }
+
+    /**
+     * Output only. The current state of the Secret.
+     *
+     * Generated from protobuf field <code>.google.cloud.secretmanager.v1.Secret.State state = 19 [(.google.api.field_behavior) = OUTPUT_ONLY];</code>
+     * @return int
+     */
+    public function getState()
+    {
+        return $this->state;
+    }
+
+    /**
+     * Output only. The current state of the Secret.
+     *
+     * Generated from protobuf field <code>.google.cloud.secretmanager.v1.Secret.State state = 19 [(.google.api.field_behavior) = OUTPUT_ONLY];</code>
+     * @param int $var
+     * @return $this
+     */
+    public function setState($var)
+    {
+        GPBUtil::checkEnum($var, \Google\Cloud\SecretManager\V1\Secret\State::class);
+        $this->state = $var;
 
         return $this;
     }
