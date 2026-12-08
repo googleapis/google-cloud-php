@@ -19,7 +19,7 @@
     "require": {
         "php": "^8.2",
         "google/gax": "^1.52.0",
-        "google/cloud-agentregistry": "^0.3"
+        "google/cloud-agentregistry": "^0.4"
     },
     "require-dev": {
         "phpunit/phpunit": "^9.0"
