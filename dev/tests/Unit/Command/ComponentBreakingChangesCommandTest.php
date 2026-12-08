@@ -255,6 +255,31 @@ SH);
         );
     }
 
+    public function testAddsLocalWildcardPathRepositoryForWorkingCopySnapshots(): void
+    {
+        $this->fs->dumpFile($this->rootDir . '/Beta/VERSION', "1.74.2\n");
+        $this->fs->dumpFile($this->rootDir . '/Gamma/composer.json', '{"name":"google/gamma"}');
+        $this->fs->dumpFile($this->rootDir . '/Gamma/VERSION', "0.9.0\n");
+        $this->fs->dumpFile($this->rootDir . '/Alpha/src/Foo.php', '<?php class Foo { public function v2() {} }');
+
+        $cmd = new ComponentBreakingChangesCommand($this->rootDir);
+        $workTree = $cmd->prepareSnapshot('Alpha', 'baseline');
+
+        $this->assertNotNull($workTree);
+        try {
+            $composer = json_decode((string) file_get_contents($workTree . '/composer.json'), true);
+            $repo = $composer['repositories'][0] ?? null;
+
+            $this->assertSame('path', $repo['type']);
+            $this->assertSame($this->rootDir . '/[A-Z]*', $repo['url']);
+            $this->assertFalse($repo['canonical']);
+            $this->assertSame('1.999.0', $repo['options']['versions']['google/beta']);
+            $this->assertSame('0.9.999', $repo['options']['versions']['google/gamma']);
+        } finally {
+            $this->fs->remove(dirname($workTree));
+        }
+    }
+
     public function testRejectsLowercaseComponentName(): void
     {
         $cmd = new ComponentBreakingChangesCommand($this->rootDir);
