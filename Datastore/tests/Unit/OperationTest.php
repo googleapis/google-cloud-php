@@ -521,6 +521,54 @@ class OperationTest extends TestCase
         $this->assertEquals('42', $found[1]->key()->path()[0]['name']);
     }
 
+    public function testLookupWithSortDistinguishesNamespaces()
+    {
+        $nsAKey = new Key('test-project', [
+            'namespaceId' => 'ns-a',
+            'path' => [['kind' => 'K', 'id' => 42]],
+        ]);
+        $nsBKey = new Key('test-project', [
+            'namespaceId' => 'ns-b',
+            'path' => [['kind' => 'K', 'id' => 42]],
+        ]);
+
+        // Return entities in reverse order to verify sorting and no namespace collision
+        $this->gapicClient->lookup(Argument::any(), Argument::any())
+            ->willReturn(self::generateProto(LookupResponse::class, [
+                'found' => [
+                    [
+                        'entity' => [
+                            'key' => [
+                                'partitionId' => ['namespaceId' => 'ns-b'],
+                                'path' => [['kind' => 'K', 'id' => '42']],
+                            ],
+                            'properties' => ['marker' => ['stringValue' => 'NS_B_ENTITY']],
+                        ],
+                    ],
+                    [
+                        'entity' => [
+                            'key' => [
+                                'partitionId' => ['namespaceId' => 'ns-a'],
+                                'path' => [['kind' => 'K', 'id' => '42']],
+                            ],
+                            'properties' => ['marker' => ['stringValue' => 'NS_A_ENTITY']],
+                        ],
+                    ],
+                ],
+            ]));
+
+        $res = $this->operation->lookup([$nsAKey, $nsBKey], [
+            'sort' => true,
+        ]);
+
+        $found = $res['found'];
+        $this->assertCount(2, $found);
+        $this->assertEquals('NS_A_ENTITY', $found[0]['marker']);
+        $this->assertEquals('ns-a', $found[0]->key()->keyObject()['partitionId']['namespaceId']);
+        $this->assertEquals('NS_B_ENTITY', $found[1]['marker']);
+        $this->assertEquals('ns-b', $found[1]->key()->keyObject()['partitionId']['namespaceId']);
+    }
+
     public function testLookupInvalidKey()
     {
         $this->expectException(InvalidArgumentException::class);

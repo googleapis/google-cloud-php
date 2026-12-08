@@ -993,15 +993,17 @@ class Operation
     }
 
     /**
-     * Build a collision-free string identifier for a Key path, for use as an
-     * array index in {@see sortEntities()}. `Key::__toString()` is not suitable
-     * here because it renders `id=42` and `name='42'` identically.
+     * Build a collision-free string identifier for a Key (partition and path),
+     * for use as an array index in {@see sortEntities()}. `Key::__toString()`
+     * is not suitable here because it omits partition info and renders `id=42`
+     * and `name='42'` identically.
      *
      * @param Key $key
      * @return string
      */
     private function sortEntitiesKey(Key $key): string
     {
+        $partitionId = $key->keyObject()['partitionId'] ?? [];
         $parts = [];
         foreach ($key->path() as $element) {
             if (isset($element['id'])) {
@@ -1017,7 +1019,11 @@ class Operation
             $parts[] = [$element['kind'], $type, (string) $identifier];
         }
 
-        return (string) json_encode($parts);
+        return (string) json_encode([
+            $partitionId['databaseId'] ?? '',
+            $partitionId['namespaceId'] ?? '',
+            $parts,
+        ]);
     }
 
     /**
