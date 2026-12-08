@@ -34,6 +34,13 @@ class ClearingHouseDetails extends \Google\Protobuf\Internal\Message
      * Generated from protobuf field <code>.google.cloud.universalledger.v1.SettlementMode settlement_mode = 3 [(.google.api.field_behavior) = OUTPUT_ONLY];</code>
      */
     protected $settlement_mode = 0;
+    /**
+     * Output only. The ID of the active currency operator for this
+     * clearinghouse's currency.
+     *
+     * Generated from protobuf field <code>string currency_operator_id = 4 [(.google.api.field_behavior) = OUTPUT_ONLY];</code>
+     */
+    protected $currency_operator_id = '';
 
     /**
      * Constructor.
@@ -48,6 +55,9 @@ class ClearingHouseDetails extends \Google\Protobuf\Internal\Message
      *           settlement.
      *     @type int $settlement_mode
      *           Output only. The settlement mode of this clearinghouse.
+     *     @type string $currency_operator_id
+     *           Output only. The ID of the active currency operator for this
+     *           clearinghouse's currency.
      * }
      */
     public function __construct($data = NULL) {
@@ -131,6 +141,34 @@ class ClearingHouseDetails extends \Google\Protobuf\Internal\Message
     {
         GPBUtil::checkEnum($var, \Google\Cloud\UniversalLedger\V1\SettlementMode::class);
         $this->settlement_mode = $var;
+
+        return $this;
+    }
+
+    /**
+     * Output only. The ID of the active currency operator for this
+     * clearinghouse's currency.
+     *
+     * Generated from protobuf field <code>string currency_operator_id = 4 [(.google.api.field_behavior) = OUTPUT_ONLY];</code>
+     * @return string
+     */
+    public function getCurrencyOperatorId()
+    {
+        return $this->currency_operator_id;
+    }
+
+    /**
+     * Output only. The ID of the active currency operator for this
+     * clearinghouse's currency.
+     *
+     * Generated from protobuf field <code>string currency_operator_id = 4 [(.google.api.field_behavior) = OUTPUT_ONLY];</code>
+     * @param string $var
+     * @return $this
+     */
+    public function setCurrencyOperatorId($var)
+    {
+        GPBUtil::checkString($var, True);
+        $this->currency_operator_id = $var;
 
         return $this;
     }

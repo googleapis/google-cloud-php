@@ -23,6 +23,105 @@
 return [
     'interfaces' => [
         'google.cloud.dataproc.v1.SessionController' => [
+            'AccessSessionSparkApplication' => [
+                'method' => 'get',
+                'uriTemplate' => '/v1/{name=projects/*/locations/*/sessions/*/sparkApplications/*}:access',
+                'placeholders' => [
+                    'name' => [
+                        'getters' => [
+                            'getName',
+                        ],
+                    ],
+                ],
+            ],
+            'AccessSessionSparkApplicationEnvironmentInfo' => [
+                'method' => 'get',
+                'uriTemplate' => '/v1/{name=projects/*/locations/*/sessions/*/sparkApplications/*}:accessEnvironmentInfo',
+                'placeholders' => [
+                    'name' => [
+                        'getters' => [
+                            'getName',
+                        ],
+                    ],
+                ],
+            ],
+            'AccessSessionSparkApplicationJob' => [
+                'method' => 'get',
+                'uriTemplate' => '/v1/{name=projects/*/locations/*/sessions/*/sparkApplications/*}:accessJob',
+                'placeholders' => [
+                    'name' => [
+                        'getters' => [
+                            'getName',
+                        ],
+                    ],
+                ],
+            ],
+            'AccessSessionSparkApplicationNativeBuildInfo' => [
+                'method' => 'get',
+                'uriTemplate' => '/v1/{name=projects/*/locations/*/sessions/*/sparkApplications/*}:accessNativeBuildInfo',
+                'placeholders' => [
+                    'name' => [
+                        'getters' => [
+                            'getName',
+                        ],
+                    ],
+                ],
+            ],
+            'AccessSessionSparkApplicationNativeSqlQuery' => [
+                'method' => 'get',
+                'uriTemplate' => '/v1/{name=projects/*/locations/*/sessions/*/sparkApplications/*}:accessNativeSqlQuery',
+                'placeholders' => [
+                    'name' => [
+                        'getters' => [
+                            'getName',
+                        ],
+                    ],
+                ],
+            ],
+            'AccessSessionSparkApplicationSqlQuery' => [
+                'method' => 'get',
+                'uriTemplate' => '/v1/{name=projects/*/locations/*/sessions/*/sparkApplications/*}:accessSqlQuery',
+                'placeholders' => [
+                    'name' => [
+                        'getters' => [
+                            'getName',
+                        ],
+                    ],
+                ],
+            ],
+            'AccessSessionSparkApplicationSqlSparkPlanGraph' => [
+                'method' => 'get',
+                'uriTemplate' => '/v1/{name=projects/*/locations/*/sessions/*/sparkApplications/*}:accessSqlPlan',
+                'placeholders' => [
+                    'name' => [
+                        'getters' => [
+                            'getName',
+                        ],
+                    ],
+                ],
+            ],
+            'AccessSessionSparkApplicationStageAttempt' => [
+                'method' => 'get',
+                'uriTemplate' => '/v1/{name=projects/*/locations/*/sessions/*/sparkApplications/*}:accessStageAttempt',
+                'placeholders' => [
+                    'name' => [
+                        'getters' => [
+                            'getName',
+                        ],
+                    ],
+                ],
+            ],
+            'AccessSessionSparkApplicationStageRddOperationGraph' => [
+                'method' => 'get',
+                'uriTemplate' => '/v1/{name=projects/*/locations/*/sessions/*/sparkApplications/*}:accessStageRddGraph',
+                'placeholders' => [
+                    'name' => [
+                        'getters' => [
+                            'getName',
+                        ],
+                    ],
+                ],
+            ],
             'CreateSession' => [
                 'method' => 'post',
                 'uriTemplate' => '/v1/{parent=projects/*/locations/*}/sessions',
@@ -67,6 +166,149 @@ return [
                     'parent' => [
                         'getters' => [
                             'getParent',
+                        ],
+                    ],
+                ],
+            ],
+            'SearchSessionSparkApplicationExecutorStageSummary' => [
+                'method' => 'get',
+                'uriTemplate' => '/v1/{name=projects/*/locations/*/sessions/*/sparkApplications/*}:searchExecutorStageSummary',
+                'placeholders' => [
+                    'name' => [
+                        'getters' => [
+                            'getName',
+                        ],
+                    ],
+                ],
+            ],
+            'SearchSessionSparkApplicationExecutors' => [
+                'method' => 'get',
+                'uriTemplate' => '/v1/{name=projects/*/locations/*/sessions/*/sparkApplications/*}:searchExecutors',
+                'placeholders' => [
+                    'name' => [
+                        'getters' => [
+                            'getName',
+                        ],
+                    ],
+                ],
+            ],
+            'SearchSessionSparkApplicationJobs' => [
+                'method' => 'get',
+                'uriTemplate' => '/v1/{name=projects/*/locations/*/sessions/*/sparkApplications/*}:searchJobs',
+                'placeholders' => [
+                    'name' => [
+                        'getters' => [
+                            'getName',
+                        ],
+                    ],
+                ],
+            ],
+            'SearchSessionSparkApplicationNativeSqlQueries' => [
+                'method' => 'get',
+                'uriTemplate' => '/v1/{name=projects/*/locations/*/sessions/*/sparkApplications/*}:searchNativeSqlQueries',
+                'placeholders' => [
+                    'name' => [
+                        'getters' => [
+                            'getName',
+                        ],
+                    ],
+                ],
+            ],
+            'SearchSessionSparkApplicationSqlQueries' => [
+                'method' => 'get',
+                'uriTemplate' => '/v1/{name=projects/*/locations/*/sessions/*/sparkApplications/*}:searchSqlQueries',
+                'placeholders' => [
+                    'name' => [
+                        'getters' => [
+                            'getName',
+                        ],
+                    ],
+                ],
+            ],
+            'SearchSessionSparkApplicationStageAttemptTasks' => [
+                'method' => 'get',
+                'uriTemplate' => '/v1/{name=projects/*/locations/*/sessions/*/sparkApplications/*}:searchStageAttemptTasks',
+                'placeholders' => [
+                    'name' => [
+                        'getters' => [
+                            'getName',
+                        ],
+                    ],
+                ],
+            ],
+            'SearchSessionSparkApplicationStageAttempts' => [
+                'method' => 'get',
+                'uriTemplate' => '/v1/{name=projects/*/locations/*/sessions/*/sparkApplications/*}:searchStageAttempts',
+                'placeholders' => [
+                    'name' => [
+                        'getters' => [
+                            'getName',
+                        ],
+                    ],
+                ],
+            ],
+            'SearchSessionSparkApplicationStages' => [
+                'method' => 'get',
+                'uriTemplate' => '/v1/{name=projects/*/locations/*/sessions/*/sparkApplications/*}:searchStages',
+                'placeholders' => [
+                    'name' => [
+                        'getters' => [
+                            'getName',
+                        ],
+                    ],
+                ],
+            ],
+            'SearchSessionSparkApplications' => [
+                'method' => 'get',
+                'uriTemplate' => '/v1/{parent=projects/*/locations/*/sessions/*}/sparkApplications:search',
+                'placeholders' => [
+                    'parent' => [
+                        'getters' => [
+                            'getParent',
+                        ],
+                    ],
+                ],
+            ],
+            'SummarizeSessionSparkApplicationExecutors' => [
+                'method' => 'get',
+                'uriTemplate' => '/v1/{name=projects/*/locations/*/sessions/*/sparkApplications/*}:summarizeExecutors',
+                'placeholders' => [
+                    'name' => [
+                        'getters' => [
+                            'getName',
+                        ],
+                    ],
+                ],
+            ],
+            'SummarizeSessionSparkApplicationJobs' => [
+                'method' => 'get',
+                'uriTemplate' => '/v1/{name=projects/*/locations/*/sessions/*/sparkApplications/*}:summarizeJobs',
+                'placeholders' => [
+                    'name' => [
+                        'getters' => [
+                            'getName',
+                        ],
+                    ],
+                ],
+            ],
+            'SummarizeSessionSparkApplicationStageAttemptTasks' => [
+                'method' => 'get',
+                'uriTemplate' => '/v1/{name=projects/*/locations/*/sessions/*/sparkApplications/*}:summarizeStageAttemptTasks',
+                'placeholders' => [
+                    'name' => [
+                        'getters' => [
+                            'getName',
+                        ],
+                    ],
+                ],
+            ],
+            'SummarizeSessionSparkApplicationStages' => [
+                'method' => 'get',
+                'uriTemplate' => '/v1/{name=projects/*/locations/*/sessions/*/sparkApplications/*}:summarizeStages',
+                'placeholders' => [
+                    'name' => [
+                        'getters' => [
+                            'getName',
                         ],
                     ],
                 ],
