@@ -28,6 +28,19 @@ class TokenManagerDetails extends \Google\Protobuf\Internal\Message
      * Generated from protobuf field <code>.google.cloud.universalledger.v1.CurrencyValue issued_tokens = 2 [(.google.api.field_behavior) = OUTPUT_ONLY];</code>
      */
     protected $issued_tokens = null;
+    /**
+     * Output only. The ID of the active currency operator for this token
+     * manager's currency.
+     *
+     * Generated from protobuf field <code>string currency_operator_id = 3 [(.google.api.field_behavior) = OUTPUT_ONLY];</code>
+     */
+    protected $currency_operator_id = '';
+    /**
+     * Output only. The ID of the clearinghouse for this token manager's currency.
+     *
+     * Generated from protobuf field <code>string clearinghouse_id = 4 [(.google.api.field_behavior) = OUTPUT_ONLY];</code>
+     */
+    protected $clearinghouse_id = '';
 
     /**
      * Constructor.
@@ -40,6 +53,11 @@ class TokenManagerDetails extends \Google\Protobuf\Internal\Message
      *     @type \Google\Cloud\UniversalLedger\V1\CurrencyValue $issued_tokens
      *           Output only. The amount of tokens minted by this token manager.
      *           This number will increase when minting and decrease when burning.
+     *     @type string $currency_operator_id
+     *           Output only. The ID of the active currency operator for this token
+     *           manager's currency.
+     *     @type string $clearinghouse_id
+     *           Output only. The ID of the clearinghouse for this token manager's currency.
      * }
      */
     public function __construct($data = NULL) {
@@ -117,6 +135,60 @@ class TokenManagerDetails extends \Google\Protobuf\Internal\Message
     {
         GPBUtil::checkMessage($var, \Google\Cloud\UniversalLedger\V1\CurrencyValue::class);
         $this->issued_tokens = $var;
+
+        return $this;
+    }
+
+    /**
+     * Output only. The ID of the active currency operator for this token
+     * manager's currency.
+     *
+     * Generated from protobuf field <code>string currency_operator_id = 3 [(.google.api.field_behavior) = OUTPUT_ONLY];</code>
+     * @return string
+     */
+    public function getCurrencyOperatorId()
+    {
+        return $this->currency_operator_id;
+    }
+
+    /**
+     * Output only. The ID of the active currency operator for this token
+     * manager's currency.
+     *
+     * Generated from protobuf field <code>string currency_operator_id = 3 [(.google.api.field_behavior) = OUTPUT_ONLY];</code>
+     * @param string $var
+     * @return $this
+     */
+    public function setCurrencyOperatorId($var)
+    {
+        GPBUtil::checkString($var, True);
+        $this->currency_operator_id = $var;
+
+        return $this;
+    }
+
+    /**
+     * Output only. The ID of the clearinghouse for this token manager's currency.
+     *
+     * Generated from protobuf field <code>string clearinghouse_id = 4 [(.google.api.field_behavior) = OUTPUT_ONLY];</code>
+     * @return string
+     */
+    public function getClearinghouseId()
+    {
+        return $this->clearinghouse_id;
+    }
+
+    /**
+     * Output only. The ID of the clearinghouse for this token manager's currency.
+     *
+     * Generated from protobuf field <code>string clearinghouse_id = 4 [(.google.api.field_behavior) = OUTPUT_ONLY];</code>
+     * @param string $var
+     * @return $this
+     */
+    public function setClearinghouseId($var)
+    {
+        GPBUtil::checkString($var, True);
+        $this->clearinghouse_id = $var;
 
         return $this;
     }

@@ -36,6 +36,23 @@ class InstanceSelection extends \Google\Protobuf\Internal\Message
      * Generated from protobuf field <code>optional int32 rank = 2 [(.google.api.field_behavior) = OPTIONAL];</code>
      */
     protected $rank = null;
+    /**
+     * Optional. List of disks to be attached to instances created from this
+     * selection. They override the disks specified in the instance properties.
+     *
+     * Generated from protobuf field <code>repeated .google.cloud.batch.v1.AllocationPolicy.AttachedDisk disks = 3 [(.google.api.field_behavior) = OPTIONAL];</code>
+     */
+    private $disks;
+    /**
+     * Optional. Boot disk to be created and attached to instances created from
+     * this selection. It overrides the boot disk specified in the instance
+     * properties.
+     * (e.g., overriding `boot` disk type to Hyperdisk for 4th-gen machine
+     * types)
+     *
+     * Generated from protobuf field <code>.google.cloud.batch.v1.AllocationPolicy.Disk boot_disk = 4 [(.google.api.field_behavior) = OPTIONAL];</code>
+     */
+    protected $boot_disk = null;
 
     /**
      * Constructor.
@@ -56,6 +73,15 @@ class InstanceSelection extends \Google\Protobuf\Internal\Message
      *           machine-type with lowest rank and fallback to next rank based on
      *           availability. Machine types and instance selections with the same rank
      *           have the same preference.
+     *     @type \Google\Cloud\Batch\V1\AllocationPolicy\AttachedDisk[] $disks
+     *           Optional. List of disks to be attached to instances created from this
+     *           selection. They override the disks specified in the instance properties.
+     *     @type \Google\Cloud\Batch\V1\AllocationPolicy\Disk $boot_disk
+     *           Optional. Boot disk to be created and attached to instances created from
+     *           this selection. It overrides the boot disk specified in the instance
+     *           properties.
+     *           (e.g., overriding `boot` disk type to Hyperdisk for 4th-gen machine
+     *           types)
      * }
      */
     public function __construct($data = NULL) {
@@ -139,6 +165,78 @@ class InstanceSelection extends \Google\Protobuf\Internal\Message
     {
         GPBUtil::checkInt32($var);
         $this->rank = $var;
+
+        return $this;
+    }
+
+    /**
+     * Optional. List of disks to be attached to instances created from this
+     * selection. They override the disks specified in the instance properties.
+     *
+     * Generated from protobuf field <code>repeated .google.cloud.batch.v1.AllocationPolicy.AttachedDisk disks = 3 [(.google.api.field_behavior) = OPTIONAL];</code>
+     * @return RepeatedField<\Google\Cloud\Batch\V1\AllocationPolicy\AttachedDisk>
+     */
+    public function getDisks()
+    {
+        return $this->disks;
+    }
+
+    /**
+     * Optional. List of disks to be attached to instances created from this
+     * selection. They override the disks specified in the instance properties.
+     *
+     * Generated from protobuf field <code>repeated .google.cloud.batch.v1.AllocationPolicy.AttachedDisk disks = 3 [(.google.api.field_behavior) = OPTIONAL];</code>
+     * @param \Google\Cloud\Batch\V1\AllocationPolicy\AttachedDisk[] $var
+     * @return $this
+     */
+    public function setDisks($var)
+    {
+        $arr = GPBUtil::checkRepeatedField($var, \Google\Protobuf\Internal\GPBType::MESSAGE, \Google\Cloud\Batch\V1\AllocationPolicy\AttachedDisk::class);
+        $this->disks = $arr;
+
+        return $this;
+    }
+
+    /**
+     * Optional. Boot disk to be created and attached to instances created from
+     * this selection. It overrides the boot disk specified in the instance
+     * properties.
+     * (e.g., overriding `boot` disk type to Hyperdisk for 4th-gen machine
+     * types)
+     *
+     * Generated from protobuf field <code>.google.cloud.batch.v1.AllocationPolicy.Disk boot_disk = 4 [(.google.api.field_behavior) = OPTIONAL];</code>
+     * @return \Google\Cloud\Batch\V1\AllocationPolicy\Disk|null
+     */
+    public function getBootDisk()
+    {
+        return $this->boot_disk;
+    }
+
+    public function hasBootDisk()
+    {
+        return isset($this->boot_disk);
+    }
+
+    public function clearBootDisk()
+    {
+        unset($this->boot_disk);
+    }
+
+    /**
+     * Optional. Boot disk to be created and attached to instances created from
+     * this selection. It overrides the boot disk specified in the instance
+     * properties.
+     * (e.g., overriding `boot` disk type to Hyperdisk for 4th-gen machine
+     * types)
+     *
+     * Generated from protobuf field <code>.google.cloud.batch.v1.AllocationPolicy.Disk boot_disk = 4 [(.google.api.field_behavior) = OPTIONAL];</code>
+     * @param \Google\Cloud\Batch\V1\AllocationPolicy\Disk $var
+     * @return $this
+     */
+    public function setBootDisk($var)
+    {
+        GPBUtil::checkMessage($var, \Google\Cloud\Batch\V1\AllocationPolicy\Disk::class);
+        $this->boot_disk = $var;
 
         return $this;
     }

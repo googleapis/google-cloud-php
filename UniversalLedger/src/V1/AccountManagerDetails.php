@@ -28,6 +28,13 @@ class AccountManagerDetails extends \Google\Protobuf\Internal\Message
      * Generated from protobuf field <code>string token_manager_id = 3 [(.google.api.field_behavior) = OUTPUT_ONLY];</code>
      */
     protected $token_manager_id = '';
+    /**
+     * Output only. The ID of the active currency operator for this account
+     * manager's currency.
+     *
+     * Generated from protobuf field <code>string currency_operator_id = 4 [(.google.api.field_behavior) = OUTPUT_ONLY];</code>
+     */
+    protected $currency_operator_id = '';
 
     /**
      * Constructor.
@@ -40,6 +47,9 @@ class AccountManagerDetails extends \Google\Protobuf\Internal\Message
      *     @type string $token_manager_id
      *           Output only. The ID of the default token manager for accounts created by
      *           this account manager.
+     *     @type string $currency_operator_id
+     *           Output only. The ID of the active currency operator for this account
+     *           manager's currency.
      * }
      */
     public function __construct($data = NULL) {
@@ -97,6 +107,34 @@ class AccountManagerDetails extends \Google\Protobuf\Internal\Message
     {
         GPBUtil::checkString($var, True);
         $this->token_manager_id = $var;
+
+        return $this;
+    }
+
+    /**
+     * Output only. The ID of the active currency operator for this account
+     * manager's currency.
+     *
+     * Generated from protobuf field <code>string currency_operator_id = 4 [(.google.api.field_behavior) = OUTPUT_ONLY];</code>
+     * @return string
+     */
+    public function getCurrencyOperatorId()
+    {
+        return $this->currency_operator_id;
+    }
+
+    /**
+     * Output only. The ID of the active currency operator for this account
+     * manager's currency.
+     *
+     * Generated from protobuf field <code>string currency_operator_id = 4 [(.google.api.field_behavior) = OUTPUT_ONLY];</code>
+     * @param string $var
+     * @return $this
+     */
+    public function setCurrencyOperatorId($var)
+    {
+        GPBUtil::checkString($var, True);
+        $this->currency_operator_id = $var;
 
         return $this;
     }
