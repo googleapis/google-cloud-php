@@ -255,11 +255,104 @@ SH);
         );
     }
 
+    public function testInjectsLocalPathRepositoriesForDirectAndTransitiveSiblingDeps(): void
+    {
+        $this->fs->dumpFile($this->rootDir . '/Gamma/composer.json', '{"name":"google/gamma"}');
+        $this->fs->dumpFile($this->rootDir . '/Gamma/VERSION', "0.9.0\n");
+        $this->fs->dumpFile(
+            $this->rootDir . '/Beta/composer.json',
+            '{"name":"google/beta","require":{"google/gamma":"^0.9.0"}}'
+        );
+        $this->fs->dumpFile($this->rootDir . '/Beta/VERSION', "1.74.2\n");
+        $this->fs->dumpFile($this->rootDir . '/Beta/src/Baz.php', '<?php class Baz { public function v1() {} }');
+        $this->fs->dumpFile(
+            $this->rootDir . '/Alpha/composer.json',
+            '{"name":"google/alpha","require":{"google/beta":"^1.74.2"}}'
+        );
+        $this->commitAll('add sibling deps');
+        $this->git(['tag', 'deps-base']);
+
+        // Update Beta and bump Alpha's constraint on Beta to an unpublished version
+        $this->fs->dumpFile($this->rootDir . '/Beta/src/Baz.php', '<?php class Baz { public function v2() {} }');
+        $this->fs->dumpFile(
+            $this->rootDir . '/Alpha/composer.json',
+            '{"name":"google/alpha","require":{"google/beta":"^1.74.3"}}'
+        );
+
+        $cmd = new ComponentBreakingChangesCommand($this->rootDir);
+        $workTree = $cmd->prepareSnapshot('Alpha', 'deps-base');
+
+        $this->assertNotNull($workTree);
+        try {
+            $baseProc = new Process(['git', 'show', 'HEAD~1:composer.json'], $workTree);
+            $baseProc->mustRun();
+            $baseComposer = json_decode($baseProc->getOutput(), true);
+            $baseRepos = $this->indexPathRepos($baseComposer['repositories'] ?? []);
+
+            $this->assertArrayHasKey('google/beta', $baseRepos);
+            $this->assertArrayHasKey('google/gamma', $baseRepos);
+            $this->assertSame('1.999.0', $baseRepos['google/beta']['options']['versions']['google/beta']);
+            $this->assertSame('0.9.999', $baseRepos['google/gamma']['options']['versions']['google/gamma']);
+            $this->assertFalse($baseRepos['google/beta']['canonical']);
+            $this->assertStringContainsString(
+                'v1()',
+                (string) file_get_contents($baseRepos['google/beta']['url'] . '/src/Baz.php')
+            );
+
+            $targetComposer = json_decode((string) file_get_contents($workTree . '/composer.json'), true);
+            $targetRepos = $this->indexPathRepos($targetComposer['repositories'] ?? []);
+
+            $this->assertArrayHasKey('google/beta', $targetRepos);
+            $this->assertArrayHasKey('google/gamma', $targetRepos);
+            $this->assertSame($this->rootDir . '/Beta', $targetRepos['google/beta']['url']);
+            $this->assertSame($this->rootDir . '/Gamma', $targetRepos['google/gamma']['url']);
+            $this->assertSame('1.999.0', $targetRepos['google/beta']['options']['versions']['google/beta']);
+            $this->assertStringContainsString(
+                'v2()',
+                (string) file_get_contents($targetRepos['google/beta']['url'] . '/src/Baz.php')
+            );
+        } finally {
+            $this->fs->remove(dirname($workTree));
+        }
+    }
+
+    public function testSkipsUnchangedComponentEvenWithSiblingDepsAndExcludedFiles(): void
+    {
+        $this->fs->dumpFile(
+            $this->rootDir . '/Alpha/composer.json',
+            '{"name":"google/alpha","require":{"google/beta":"^1.0"}}'
+        );
+        $this->commitAll('add beta dep');
+        $this->git(['tag', 'with-dep']);
+
+        $this->fs->dumpFile($this->rootDir . '/Alpha/vendor/ignored.php', '<?php // ignored');
+        $this->fs->dumpFile($this->rootDir . '/Alpha/composer-local.json', '{}');
+
+        $cmd = new ComponentBreakingChangesCommand($this->rootDir);
+        $this->assertNull($cmd->prepareSnapshot('Alpha', 'with-dep'));
+    }
+
     public function testRejectsLowercaseComponentName(): void
     {
         $cmd = new ComponentBreakingChangesCommand($this->rootDir);
         $this->expectException(RuntimeException::class);
         $cmd->prepareSnapshot('dev', 'baseline');
+    }
+
+    /**
+     * @param array<int|string, array<string, mixed>> $repos
+     * @return array<string, array<string, mixed>>
+     */
+    private function indexPathRepos(array $repos): array
+    {
+        $byPkg = [];
+        foreach ($repos as $repo) {
+            foreach (array_keys($repo['options']['versions'] ?? []) as $pkg) {
+                $byPkg[$pkg] = $repo;
+            }
+        }
+
+        return $byPkg;
     }
 
     private function commitAll(string $msg): void

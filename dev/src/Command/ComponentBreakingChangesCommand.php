@@ -41,6 +41,8 @@ class ComponentBreakingChangesCommand extends Command
     private string $rootDir;
     private Filesystem $fs;
     private ?Closure $roaveRunner;
+    /** @var array<string, string>|null */
+    private ?array $packageToDir = null;
 
     public function __construct(string $rootDir, ?Closure $roaveRunner = null)
     {
@@ -213,6 +215,10 @@ EOF)
             return null;
         }
 
+        if (!$this->hasChanges($name, $baseRef, $targetRef)) {
+            return null;
+        }
+
         $scratch = sys_get_temp_dir() . '/bc-' . bin2hex(random_bytes(6));
         $workTree = $scratch . '/tree';
         $indexFile = $scratch . '/index';
@@ -223,6 +229,7 @@ EOF)
         // so export-ignored paths in .gitattributes (e.g. tests/) are preserved in the baseline.
         $this->git(['init', '--quiet', '--initial-branch=main'], $workTree);
         $this->extractComponentAtRef($name, $baseRef, $workTree, $indexFile);
+        $this->addLocalPathRepositories($name, $workTree, $scratch . '/deps-base', $baseRef);
 
         $this->git(['add', '--all'], $workTree);
         $this->commit($workTree, 'Baseline');
@@ -244,18 +251,177 @@ EOF)
                     ->exclude(self::EXCLUDED)->notName(self::EXCLUDED)->ignoreDotFiles(false)->ignoreVCS(false)
             );
         }
+        $this->addLocalPathRepositories($name, $workTree, $scratch . '/deps-target', $targetRef);
 
         $this->git(['add', '--all'], $workTree);
-        $diff = new Process(['git', 'diff', '--cached', '--quiet'], $workTree);
-        $diff->run();
-        if ($diff->isSuccessful()) {
-            $this->fs->remove($scratch);
-            return null;
-        }
-
         $this->commit($workTree, 'Target');
 
         return $workTree;
+    }
+
+    private function hasChanges(string $name, string $baseRef, ?string $targetRef = null): bool
+    {
+        $pathspecs = [$name];
+        foreach (self::EXCLUDED as $excluded) {
+            $pathspecs[] = ':!' . $name . '/' . $excluded;
+        }
+
+        $diffArgs = null !== $targetRef
+            ? array_merge(['diff', '--quiet', $baseRef, $targetRef, '--'], $pathspecs)
+            : array_merge(['diff', '--quiet', $baseRef, '--'], $pathspecs);
+        $diff = new Process(array_merge(['git'], $diffArgs), $this->rootDir);
+        $diff->run();
+        if (!$diff->isSuccessful()) {
+            return true;
+        }
+
+        if (null === $targetRef) {
+            $untracked = $this->git(
+                array_merge(['ls-files', '--others', '--exclude-standard', '--'], $pathspecs),
+                $this->rootDir
+            );
+            return '' !== trim($untracked);
+        }
+
+        return false;
+    }
+
+    /**
+     * Inject local path repositories for sibling monorepo packages referenced by
+     * this component so Composer resolves unpublished cross-component constraints.
+     */
+    private function addLocalPathRepositories(
+        string $componentName,
+        string $workTree,
+        string $depsDir,
+        ?string $ref
+    ): void {
+        $composerFile = $workTree . '/composer.json';
+        if (!is_file($composerFile)) {
+            return;
+        }
+
+        $composer = json_decode((string) file_get_contents($composerFile), true);
+        if (!is_array($composer)) {
+            return;
+        }
+
+        $packageMap = $this->getLocalPackageMap();
+        $queue = array_keys(($composer['require'] ?? []) + ($composer['require-dev'] ?? []));
+        $visited = [];
+        $reposToAdd = [];
+
+        while ($queue) {
+            $depName = array_shift($queue);
+            if (isset($visited[$depName]) || !isset($packageMap[$depName])) {
+                continue;
+            }
+            $visited[$depName] = true;
+
+            $depDir = $packageMap[$depName];
+            if ($depDir === $componentName) {
+                continue;
+            }
+
+            if (null !== $ref) {
+                if (!$this->existsInRef($depDir, $ref)) {
+                    continue;
+                }
+                $depPath = $depsDir . '/' . $depDir;
+                $this->fs->mkdir($depPath);
+                $this->extractComponentAtRef($depDir, $ref, $depPath, $depsDir . '/index-' . $depDir);
+            } else {
+                $depPath = $this->rootDir . '/' . $depDir;
+            }
+
+            $depComposerFile = $depPath . '/composer.json';
+            if (!is_file($depComposerFile)) {
+                continue;
+            }
+            $depComposer = json_decode((string) file_get_contents($depComposerFile), true);
+            if (!is_array($depComposer)) {
+                continue;
+            }
+
+            $reposToAdd[$depName] = [
+                'dir' => $depDir,
+                'path' => $depPath,
+                'version' => $this->getLocalPackageVersion($depPath, $depComposer),
+            ];
+
+            foreach (array_keys($depComposer['require'] ?? []) as $transitive) {
+                if (!isset($visited[$transitive]) && isset($packageMap[$transitive])) {
+                    $queue[] = $transitive;
+                }
+            }
+        }
+
+        if (!$reposToAdd) {
+            return;
+        }
+
+        $repos = $composer['repositories'] ?? [];
+        $isList = array_is_list($repos);
+        foreach ($reposToAdd as $depName => $dep) {
+            $entry = [
+                'type' => 'path',
+                'url' => $dep['path'],
+                'options' => [
+                    'versions' => [$depName => $dep['version']],
+                ],
+                'canonical' => false,
+            ];
+            if ($isList) {
+                $repos[] = $entry;
+            } else {
+                $repos['local-' . strtolower($dep['dir'])] = $entry;
+            }
+        }
+        $composer['repositories'] = $repos;
+
+        $this->fs->dumpFile(
+            $composerFile,
+            json_encode($composer, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES) . "\n"
+        );
+    }
+
+    /**
+     * @return array<string, string> package name => component directory name
+     */
+    private function getLocalPackageMap(): array
+    {
+        if (null !== $this->packageToDir) {
+            return $this->packageToDir;
+        }
+
+        $this->packageToDir = [];
+        foreach (glob($this->rootDir . '/[A-Z]*/composer.json') ?: [] as $file) {
+            $data = json_decode((string) file_get_contents($file), true);
+            if (is_array($data) && isset($data['name']) && is_string($data['name'])) {
+                $this->packageToDir[$data['name']] = basename(dirname($file));
+            }
+        }
+
+        return $this->packageToDir;
+    }
+
+    /**
+     * @param array<string, mixed> $composer
+     */
+    private function getLocalPackageVersion(string $depPath, array $composer): string
+    {
+        $versionFile = $depPath . '/VERSION';
+        $raw = is_file($versionFile)
+            ? trim((string) file_get_contents($versionFile))
+            : (string) ($composer['version'] ?? '1.0.0');
+
+        if (preg_match('/^(\d+)\.(\d+)/', $raw, $m)) {
+            $major = (int) $m[1];
+            $minor = (int) $m[2];
+            return $major > 0 ? sprintf('%d.999.0', $major) : sprintf('0.%d.999', $minor);
+        }
+
+        return '1.999.0';
     }
 
     private function existsInRef(string $name, string $ref): bool
