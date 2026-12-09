@@ -28,7 +28,7 @@
 
 ### Features
 
-* update API sources and regenerate ([#9929](https://github.com/googleapis/google-cloud-php/issues/9929)) ([2457b43](https://github.com/googleapis/google-cloud-php/commit/2457b431f815a94fe1add73cf504068db294c6a2))
+* add SemanticGovernancePolicyService API for v1 ([#9929](https://github.com/googleapis/google-cloud-php/issues/9929)) ([2457b43](https://github.com/googleapis/google-cloud-php/commit/2457b431f815a94fe1add73cf504068db294c6a2))
 
 </details>
 
@@ -48,13 +48,17 @@
 
 ### Features
 
-* update API sources and regenerate ([#9929](https://github.com/googleapis/google-cloud-php/issues/9929)) ([2457b43](https://github.com/googleapis/google-cloud-php/commit/2457b431f815a94fe1add73cf504068db294c6a2))
+* Support flex-mig disk overrides in v1 ([#9929](https://github.com/googleapis/google-cloud-php/issues/9929)) ([2457b43](https://github.com/googleapis/google-cloud-php/commit/2457b431f815a94fe1add73cf504068db294c6a2))
 
 </details>
 
 <details><summary>google/cloud-bigquery 1.39.5</summary>
 
 
+
+### Miscellaneous Chores
+
+* **BigQuery:** fix flake in ValueMapperTest ([#9925](https://github.com/googleapis/google-cloud-php/issues/9925)) ([bfb4cf3](https://github.com/googleapis/google-cloud-php/commit/bfb4cf377d19c1fd12e57b6338cd3545decef323))
 
 </details>
 
@@ -64,7 +68,7 @@
 
 ### Features
 
-* update API sources and regenerate ([#9929](https://github.com/googleapis/google-cloud-php/issues/9929)) ([2457b43](https://github.com/googleapis/google-cloud-php/commit/2457b431f815a94fe1add73cf504068db294c6a2))
+* add `table` and `update_mask` fields to `RestoreTableRequest` ([#9929](https://github.com/googleapis/google-cloud-php/issues/9929)) ([2457b43](https://github.com/googleapis/google-cloud-php/commit/2457b431f815a94fe1add73cf504068db294c6a2))
 
 </details>
 
@@ -89,7 +93,7 @@
 
 ### Features
 
-* update API sources and regenerate ([#9929](https://github.com/googleapis/google-cloud-php/issues/9929)) ([2457b43](https://github.com/googleapis/google-cloud-php/commit/2457b431f815a94fe1add73cf504068db294c6a2))
+* expose Serverless Spark UI read APIs in Dataproc v1 ([#9929](https://github.com/googleapis/google-cloud-php/issues/9929)) ([2457b43](https://github.com/googleapis/google-cloud-php/commit/2457b431f815a94fe1add73cf504068db294c6a2))
 
 </details>
 
@@ -109,7 +113,7 @@
 
 ### Features
 
-* update API sources and regenerate ([#9929](https://github.com/googleapis/google-cloud-php/issues/9929)) ([2457b43](https://github.com/googleapis/google-cloud-php/commit/2457b431f815a94fe1add73cf504068db294c6a2))
+* add FetchCatalogTemplateRevisionAssessmentReport and FetchSharedTemplateRevisionAssessmentReport RPCs to DesignCenter v1 ([#9929](https://github.com/googleapis/google-cloud-php/issues/9929)) ([2457b43](https://github.com/googleapis/google-cloud-php/commit/2457b431f815a94fe1add73cf504068db294c6a2))
 
 
 ### Bug Fixes
@@ -164,7 +168,15 @@
 
 ### Features
 
-* update API sources and regenerate ([#9929](https://github.com/googleapis/google-cloud-php/issues/9929)) ([2457b43](https://github.com/googleapis/google-cloud-php/commit/2457b431f815a94fe1add73cf504068db294c6a2))
+* A new field `currency_operator_id` is added to message `.google.cloud.universalledger.v1.AccountManagerDetails` ([#9929](https://github.com/googleapis/google-cloud-php/issues/9929)) ([2457b43](https://github.com/googleapis/google-cloud-php/commit/2457b431f815a94fe1add73cf504068db294c6a2))
+* A new field `currency_operator_id` is added to message `.google.cloud.universalledger.v1.TokenManagerDetails` ([#9929](https://github.com/googleapis/google-cloud-php/issues/9929)) ([2457b43](https://github.com/googleapis/google-cloud-php/commit/2457b431f815a94fe1add73cf504068db294c6a2))
+* A new field `clearinghouse_id` is added to message `.google.cloud.universalledger.v1.TokenManagerDetails` ([#9929](https://github.com/googleapis/google-cloud-php/issues/9929)) ([2457b43](https://github.com/googleapis/google-cloud-php/commit/2457b431f815a94fe1add73cf504068db294c6a2))
+* A new field `currency_operator_id` is added to message `.google.cloud.universalledger.v1.ClearingHouseDetails` ([#9929](https://github.com/googleapis/google-cloud-php/issues/9929)) ([2457b43](https://github.com/googleapis/google-cloud-php/commit/2457b431f815a94fe1add73cf504068db294c6a2))
+
+
+### Documentation
+
+* Update documentation of `.google.cloud.universalledger.v1.DictValue` ([#9929](https://github.com/googleapis/google-cloud-php/issues/9929)) ([2457b43](https://github.com/googleapis/google-cloud-php/commit/2457b431f815a94fe1add73cf504068db294c6a2))
 
 </details>
 
