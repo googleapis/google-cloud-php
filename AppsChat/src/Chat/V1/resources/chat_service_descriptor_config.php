@@ -547,6 +547,18 @@ return [
                     ],
                 ],
             ],
+            'ReplaceMessageCards' => [
+                'callType' => \Google\ApiCore\Call::UNARY_CALL,
+                'responseType' => 'Google\Apps\Chat\V1\ReplaceMessageCardsResponse',
+                'headerParams' => [
+                    [
+                        'keyName' => 'name',
+                        'fieldAccessors' => [
+                            'getName',
+                        ],
+                    ],
+                ],
+            ],
             'SearchMessages' => [
                 'pageStreaming' => [
                     'requestPageTokenGetMethod' => 'getPageToken',
@@ -669,6 +681,19 @@ return [
                         'keyName' => 'space_read_state.name',
                         'fieldAccessors' => [
                             'getSpaceReadState',
+                            'getName',
+                        ],
+                    ],
+                ],
+            ],
+            'UpdateThreadReadState' => [
+                'callType' => \Google\ApiCore\Call::UNARY_CALL,
+                'responseType' => 'Google\Apps\Chat\V1\ThreadReadState',
+                'headerParams' => [
+                    [
+                        'keyName' => 'thread_read_state.name',
+                        'fieldAccessors' => [
+                            'getThreadReadState',
                             'getName',
                         ],
                     ],

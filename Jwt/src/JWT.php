@@ -153,11 +153,19 @@ class JWT
         if (empty($header->alg)) {
             throw new UnexpectedValueException('Empty algorithm');
         }
+        if (!\is_string($header->alg)) {
+            throw new UnexpectedValueException('Algorithm must be a string');
+        }
         if (empty(static::$supported_algs[$header->alg])) {
             throw new UnexpectedValueException('Algorithm not supported');
         }
 
-        $key = self::getKey($keyOrKeyArray, property_exists($header, 'kid') ? $header->kid : null);
+        $kid = property_exists($header, 'kid') ? $header->kid : null;
+        if ($kid !== null && !\is_scalar($kid)) {
+            throw new UnexpectedValueException('"kid" must be a scalar');
+        }
+
+        $key = self::getKey($keyOrKeyArray, $kid !== null ? (string) $kid : null);
 
         // Check the algorithm
         if (!self::constantTimeEquals($key->getAlgorithm(), $header->alg)) {
@@ -165,8 +173,20 @@ class JWT
             throw new UnexpectedValueException('Incorrect key for this algorithm');
         }
         if (isset(self::EC_KEY_LENGTH[$header->alg])) {
+            // RFC 7518 section 3.4: the signature is the fixed-width concatenation
+            // R || S (64 octets for ES256/ES256K, 96 for ES384, 132 for ES512).
+            // Reject any other length so padded or trailing-byte variants of a
+            // valid signature (a different token for the same signature) are not
+            // accepted.
+            $expectedLength = (int) \ceil(self::EC_KEY_LENGTH[$header->alg] / 8) * 2;
+            if (\strlen($sig) !== $expectedLength) {
+                throw new SignatureInvalidException('Signature verification failed');
+            }
             // OpenSSL expects an ASN.1 DER sequence for ES256/ES256K/ES384/ES512 signatures
-            $sig = self::signatureToDER($sig, self::EC_KEY_LENGTH[$header->alg]);
+            $sig = self::signatureToDER($sig);
+            if ($sig === '') {
+                throw new SignatureInvalidException('Signature verification failed');
+            }
         }
         if (!self::verify("{$headb64}.{$bodyb64}", $sig, $key->getKeyMaterial(), $header->alg)) {
             throw new SignatureInvalidException('Signature verification failed');
@@ -351,9 +371,6 @@ class JWT
                     self::validateRsaKeyLength($key);
                 } elseif (str_starts_with($alg, 'ES')) {
                     self::validateEcKeyLength($key, $alg);
-                    if ($signature === '') {
-                        return false;
-                    }
                 }
                 $success = \openssl_verify($msg, $signature, $keyMaterial, $algorithm);
                 if ($success === 1) {
@@ -575,18 +592,13 @@ class JWT
     /**
      * Convert an ECDSA signature to an ASN.1 DER sequence
      *
-     * @param   string   $sig The ECDSA signature to convert
-     * @param   int|null $keySize The number of bits in the key
+     * @param   string $sig The ECDSA signature to convert
      * @return  string The encoded DER object
      */
-    private static function signatureToDER(string $sig, ?int $keySize = null): string
+    private static function signatureToDER(string $sig): string
     {
         // Separate the signature into r-value and s-value
-        $length = $keySize !== null ? (int) \ceil($keySize / 8) : (int) (\strlen($sig) / 2);
-        $length = \max(1, $length);
-        if (\strlen($sig) !== $length * 2) {
-            return '';
-        }
+        $length = max(1, (int) (\strlen($sig) / 2));
         list($r, $s) = \str_split($sig, $length);
 
         // Trim leading zeros
@@ -810,9 +822,7 @@ class JWT
         #[\SensitiveParameter] string|OpenSSLAsymmetricKey|OpenSSLCertificate $key,
         string $message
     ): string {
-        if (!class_exists('\phpseclib3\Crypt\RSA')) {
-            throw new DomainException('phpseclib/phpseclib is required for PS256 support');
-        }
+        $phpseclib = self::getPhpseclibNamespace();
 
         if ($key instanceof OpenSSLCertificate) {
             throw new DomainException('Cannot sign with an X.509 certificate. A private key is required.');
@@ -825,10 +835,12 @@ class JWT
             $key = $pem;
         }
 
-        /** @var \phpseclib3\Crypt\RSA\PrivateKey $rsa */
-        $rsa = \phpseclib3\Crypt\PublicKeyLoader::load($key);
+        $publicKeyLoader = $phpseclib . '\\Crypt\\PublicKeyLoader';
+        $rsaClass = $phpseclib . '\\Crypt\\RSA';
 
-        return $rsa->withPadding(\phpseclib3\Crypt\RSA::SIGNATURE_PSS)
+        $rsa = $publicKeyLoader::load($key);
+
+        return $rsa->withPadding($rsaClass::SIGNATURE_PSS)
             ->withHash('sha256')
             ->sign($message);
     }
@@ -846,9 +858,7 @@ class JWT
         string $message,
         string $signature
     ): bool {
-        if (!class_exists('\phpseclib3\Crypt\RSA')) {
-            throw new DomainException('phpseclib/phpseclib is required for PS256 support');
-        }
+        $phpseclib = self::getPhpseclibNamespace();
 
         if ($key instanceof OpenSSLAsymmetricKey) {
             $details = openssl_pkey_get_details($key);
@@ -863,11 +873,30 @@ class JWT
             $key = $pem;
         }
 
-        /** @var \phpseclib3\Crypt\RSA\PublicKey $rsa */
-        $rsa = \phpseclib3\Crypt\PublicKeyLoader::load($key);
+        $publicKeyLoader = $phpseclib . '\\Crypt\\PublicKeyLoader';
+        $rsaClass = $phpseclib . '\\Crypt\\RSA';
 
-        return $rsa->withPadding(\phpseclib3\Crypt\RSA::SIGNATURE_PSS)
+        $rsa = $publicKeyLoader::load($key);
+
+        return $rsa->withPadding($rsaClass::SIGNATURE_PSS)
             ->withHash('sha256')
             ->verify($message, $signature);
+    }
+
+    /**
+     * Resolves the namespace of the installed phpseclib version, preferring the
+     * most recent one supported.
+     *
+     * @throws DomainException phpseclib is not installed
+     */
+    private static function getPhpseclibNamespace(): string
+    {
+        foreach (['\\phpseclib4', '\\phpseclib3'] as $namespace) {
+            if (class_exists($namespace . '\\Crypt\\RSA')) {
+                return $namespace;
+            }
+        }
+
+        throw new DomainException('phpseclib/phpseclib is required for PS256 support');
     }
 }

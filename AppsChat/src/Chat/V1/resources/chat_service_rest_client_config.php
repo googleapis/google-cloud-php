@@ -448,6 +448,18 @@ return [
                     ],
                 ],
             ],
+            'ReplaceMessageCards' => [
+                'method' => 'post',
+                'uriTemplate' => '/v1/{name=spaces/*/messages/*}:replaceCards',
+                'body' => '*',
+                'placeholders' => [
+                    'name' => [
+                        'getters' => [
+                            'getName',
+                        ],
+                    ],
+                ],
+            ],
             'SearchMessages' => [
                 'method' => 'post',
                 'uriTemplate' => '/v1/{parent=spaces/*}/messages:search',
@@ -583,6 +595,22 @@ return [
                     'space_read_state.name' => [
                         'getters' => [
                             'getSpaceReadState',
+                            'getName',
+                        ],
+                    ],
+                ],
+                'queryParams' => [
+                    'update_mask',
+                ],
+            ],
+            'UpdateThreadReadState' => [
+                'method' => 'patch',
+                'uriTemplate' => '/v1/{thread_read_state.name=users/*/spaces/*/threads/*/threadReadState}',
+                'body' => 'thread_read_state',
+                'placeholders' => [
+                    'thread_read_state.name' => [
+                        'getters' => [
+                            'getThreadReadState',
                             'getName',
                         ],
                     ],

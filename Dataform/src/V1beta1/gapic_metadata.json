@@ -40,6 +40,11 @@
                                 "createCompilationResult"
                             ]
                         },
+                        "CreateCompilationResultLongRunning": {
+                            "methods": [
+                                "createCompilationResultLongRunning"
+                            ]
+                        },
                         "CreateFolder": {
                             "methods": [
                                 "createFolder"
@@ -73,6 +78,11 @@
                         "CreateWorkspace": {
                             "methods": [
                                 "createWorkspace"
+                            ]
+                        },
+                        "CreateWorkspaceLongRunning": {
+                            "methods": [
+                                "createWorkspaceLongRunning"
                             ]
                         },
                         "DeleteBranch": {
@@ -163,6 +173,11 @@
                         "FetchWorkspaceBranches": {
                             "methods": [
                                 "fetchWorkspaceBranches"
+                            ]
+                        },
+                        "FetchWorkspaceHistory": {
+                            "methods": [
+                                "fetchWorkspaceHistory"
                             ]
                         },
                         "GetCompilationResult": {

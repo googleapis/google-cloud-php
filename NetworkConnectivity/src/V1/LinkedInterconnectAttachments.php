@@ -39,13 +39,61 @@ class LinkedInterconnectAttachments extends \Google\Protobuf\Internal\Message
      */
     protected $vpc_network = '';
     /**
-     * Optional. IP ranges allowed to be included during import from hub (does not
-     * control transit connectivity). The only allowed value for now is
-     * "ALL_IPV4_RANGES".
+     * Optional. Hub routes fully encompassed by include import ranges are
+     * included during import from hub.
      *
      * Generated from protobuf field <code>repeated string include_import_ranges = 5 [(.google.api.field_behavior) = OPTIONAL];</code>
      */
     private $include_import_ranges;
+    /**
+     * Output only. The proposed include import IP ranges waiting for hub
+     * administrator's approval.
+     *
+     * Generated from protobuf field <code>repeated string proposed_include_import_ranges = 11 [(.google.api.field_behavior) = OUTPUT_ONLY];</code>
+     */
+    private $proposed_include_import_ranges;
+    /**
+     * Optional. Hub routes overlapped/encompassed by exclude import ranges are
+     * excluded during import from hub.
+     *
+     * Generated from protobuf field <code>repeated string exclude_import_ranges = 6 [(.google.api.field_behavior) = OPTIONAL];</code>
+     */
+    private $exclude_import_ranges;
+    /**
+     * Output only. The proposed exclude import IP ranges waiting for hub
+     * administrator's approval.
+     *
+     * Generated from protobuf field <code>repeated string proposed_exclude_import_ranges = 12 [(.google.api.field_behavior) = OUTPUT_ONLY];</code>
+     */
+    private $proposed_exclude_import_ranges;
+    /**
+     * Optional. Dynamic routes fully encompassed by include export ranges are
+     * included during export to hub.
+     *
+     * Generated from protobuf field <code>repeated string include_export_ranges = 7 [(.google.api.field_behavior) = OPTIONAL];</code>
+     */
+    private $include_export_ranges;
+    /**
+     * Output only. The proposed include export IP ranges waiting for hub
+     * administrator's approval.
+     *
+     * Generated from protobuf field <code>repeated string proposed_include_export_ranges = 9 [(.google.api.field_behavior) = OUTPUT_ONLY];</code>
+     */
+    private $proposed_include_export_ranges;
+    /**
+     * Optional. Dynamic routes overlapped/encompassed by exclude export ranges
+     * are excluded during export to hub.
+     *
+     * Generated from protobuf field <code>repeated string exclude_export_ranges = 8 [(.google.api.field_behavior) = OPTIONAL];</code>
+     */
+    private $exclude_export_ranges;
+    /**
+     * Output only. The proposed exclude export IP ranges waiting for hub
+     * administrator's approval.
+     *
+     * Generated from protobuf field <code>repeated string proposed_exclude_export_ranges = 10 [(.google.api.field_behavior) = OUTPUT_ONLY];</code>
+     */
+    private $proposed_exclude_export_ranges;
 
     /**
      * Constructor.
@@ -62,9 +110,29 @@ class LinkedInterconnectAttachments extends \Google\Protobuf\Internal\Message
      *     @type string $vpc_network
      *           Output only. The VPC network where these VLAN attachments are located.
      *     @type string[] $include_import_ranges
-     *           Optional. IP ranges allowed to be included during import from hub (does not
-     *           control transit connectivity). The only allowed value for now is
-     *           "ALL_IPV4_RANGES".
+     *           Optional. Hub routes fully encompassed by include import ranges are
+     *           included during import from hub.
+     *     @type string[] $proposed_include_import_ranges
+     *           Output only. The proposed include import IP ranges waiting for hub
+     *           administrator's approval.
+     *     @type string[] $exclude_import_ranges
+     *           Optional. Hub routes overlapped/encompassed by exclude import ranges are
+     *           excluded during import from hub.
+     *     @type string[] $proposed_exclude_import_ranges
+     *           Output only. The proposed exclude import IP ranges waiting for hub
+     *           administrator's approval.
+     *     @type string[] $include_export_ranges
+     *           Optional. Dynamic routes fully encompassed by include export ranges are
+     *           included during export to hub.
+     *     @type string[] $proposed_include_export_ranges
+     *           Output only. The proposed include export IP ranges waiting for hub
+     *           administrator's approval.
+     *     @type string[] $exclude_export_ranges
+     *           Optional. Dynamic routes overlapped/encompassed by exclude export ranges
+     *           are excluded during export to hub.
+     *     @type string[] $proposed_exclude_export_ranges
+     *           Output only. The proposed exclude export IP ranges waiting for hub
+     *           administrator's approval.
      * }
      */
     public function __construct($data = NULL) {
@@ -155,9 +223,8 @@ class LinkedInterconnectAttachments extends \Google\Protobuf\Internal\Message
     }
 
     /**
-     * Optional. IP ranges allowed to be included during import from hub (does not
-     * control transit connectivity). The only allowed value for now is
-     * "ALL_IPV4_RANGES".
+     * Optional. Hub routes fully encompassed by include import ranges are
+     * included during import from hub.
      *
      * Generated from protobuf field <code>repeated string include_import_ranges = 5 [(.google.api.field_behavior) = OPTIONAL];</code>
      * @return RepeatedField<string>
@@ -168,9 +235,8 @@ class LinkedInterconnectAttachments extends \Google\Protobuf\Internal\Message
     }
 
     /**
-     * Optional. IP ranges allowed to be included during import from hub (does not
-     * control transit connectivity). The only allowed value for now is
-     * "ALL_IPV4_RANGES".
+     * Optional. Hub routes fully encompassed by include import ranges are
+     * included during import from hub.
      *
      * Generated from protobuf field <code>repeated string include_import_ranges = 5 [(.google.api.field_behavior) = OPTIONAL];</code>
      * @param string[] $var
@@ -180,6 +246,202 @@ class LinkedInterconnectAttachments extends \Google\Protobuf\Internal\Message
     {
         $arr = GPBUtil::checkRepeatedField($var, \Google\Protobuf\Internal\GPBType::STRING);
         $this->include_import_ranges = $arr;
+
+        return $this;
+    }
+
+    /**
+     * Output only. The proposed include import IP ranges waiting for hub
+     * administrator's approval.
+     *
+     * Generated from protobuf field <code>repeated string proposed_include_import_ranges = 11 [(.google.api.field_behavior) = OUTPUT_ONLY];</code>
+     * @return RepeatedField<string>
+     */
+    public function getProposedIncludeImportRanges()
+    {
+        return $this->proposed_include_import_ranges;
+    }
+
+    /**
+     * Output only. The proposed include import IP ranges waiting for hub
+     * administrator's approval.
+     *
+     * Generated from protobuf field <code>repeated string proposed_include_import_ranges = 11 [(.google.api.field_behavior) = OUTPUT_ONLY];</code>
+     * @param string[] $var
+     * @return $this
+     */
+    public function setProposedIncludeImportRanges($var)
+    {
+        $arr = GPBUtil::checkRepeatedField($var, \Google\Protobuf\Internal\GPBType::STRING);
+        $this->proposed_include_import_ranges = $arr;
+
+        return $this;
+    }
+
+    /**
+     * Optional. Hub routes overlapped/encompassed by exclude import ranges are
+     * excluded during import from hub.
+     *
+     * Generated from protobuf field <code>repeated string exclude_import_ranges = 6 [(.google.api.field_behavior) = OPTIONAL];</code>
+     * @return RepeatedField<string>
+     */
+    public function getExcludeImportRanges()
+    {
+        return $this->exclude_import_ranges;
+    }
+
+    /**
+     * Optional. Hub routes overlapped/encompassed by exclude import ranges are
+     * excluded during import from hub.
+     *
+     * Generated from protobuf field <code>repeated string exclude_import_ranges = 6 [(.google.api.field_behavior) = OPTIONAL];</code>
+     * @param string[] $var
+     * @return $this
+     */
+    public function setExcludeImportRanges($var)
+    {
+        $arr = GPBUtil::checkRepeatedField($var, \Google\Protobuf\Internal\GPBType::STRING);
+        $this->exclude_import_ranges = $arr;
+
+        return $this;
+    }
+
+    /**
+     * Output only. The proposed exclude import IP ranges waiting for hub
+     * administrator's approval.
+     *
+     * Generated from protobuf field <code>repeated string proposed_exclude_import_ranges = 12 [(.google.api.field_behavior) = OUTPUT_ONLY];</code>
+     * @return RepeatedField<string>
+     */
+    public function getProposedExcludeImportRanges()
+    {
+        return $this->proposed_exclude_import_ranges;
+    }
+
+    /**
+     * Output only. The proposed exclude import IP ranges waiting for hub
+     * administrator's approval.
+     *
+     * Generated from protobuf field <code>repeated string proposed_exclude_import_ranges = 12 [(.google.api.field_behavior) = OUTPUT_ONLY];</code>
+     * @param string[] $var
+     * @return $this
+     */
+    public function setProposedExcludeImportRanges($var)
+    {
+        $arr = GPBUtil::checkRepeatedField($var, \Google\Protobuf\Internal\GPBType::STRING);
+        $this->proposed_exclude_import_ranges = $arr;
+
+        return $this;
+    }
+
+    /**
+     * Optional. Dynamic routes fully encompassed by include export ranges are
+     * included during export to hub.
+     *
+     * Generated from protobuf field <code>repeated string include_export_ranges = 7 [(.google.api.field_behavior) = OPTIONAL];</code>
+     * @return RepeatedField<string>
+     */
+    public function getIncludeExportRanges()
+    {
+        return $this->include_export_ranges;
+    }
+
+    /**
+     * Optional. Dynamic routes fully encompassed by include export ranges are
+     * included during export to hub.
+     *
+     * Generated from protobuf field <code>repeated string include_export_ranges = 7 [(.google.api.field_behavior) = OPTIONAL];</code>
+     * @param string[] $var
+     * @return $this
+     */
+    public function setIncludeExportRanges($var)
+    {
+        $arr = GPBUtil::checkRepeatedField($var, \Google\Protobuf\Internal\GPBType::STRING);
+        $this->include_export_ranges = $arr;
+
+        return $this;
+    }
+
+    /**
+     * Output only. The proposed include export IP ranges waiting for hub
+     * administrator's approval.
+     *
+     * Generated from protobuf field <code>repeated string proposed_include_export_ranges = 9 [(.google.api.field_behavior) = OUTPUT_ONLY];</code>
+     * @return RepeatedField<string>
+     */
+    public function getProposedIncludeExportRanges()
+    {
+        return $this->proposed_include_export_ranges;
+    }
+
+    /**
+     * Output only. The proposed include export IP ranges waiting for hub
+     * administrator's approval.
+     *
+     * Generated from protobuf field <code>repeated string proposed_include_export_ranges = 9 [(.google.api.field_behavior) = OUTPUT_ONLY];</code>
+     * @param string[] $var
+     * @return $this
+     */
+    public function setProposedIncludeExportRanges($var)
+    {
+        $arr = GPBUtil::checkRepeatedField($var, \Google\Protobuf\Internal\GPBType::STRING);
+        $this->proposed_include_export_ranges = $arr;
+
+        return $this;
+    }
+
+    /**
+     * Optional. Dynamic routes overlapped/encompassed by exclude export ranges
+     * are excluded during export to hub.
+     *
+     * Generated from protobuf field <code>repeated string exclude_export_ranges = 8 [(.google.api.field_behavior) = OPTIONAL];</code>
+     * @return RepeatedField<string>
+     */
+    public function getExcludeExportRanges()
+    {
+        return $this->exclude_export_ranges;
+    }
+
+    /**
+     * Optional. Dynamic routes overlapped/encompassed by exclude export ranges
+     * are excluded during export to hub.
+     *
+     * Generated from protobuf field <code>repeated string exclude_export_ranges = 8 [(.google.api.field_behavior) = OPTIONAL];</code>
+     * @param string[] $var
+     * @return $this
+     */
+    public function setExcludeExportRanges($var)
+    {
+        $arr = GPBUtil::checkRepeatedField($var, \Google\Protobuf\Internal\GPBType::STRING);
+        $this->exclude_export_ranges = $arr;
+
+        return $this;
+    }
+
+    /**
+     * Output only. The proposed exclude export IP ranges waiting for hub
+     * administrator's approval.
+     *
+     * Generated from protobuf field <code>repeated string proposed_exclude_export_ranges = 10 [(.google.api.field_behavior) = OUTPUT_ONLY];</code>
+     * @return RepeatedField<string>
+     */
+    public function getProposedExcludeExportRanges()
+    {
+        return $this->proposed_exclude_export_ranges;
+    }
+
+    /**
+     * Output only. The proposed exclude export IP ranges waiting for hub
+     * administrator's approval.
+     *
+     * Generated from protobuf field <code>repeated string proposed_exclude_export_ranges = 10 [(.google.api.field_behavior) = OUTPUT_ONLY];</code>
+     * @param string[] $var
+     * @return $this
+     */
+    public function setProposedExcludeExportRanges($var)
+    {
+        $arr = GPBUtil::checkRepeatedField($var, \Google\Protobuf\Internal\GPBType::STRING);
+        $this->proposed_exclude_export_ranges = $arr;
 
         return $this;
     }

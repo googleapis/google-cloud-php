@@ -34,15 +34,15 @@ class LinkedVpcNetwork extends \Google\Protobuf\Internal\Message
      */
     private $include_export_ranges;
     /**
-     * Optional. The proposed include export IP ranges waiting for hub
-     * administration's approval.
+     * Output only. The proposed include export IP ranges waiting for hub
+     * administrator's approval.
      *
-     * Generated from protobuf field <code>repeated string proposed_include_export_ranges = 5 [(.google.api.field_behavior) = OPTIONAL];</code>
+     * Generated from protobuf field <code>repeated string proposed_include_export_ranges = 5 [(.google.api.field_behavior) = OUTPUT_ONLY];</code>
      */
     private $proposed_include_export_ranges;
     /**
      * Output only. The proposed exclude export IP ranges waiting for hub
-     * administration's approval.
+     * administrator's approval.
      *
      * Generated from protobuf field <code>repeated string proposed_exclude_export_ranges = 6 [(.google.api.field_behavior) = OUTPUT_ONLY];</code>
      */
@@ -51,7 +51,7 @@ class LinkedVpcNetwork extends \Google\Protobuf\Internal\Message
      * Output only. The list of Producer VPC spokes that this VPC spoke is a
      * service consumer VPC spoke for. These producer VPCs are connected through
      * VPC peering to this spoke's backing VPC network. Because they are directly
-     * connected throuh VPC peering, NCC export filters do not apply between the
+     * connected through VPC peering, NCC export filters do not apply between the
      * service consumer VPC spoke and any of its producer VPC spokes. This VPC
      * spoke cannot be deleted as long as any of these producer VPC spokes are
      * connected to the NCC Hub.
@@ -73,16 +73,16 @@ class LinkedVpcNetwork extends \Google\Protobuf\Internal\Message
      *     @type string[] $include_export_ranges
      *           Optional. IP ranges allowed to be included from peering.
      *     @type string[] $proposed_include_export_ranges
-     *           Optional. The proposed include export IP ranges waiting for hub
-     *           administration's approval.
+     *           Output only. The proposed include export IP ranges waiting for hub
+     *           administrator's approval.
      *     @type string[] $proposed_exclude_export_ranges
      *           Output only. The proposed exclude export IP ranges waiting for hub
-     *           administration's approval.
+     *           administrator's approval.
      *     @type string[] $producer_vpc_spokes
      *           Output only. The list of Producer VPC spokes that this VPC spoke is a
      *           service consumer VPC spoke for. These producer VPCs are connected through
      *           VPC peering to this spoke's backing VPC network. Because they are directly
-     *           connected throuh VPC peering, NCC export filters do not apply between the
+     *           connected through VPC peering, NCC export filters do not apply between the
      *           service consumer VPC spoke and any of its producer VPC spokes. This VPC
      *           spoke cannot be deleted as long as any of these producer VPC spokes are
      *           connected to the NCC Hub.
@@ -172,10 +172,10 @@ class LinkedVpcNetwork extends \Google\Protobuf\Internal\Message
     }
 
     /**
-     * Optional. The proposed include export IP ranges waiting for hub
-     * administration's approval.
+     * Output only. The proposed include export IP ranges waiting for hub
+     * administrator's approval.
      *
-     * Generated from protobuf field <code>repeated string proposed_include_export_ranges = 5 [(.google.api.field_behavior) = OPTIONAL];</code>
+     * Generated from protobuf field <code>repeated string proposed_include_export_ranges = 5 [(.google.api.field_behavior) = OUTPUT_ONLY];</code>
      * @return RepeatedField<string>
      */
     public function getProposedIncludeExportRanges()
@@ -184,10 +184,10 @@ class LinkedVpcNetwork extends \Google\Protobuf\Internal\Message
     }
 
     /**
-     * Optional. The proposed include export IP ranges waiting for hub
-     * administration's approval.
+     * Output only. The proposed include export IP ranges waiting for hub
+     * administrator's approval.
      *
-     * Generated from protobuf field <code>repeated string proposed_include_export_ranges = 5 [(.google.api.field_behavior) = OPTIONAL];</code>
+     * Generated from protobuf field <code>repeated string proposed_include_export_ranges = 5 [(.google.api.field_behavior) = OUTPUT_ONLY];</code>
      * @param string[] $var
      * @return $this
      */
@@ -201,7 +201,7 @@ class LinkedVpcNetwork extends \Google\Protobuf\Internal\Message
 
     /**
      * Output only. The proposed exclude export IP ranges waiting for hub
-     * administration's approval.
+     * administrator's approval.
      *
      * Generated from protobuf field <code>repeated string proposed_exclude_export_ranges = 6 [(.google.api.field_behavior) = OUTPUT_ONLY];</code>
      * @return RepeatedField<string>
@@ -213,7 +213,7 @@ class LinkedVpcNetwork extends \Google\Protobuf\Internal\Message
 
     /**
      * Output only. The proposed exclude export IP ranges waiting for hub
-     * administration's approval.
+     * administrator's approval.
      *
      * Generated from protobuf field <code>repeated string proposed_exclude_export_ranges = 6 [(.google.api.field_behavior) = OUTPUT_ONLY];</code>
      * @param string[] $var
@@ -231,7 +231,7 @@ class LinkedVpcNetwork extends \Google\Protobuf\Internal\Message
      * Output only. The list of Producer VPC spokes that this VPC spoke is a
      * service consumer VPC spoke for. These producer VPCs are connected through
      * VPC peering to this spoke's backing VPC network. Because they are directly
-     * connected throuh VPC peering, NCC export filters do not apply between the
+     * connected through VPC peering, NCC export filters do not apply between the
      * service consumer VPC spoke and any of its producer VPC spokes. This VPC
      * spoke cannot be deleted as long as any of these producer VPC spokes are
      * connected to the NCC Hub.
@@ -248,7 +248,7 @@ class LinkedVpcNetwork extends \Google\Protobuf\Internal\Message
      * Output only. The list of Producer VPC spokes that this VPC spoke is a
      * service consumer VPC spoke for. These producer VPCs are connected through
      * VPC peering to this spoke's backing VPC network. Because they are directly
-     * connected throuh VPC peering, NCC export filters do not apply between the
+     * connected through VPC peering, NCC export filters do not apply between the
      * service consumer VPC spoke and any of its producer VPC spokes. This VPC
      * spoke cannot be deleted as long as any of these producer VPC spokes are
      * connected to the NCC Hub.

@@ -29,6 +29,80 @@
                 }
             }
         },
+        "RuleService": {
+            "clients": {
+                "grpc": {
+                    "libraryClient": "RuleServiceClient",
+                    "rpcs": {
+                        "CreateRetrohunt": {
+                            "methods": [
+                                "createRetrohunt"
+                            ]
+                        },
+                        "CreateRule": {
+                            "methods": [
+                                "createRule"
+                            ]
+                        },
+                        "DeleteRule": {
+                            "methods": [
+                                "deleteRule"
+                            ]
+                        },
+                        "GetRetrohunt": {
+                            "methods": [
+                                "getRetrohunt"
+                            ]
+                        },
+                        "GetRule": {
+                            "methods": [
+                                "getRule"
+                            ]
+                        },
+                        "GetRuleDeployment": {
+                            "methods": [
+                                "getRuleDeployment"
+                            ]
+                        },
+                        "ListRetrohunts": {
+                            "methods": [
+                                "listRetrohunts"
+                            ]
+                        },
+                        "ListRuleDeployments": {
+                            "methods": [
+                                "listRuleDeployments"
+                            ]
+                        },
+                        "ListRuleRevisions": {
+                            "methods": [
+                                "listRuleRevisions"
+                            ]
+                        },
+                        "ListRules": {
+                            "methods": [
+                                "listRules"
+                            ]
+                        },
+                        "UpdateRule": {
+                            "methods": [
+                                "updateRule"
+                            ]
+                        },
+                        "UpdateRuleDeployment": {
+                            "methods": [
+                                "updateRuleDeployment"
+                            ]
+                        },
+                        "VerifyRuleText": {
+                            "methods": [
+                                "verifyRuleText"
+                            ]
+                        }
+                    }
+                }
+            }
+        },
         "DashboardQueryService": {
             "clients": {
                 "grpc": {
@@ -337,6 +411,20 @@
                 }
             }
         },
+        "FeaturedContentRuleService": {
+            "clients": {
+                "grpc": {
+                    "libraryClient": "FeaturedContentRuleServiceClient",
+                    "rpcs": {
+                        "ListFeaturedContentRules": {
+                            "methods": [
+                                "listFeaturedContentRules"
+                            ]
+                        }
+                    }
+                }
+            }
+        },
         "FeedsService": {
             "clients": {
                 "grpc": {
@@ -518,80 +606,6 @@
                 }
             }
         },
-        "RuleService": {
-            "clients": {
-                "grpc": {
-                    "libraryClient": "RuleServiceClient",
-                    "rpcs": {
-                        "CreateRetrohunt": {
-                            "methods": [
-                                "createRetrohunt"
-                            ]
-                        },
-                        "CreateRule": {
-                            "methods": [
-                                "createRule"
-                            ]
-                        },
-                        "DeleteRule": {
-                            "methods": [
-                                "deleteRule"
-                            ]
-                        },
-                        "GetRetrohunt": {
-                            "methods": [
-                                "getRetrohunt"
-                            ]
-                        },
-                        "GetRule": {
-                            "methods": [
-                                "getRule"
-                            ]
-                        },
-                        "GetRuleDeployment": {
-                            "methods": [
-                                "getRuleDeployment"
-                            ]
-                        },
-                        "ListRetrohunts": {
-                            "methods": [
-                                "listRetrohunts"
-                            ]
-                        },
-                        "ListRuleDeployments": {
-                            "methods": [
-                                "listRuleDeployments"
-                            ]
-                        },
-                        "ListRuleRevisions": {
-                            "methods": [
-                                "listRuleRevisions"
-                            ]
-                        },
-                        "ListRules": {
-                            "methods": [
-                                "listRules"
-                            ]
-                        },
-                        "UpdateRule": {
-                            "methods": [
-                                "updateRule"
-                            ]
-                        },
-                        "UpdateRuleDeployment": {
-                            "methods": [
-                                "updateRuleDeployment"
-                            ]
-                        },
-                        "VerifyRuleText": {
-                            "methods": [
-                                "verifyRuleText"
-                            ]
-                        }
-                    }
-                }
-            }
-        },
         "RuleExecutionErrorService": {
             "clients": {
                 "grpc": {
@@ -600,6 +614,25 @@
                         "ListRuleExecutionErrors": {
                             "methods": [
                                 "listRuleExecutionErrors"
+                            ]
+                        }
+                    }
+                }
+            }
+        },
+        "SearchService": {
+            "clients": {
+                "grpc": {
+                    "libraryClient": "SearchServiceClient",
+                    "rpcs": {
+                        "ListSearchedResults": {
+                            "methods": [
+                                "listSearchedResults"
+                            ]
+                        },
+                        "Search": {
+                            "methods": [
+                                "search"
                             ]
                         }
                     }
