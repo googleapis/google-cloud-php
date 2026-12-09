@@ -272,6 +272,138 @@ class JWKTest extends TestCase
         $keys = JWK::parseKeySet(['keys' => [$badJwk]]);
     }
 
+    /** @dataProvider provideMlDsaJwk */
+    public function testParseMlDsaJwk(array $jwk)
+    {
+        $key = JWK::parseKey($jwk);
+
+        $this->assertSame($jwk['alg'], $key->getAlgorithm());
+        $this->assertEquals(
+            str_replace("\r\n", "\n", file_get_contents(__DIR__ . '/data/' . strtolower($jwk['alg']) . '-public.pem')),
+            $key->getKeyMaterial()
+        );
+    }
+
+    /** @dataProvider provideMlDsaJwk */
+    public function testDecodeByMlDsaJwkKeySet(array $jwk)
+    {
+        if (PHP_VERSION_ID < 80400 || OPENSSL_VERSION_NUMBER < 0x30500000) {
+            $this->markTestSkipped('ML-DSA requires PHP 8.4+ and OpenSSL 3.5+');
+        }
+
+        $privKey = file_get_contents(__DIR__ . '/data/' . strtolower($jwk['alg']) . '-private.pem');
+        $payload = ['sub' => 'foo', 'exp' => strtotime('+10 seconds')];
+        $msg = JWT::encode($payload, $privKey, $jwk['alg'], $jwk['kid']);
+
+        $keys = JWK::parseKeySet(['keys' => [$jwk]]);
+        $result = JWT::decode($msg, $keys);
+
+        $this->assertSame('foo', $result->sub);
+    }
+
+    public function provideMlDsaJwk()
+    {
+        // Public keys from the RFC 9964 examples (Appendix A.1), which use an all-zeros seed
+        $examples = json_decode(file_get_contents(__DIR__ . '/data/ml-dsa-rfc9964-examples.json'), true);
+        foreach ($examples as $example) {
+            yield $example['jwk']['alg'] => [$example['jwk']];
+        }
+    }
+
+    public function testParseMlDsaJwkKeySet()
+    {
+        $examples = json_decode(file_get_contents(__DIR__ . '/data/ml-dsa-rfc9964-examples.json'), true);
+        $jwks = array_column($examples, 'jwk');
+
+        $keys = JWK::parseKeySet(['keys' => $jwks]);
+
+        $this->assertCount(3, $keys);
+        foreach ($jwks as $jwk) {
+            $this->assertArrayHasKey($jwk['kid'], $keys);
+            $this->assertSame($jwk['alg'], $keys[$jwk['kid']]->getAlgorithm());
+        }
+    }
+
+    public function testParseAkpJwkMissingAlgIsNotDefaulted()
+    {
+        $this->expectException(UnexpectedValueException::class);
+        $this->expectExceptionMessage('AKP keys must contain an "alg" parameter');
+
+        $jwk = [
+            'kty' => 'AKP',
+            'pub' => JWT::urlsafeB64Encode(str_repeat("\x00", 1312)),
+        ];
+
+        JWK::parseKey($jwk, 'ML-DSA-44');
+    }
+
+    public function testParseAkpJwkWithUnsupportedAlgorithmIsSkipped()
+    {
+        $unsupportedAkp = [
+            'kid' => 'unsupported-akp-alg',
+            'kty' => 'AKP',
+            'alg' => 'SLH-DSA-SHA2-128s',
+            'pub' => 'ZmFrZQ',
+        ];
+
+        $this->assertNull(JWK::parseKey($unsupportedAkp));
+
+        $jwkSet = json_decode(file_get_contents(__DIR__ . '/data/rsa-jwkset.json'), true);
+        $jwkSet['keys'][] = $unsupportedAkp;
+
+        $keys = JWK::parseKeySet($jwkSet);
+
+        $this->assertArrayHasKey('jwk1', $keys);
+        $this->assertArrayNotHasKey('unsupported-akp-alg', $keys);
+    }
+
+    /** @dataProvider provideInvalidAkpJwk */
+    public function testParseInvalidAkpJwkThrowsException(array $jwk, string $exception, string $message)
+    {
+        $this->expectException($exception);
+        $this->expectExceptionMessage($message);
+
+        JWK::parseKey($jwk);
+    }
+
+    public function provideInvalidAkpJwk()
+    {
+        $pub = JWT::urlsafeB64Encode(str_repeat("\x00", 1312));
+
+        return [
+            'private key' => [
+                [
+                    'kty' => 'AKP',
+                    'alg' => 'ML-DSA-44',
+                    'pub' => $pub,
+                    'priv' => JWT::urlsafeB64Encode(str_repeat("\x00", 32)),
+                ],
+                UnexpectedValueException::class,
+                'Key data must be for a public key',
+            ],
+            'unsupported ML-DSA parameter set' => [
+                ['kty' => 'AKP', 'alg' => 'ML-DSA-99', 'pub' => $pub],
+                DomainException::class,
+                'Unrecognised or unsupported ML-DSA parameter set',
+            ],
+            'missing pub' => [
+                ['kty' => 'AKP', 'alg' => 'ML-DSA-44'],
+                UnexpectedValueException::class,
+                'pub not set',
+            ],
+            'invalid pub length' => [
+                ['kty' => 'AKP', 'alg' => 'ML-DSA-65', 'pub' => $pub],
+                UnexpectedValueException::class,
+                'AKP public key for ML-DSA-65 must be 1952 bytes, 1312 bytes given',
+            ],
+            'off-by-one pub length' => [
+                ['kty' => 'AKP', 'alg' => 'ML-DSA-44', 'pub' => JWT::urlsafeB64Encode(str_repeat("\x00", 1311))],
+                UnexpectedValueException::class,
+                'AKP public key for ML-DSA-44 must be 1312 bytes, 1311 bytes given',
+            ],
+        ];
+    }
+
     public function testParseKey()
     {
         // Use a known module and exponent, and ensure it parses as expected
