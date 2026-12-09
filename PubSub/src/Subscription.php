@@ -86,9 +86,11 @@ use InvalidArgumentException;
  * // use `Authorization` as the header name, e.g. `$request->headers->get('Authorization')`.
  * $jwt = explode(' ', $_SERVER['HTTP_AUTHORIZATION'])[1];
  *
- * // Using the Access Token utility requires installation of the `phpseclib/phpseclib` dependency at version 2.
+ * // Using the Access Token utility requires installation of the `phpseclib/phpseclib` dependency at version 3 or 4.
  * $accessTokenUtility = new AccessToken();
- * $payload = $accessTokenUtility->verify($jwt);
+ * $payload = $accessTokenUtility->verify($jwt, [
+ *     'audience' => 'https://example.com/push',
+ * ]);
  * if (!$payload) {
  *     throw new \RuntimeException('Could not verify token!');
  * }
@@ -618,7 +620,7 @@ class Subscription
         if (!$updateMaskPaths) {
             $excludes = ['name', 'topic'];
             $iterator = new \RecursiveIteratorIterator(
-                new \RecursiveArrayIterator($data),
+                new \RecursiveArrayIterator($data, \RecursiveArrayIterator::CHILD_ARRAYS_ONLY),
                 \RecursiveIteratorIterator::CHILD_FIRST
             );
             foreach ($iterator as $leafValue) {

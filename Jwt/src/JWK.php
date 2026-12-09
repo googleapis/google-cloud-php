@@ -120,20 +120,13 @@ class JWK
             throw new UnexpectedValueException('JWK must contain a "kty" parameter');
         }
 
-        $algProvided = isset($jwk['alg']);
-        if (!$algProvided) {
-            if (\is_null($defaultAlg)) {
-                // The "alg" parameter is optional in a KTY, but an algorithm is required
-                // for parsing in this library. Use the $defaultAlg parameter when parsing the
-                // key set in order to prevent this error.
-                // @see https://datatracker.ietf.org/doc/html/rfc7517#section-4.4
-                throw new UnexpectedValueException('JWK must contain an "alg" parameter');
-            }
-            $jwk['alg'] = $defaultAlg;
+        if (!\is_string($jwk['kty'])) {
+            return null;
         }
 
         switch ($jwk['kty']) {
             case 'RSA':
+                $alg = self::resolveAlg($jwk, $defaultAlg);
                 if (!empty($jwk['d'])) {
                     throw new UnexpectedValueException('RSA private keys are not supported');
                 }
@@ -148,8 +141,9 @@ class JWK
                         'OpenSSL error: ' . \openssl_error_string()
                     );
                 }
-                return new Key($publicKey, $jwk['alg']);
+                return new Key($publicKey, $alg);
             case 'EC':
+                $alg = self::resolveAlg($jwk, $defaultAlg);
                 if (isset($jwk['d'])) {
                     // The key is actually a private key
                     throw new UnexpectedValueException('Key data must be for a public key');
@@ -171,8 +165,9 @@ class JWK
                 }
 
                 $publicKey = self::createPemFromCrvAndXYCoordinates($jwk['crv'], $jwk['x'], $jwk['y']);
-                return new Key($publicKey, $jwk['alg']);
+                return new Key($publicKey, $alg);
             case 'OKP':
+                $alg = self::resolveAlg($jwk, $defaultAlg);
                 if (isset($jwk['d'])) {
                     // The key is actually a private key
                     throw new UnexpectedValueException('Key data must be for a public key');
@@ -192,9 +187,9 @@ class JWK
 
                 // This library works internally with EdDSA keys (Ed25519) encoded in standard base64.
                 $publicKey = JWT::convertBase64urlToBase64($jwk['x']);
-                return new Key($publicKey, $jwk['alg']);
+                return new Key($publicKey, $alg);
             case 'AKP':
-                if (!$algProvided) {
+                if (!isset($jwk['alg'])) {
                     // RFC 9964 Section 3 requires "alg" on AKP keys because it identifies
                     // the algorithm and parameter set, so it cannot be defaulted.
                     throw new UnexpectedValueException('AKP keys must contain an "alg" parameter');
@@ -221,16 +216,43 @@ class JWK
                 $publicKey = self::createPemFromAlgAndPub($jwk['alg'], $jwk['pub']);
                 return new Key($publicKey, $jwk['alg']);
             case 'oct':
+                $alg = self::resolveAlg($jwk, $defaultAlg);
                 if (!isset($jwk['k'])) {
                     throw new UnexpectedValueException('k not set');
                 }
 
-                return new Key(JWT::urlsafeB64Decode($jwk['k']), $jwk['alg']);
+                return new Key(JWT::urlsafeB64Decode($jwk['k']), $alg);
             default:
-                break;
+                // Ignore unknown key types before interpreting their optional members (RFC 7517 section 5).
+                return null;
+        }
+    }
+
+    /**
+     * Resolves the algorithm for a JWK, falling back to `$defaultAlg` when provided.
+     *
+     * @param array<mixed> $jwk
+     * @param ?string      $defaultAlg
+     *
+     * @return string
+     *
+     * @throws UnexpectedValueException
+     */
+    private static function resolveAlg(#[\SensitiveParameter] array $jwk, ?string $defaultAlg): string
+    {
+        if (isset($jwk['alg'])) {
+            return $jwk['alg'];
         }
 
-        return null;
+        if (\is_null($defaultAlg)) {
+            // The "alg" parameter is optional in a KTY, but an algorithm is required
+            // for parsing in this library. Use the $defaultAlg parameter when parsing the
+            // key set in order to prevent this error.
+            // @see https://datatracker.ietf.org/doc/html/rfc7517#section-4.4
+            throw new UnexpectedValueException('JWK must contain an "alg" parameter');
+        }
+
+        return $defaultAlg;
     }
 
     /**

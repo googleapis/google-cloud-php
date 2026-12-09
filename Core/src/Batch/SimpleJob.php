@@ -20,6 +20,9 @@ namespace Google\Cloud\Core\Batch;
 /**
  * Represents a simple job that runs a single method that loops forever.
  *
+ * @deprecated No longer used by Google Cloud clients; implement
+ *     `\Google\Cloud\Core\Batch\JobInterface` directly or run long-lived PHP
+ *     workers under a process supervisor (e.g. supervisord or systemd).
  * @experimental The experimental flag means that while we believe this method
  *      or class is ready for use, it may change before release in backwards-
  *      incompatible ways. Please use with caution, and test thoroughly when

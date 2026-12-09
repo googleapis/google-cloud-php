@@ -49,7 +49,7 @@ use Google\Cloud\ApiHub\V1\UpdatePluginInstanceRequest;
  * [ApplyPluginInstanceConfig][google.cloud.apihub.v1.ApiHubPlugin.ApplyPluginInstanceConfig]
  * method.
  *
- * @param string $pluginInstanceDisplayName     The display name for this plugin instance. Max length is 255
+ * @param string $pluginInstanceDisplayName     The display name for this plugin instance. Max length is 500
  *                                              characters.
  * @param string $pluginInstanceActionsActionId This should map to one of the [action
  *                                              id][google.cloud.apihub.v1.PluginActionConfig.id] specified in
@@ -66,7 +66,7 @@ function update_plugin_instance_sample(
     // Prepare the request message.
     $pluginInstanceAction = (new PluginInstanceAction())
         ->setActionId($pluginInstanceActionsActionId);
-    $pluginInstanceActions = [$pluginInstanceAction,];
+    $pluginInstanceActions = [$pluginInstanceAction];
     $pluginInstance = (new PluginInstance())
         ->setDisplayName($pluginInstanceDisplayName)
         ->setActions($pluginInstanceActions);

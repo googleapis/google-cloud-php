@@ -12,25 +12,25 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 language: php
-version: v0.47.0
+version: v0.55.0
 sources:
   googleapis:
-    commit: 6a8220ce2f0b8f51e60bb2cc0d74a14d380a823b
-    sha256: eb737809a4b1aa6ab7be3c2078b6cbdde44337dcdf464d35813e6345896e3343
+    commit: 7fc226ea1398cc6fc87ec859e796d169ac945f7b
+    sha256: 2506ab85f6ee37a4e282e340b5681bc6fc143f758e119b4d95762ea705fb6fe5
 tools:
   composer:
     - name: google-cloud-php/dev
       version: ""
       local_path: dev
     - name: google/gapic-generator-php
-      version: v1.25.0
+      version: v1.25.2
       repo: github.com/googleapis/gapic-generator-php
-      sha256: fff773dd9f87b3f6cdd8807a330d820e1572f20a739e53c1efce8215210a2f47
+      sha256: 91268924e40465aea2c70f0f1f66446ce670d27775a1babf4e145f0ca1c60c27
       entrypoint: src/Main.php
     - name: php-post-processor
-      version: v1.25.0
+      version: v1.25.2
       repo: github.com/googleapis/gapic-generator-php
-      sha256: fff773dd9f87b3f6cdd8807a330d820e1572f20a739e53c1efce8215210a2f47
+      sha256: 91268924e40465aea2c70f0f1f66446ce670d27775a1babf4e145f0ca1c60c27
       entrypoint: src/PostProcessor/Main.php
   pip:
     - name: synthtool
@@ -84,6 +84,14 @@ libraries:
           staging_subdir: v1
     copyright_year: "2026"
     output: AgentRegistry
+  - name: agentregistryendpoint
+    version: 0.0.0
+    apis:
+      - path: google/cloud/agentregistryendpoint/v1
+        php:
+          staging_subdir: v1
+    copyright_year: "2026"
+    output: AgentRegistryEndpoint
   - name: aiplatform
     version: 1.66.0
     apis:
@@ -318,7 +326,16 @@ libraries:
     version: 2.4.1
     apis:
       - path: google/cloud/asset/v1
+      - path: google/cloud/orgpolicy/v1
+        php:
+          generate_gapic: false
+          staging_subdir: orgpolicy-v1
     copyright_year: "2026"
+    keep:
+      - src/OrgPolicy/V1/Policy_BooleanPolicy.php
+      - src/OrgPolicy/V1/Policy_ListPolicy.php
+      - src/OrgPolicy/V1/Policy_ListPolicy_AllValues.php
+      - src/OrgPolicy/V1/Policy_RestoreDefault.php
     output: Asset
   - name: assuredworkloads
     version: 1.2.1
@@ -395,56 +412,6 @@ libraries:
             - google/iam/v1/iam_policy.proto
     copyright_year: "2026"
     output: Batch
-  - name: beyondcorp-appconnections
-    version: 1.2.1
-    apis:
-      - path: google/cloud/beyondcorp/appconnections/v1
-        php:
-          additional_protos:
-            - google/cloud/location/locations.proto
-            - google/iam/v1/iam_policy.proto
-    copyright_year: "2026"
-    output: BeyondCorpAppConnections
-  - name: beyondcorp-appconnectors
-    version: 1.2.1
-    apis:
-      - path: google/cloud/beyondcorp/appconnectors/v1
-        php:
-          additional_protos:
-            - google/cloud/location/locations.proto
-            - google/iam/v1/iam_policy.proto
-    copyright_year: "2026"
-    output: BeyondCorpAppConnectors
-  - name: beyondcorp-appgateways
-    version: 1.2.1
-    apis:
-      - path: google/cloud/beyondcorp/appgateways/v1
-        php:
-          additional_protos:
-            - google/cloud/location/locations.proto
-            - google/iam/v1/iam_policy.proto
-    copyright_year: "2026"
-    output: BeyondCorpAppGateways
-  - name: beyondcorp-clientconnectorservices
-    version: 1.2.1
-    apis:
-      - path: google/cloud/beyondcorp/clientconnectorservices/v1
-        php:
-          additional_protos:
-            - google/cloud/location/locations.proto
-            - google/iam/v1/iam_policy.proto
-    copyright_year: "2026"
-    output: BeyondCorpClientConnectorServices
-  - name: beyondcorp-clientgateways
-    version: 1.2.1
-    apis:
-      - path: google/cloud/beyondcorp/clientgateways/v1
-        php:
-          additional_protos:
-            - google/cloud/location/locations.proto
-            - google/iam/v1/iam_policy.proto
-    copyright_year: "2026"
-    output: BeyondCorpClientGateways
   - name: bigquery-analyticshub
     version: 1.6.1
     apis:
@@ -607,6 +574,7 @@ libraries:
       - path: google/cloud/chronicle/v1
         php:
           gapic_yaml: google/cloud/chronicle/v1/chronicle_gapic.yaml
+      - path: backstory
     copyright_year: "2026"
     output: Chronicle
   - name: cloudcontrolspartner
@@ -808,6 +776,17 @@ libraries:
             - google/iam/v1/iam_policy.proto
     copyright_year: "2026"
     output: Deploy
+  - name: designcenter
+    version: 0.0.0
+    apis:
+      - path: google/cloud/designcenter/v1
+        php:
+          additional_protos:
+            - google/cloud/location/locations.proto
+            - google/iam/v1/iam_policy.proto
+          staging_subdir: v1
+    copyright_year: "2026"
+    output: DesignCenter
   - name: developerconnect
     version: 0.7.1
     apis:
@@ -1065,6 +1044,10 @@ libraries:
     version: 1.2.1
     apis:
       - path: google/cloud/gsuiteaddons/v1
+      - path: google/apps/script/type
+        php:
+          generate_gapic: false
+          staging_subdir: apps-script-type
     copyright_year: "2026"
     output: GSuiteAddOns
   - name: hypercomputecluster
@@ -1422,6 +1405,16 @@ libraries:
             - google/iam/v1/iam_policy.proto
     copyright_year: "2026"
     output: Notebooks
+  - name: observability
+    version: 0.0.0
+    apis:
+      - path: google/cloud/observability/v1
+        php:
+          additional_protos:
+            - google/cloud/location/locations.proto
+          staging_subdir: v1
+    copyright_year: "2026"
+    output: Observability
   - name: optimization
     version: 1.2.1
     apis:
@@ -1614,6 +1607,16 @@ libraries:
             - google/cloud/location/locations.proto
     copyright_year: "2026"
     output: Run
+  - name: saasplatform-saasservicemgmt
+    version: 0.0.0
+    apis:
+      - path: google/cloud/saasplatform/saasservicemgmt/v1
+        php:
+          additional_protos:
+            - google/cloud/location/locations.proto
+          staging_subdir: v1
+    copyright_year: "2026"
+    output: SaasPlatformSaasServiceMgmt
   - name: scheduler
     version: 2.3.1
     apis:
@@ -1709,28 +1712,24 @@ libraries:
     version: 1.4.4
     apis:
       - path: google/shopping/merchant/accounts/v1
-      - path: google/shopping/merchant/accounts/v1beta
     copyright_year: "2026"
     output: ShoppingMerchantAccounts
   - name: shopping-merchant-conversions
     version: 1.2.2
     apis:
       - path: google/shopping/merchant/conversions/v1
-      - path: google/shopping/merchant/conversions/v1beta
     copyright_year: "2026"
     output: ShoppingMerchantConversions
   - name: shopping-merchant-datasources
     version: 1.3.4
     apis:
       - path: google/shopping/merchant/datasources/v1
-      - path: google/shopping/merchant/datasources/v1beta
     copyright_year: "2026"
     output: ShoppingMerchantDataSources
   - name: shopping-merchant-inventories
     version: 1.5.5
     apis:
       - path: google/shopping/merchant/inventories/v1
-      - path: google/shopping/merchant/inventories/v1beta
     copyright_year: "2026"
     output: ShoppingMerchantInventories
   - name: shopping-merchant-issueresolution
@@ -1743,7 +1742,6 @@ libraries:
     version: 1.2.4
     apis:
       - path: google/shopping/merchant/lfp/v1
-      - path: google/shopping/merchant/lfp/v1beta
     copyright_year: "2026"
     output: ShoppingMerchantLfp
   - name: shopping-merchant-loyaltycustomers
@@ -1758,48 +1756,44 @@ libraries:
     version: 1.2.4
     apis:
       - path: google/shopping/merchant/notifications/v1
-      - path: google/shopping/merchant/notifications/v1beta
     copyright_year: "2026"
     output: ShoppingMerchantNotifications
   - name: shopping-merchant-ordertracking
     version: 1.2.4
     apis:
       - path: google/shopping/merchant/ordertracking/v1
-      - path: google/shopping/merchant/ordertracking/v1beta
     copyright_year: "2026"
     output: ShoppingMerchantOrderTracking
   - name: shopping-merchant-products
     version: 1.7.3
     apis:
       - path: google/shopping/merchant/products/v1
-      - path: google/shopping/merchant/products/v1beta
     copyright_year: "2026"
     output: ShoppingMerchantProducts
   - name: shopping-merchant-promotions
     version: 1.2.4
     apis:
       - path: google/shopping/merchant/promotions/v1
-      - path: google/shopping/merchant/promotions/v1beta
     copyright_year: "2026"
     output: ShoppingMerchantPromotions
   - name: shopping-merchant-quota
     version: 1.3.2
     apis:
       - path: google/shopping/merchant/quota/v1
-      - path: google/shopping/merchant/quota/v1beta
     copyright_year: "2026"
     output: ShoppingMerchantQuota
   - name: shopping-merchant-reports
     version: 1.4.0
     apis:
       - path: google/shopping/merchant/reports/v1
-      - path: google/shopping/merchant/reports/v1beta
     copyright_year: "2026"
     output: ShoppingMerchantReports
   - name: shopping-merchant-reviews
     version: 0.6.4
     apis:
-      - path: google/shopping/merchant/reviews/v1beta
+      - path: google/shopping/merchant/reviews/v1
+        php:
+          staging_subdir: v1
     copyright_year: "2026"
     output: ShoppingMerchantReviews
   - name: shopping-type
@@ -1932,6 +1926,16 @@ libraries:
           proto_package: google.cloud.translation
     copyright_year: "2026"
     output: Translate
+  - name: universalledger
+    version: 0.0.0
+    apis:
+      - path: google/cloud/universalledger/v1
+        php:
+          additional_protos:
+            - google/cloud/location/locations.proto
+          staging_subdir: v1
+    copyright_year: "2026"
+    output: UniversalLedger
   - name: vectorsearch
     version: 0.8.0
     apis:

@@ -34,7 +34,7 @@ use Google\Cloud\ApiHub\V1\ExternalApi;
  * @param string $formattedParent        The parent resource for the External API resource.
  *                                       Format: `projects/{project}/locations/{location}`
  *                                       Please see {@see ApiHubClient::locationName()} for help formatting this field.
- * @param string $externalApiDisplayName Display name of the external API. Max length is 63 characters
+ * @param string $externalApiDisplayName Display name of the external API. Max length is 500 characters
  *                                       (Unicode Code Points).
  */
 function create_external_api_sample(string $formattedParent, string $externalApiDisplayName): void

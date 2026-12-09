@@ -215,6 +215,11 @@
                                 "positionSection"
                             ]
                         },
+                        "ReplaceMessageCards": {
+                            "methods": [
+                                "replaceMessageCards"
+                            ]
+                        },
                         "SearchMessages": {
                             "methods": [
                                 "searchMessages"
@@ -263,6 +268,11 @@
                         "UpdateSpaceReadState": {
                             "methods": [
                                 "updateSpaceReadState"
+                            ]
+                        },
+                        "UpdateThreadReadState": {
+                            "methods": [
+                                "updateThreadReadState"
                             ]
                         },
                         "UploadAttachment": {

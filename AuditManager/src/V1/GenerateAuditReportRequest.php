@@ -48,6 +48,15 @@ class GenerateAuditReportRequest extends \Google\Protobuf\Internal\Message
      */
     protected $compliance_framework = '';
     /**
+     * Optional. Maps dynamic parameter overrides by Cloud Control resource name
+     * at execution time. For example,
+     * `{"organizations/123/locations/global/cloudControls/control-1":
+     * {parameters: [...]}}`
+     *
+     * Generated from protobuf field <code>map<string, .google.cloud.auditmanager.v1.ParameterOverrides> parameter_overrides = 7 [(.google.api.field_behavior) = OPTIONAL];</code>
+     */
+    private $parameter_overrides;
+    /**
      * Optional. If `true`, only validates the request and does not generate the
      * audit report. This executes standard request validation (such as schema,
      * framework existence, scope, and IAM checks) and skips the apply phase.
@@ -64,6 +73,13 @@ class GenerateAuditReportRequest extends \Google\Protobuf\Internal\Message
      * Generated from protobuf field <code>bool validate_only = 8 [(.google.api.field_behavior) = OPTIONAL];</code>
      */
     protected $validate_only = false;
+    /**
+     * Optional. Formats in which to export the audit report, in addition to the
+     * ODF report. Each format can be listed only once.
+     *
+     * Generated from protobuf field <code>repeated .google.cloud.auditmanager.v1.ReportExportFormat report_export_formats = 9 [(.google.api.field_behavior) = OPTIONAL];</code>
+     */
+    private $report_export_formats;
     protected $destination;
 
     /**
@@ -119,6 +135,11 @@ class GenerateAuditReportRequest extends \Google\Protobuf\Internal\Message
      *     @type string $compliance_framework
      *           Required. The framework that's used for the audit report. For example,
      *           `NIST_800_53`.
+     *     @type array|\Google\Protobuf\Internal\MapField $parameter_overrides
+     *           Optional. Maps dynamic parameter overrides by Cloud Control resource name
+     *           at execution time. For example,
+     *           `{"organizations/123/locations/global/cloudControls/control-1":
+     *           {parameters: [...]}}`
      *     @type bool $validate_only
      *           Optional. If `true`, only validates the request and does not generate the
      *           audit report. This executes standard request validation (such as schema,
@@ -132,6 +153,9 @@ class GenerateAuditReportRequest extends \Google\Protobuf\Internal\Message
      *           * **CI/CD & Automation**: Test your scripts, permissions, and parameters
      *             safely without triggering expensive Long-Running Operations (LROs) or
      *             consuming resource quotas.
+     *     @type int[] $report_export_formats
+     *           Optional. Formats in which to export the audit report, in addition to the
+     *           ODF report. Each format can be listed only once.
      * }
      */
     public function __construct($data = NULL) {
@@ -297,6 +321,38 @@ class GenerateAuditReportRequest extends \Google\Protobuf\Internal\Message
     }
 
     /**
+     * Optional. Maps dynamic parameter overrides by Cloud Control resource name
+     * at execution time. For example,
+     * `{"organizations/123/locations/global/cloudControls/control-1":
+     * {parameters: [...]}}`
+     *
+     * Generated from protobuf field <code>map<string, .google.cloud.auditmanager.v1.ParameterOverrides> parameter_overrides = 7 [(.google.api.field_behavior) = OPTIONAL];</code>
+     * @return \Google\Protobuf\Internal\MapField
+     */
+    public function getParameterOverrides()
+    {
+        return $this->parameter_overrides;
+    }
+
+    /**
+     * Optional. Maps dynamic parameter overrides by Cloud Control resource name
+     * at execution time. For example,
+     * `{"organizations/123/locations/global/cloudControls/control-1":
+     * {parameters: [...]}}`
+     *
+     * Generated from protobuf field <code>map<string, .google.cloud.auditmanager.v1.ParameterOverrides> parameter_overrides = 7 [(.google.api.field_behavior) = OPTIONAL];</code>
+     * @param array|\Google\Protobuf\Internal\MapField $var
+     * @return $this
+     */
+    public function setParameterOverrides($var)
+    {
+        $arr = GPBUtil::checkMapField($var, \Google\Protobuf\Internal\GPBType::STRING, \Google\Protobuf\Internal\GPBType::MESSAGE, \Google\Cloud\AuditManager\V1\ParameterOverrides::class);
+        $this->parameter_overrides = $arr;
+
+        return $this;
+    }
+
+    /**
      * Optional. If `true`, only validates the request and does not generate the
      * audit report. This executes standard request validation (such as schema,
      * framework existence, scope, and IAM checks) and skips the apply phase.
@@ -340,6 +396,34 @@ class GenerateAuditReportRequest extends \Google\Protobuf\Internal\Message
     {
         GPBUtil::checkBool($var);
         $this->validate_only = $var;
+
+        return $this;
+    }
+
+    /**
+     * Optional. Formats in which to export the audit report, in addition to the
+     * ODF report. Each format can be listed only once.
+     *
+     * Generated from protobuf field <code>repeated .google.cloud.auditmanager.v1.ReportExportFormat report_export_formats = 9 [(.google.api.field_behavior) = OPTIONAL];</code>
+     * @return RepeatedField<int>
+     */
+    public function getReportExportFormats()
+    {
+        return $this->report_export_formats;
+    }
+
+    /**
+     * Optional. Formats in which to export the audit report, in addition to the
+     * ODF report. Each format can be listed only once.
+     *
+     * Generated from protobuf field <code>repeated .google.cloud.auditmanager.v1.ReportExportFormat report_export_formats = 9 [(.google.api.field_behavior) = OPTIONAL];</code>
+     * @param int[] $var
+     * @return $this
+     */
+    public function setReportExportFormats($var)
+    {
+        $arr = GPBUtil::checkRepeatedField($var, \Google\Protobuf\Internal\GPBType::ENUM, \Google\Cloud\AuditManager\V1\ReportExportFormat::class);
+        $this->report_export_formats = $arr;
 
         return $this;
     }

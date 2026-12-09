@@ -223,6 +223,9 @@ EOF)
         // so export-ignored paths in .gitattributes (e.g. tests/) are preserved in the baseline.
         $this->git(['init', '--quiet', '--initial-branch=main'], $workTree);
         $this->extractComponentAtRef($name, $baseRef, $workTree, $indexFile);
+        if (null === $targetRef) {
+            $this->relaxGoogleDependencies($workTree);
+        }
 
         $this->git(['add', '--all'], $workTree);
         $this->commit($workTree, 'Baseline');
@@ -243,6 +246,7 @@ EOF)
                 Finder::create()->in($this->rootDir . '/' . $name)
                     ->exclude(self::EXCLUDED)->notName(self::EXCLUDED)->ignoreDotFiles(false)->ignoreVCS(false)
             );
+            $this->relaxGoogleDependencies($workTree);
         }
 
         $this->git(['add', '--all'], $workTree);
@@ -256,6 +260,49 @@ EOF)
         $this->commit($workTree, 'Target');
 
         return $workTree;
+    }
+
+    /**
+     * Relax internal dependency constraints to their major version so Composer
+     * resolves unpublished sibling bumps against Packagist.
+     *
+     * TODO: Replace with local monorepo path repositories so newly added
+     * sibling classes, interfaces, and traits resolve during BC checks.
+     */
+    private function relaxGoogleDependencies(string $workTree): void
+    {
+        $composerFile = $workTree . '/composer.json';
+        if (!is_file($composerFile)) {
+            return;
+        }
+        $composer = json_decode((string) file_get_contents($composerFile), true);
+        if (!is_array($composer)) {
+            return;
+        }
+
+        $changed = false;
+        foreach (['require', 'require-dev'] as $section) {
+            foreach ($composer[$section] ?? [] as $pkg => $constraint) {
+                if (is_string($constraint) && (str_starts_with($pkg, 'google/') || $pkg === 'firebase/php-jwt')) {
+                    $relaxed = (string) preg_replace(
+                        ['/\^([1-9]\d*)\.\d+(?:\.\d+)?/', '/\^(0\.\d+)\.\d+/'],
+                        ['^$1.0', '^$1.0'],
+                        $constraint
+                    );
+                    if ($relaxed !== $constraint) {
+                        $composer[$section][$pkg] = $relaxed;
+                        $changed = true;
+                    }
+                }
+            }
+        }
+
+        if ($changed) {
+            $this->fs->dumpFile(
+                $composerFile,
+                json_encode($composer, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES) . "\n"
+            );
+        }
     }
 
     private function existsInRef(string $name, string $ref): bool
@@ -306,6 +353,7 @@ EOF)
         $this->git([
             '-c', 'user.name=BC Detector',
             '-c', 'user.email=noreply@google.com',
+            '-c', 'maintenance.auto=false',
             'commit', '--quiet', '--allow-empty', '-m', $msg,
         ], $cwd);
     }

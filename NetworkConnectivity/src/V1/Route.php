@@ -126,6 +126,12 @@ class Route extends \Google\Protobuf\Internal\Message
      * Generated from protobuf field <code>.google.cloud.networkconnectivity.v1.NextHopInterconnectAttachment next_hop_interconnect_attachment = 16 [(.google.api.field_behavior) = IMMUTABLE];</code>
      */
     protected $next_hop_interconnect_attachment = null;
+    /**
+     * Immutable. The next-hop spoke for packets on this route.
+     *
+     * Generated from protobuf field <code>.google.cloud.networkconnectivity.v1.NextHopSpoke next_hop_spoke = 18 [(.google.api.field_behavior) = IMMUTABLE];</code>
+     */
+    protected $next_hop_spoke = null;
 
     /**
      * Constructor.
@@ -179,6 +185,8 @@ class Route extends \Google\Protobuf\Internal\Message
      *           route.
      *     @type \Google\Cloud\NetworkConnectivity\V1\NextHopInterconnectAttachment $next_hop_interconnect_attachment
      *           Immutable. The next-hop VLAN attachment for packets on this route.
+     *     @type \Google\Cloud\NetworkConnectivity\V1\NextHopSpoke $next_hop_spoke
+     *           Immutable. The next-hop spoke for packets on this route.
      * }
      */
     public function __construct($data = NULL) {
@@ -686,6 +694,42 @@ class Route extends \Google\Protobuf\Internal\Message
     {
         GPBUtil::checkMessage($var, \Google\Cloud\NetworkConnectivity\V1\NextHopInterconnectAttachment::class);
         $this->next_hop_interconnect_attachment = $var;
+
+        return $this;
+    }
+
+    /**
+     * Immutable. The next-hop spoke for packets on this route.
+     *
+     * Generated from protobuf field <code>.google.cloud.networkconnectivity.v1.NextHopSpoke next_hop_spoke = 18 [(.google.api.field_behavior) = IMMUTABLE];</code>
+     * @return \Google\Cloud\NetworkConnectivity\V1\NextHopSpoke|null
+     */
+    public function getNextHopSpoke()
+    {
+        return $this->next_hop_spoke;
+    }
+
+    public function hasNextHopSpoke()
+    {
+        return isset($this->next_hop_spoke);
+    }
+
+    public function clearNextHopSpoke()
+    {
+        unset($this->next_hop_spoke);
+    }
+
+    /**
+     * Immutable. The next-hop spoke for packets on this route.
+     *
+     * Generated from protobuf field <code>.google.cloud.networkconnectivity.v1.NextHopSpoke next_hop_spoke = 18 [(.google.api.field_behavior) = IMMUTABLE];</code>
+     * @param \Google\Cloud\NetworkConnectivity\V1\NextHopSpoke $var
+     * @return $this
+     */
+    public function setNextHopSpoke($var)
+    {
+        GPBUtil::checkMessage($var, \Google\Cloud\NetworkConnectivity\V1\NextHopSpoke::class);
+        $this->next_hop_spoke = $var;
 
         return $this;
     }
