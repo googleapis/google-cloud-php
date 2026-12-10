@@ -1528,10 +1528,52 @@ class ResumableUploadClientTest extends TestCase
     {
         return [
             'cross-origin host' => ['https://evil.example.net/upload?upload_id=secret123', 'secret123'],
-            'https to http downgrade' => ['http://test.googleapis.com/upload?upload_id=secret123', 'secret123'],
+            'cross-origin http host' => ['http://evil.example.net/upload?upload_id=secret123', 'secret123'],
+            'explicit http port 80' => ['http://test.googleapis.com:80/upload?upload_id=secret123', 'secret123'],
             'different port' => ['https://test.googleapis.com:8443/upload?upload_id=secret123', 'secret123'],
+            'unexpected userinfo' => ['https://user:pass@test.googleapis.com/upload?upload_id=secret123', 'secret123'],
             'relative path' => ['/upload?upload_id=secret123', 'secret123'],
         ];
+    }
+
+    public function testStartUploadUpgradesHttpUploadUrlToHttpsForSameOrigin()
+    {
+        $requests = [];
+        $httpHandler = function ($request, $options = []) use (&$requests) {
+            $requests[] = $request;
+            if (count($requests) === 1) {
+                return \GuzzleHttp\Promise\Create::promiseFor(new \GuzzleHttp\Psr7\Response(200, [
+                    'X-Goog-Upload-Status' => 'active',
+                    'X-Goog-Upload-URL' => 'http://localhost:7469/resumable/upload/v1beta1/files:upload?sid=abc',
+                ]));
+            }
+            return \GuzzleHttp\Promise\Create::promiseFor(new \GuzzleHttp\Psr7\Response(200, [
+                'X-Goog-Upload-Status' => 'final',
+            ], '"1970-01-01T00:00:00Z"'));
+        };
+
+        $requestBuilder = $this->prophesize(\Google\ApiCore\RequestBuilder::class);
+        $requestBuilder->build(Argument::any(), Argument::any(), Argument::any())
+            ->willReturn(new \GuzzleHttp\Psr7\Request('POST', 'https://localhost:7469/v1beta1/files:upload'));
+
+        $client = new ResumableUploadClient(
+            $this->createStubTransport($requestBuilder->reveal(), $httpHandler),
+            $this->prophesize(CredentialsWrapper::class)->reveal()
+        );
+
+        $call = new Call('test.method', Timestamp::class, new Timestamp(), [], Call::RESUMABLE_UPLOAD_CALL);
+        $upload = new ResumableUpload($client, $call);
+        $upload->startUpload(Utils::streamFor('hello'));
+
+        $this->assertCount(2, $requests);
+        $this->assertSame(
+            'https://localhost:7469/resumable/upload/v1beta1/files:upload?sid=abc',
+            (string) $requests[1]->getUri()
+        );
+        $this->assertSame(
+            'https://localhost:7469/resumable/upload/v1beta1/files:upload?sid=abc',
+            $upload->getUploadUrl()
+        );
     }
 
     public function testStartUploadFailsFastOn308RedirectWithLocation()

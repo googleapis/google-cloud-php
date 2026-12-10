@@ -626,46 +626,32 @@ class ResumableUploadClient
 
     private function validateUploadUrl(UriInterface $expectedUri, string $uploadUrl): string
     {
-        if (preg_match('/[\x00-\x1F\x7F]/', $uploadUrl) !== 0) {
-            throw new ApiException(
-                'Upload URL must not contain control characters.',
-                Code::INTERNAL,
-                ApiStatus::INTERNAL
-            );
+        $invalidUrlMsg = 'Upload URL must be a valid HTTP(S) URI.';
+        if ($uploadUrl === '' || preg_match('/[\x00-\x1F\x7F]/', $uploadUrl) !== 0) {
+            throw new ApiException($invalidUrlMsg, Code::INTERNAL, ApiStatus::INTERNAL);
         }
 
-        if (preg_match('/\Ahttps?:\/\//i', $uploadUrl) !== 1) {
-            throw new ApiException(
-                'Upload URL must include a valid HTTP(S) scheme and host.',
-                Code::INTERNAL,
-                ApiStatus::INTERNAL
-            );
+        $canonicalExpected = new Uri((string) $expectedUri);
+        if ($canonicalExpected->getScheme() === 'https' && stripos($uploadUrl, 'http://') === 0) {
+            $uploadUrl = 'https://' . substr($uploadUrl, 7);
         }
 
         try {
             $parsedUploadUri = new Uri($uploadUrl);
         } catch (\InvalidArgumentException) {
-            throw new ApiException(
-                'Upload URL is not a valid URI.',
-                Code::INTERNAL,
-                ApiStatus::INTERNAL
-            );
+            throw new ApiException($invalidUrlMsg, Code::INTERNAL, ApiStatus::INTERNAL);
         }
 
         if (!in_array($parsedUploadUri->getScheme(), ['http', 'https'], true)
             || $parsedUploadUri->getHost() === ''
         ) {
-            throw new ApiException(
-                'Upload URL must include a valid HTTP(S) scheme and host.',
-                Code::INTERNAL,
-                ApiStatus::INTERNAL
-            );
+            throw new ApiException($invalidUrlMsg, Code::INTERNAL, ApiStatus::INTERNAL);
         }
 
-        $canonicalExpected = new Uri((string) $expectedUri);
         if ($parsedUploadUri->getScheme() !== $canonicalExpected->getScheme()
             || $parsedUploadUri->getHost() !== $canonicalExpected->getHost()
             || $parsedUploadUri->getPort() !== $canonicalExpected->getPort()
+            || $parsedUploadUri->getUserInfo() !== $canonicalExpected->getUserInfo()
         ) {
             $expectedOrigin = $canonicalExpected->getScheme() . '://' . $canonicalExpected->getHost();
             if ($canonicalExpected->getPort() !== null) {
@@ -674,14 +660,6 @@ class ResumableUploadClient
 
             throw new ApiException(
                 sprintf('Upload URL origin does not match the configured endpoint origin (%s).', $expectedOrigin),
-                Code::INTERNAL,
-                ApiStatus::INTERNAL
-            );
-        }
-
-        if ($parsedUploadUri->getUserInfo() !== $canonicalExpected->getUserInfo()) {
-            throw new ApiException(
-                'Upload URL userinfo does not match the configured endpoint.',
                 Code::INTERNAL,
                 ApiStatus::INTERNAL
             );
