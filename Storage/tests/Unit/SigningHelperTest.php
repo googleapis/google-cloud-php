@@ -18,7 +18,9 @@
 namespace Google\Cloud\Storage\Tests\Unit;
 
 use Google\Auth\Credentials\ServiceAccountCredentials;
+use Google\Auth\GetUniverseDomainInterface;
 use Google\Auth\SignBlobInterface;
+use Google\Cloud\Core\Exception\GoogleException;
 use Google\Cloud\Core\Exception\ServiceException;
 use Google\Cloud\Core\RequestWrapper;
 use Google\Cloud\Core\Testing\TestHelpers;
@@ -551,7 +553,10 @@ class SigningHelperTest extends TestCase
             $this->expectException($exception);
         }
 
-        $res = $this->helper->proxyPrivateMethodCall('normalizeOptions', [$options]);
+        $res = $this->helper->proxyPrivateMethodCall('normalizeOptions', [
+            $options,
+            SigningHelper::DEFAULT_DOWNLOAD_HOST,
+        ]);
 
         if (!$exception) {
             $expectedKeys = array_keys($expected ?: $options);
@@ -657,7 +662,8 @@ class SigningHelperTest extends TestCase
         $this->expectException(\InvalidArgumentException::class);
 
         $this->helper->proxyPrivateMethodCall('normalizeOptions', [
-            ['timestamp' => $timestamp]
+            ['timestamp' => $timestamp],
+            SigningHelper::DEFAULT_DOWNLOAD_HOST,
         ]);
     }
 
@@ -742,7 +748,8 @@ class SigningHelperTest extends TestCase
     {
         $res = $this->helper->proxyPrivateMethodCall('normalizeUriPath', [
             $bucketBoundHostname,
-            $resource
+            $resource,
+            SigningHelper::DEFAULT_DOWNLOAD_HOST,
         ]);
 
         $this->assertEquals($expected, $res);
@@ -872,10 +879,12 @@ class SigningHelperTest extends TestCase
         ]);
     }
 
-    private function createCredentialsMock()
-    {
+    private function createCredentialsMock(
+        string $universeDomain = GetUniverseDomainInterface::DEFAULT_UNIVERSE_DOMAIN
+    ) {
         $credentials = $this->prophesize(ServiceAccountCredentials::class);
         $credentials->getClientName()->willReturn(self::CLIENT_EMAIL);
+        $credentials->getUniverseDomain()->willReturn($universeDomain);
 
         return $credentials;
     }
@@ -885,8 +894,11 @@ class SigningHelperTest extends TestCase
         return sprintf('/%s/%s', $bucket ?: self::BUCKET, $object ?: self::OBJECT);
     }
 
-    private function mockConnection($credentials = null, $rw = null)
-    {
+    private function mockConnection(
+        $credentials = null,
+        $rw = null,
+        string $universeDomain = GetUniverseDomainInterface::DEFAULT_UNIVERSE_DOMAIN
+    ) {
         $rw = $rw ?: $this->prophesize(RequestWrapper::class);
 
         if ($credentials) {
@@ -894,6 +906,8 @@ class SigningHelperTest extends TestCase
         } else {
             $rw->getCredentialsFetcher()->shouldNotBeCalled();
         }
+        $rw->universeDomain()->willReturn($universeDomain);
+        $rw->checkUniverseDomain(Argument::any());
 
         $conn = $this->prophesize(Rest::class);
         $conn->requestWrapper()->willReturn($rw->reveal());
@@ -960,6 +974,165 @@ class SigningHelperTest extends TestCase
         };
 
         $this->helper->proxyPrivateMethodCall('retrySignBlob', [$signBlobFn]);
+    }
+
+    public function testV2SignUsesConnectionUniverseDomain()
+    {
+        $credentials = $this->createCredentialsMock('example.com');
+        $expires = time() + 60;
+        $resource = $this->createResource();
+        $return = base64_encode('SIGNATURE');
+
+        $credentials->signBlob(Argument::type('string'), Argument::type('array'))
+            ->shouldBeCalledTimes(2)
+            ->willReturn($return);
+
+        $conn = $this->mockConnection($credentials->reveal(), null, 'example.com');
+
+        $url = $this->helper->v2Sign($conn, $expires, $resource, self::GENERATION, []);
+        $parts = parse_url($url);
+        $this->assertSame('https', $parts['scheme']);
+        $this->assertSame('storage.example.com', $parts['host']);
+        $this->assertSame($resource, $parts['path']);
+
+        $vhUrl = $this->helper->v2Sign(
+            $conn,
+            $expires,
+            $resource,
+            self::GENERATION,
+            ['virtualHostedStyle' => true]
+        );
+        $vhParts = parse_url($vhUrl);
+        $this->assertSame('https', $vhParts['scheme']);
+        $this->assertSame(self::BUCKET . '.storage.example.com', $vhParts['host']);
+        $this->assertSame('/' . self::OBJECT, $vhParts['path']);
+    }
+
+    public function testV4SignUsesConnectionUniverseDomain()
+    {
+        $credentials = $this->createCredentialsMock('example.com');
+        $timestamp = new \DateTimeImmutable('2026-01-01T00:00:00Z', new \DateTimeZone('UTC'));
+        $expires = (int) $timestamp->format('U') + 60;
+        $resource = $this->createResource();
+        $return = base64_encode('SIGNATURE');
+
+        $signedStrings = [];
+        $credentials->signBlob(Argument::type('string'), Argument::type('array'))
+            ->shouldBeCalledTimes(2)
+            ->will(function ($args) use (&$signedStrings, $return) {
+                $signedStrings[] = $args[0];
+                return $return;
+            });
+
+        $conn = $this->mockConnection($credentials->reveal(), null, 'example.com');
+
+        $url = $this->helper->v4Sign($conn, $expires, $resource, self::GENERATION, [
+            'timestamp' => $timestamp,
+        ]);
+        $parts = parse_url($url);
+        $this->assertSame('https', $parts['scheme']);
+        $this->assertSame('storage.example.com', $parts['host']);
+        $this->assertSame($resource, $parts['path']);
+
+        $vhUrl = $this->helper->v4Sign(
+            $conn,
+            $expires,
+            $resource,
+            self::GENERATION,
+            [
+                'timestamp' => $timestamp,
+                'virtualHostedStyle' => true,
+            ]
+        );
+        $vhParts = parse_url($vhUrl);
+        $this->assertSame('https', $vhParts['scheme']);
+        $this->assertSame(self::BUCKET . '.storage.example.com', $vhParts['host']);
+        $this->assertSame('/' . self::OBJECT, $vhParts['path']);
+
+        // Path-style and virtual-hosted signatures must differ (host + canonical resource).
+        $this->assertCount(2, $signedStrings);
+        $this->assertNotSame($signedStrings[0], $signedStrings[1]);
+
+        $pathCanonical = implode("\n", [
+            'GET',
+            $resource,
+            substr($parts['query'], 0, strpos($parts['query'], '&X-Goog-Signature=')),
+            "host:storage.example.com\n",
+            'host',
+            'UNSIGNED-PAYLOAD',
+        ]);
+        $this->assertStringEndsWith(hash('sha256', $pathCanonical), $signedStrings[0]);
+
+        $vhCanonical = implode("\n", [
+            'GET',
+            '/' . self::OBJECT,
+            substr($vhParts['query'], 0, strpos($vhParts['query'], '&X-Goog-Signature=')),
+            'host:' . self::BUCKET . ".storage.example.com\n",
+            'host',
+            'UNSIGNED-PAYLOAD',
+        ]);
+        $this->assertStringEndsWith(hash('sha256', $vhCanonical), $signedStrings[1]);
+    }
+
+    public function testV4PostPolicyUsesConnectionUniverseDomain()
+    {
+        $credentials = $this->createCredentialsMock('example.com');
+        $expires = time() + 60;
+        $resource = $this->createResource();
+        $return = base64_encode('SIGNATURE');
+
+        $credentials->signBlob(Argument::type('string'), Argument::type('array'))
+            ->shouldBeCalledTimes(3)
+            ->willReturn($return);
+
+        $conn = $this->mockConnection($credentials->reveal(), null, 'example.com');
+
+        $policy = $this->helper->v4PostPolicy($conn, $expires, $resource);
+        $this->assertSame('https://storage.example.com/' . self::BUCKET . '/', $policy['url']);
+
+        $vhPolicy = $this->helper->v4PostPolicy($conn, $expires, $resource, [
+            'virtualHostedStyle' => true,
+        ]);
+        $this->assertSame('https://' . self::BUCKET . '.storage.example.com/', $vhPolicy['url']);
+
+        $cnamePolicy = $this->helper->v4PostPolicy($conn, $expires, $resource, [
+            'cname' => 'cdn.example.com',
+        ]);
+        $this->assertSame('http://cdn.example.com/', $cnamePolicy['url']);
+    }
+
+    public function testGetSigningCredentialsRejectsUniverseDomainMismatch()
+    {
+        $this->expectException(GoogleException::class);
+        $this->expectExceptionMessage(
+            'The configured universe domain (example.com) does not match '
+            . 'the credential universe domain (googleapis.com)'
+        );
+
+        $credentials = $this->createCredentialsMock(GetUniverseDomainInterface::DEFAULT_UNIVERSE_DOMAIN);
+        $conn = $this->prophesize(Rest::class);
+        $conn->requestWrapper()->willReturn(new RequestWrapper(['universeDomain' => 'example.com']));
+
+        $this->helper->proxyPrivateMethodCall('getSigningCredentials', [
+            $conn->reveal(),
+            [
+                'credentialsFetcher' => $credentials->reveal(),
+            ]
+        ]);
+    }
+
+    public function testGetSigningCredentialsThrowsWhenRequestWrapperIsNull()
+    {
+        $this->expectException(\RuntimeException::class);
+        $this->expectExceptionMessage('Connection does not have a RequestWrapper.');
+
+        $conn = $this->prophesize(Rest::class);
+        $conn->requestWrapper()->willReturn(null);
+
+        $this->helper->proxyPrivateMethodCall('getSigningCredentials', [
+            $conn->reveal(),
+            []
+        ]);
     }
 }
 

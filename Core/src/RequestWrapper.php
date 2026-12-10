@@ -185,6 +185,16 @@ class RequestWrapper
     }
 
     /**
+     * Get the configured universe domain.
+     *
+     * @return string
+     */
+    public function universeDomain(): string
+    {
+        return $this->universeDomain;
+    }
+
+    /**
      * Deliver the request.
      *
      * @param RequestInterface $request A PSR-7 request.
@@ -337,13 +347,13 @@ class RequestWrapper
 
             if ($this->accessToken) {
                 // if an access token is provided, check the universe domain against "googleapis.com"
-                $this->checkUniverseDomain(null);
+                $this->checkUniverseDomainOnce(null);
                 $request = $request->withHeader('authorization', 'Bearer ' . $this->accessToken);
             } else {
                 // if a credentials fetcher is provided, check the universe domain against the
                 // credential's universe domain
                 $credentialsFetcher = $this->getCredentialsFetcher();
-                $this->checkUniverseDomain($credentialsFetcher);
+                $this->checkUniverseDomainOnce($credentialsFetcher);
                 $request = $this->addAuthHeaders($request, $credentialsFetcher);
 
                 if ($credentialsFetcher instanceof GetQuotaProjectInterface) {
@@ -356,7 +366,7 @@ class RequestWrapper
             }
         } else {
             // If we are not signing the request, check the universe domain against "googleapis.com"
-            $this->checkUniverseDomain(null);
+            $this->checkUniverseDomainOnce(null);
         }
 
         return $request;
@@ -521,32 +531,43 @@ class RequestWrapper
 
     /**
      * Verify that the expected universe domain matches the universe domain from the credentials.
+     *
+     * @param FetchAuthTokenInterface|null $credentialsFetcher
+     * @throws GoogleException
      */
-    private function checkUniverseDomain(?FetchAuthTokenInterface $credentialsFetcher = null)
+    public function checkUniverseDomain(?FetchAuthTokenInterface $credentialsFetcher = null): void
+    {
+        if ($this->universeDomain === '') {
+            throw new GoogleException('The universe domain cannot be empty.');
+        }
+        if (is_null($credentialsFetcher)) {
+            if ($this->universeDomain !== GetUniverseDomainInterface::DEFAULT_UNIVERSE_DOMAIN) {
+                throw new GoogleException(sprintf(
+                    'The accessToken option is not supported outside of the default universe domain (%s).',
+                    GetUniverseDomainInterface::DEFAULT_UNIVERSE_DOMAIN
+                ));
+            }
+        } else {
+            $credentialsUniverse = $credentialsFetcher instanceof GetUniverseDomainInterface
+                ? $credentialsFetcher->getUniverseDomain()
+                : GetUniverseDomainInterface::DEFAULT_UNIVERSE_DOMAIN;
+            if ($credentialsUniverse !== $this->universeDomain) {
+                throw new GoogleException(sprintf(
+                    'The configured universe domain (%s) does not match the credential universe domain (%s)',
+                    $this->universeDomain,
+                    $credentialsUniverse
+                ));
+            }
+        }
+    }
+
+    /**
+     * Verify the universe domain once per RequestWrapper instance.
+     */
+    private function checkUniverseDomainOnce(?FetchAuthTokenInterface $credentialsFetcher = null): void
     {
         if (false === $this->hasCheckedUniverse) {
-            if ($this->universeDomain === '') {
-                throw new GoogleException('The universe domain cannot be empty.');
-            }
-            if (is_null($credentialsFetcher)) {
-                if ($this->universeDomain !== GetUniverseDomainInterface::DEFAULT_UNIVERSE_DOMAIN) {
-                    throw new GoogleException(sprintf(
-                        'The accessToken option is not supported outside of the default universe domain (%s).',
-                        GetUniverseDomainInterface::DEFAULT_UNIVERSE_DOMAIN
-                    ));
-                }
-            } else {
-                $credentialsUniverse = $credentialsFetcher instanceof GetUniverseDomainInterface
-                    ? $credentialsFetcher->getUniverseDomain()
-                    : GetUniverseDomainInterface::DEFAULT_UNIVERSE_DOMAIN;
-                if ($credentialsUniverse !== $this->universeDomain) {
-                    throw new GoogleException(sprintf(
-                        'The configured universe domain (%s) does not match the credential universe domain (%s)',
-                        $this->universeDomain,
-                        $credentialsUniverse
-                    ));
-                }
-            }
+            $this->checkUniverseDomain($credentialsFetcher);
             $this->hasCheckedUniverse = true;
         }
     }
