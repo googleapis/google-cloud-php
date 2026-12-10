@@ -9,7 +9,7 @@
     "license": "BSD-3-Clause",
     "require": {
         "php": "^8.2",
-        "google/auth": "^1.53",
+        "google/auth": "^1.56.1",
         "google/grpc-gcp": "^0.5",
         "grpc/grpc": "^1.84.1",
         "google/protobuf": "^4.31||^5.34",
