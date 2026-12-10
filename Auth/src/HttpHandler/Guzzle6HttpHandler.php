@@ -125,8 +125,10 @@ class Guzzle6HttpHandler
         }
 
         $status = $response->getStatusCode();
+        $isResumableUploadChunk = strtoupper($request->getMethod()) === 'PUT'
+            && $request->hasHeader('Content-Range');
         if (in_array($status, [301, 302, 303, 307], true)
-            || ($status === 308 && !$request->hasHeader('Content-Range'))
+            || ($status === 308 && !$isResumableUploadChunk)
         ) {
             throw new BadResponseException(
                 sprintf('Unexpected redirect response (HTTP %d); automatic redirects are disabled.', $status),

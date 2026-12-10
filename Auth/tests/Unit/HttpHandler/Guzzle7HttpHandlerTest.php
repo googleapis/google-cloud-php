@@ -172,6 +172,18 @@ class Guzzle7HttpHandlerTest extends BaseTest
         $this->assertSame($uploadResp, $handler($uploadReq));
     }
 
+    public function testRejects308OnNonPutRequestWithContentRange()
+    {
+        $request = new Request('POST', 'https://origin.example.test/upload', ['Content-Range' => 'bytes 0-1/4']);
+        $response = new Response(308, ['Location' => 'https://target.example.test/steal']);
+        $this->client->send($request, ['allow_redirects' => false])->willReturn($response);
+
+        $handler = $this->handler;
+        $this->expectException(BadResponseException::class);
+        $this->expectExceptionCode(308);
+        $handler($request);
+    }
+
     public function testLoopbackDoesNotFollowRedirectsAcrossOrigins()
     {
         $tmpDir = sys_get_temp_dir() . '/auth-redirect-test-' . uniqid('', true);

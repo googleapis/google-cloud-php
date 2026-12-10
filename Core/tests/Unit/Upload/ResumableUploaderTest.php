@@ -614,6 +614,76 @@ class ResumableUploaderTest extends TestCase
         $uploader->resume('http://www.example.com/resume');
     }
 
+    public function testHandlesUnknownSizeStreamOnAdvancing308()
+    {
+        $resumeUri = 'http://www.example.com/resume';
+        $this->requestWrapper->send(
+            Argument::which('getMethod', 'POST'),
+            Argument::type('array')
+        )->willReturn(new Response(200, ['Location' => $resumeUri]));
+
+        $this->requestWrapper->send(
+            Argument::which('getMethod', 'PUT'),
+            Argument::type('array')
+        )->shouldBeCalledTimes(2)->willReturn(
+            new Response(308, ['Range' => 'bytes=0-1']),
+            new Response(200, [], $this->successBody)
+        );
+
+        $stream = $this->prophesize(StreamInterface::class);
+        $stream->getSize()->willReturn(null);
+        $stream->isSeekable()->willReturn(true);
+        $stream->seek(Argument::any())->will(function () {
+        });
+        $stream->eof()->willReturn(false, true);
+        $stream->tell()->willReturn(0, 2);
+
+        $uploader = new ResumableUploader(
+            $this->requestWrapper->reveal(),
+            $stream->reveal(),
+            'http://www.example.com/upload',
+            ['chunkSize' => 2]
+        );
+
+        $this->assertEquals(json_decode($this->successBody, true), $uploader->upload());
+    }
+
+    public function testDoesNotInvokeProgressCallbackOnInvalid308()
+    {
+        $resumeUri = 'http://www.example.com/resume';
+        $this->requestWrapper->send(
+            Argument::which('getMethod', 'POST'),
+            Argument::type('array')
+        )->willReturn(new Response(200, ['Location' => $resumeUri]));
+
+        $this->requestWrapper->send(
+            Argument::which('getMethod', 'PUT'),
+            Argument::type('array')
+        )->shouldBeCalledTimes(1)->willReturn(new Response(308, []));
+
+        $callbackCalled = false;
+        $uploader = new ResumableUploader(
+            $this->requestWrapper->reveal(),
+            Utils::streamFor('abcd'),
+            'http://www.example.com/upload',
+            [
+                'chunkSize' => 2,
+                'uploadProgressCallback' => function () use (&$callbackCalled) {
+                    $callbackCalled = true;
+                },
+            ]
+        );
+
+        try {
+            $uploader->upload();
+            $this->fail('Expected ServiceException for Range-less 308.');
+        } catch (ServiceException $e) {
+            $this->assertSame(308, $e->getCode());
+        }
+
+        $this->assertFalse($callbackCalled);
+    }
+
     public function testLoopbackResumableUploadLocationAnd308Guards()
     {
         $tmpDir = sys_get_temp_dir() . '/core-upload-redirect-test-' . uniqid('', true);
@@ -667,7 +737,11 @@ PHP;
         $origin = $this->startLoopbackServer($originRouter);
 
         try {
-            $wrapper = new RequestWrapper(['shouldSignRequest' => false, 'retries' => 0]);
+            $wrapper = new RequestWrapper([
+                'shouldSignRequest' => false,
+                'restDelayFunction' => function () {
+                },
+            ]);
 
             $failureCases = [
                 'cross-init' => ['POST'],

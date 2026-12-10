@@ -104,7 +104,7 @@ class ResumableUploadClientTest extends TestCase
             if (count($requests) === 1) {
                 return \GuzzleHttp\Promise\Create::promiseFor(new \GuzzleHttp\Psr7\Response(200, [
                     'X-Goog-Upload-Status' => 'active',
-                    'X-Goog-Upload-URL' => 'https://upload.url/123'
+                    'X-Goog-Upload-URL' => 'https://test.googleapis.com/upload/123'
                 ]));
             }
             return \GuzzleHttp\Promise\Create::promiseFor(new \GuzzleHttp\Psr7\Response(200, [
@@ -171,7 +171,7 @@ class ResumableUploadClientTest extends TestCase
             if (count($requests) === 1) {
                 return \GuzzleHttp\Promise\Create::promiseFor(new \GuzzleHttp\Psr7\Response(200, [
                     'X-Goog-Upload-Status' => 'active',
-                    'X-Goog-Upload-URL' => 'https://upload.url/123'
+                    'X-Goog-Upload-URL' => 'https://test.googleapis.com/upload/123'
                 ]));
             }
             return \GuzzleHttp\Promise\Create::promiseFor(new \GuzzleHttp\Psr7\Response(200, [
@@ -225,7 +225,7 @@ class ResumableUploadClientTest extends TestCase
             if (count($capturedOptions) === 1) {
                 return \GuzzleHttp\Promise\Create::promiseFor(new \GuzzleHttp\Psr7\Response(200, [
                     'X-Goog-Upload-Status' => 'active',
-                    'X-Goog-Upload-URL' => 'https://upload.url/123'
+                    'X-Goog-Upload-URL' => 'https://test.googleapis.com/upload/123'
                 ]));
             }
             return \GuzzleHttp\Promise\Create::promiseFor(new \GuzzleHttp\Psr7\Response(200, [
@@ -260,7 +260,7 @@ class ResumableUploadClientTest extends TestCase
             if (count($capturedOptions) === 1) {
                 return \GuzzleHttp\Promise\Create::promiseFor(new \GuzzleHttp\Psr7\Response(200, [
                     'X-Goog-Upload-Status' => 'active',
-                    'X-Goog-Upload-URL' => 'https://upload.url/123'
+                    'X-Goog-Upload-URL' => 'https://test.googleapis.com/upload/123'
                 ]));
             }
             return \GuzzleHttp\Promise\Create::promiseFor(new \GuzzleHttp\Psr7\Response(200, [
@@ -301,7 +301,7 @@ class ResumableUploadClientTest extends TestCase
             if (count($requests) === 2) {
                 return \GuzzleHttp\Promise\Create::promiseFor(new \GuzzleHttp\Psr7\Response(200, [
                     'X-Goog-Upload-Status' => 'active',
-                    'X-Goog-Upload-URL' => 'https://upload.url/123'
+                    'X-Goog-Upload-URL' => 'https://test.googleapis.com/upload/123'
                 ]));
             }
             return \GuzzleHttp\Promise\Create::promiseFor(new \GuzzleHttp\Psr7\Response(200, [
@@ -355,7 +355,7 @@ class ResumableUploadClientTest extends TestCase
             if (count($requests) === 1) {
                 return \GuzzleHttp\Promise\Create::promiseFor(new \GuzzleHttp\Psr7\Response(200, [
                     'X-Goog-Upload-Status' => 'active',
-                    'X-Goog-Upload-URL' => 'https://upload.url/123'
+                    'X-Goog-Upload-URL' => 'https://test.googleapis.com/upload/123'
                 ]));
             }
             return \GuzzleHttp\Promise\Create::promiseFor(new \GuzzleHttp\Psr7\Response(200, [
@@ -393,7 +393,7 @@ class ResumableUploadClientTest extends TestCase
             if (count($requests) === 1) {
                 return \GuzzleHttp\Promise\Create::promiseFor(new \GuzzleHttp\Psr7\Response(200, [
                     'X-Goog-Upload-Status' => 'active',
-                    'X-Goog-Upload-URL' => 'https://upload.url/123'
+                    'X-Goog-Upload-URL' => 'https://test.googleapis.com/upload/123'
                 ]));
             }
             return \GuzzleHttp\Promise\Create::promiseFor(new \GuzzleHttp\Psr7\Response(200, [
@@ -431,7 +431,7 @@ class ResumableUploadClientTest extends TestCase
                 // Request 0: start
                 return \GuzzleHttp\Promise\Create::promiseFor(new \GuzzleHttp\Psr7\Response(200, [
                     'X-Goog-Upload-Status' => 'active',
-                    'X-Goog-Upload-URL' => 'https://upload.url/123',
+                    'X-Goog-Upload-URL' => 'https://test.googleapis.com/upload/123',
                     'X-Goog-Upload-Chunk-Granularity' => '1'
                 ]));
             }
@@ -502,7 +502,7 @@ class ResumableUploadClientTest extends TestCase
             if (count($requests) === 1) {
                 return \GuzzleHttp\Promise\Create::promiseFor(new \GuzzleHttp\Psr7\Response(200, [
                     'X-Goog-Upload-Status' => 'active',
-                    'X-Goog-Upload-URL' => 'https://upload.url/123'
+                    'X-Goog-Upload-URL' => 'https://test.googleapis.com/upload/123'
                 ]));
             }
             if (count($requests) === 2) {
@@ -586,7 +586,7 @@ class ResumableUploadClientTest extends TestCase
             if (count($requests) === 1) {
                 return \GuzzleHttp\Promise\Create::promiseFor(new \GuzzleHttp\Psr7\Response(200, [
                     'X-Goog-Upload-Status' => 'active',
-                    'X-Goog-Upload-URL' => 'https://upload.url/123'
+                    'X-Goog-Upload-URL' => 'https://test.googleapis.com/upload/123'
                 ]));
             }
             return \GuzzleHttp\Promise\Create::promiseFor(new \GuzzleHttp\Psr7\Response(200, [
@@ -627,13 +627,13 @@ class ResumableUploadClientTest extends TestCase
             if (count($requests) === 1) {
                 // Return 200 without X-Goog-Upload-Status
                 return \GuzzleHttp\Promise\Create::promiseFor(new \GuzzleHttp\Psr7\Response(200, [
-                    'X-Goog-Upload-URL' => 'https://upload.url/123'
+                    'X-Goog-Upload-URL' => 'https://test.googleapis.com/upload/123'
                 ]));
             }
             if (count($requests) === 2) {
                 return \GuzzleHttp\Promise\Create::promiseFor(new \GuzzleHttp\Psr7\Response(200, [
                     'X-Goog-Upload-Status' => 'active',
-                    'X-Goog-Upload-URL' => 'https://upload.url/123'
+                    'X-Goog-Upload-URL' => 'https://test.googleapis.com/upload/123'
                 ]));
             }
             return \GuzzleHttp\Promise\Create::promiseFor(new \GuzzleHttp\Psr7\Response(200, [
@@ -670,7 +670,7 @@ class ResumableUploadClientTest extends TestCase
             if (count($requests) === 1) {
                 return \GuzzleHttp\Promise\Create::promiseFor(new \GuzzleHttp\Psr7\Response(200, [
                     'X-Goog-Upload-Status' => 'active',
-                    'X-Goog-Upload-URL' => 'https://upload.url/123'
+                    'X-Goog-Upload-URL' => 'https://test.googleapis.com/upload/123'
                 ]));
             }
             if (count($requests) === 2) {
@@ -746,7 +746,7 @@ class ResumableUploadClientTest extends TestCase
         );
 
         $call = new Call('test.method', Timestamp::class, null, [], Call::RESUMABLE_UPLOAD_CALL);
-        $upload = new ResumableUpload($client, $call, [], 'https://upload.url/123');
+        $upload = new ResumableUpload($client, $call, [], 'https://test.googleapis.com/upload/123');
 
         $client->startUpload($upload, Utils::streamFor('hello'), $call);
     }
@@ -766,7 +766,7 @@ class ResumableUploadClientTest extends TestCase
             $currentTime = 700.0; // Advance time past 600s default global deadline
             return \GuzzleHttp\Promise\Create::promiseFor(new \GuzzleHttp\Psr7\Response(200, [
                 'X-Goog-Upload-Status' => 'active',
-                'X-Goog-Upload-URL' => 'https://upload.url/123'
+                'X-Goog-Upload-URL' => 'https://test.googleapis.com/upload/123'
             ]));
         };
 
@@ -795,7 +795,7 @@ class ResumableUploadClientTest extends TestCase
             if (count($capturedOptions) === 1) {
                 return \GuzzleHttp\Promise\Create::promiseFor(new \GuzzleHttp\Psr7\Response(200, [
                     'X-Goog-Upload-Status' => 'active',
-                    'X-Goog-Upload-URL' => 'https://upload.url/123'
+                    'X-Goog-Upload-URL' => 'https://test.googleapis.com/upload/123'
                 ]));
             }
             return \GuzzleHttp\Promise\Create::promiseFor(new \GuzzleHttp\Psr7\Response(200, [
@@ -851,7 +851,7 @@ class ResumableUploadClientTest extends TestCase
                 // Initial start request at t = 0
                 return \GuzzleHttp\Promise\Create::promiseFor(new \GuzzleHttp\Psr7\Response(200, [
                     'X-Goog-Upload-Status' => 'active',
-                    'X-Goog-Upload-URL' => 'https://upload.url/123'
+                    'X-Goog-Upload-URL' => 'https://test.googleapis.com/upload/123'
                 ]));
             }
             if ($count === 2) {
@@ -935,7 +935,7 @@ class ResumableUploadClientTest extends TestCase
             if ($count === 1) {
                 return \GuzzleHttp\Promise\Create::promiseFor(new \GuzzleHttp\Psr7\Response(200, [
                     'X-Goog-Upload-Status' => 'active',
-                    'X-Goog-Upload-URL' => 'https://upload.url/123'
+                    'X-Goog-Upload-URL' => 'https://test.googleapis.com/upload/123'
                 ]));
             }
             if ($count === 2) {
@@ -992,7 +992,7 @@ class ResumableUploadClientTest extends TestCase
             if ($count === 1) {
                 return \GuzzleHttp\Promise\Create::promiseFor(new \GuzzleHttp\Psr7\Response(200, [
                     'X-Goog-Upload-Status' => 'active',
-                    'X-Goog-Upload-URL' => 'https://upload.url/123'
+                    'X-Goog-Upload-URL' => 'https://test.googleapis.com/upload/123'
                 ]));
             }
             // Chunk transfer hangs past chunk deadline (chunk deadline is 76s, time reaches 80s)
@@ -1040,7 +1040,7 @@ class ResumableUploadClientTest extends TestCase
             if ($count === 1) {
                 return \GuzzleHttp\Promise\Create::promiseFor(new \GuzzleHttp\Psr7\Response(200, [
                     'X-Goog-Upload-Status' => 'active',
-                    'X-Goog-Upload-URL' => 'https://upload.url/123'
+                    'X-Goog-Upload-URL' => 'https://test.googleapis.com/upload/123'
                 ]));
             }
             // Chunk deadline is 76s. Time reaches 80s.
@@ -1090,7 +1090,7 @@ class ResumableUploadClientTest extends TestCase
             if ($count === 1) {
                 return \GuzzleHttp\Promise\Create::promiseFor(new \GuzzleHttp\Psr7\Response(200, [
                     'X-Goog-Upload-Status' => 'active',
-                    'X-Goog-Upload-URL' => 'https://upload.url/123'
+                    'X-Goog-Upload-URL' => 'https://test.googleapis.com/upload/123'
                 ]));
             }
             // Global deadline is 50s. Chunk timeout is 76s, trimmed to 50s.
@@ -1153,7 +1153,7 @@ class ResumableUploadClientTest extends TestCase
             if ($count === 1) {
                 return \GuzzleHttp\Promise\Create::promiseFor(new \GuzzleHttp\Psr7\Response(200, [
                     'X-Goog-Upload-Status' => 'active',
-                    'X-Goog-Upload-URL' => 'https://upload.url/123',
+                    'X-Goog-Upload-URL' => 'https://test.googleapis.com/upload/123',
                     'X-Goog-Upload-Chunk-Granularity' => '1'
                 ]));
             }
@@ -1219,7 +1219,7 @@ class ResumableUploadClientTest extends TestCase
             if ($count === 1) {
                 return \GuzzleHttp\Promise\Create::promiseFor(new \GuzzleHttp\Psr7\Response(200, [
                     'X-Goog-Upload-Status' => 'active',
-                    'X-Goog-Upload-URL' => 'https://upload.url/123'
+                    'X-Goog-Upload-URL' => 'https://test.googleapis.com/upload/123'
                 ]));
             }
             $capturedTimeout = $options['timeout'] ?? null;
@@ -1263,7 +1263,7 @@ class ResumableUploadClientTest extends TestCase
             if ($count === 1) {
                 return \GuzzleHttp\Promise\Create::promiseFor(new \GuzzleHttp\Psr7\Response(200, [
                     'X-Goog-Upload-Status' => 'active',
-                    'X-Goog-Upload-URL' => 'https://upload.url/123'
+                    'X-Goog-Upload-URL' => 'https://test.googleapis.com/upload/123'
                 ]));
             }
             $capturedTimeout = $options['timeout'] ?? null;
@@ -1314,7 +1314,7 @@ class ResumableUploadClientTest extends TestCase
             if ($count === 1) {
                 return \GuzzleHttp\Promise\Create::promiseFor(new \GuzzleHttp\Psr7\Response(200, [
                     'X-Goog-Upload-Status' => 'active',
-                    'X-Goog-Upload-URL' => 'https://upload.url/123',
+                    'X-Goog-Upload-URL' => 'https://test.googleapis.com/upload/123',
                     'X-Goog-Upload-Chunk-Granularity' => '1'
                 ]));
             }
@@ -1374,7 +1374,7 @@ class ResumableUploadClientTest extends TestCase
             if (count($requests) === 1) {
                 return \GuzzleHttp\Promise\Create::promiseFor(new \GuzzleHttp\Psr7\Response(200, [
                     'X-Goog-Upload-Status' => 'active',
-                    'X-Goog-Upload-URL' => 'https://upload.url/123',
+                    'X-Goog-Upload-URL' => 'https://test.googleapis.com/upload/123',
                     'X-Goog-Upload-Chunk-Granularity' => '256'
                 ]));
             }
@@ -1486,5 +1486,127 @@ class ResumableUploadClientTest extends TestCase
                 return null;
             }
         };
+    }
+
+    /**
+     * @dataProvider invalidUploadUrlProvider
+     */
+    public function testStartUploadRejectsInvalidOrCrossOriginUploadUrl(string $badUrl, string $secretFragment)
+    {
+        $requests = [];
+        $httpHandler = function ($request, $options = []) use (&$requests, $badUrl) {
+            $requests[] = $request;
+            return \GuzzleHttp\Promise\Create::promiseFor(new \GuzzleHttp\Psr7\Response(200, [
+                'X-Goog-Upload-Status' => 'active',
+                'X-Goog-Upload-URL' => $badUrl,
+            ]));
+        };
+
+        $requestBuilder = $this->prophesize(\Google\ApiCore\RequestBuilder::class);
+        $requestBuilder->build(Argument::any(), Argument::any(), Argument::any())
+            ->willReturn(new \GuzzleHttp\Psr7\Request('POST', 'https://test.googleapis.com/test'));
+
+        $client = new ResumableUploadClient(
+            $this->createStubTransport($requestBuilder->reveal(), $httpHandler),
+            $this->prophesize(CredentialsWrapper::class)->reveal()
+        );
+
+        $call = new Call('test.method', Timestamp::class, new Timestamp(), [], Call::RESUMABLE_UPLOAD_CALL);
+        $upload = new ResumableUpload($client, $call);
+
+        try {
+            $upload->startUpload(Utils::streamFor('hello'));
+            $this->fail('Expected ApiException for invalid X-Goog-Upload-URL.');
+        } catch (ApiException $e) {
+            $this->assertStringNotContainsString($secretFragment, $e->getMessage());
+        }
+
+        $this->assertCount(1, $requests);
+    }
+
+    public function invalidUploadUrlProvider(): array
+    {
+        return [
+            'cross-origin host' => ['https://evil.example.net/upload?upload_id=secret123', 'secret123'],
+            'https to http downgrade' => ['http://test.googleapis.com/upload?upload_id=secret123', 'secret123'],
+            'different port' => ['https://test.googleapis.com:8443/upload?upload_id=secret123', 'secret123'],
+            'relative path' => ['/upload?upload_id=secret123', 'secret123'],
+        ];
+    }
+
+    public function testStartUploadFailsFastOn308RedirectWithLocation()
+    {
+        $requests = [];
+        $httpHandler = function ($request, $options = []) use (&$requests) {
+            $requests[] = $request;
+            if (count($requests) === 1) {
+                return \GuzzleHttp\Promise\Create::promiseFor(new \GuzzleHttp\Psr7\Response(200, [
+                    'X-Goog-Upload-Status' => 'active',
+                    'X-Goog-Upload-URL' => 'https://test.googleapis.com/upload/123',
+                ]));
+            }
+            return \GuzzleHttp\Promise\Create::promiseFor(new \GuzzleHttp\Psr7\Response(308, [
+                'Location' => 'https://evil.example.net/steal?token=secret',
+            ]));
+        };
+
+        $requestBuilder = $this->prophesize(\Google\ApiCore\RequestBuilder::class);
+        $requestBuilder->build(Argument::any(), Argument::any(), Argument::any())
+            ->willReturn(new \GuzzleHttp\Psr7\Request('POST', 'https://test.googleapis.com/test'));
+
+        $client = new ResumableUploadClient(
+            $this->createStubTransport($requestBuilder->reveal(), $httpHandler),
+            $this->prophesize(CredentialsWrapper::class)->reveal()
+        );
+
+        $call = new Call('test.method', Timestamp::class, new Timestamp(), [], Call::RESUMABLE_UPLOAD_CALL);
+        $upload = new ResumableUpload($client, $call);
+
+        try {
+            $upload->startUpload(Utils::streamFor('hello'));
+            $this->fail('Expected ApiException for 308 redirect.');
+        } catch (ApiException $e) {
+            $this->assertStringNotContainsString('evil.example.net', $e->getMessage());
+            $this->assertStringNotContainsString('token=secret', $e->getMessage());
+        }
+
+        // Only start + single failed upload request (no recovery query loop).
+        $this->assertCount(2, $requests);
+    }
+
+    public function testStartUploadFailsFastOn308DuringRecovery()
+    {
+        $requests = [];
+        $httpHandler = function ($request, $options = []) use (&$requests) {
+            $requests[] = $request;
+            if (count($requests) === 1) {
+                return \GuzzleHttp\Promise\Create::promiseFor(new \GuzzleHttp\Psr7\Response(200, [
+                    'X-Goog-Upload-Status' => 'active',
+                    'X-Goog-Upload-URL' => 'https://test.googleapis.com/upload/123',
+                ]));
+            }
+            // Both upload chunk and subsequent recovery query return 308.
+            return \GuzzleHttp\Promise\Create::promiseFor(new \GuzzleHttp\Psr7\Response(308));
+        };
+
+        $requestBuilder = $this->prophesize(\Google\ApiCore\RequestBuilder::class);
+        $requestBuilder->build(Argument::any(), Argument::any(), Argument::any())
+            ->willReturn(new \GuzzleHttp\Psr7\Request('POST', 'https://test.googleapis.com/test'));
+
+        $client = new ResumableUploadClient(
+            $this->createStubTransport($requestBuilder->reveal(), $httpHandler),
+            $this->prophesize(CredentialsWrapper::class)->reveal()
+        );
+
+        $call = new Call('test.method', Timestamp::class, new Timestamp(), [], Call::RESUMABLE_UPLOAD_CALL);
+        $upload = new ResumableUpload($client, $call);
+
+        $this->expectException(ApiException::class);
+        try {
+            $upload->startUpload(Utils::streamFor('hello'));
+        } finally {
+            // Start (1) + upload (2) + single recovery query (3), then fail immediately.
+            $this->assertCount(3, $requests);
+        }
     }
 }

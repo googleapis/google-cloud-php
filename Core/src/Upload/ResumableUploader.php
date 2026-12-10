@@ -91,9 +91,6 @@ class ResumableUploader extends AbstractUploader
         array $options = []
     ) {
         parent::__construct($requestWrapper, $data, $uri, $options);
-        $this->requestOptions['restOptions'] = ($this->requestOptions['restOptions'] ?? []) + [
-            'allow_redirects' => false,
-        ];
 
         // Set uploadProgressCallback if it's passed as an option.
         if (isset($options['uploadProgressCallback']) && is_callable($options['uploadProgressCallback'])) {
@@ -203,10 +200,6 @@ class ResumableUploader extends AbstractUploader
                 );
             }
 
-            if (is_callable($this->uploadProgressCallback)) {
-                call_user_func($this->uploadProgressCallback, $currStreamLimitSize);
-            }
-
             if ($response->getStatusCode() === 308) {
                 $rangeStart = $this->getNextRangeStartFromIncompleteResponse(
                     $response,
@@ -215,6 +208,10 @@ class ResumableUploader extends AbstractUploader
                     $isFinalChunk,
                     $currStreamLimitSize
                 );
+            }
+
+            if (is_callable($this->uploadProgressCallback)) {
+                call_user_func($this->uploadProgressCallback, $currStreamLimitSize);
             }
         } while ($response->getStatusCode() === 308);
 
@@ -344,7 +341,7 @@ class ResumableUploader extends AbstractUploader
      * @param int $currentRangeStart
      * @param int|string $totalSize
      * @param bool $isFinalChunk
-     * @param int $chunkLength
+     * @param int|null $chunkLength
      * @return int
      * @throws ServiceException
      */
@@ -353,7 +350,7 @@ class ResumableUploader extends AbstractUploader
         int $currentRangeStart,
         $totalSize,
         bool $isFinalChunk,
-        int $chunkLength
+        ?int $chunkLength
     ): int {
         $this->validateResponseLocation($response, false);
 
@@ -463,6 +460,7 @@ class ResumableUploader extends AbstractUploader
         try {
             $parsedUri = new Uri($uriString);
         } catch (\InvalidArgumentException) {
+            // Intentionally drop Guzzle's MalformedUriException to avoid leaking raw URIs/tokens via $previous.
             throw new \InvalidArgumentException(sprintf('%s is not a valid URI.', $label));
         }
 

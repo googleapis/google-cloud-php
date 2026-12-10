@@ -207,6 +207,11 @@ class GrpcFallbackTransport implements TransportInterface
         // its ResponseException subclass, hence the method_exists() check.
         if ($ex instanceof RequestException && method_exists($ex, 'getResponse') && $ex->getResponse()) {
             $res = $ex->getResponse();
+            $statusCode = $res->getStatusCode();
+            if ($statusCode >= 300 && $statusCode < 400) {
+                $code = ApiStatus::rpcCodeFromHttpStatusCode($statusCode);
+                return ApiException::createFromApiResponse($ex->getMessage(), $code, null, $ex);
+            }
             $body = (string) $res->getBody();
             $status = new Status();
             try {

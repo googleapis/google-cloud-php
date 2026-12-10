@@ -35,10 +35,13 @@ namespace Google\ApiCore\Tests\Unit\Transport;
 use BadMethodCallException;
 use Exception;
 use Google\ApiCore\ApiException;
+use Google\ApiCore\ApiStatus;
 use Google\ApiCore\Call;
 use Google\ApiCore\CredentialsWrapper;
+use Google\ApiCore\Middleware\RetryMiddleware;
 use Google\ApiCore\RequestBuilder;
 use Google\ApiCore\ResumableUpload\ResumableUploadTransportInterface;
+use Google\ApiCore\RetrySettings;
 use Google\ApiCore\Testing\MockRequest;
 use Google\ApiCore\Testing\MockResponse;
 use Google\ApiCore\Tests\Unit\TestTrait;
@@ -680,5 +683,133 @@ class RestTransportTest extends TestCase
 
         $actualRequest = $transport->buildRequest($method, $message);
         $this->assertSame($expectedRequest, $actualRequest);
+    }
+
+    public function testLoopbackDoesNotFollowOrRetryRedirects()
+    {
+        $tmpDir = sys_get_temp_dir() . '/gax-rest-redirect-test-' . uniqid('', true);
+        mkdir($tmpDir, 0700, true);
+        $originHits = $tmpDir . '/origin.hits';
+        $targetHits = $tmpDir . '/target.hits';
+        $targetRouter = $tmpDir . '/target.php';
+        $originRouter = $tmpDir . '/origin.php';
+
+        file_put_contents(
+            $targetRouter,
+            sprintf(
+                '<?php file_put_contents(%s, "1\n", FILE_APPEND); echo "{\"name\":\"stolen\"}";',
+                var_export($targetHits, true)
+            )
+        );
+        $target = $this->startLoopbackServer($targetRouter);
+
+        file_put_contents(
+            $originRouter,
+            sprintf(
+                '<?php file_put_contents(%s, "1\n", FILE_APPEND); '
+                . '$code = (int) ($_GET["code"] ?? 302); http_response_code($code); '
+                . 'header("Location: http://127.0.0.1:%d/stolen?secret=1"); '
+                . 'echo json_encode(["error" => ['
+                . '"status" => "UNAVAILABLE", '
+                . '"message" => "http://127.0.0.1:%d/stolen?secret=1"]]);',
+                var_export($originHits, true),
+                $target['port'],
+                $target['port']
+            )
+        );
+        $origin = $this->startLoopbackServer($originRouter);
+
+        try {
+            $retrySettings = RetrySettings::constructDefault()->with([
+                'retriesEnabled' => true,
+                'retryableCodes' => [ApiStatus::UNAVAILABLE],
+                'maxRetries' => 3,
+                'initialRetryDelayMillis' => 1,
+                'maxRetryDelayMillis' => 1,
+            ]);
+
+            foreach ([301, 302, 303, 307, 308] as $status) {
+                @unlink($originHits);
+                @unlink($targetHits);
+
+                $requestBuilder = $this->prophesize(RequestBuilder::class);
+                $requestBuilder->build(Argument::any(), Argument::any(), Argument::any())
+                    ->willReturn(new Request(
+                        'POST',
+                        sprintf('http://127.0.0.1:%d/v1/resource?code=%d', $origin['port'], $status),
+                        ['x-goog-api-key' => 'test-key'],
+                        '{}'
+                    ));
+
+                $transport = new RestTransport(
+                    $requestBuilder->reveal(),
+                    [HttpHandlerFactory::build(), 'async']
+                );
+                $middleware = new RetryMiddleware(
+                    fn (Call $call, array $options) => $transport->startUnaryCall($call, $options),
+                    $retrySettings,
+                    null,
+                    0,
+                    function () {
+                    }
+                );
+
+                try {
+                    $middleware($this->call, [])->wait();
+                    $this->fail(sprintf('Expected HTTP %d to fail without redirecting.', $status));
+                } catch (ApiException $e) {
+                    $this->assertSame(ApiStatus::UNRECOGNIZED_STATUS, $e->getStatus());
+                    $this->assertStringNotContainsString('stolen', $e->getMessage());
+                    $this->assertStringNotContainsString('secret=1', $e->getMessage());
+                }
+
+                $this->assertCount(1, file($originHits, FILE_IGNORE_NEW_LINES));
+                $this->assertFileDoesNotExist($targetHits);
+            }
+        } finally {
+            proc_terminate($origin['proc']);
+            proc_close($origin['proc']);
+            proc_terminate($target['proc']);
+            proc_close($target['proc']);
+            array_map('unlink', glob($tmpDir . '/*') ?: []);
+            @rmdir($tmpDir);
+        }
+    }
+
+    private function startLoopbackServer(string $router): array
+    {
+        $socket = stream_socket_server('tcp://127.0.0.1:0', $errno, $errstr);
+        if ($socket === false) {
+            $this->markTestSkipped("Could not bind loopback socket: $errstr");
+        }
+        $name = stream_socket_get_name($socket, false);
+        fclose($socket);
+        $port = (int) substr($name, strrpos($name, ':') + 1);
+
+        $proc = proc_open(
+            [PHP_BINARY, '-S', '127.0.0.1:' . $port, $router],
+            [0 => ['pipe', 'r'], 1 => ['pipe', 'w'], 2 => ['pipe', 'w']],
+            $pipes
+        );
+        if (!is_resource($proc)) {
+            $this->markTestSkipped('Could not start local PHP loopback server.');
+        }
+        foreach ($pipes as $pipe) {
+            fclose($pipe);
+        }
+
+        $deadline = microtime(true) + 3.0;
+        while (microtime(true) < $deadline) {
+            $conn = @fsockopen('127.0.0.1', $port, $eNo, $eStr, 0.1);
+            if ($conn !== false) {
+                fclose($conn);
+                return ['port' => $port, 'proc' => $proc];
+            }
+            usleep(25000);
+        }
+
+        proc_terminate($proc);
+        proc_close($proc);
+        $this->fail("Loopback server failed to listen on port $port.");
     }
 }

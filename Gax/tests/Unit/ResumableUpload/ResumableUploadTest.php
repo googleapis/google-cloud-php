@@ -99,7 +99,10 @@ class ResumableUploadTest extends TestCase
     public function testProgressCallbackReceivesUploadObject()
     {
         $httpHandler = $this->createMockHttpHandler([
-            new Response(200, ['X-Goog-Upload-Status' => 'active', 'X-Goog-Upload-URL' => 'https://upload.url/123']),
+            new Response(200, [
+                'X-Goog-Upload-Status' => 'active',
+                'X-Goog-Upload-URL' => 'https://test.googleapis.com/upload/123',
+            ]),
             new Response(200, ['X-Goog-Upload-Status' => 'final'], '"1970-01-01T00:00:00Z"')
         ]);
 
@@ -131,14 +134,17 @@ class ResumableUploadTest extends TestCase
         ]);
 
         $this->assertSame($upload, $callbackUpload);
-        $this->assertSame('https://upload.url/123', $callbackUpload->getUploadUrl());
+        $this->assertSame('https://test.googleapis.com/upload/123', $callbackUpload->getUploadUrl());
     }
 
     public function testStartUploadDelegation()
     {
         $requests = [];
         $httpHandler = $this->createMockHttpHandler([
-            new Response(200, ['X-Goog-Upload-Status' => 'active', 'X-Goog-Upload-URL' => 'https://upload.url/123']),
+            new Response(200, [
+                'X-Goog-Upload-Status' => 'active',
+                'X-Goog-Upload-URL' => 'https://test.googleapis.com/upload/123',
+            ]),
             new Response(200, ['X-Goog-Upload-Status' => 'final'], '"1970-01-01T03:25:45Z"')
         ], $requests);
 
@@ -171,14 +177,17 @@ class ResumableUploadTest extends TestCase
         $this->assertEquals('start', $requests[0]->getHeaderLine('X-Goog-Upload-Command'));
         $this->assertEquals('upload, finalize', $requests[1]->getHeaderLine('X-Goog-Upload-Command'));
         $this->assertEquals('hello world', (string) $requests[1]->getBody());
-        $this->assertEquals('https://upload.url/123', $upload->getUploadUrl());
+        $this->assertEquals('https://test.googleapis.com/upload/123', $upload->getUploadUrl());
     }
 
     public function testCustomHeadersOnlySentOnInitialStartRequest()
     {
         $requests = [];
         $httpHandler = $this->createMockHttpHandler([
-            new Response(200, ['X-Goog-Upload-Status' => 'active', 'X-Goog-Upload-URL' => 'https://upload.url/123']),
+            new Response(200, [
+                'X-Goog-Upload-Status' => 'active',
+                'X-Goog-Upload-URL' => 'https://test.googleapis.com/upload/123',
+            ]),
             new Response(200, ['X-Goog-Upload-Status' => 'final'], '"1970-01-01T03:25:45Z"')
         ], $requests);
 
