@@ -552,7 +552,7 @@ class ResumableUploadClient
         // query/recovery phase to verify the server's received offset and resume
         // transmitting from there. Never loop back into recovery when already in
         // recovery or when a 308 carries a Location redirect header.
-        $isRedirect308 = $code === 308 && $response !== null && $response->hasHeader('Location');
+        $isRedirect308 = $code === 308 && $response?->hasHeader('Location');
         if ($state->uploadUrl !== null
             && $state->phase !== self::PHASE_RECOVERY
             && !$isRedirect308
