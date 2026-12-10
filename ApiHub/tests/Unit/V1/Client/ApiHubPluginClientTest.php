@@ -46,6 +46,10 @@ use Google\Cloud\ApiHub\V1\ListPluginInstancesRequest;
 use Google\Cloud\ApiHub\V1\ListPluginInstancesResponse;
 use Google\Cloud\ApiHub\V1\ListPluginsRequest;
 use Google\Cloud\ApiHub\V1\ListPluginsResponse;
+use Google\Cloud\ApiHub\V1\ManagePluginInstanceSourceDataRequest;
+use Google\Cloud\ApiHub\V1\ManagePluginInstanceSourceDataRequest\Action;
+use Google\Cloud\ApiHub\V1\ManagePluginInstanceSourceDataRequest\DataType;
+use Google\Cloud\ApiHub\V1\ManagePluginInstanceSourceDataResponse;
 use Google\Cloud\ApiHub\V1\Plugin;
 use Google\Cloud\ApiHub\V1\PluginInstance;
 use Google\Cloud\ApiHub\V1\UpdatePluginInstanceRequest;
@@ -1349,6 +1353,95 @@ class ApiHubPluginClientTest extends GeneratedTest
         $request = (new ListPluginsRequest())->setParent($formattedParent);
         try {
             $gapicClient->listPlugins($request);
+            // If the $gapicClient method call did not throw, fail the test
+            $this->fail('Expected an ApiException, but no exception was thrown.');
+        } catch (ApiException $ex) {
+            $this->assertEquals($status->code, $ex->getCode());
+            $this->assertEquals($expectedExceptionMessage, $ex->getMessage());
+        }
+        // Call popReceivedCalls to ensure the stub is exhausted
+        $transport->popReceivedCalls();
+        $this->assertTrue($transport->isExhausted());
+    }
+
+    /** @test */
+    public function managePluginInstanceSourceDataTest()
+    {
+        $transport = $this->createTransport();
+        $gapicClient = $this->createClient([
+            'transport' => $transport,
+        ]);
+        $this->assertTrue($transport->isExhausted());
+        // Mock response
+        $expectedResponse = new ManagePluginInstanceSourceDataResponse();
+        $transport->addResponse($expectedResponse);
+        // Mock request
+        $formattedName = $gapicClient->pluginInstanceName('[PROJECT]', '[LOCATION]', '[PLUGIN]', '[INSTANCE]');
+        $dataType = DataType::DATA_TYPE_UNSPECIFIED;
+        $action = Action::ACTION_UNSPECIFIED;
+        $relativePath = 'relativePath2114191800';
+        $data = '-86';
+        $request = (new ManagePluginInstanceSourceDataRequest())
+            ->setName($formattedName)
+            ->setDataType($dataType)
+            ->setAction($action)
+            ->setRelativePath($relativePath)
+            ->setData($data);
+        $response = $gapicClient->managePluginInstanceSourceData($request);
+        $this->assertEquals($expectedResponse, $response);
+        $actualRequests = $transport->popReceivedCalls();
+        $this->assertSame(1, count($actualRequests));
+        $actualFuncCall = $actualRequests[0]->getFuncCall();
+        $actualRequestObject = $actualRequests[0]->getRequestObject();
+        $this->assertSame('/google.cloud.apihub.v1.ApiHubPlugin/ManagePluginInstanceSourceData', $actualFuncCall);
+        $actualValue = $actualRequestObject->getName();
+        $this->assertProtobufEquals($formattedName, $actualValue);
+        $actualValue = $actualRequestObject->getDataType();
+        $this->assertProtobufEquals($dataType, $actualValue);
+        $actualValue = $actualRequestObject->getAction();
+        $this->assertProtobufEquals($action, $actualValue);
+        $actualValue = $actualRequestObject->getRelativePath();
+        $this->assertProtobufEquals($relativePath, $actualValue);
+        $actualValue = $actualRequestObject->getData();
+        $this->assertProtobufEquals($data, $actualValue);
+        $this->assertTrue($transport->isExhausted());
+    }
+
+    /** @test */
+    public function managePluginInstanceSourceDataExceptionTest()
+    {
+        $transport = $this->createTransport();
+        $gapicClient = $this->createClient([
+            'transport' => $transport,
+        ]);
+        $this->assertTrue($transport->isExhausted());
+        $status = new stdClass();
+        $status->code = Code::DATA_LOSS;
+        $status->details = 'internal error';
+        $expectedExceptionMessage = json_encode(
+            [
+                'message' => 'internal error',
+                'code' => Code::DATA_LOSS,
+                'status' => 'DATA_LOSS',
+                'details' => [],
+            ],
+            JSON_PRETTY_PRINT
+        );
+        $transport->addResponse(null, $status);
+        // Mock request
+        $formattedName = $gapicClient->pluginInstanceName('[PROJECT]', '[LOCATION]', '[PLUGIN]', '[INSTANCE]');
+        $dataType = DataType::DATA_TYPE_UNSPECIFIED;
+        $action = Action::ACTION_UNSPECIFIED;
+        $relativePath = 'relativePath2114191800';
+        $data = '-86';
+        $request = (new ManagePluginInstanceSourceDataRequest())
+            ->setName($formattedName)
+            ->setDataType($dataType)
+            ->setAction($action)
+            ->setRelativePath($relativePath)
+            ->setData($data);
+        try {
+            $gapicClient->managePluginInstanceSourceData($request);
             // If the $gapicClient method call did not throw, fail the test
             $this->fail('Expected an ApiException, but no exception was thrown.');
         } catch (ApiException $ex) {

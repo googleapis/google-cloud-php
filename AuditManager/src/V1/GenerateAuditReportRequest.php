@@ -73,6 +73,13 @@ class GenerateAuditReportRequest extends \Google\Protobuf\Internal\Message
      * Generated from protobuf field <code>bool validate_only = 8 [(.google.api.field_behavior) = OPTIONAL];</code>
      */
     protected $validate_only = false;
+    /**
+     * Optional. Formats in which to export the audit report, in addition to the
+     * ODF report. Each format can be listed only once.
+     *
+     * Generated from protobuf field <code>repeated .google.cloud.auditmanager.v1.ReportExportFormat report_export_formats = 9 [(.google.api.field_behavior) = OPTIONAL];</code>
+     */
+    private $report_export_formats;
     protected $destination;
 
     /**
@@ -146,6 +153,9 @@ class GenerateAuditReportRequest extends \Google\Protobuf\Internal\Message
      *           * **CI/CD & Automation**: Test your scripts, permissions, and parameters
      *             safely without triggering expensive Long-Running Operations (LROs) or
      *             consuming resource quotas.
+     *     @type int[] $report_export_formats
+     *           Optional. Formats in which to export the audit report, in addition to the
+     *           ODF report. Each format can be listed only once.
      * }
      */
     public function __construct($data = NULL) {
@@ -386,6 +396,34 @@ class GenerateAuditReportRequest extends \Google\Protobuf\Internal\Message
     {
         GPBUtil::checkBool($var);
         $this->validate_only = $var;
+
+        return $this;
+    }
+
+    /**
+     * Optional. Formats in which to export the audit report, in addition to the
+     * ODF report. Each format can be listed only once.
+     *
+     * Generated from protobuf field <code>repeated .google.cloud.auditmanager.v1.ReportExportFormat report_export_formats = 9 [(.google.api.field_behavior) = OPTIONAL];</code>
+     * @return RepeatedField<int>
+     */
+    public function getReportExportFormats()
+    {
+        return $this->report_export_formats;
+    }
+
+    /**
+     * Optional. Formats in which to export the audit report, in addition to the
+     * ODF report. Each format can be listed only once.
+     *
+     * Generated from protobuf field <code>repeated .google.cloud.auditmanager.v1.ReportExportFormat report_export_formats = 9 [(.google.api.field_behavior) = OPTIONAL];</code>
+     * @param int[] $var
+     * @return $this
+     */
+    public function setReportExportFormats($var)
+    {
+        $arr = GPBUtil::checkRepeatedField($var, \Google\Protobuf\Internal\GPBType::ENUM, \Google\Cloud\AuditManager\V1\ReportExportFormat::class);
+        $this->report_export_formats = $arr;
 
         return $this;
     }

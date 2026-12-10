@@ -16,9 +16,10 @@ class ThreadReadState
         }
         \GPBMetadata\Google\Api\FieldBehavior::initOnce();
         \GPBMetadata\Google\Api\Resource::initOnce();
+        \GPBMetadata\Google\Protobuf\FieldMask::initOnce();
         \GPBMetadata\Google\Protobuf\Timestamp::initOnce();
         $pool->internalAddGeneratedFile(
-            "\x0A\xD4\x04\x0A&google/chat/v1/thread_read_state.proto\x12\x0Egoogle.chat.v1\x1A\x19google/api/resource.proto\x1A\x1Fgoogle/protobuf/timestamp.proto\"\xCC\x01\x0A\x0FThreadReadState\x12\x0C\x0A\x04name\x18\x01 \x01(\x09\x122\x0A\x0Elast_read_time\x18\x02 \x01(\x0B2\x1A.google.protobuf.Timestamp:w\xEAAt\x0A#chat.googleapis.com/ThreadReadState\x12<users/{user}/spaces/{space}/threads/{thread}/threadReadState2\x0FthreadReadState\"W\x0A\x19GetThreadReadStateRequest\x12:\x0A\x04name\x18\x01 \x01(\x09B,\xE2A\x01\x02\xFAA%\x0A#chat.googleapis.com/ThreadReadStateB\xAD\x01\x0A\x12com.google.chat.v1B\x14ThreadReadStateProtoP\x01Z,cloud.google.com/go/chat/apiv1/chatpb;chatpb\xA2\x02\x0BDYNAPIProto\xAA\x02\x13Google.Apps.Chat.V1\xCA\x02\x13Google\\Apps\\Chat\\V1\xEA\x02\x16Google::Apps::Chat::V1b\x06proto3"
+            "\x0A\x90\x06\x0A&google/chat/v1/thread_read_state.proto\x12\x0Egoogle.chat.v1\x1A\x19google/api/resource.proto\x1A google/protobuf/field_mask.proto\x1A\x1Fgoogle/protobuf/timestamp.proto\"\xCC\x01\x0A\x0FThreadReadState\x12\x0C\x0A\x04name\x18\x01 \x01(\x09\x122\x0A\x0Elast_read_time\x18\x02 \x01(\x0B2\x1A.google.protobuf.Timestamp:w\xEAAt\x0A#chat.googleapis.com/ThreadReadState\x12<users/{user}/spaces/{space}/threads/{thread}/threadReadState2\x0FthreadReadState\"W\x0A\x19GetThreadReadStateRequest\x12:\x0A\x04name\x18\x01 \x01(\x09B,\xE2A\x01\x02\xFAA%\x0A#chat.googleapis.com/ThreadReadState\"\x97\x01\x0A\x1CUpdateThreadReadStateRequest\x12@\x0A\x11thread_read_state\x18\x01 \x01(\x0B2\x1F.google.chat.v1.ThreadReadStateB\x04\xE2A\x01\x02\x125\x0A\x0Bupdate_mask\x18\x02 \x01(\x0B2\x1A.google.protobuf.FieldMaskB\x04\xE2A\x01\x02B\xAD\x01\x0A\x12com.google.chat.v1B\x14ThreadReadStateProtoP\x01Z,cloud.google.com/go/chat/apiv1/chatpb;chatpb\xA2\x02\x0BDYNAPIProto\xAA\x02\x13Google.Apps.Chat.V1\xCA\x02\x13Google\\Apps\\Chat\\V1\xEA\x02\x16Google::Apps::Chat::V1b\x06proto3"
         , true);
 
         static::$is_initialized = true;

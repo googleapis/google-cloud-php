@@ -43,7 +43,7 @@ use Google\Protobuf\FieldMask;
  * [update_mask][google.cloud.apihub.v1.UpdateExternalApiRequest.update_mask]
  * should be used to specify the fields being updated.
  *
- * @param string $externalApiDisplayName Display name of the external API. Max length is 63 characters
+ * @param string $externalApiDisplayName Display name of the external API. Max length is 500 characters
  *                                       (Unicode Code Points).
  */
 function update_external_api_sample(string $externalApiDisplayName): void

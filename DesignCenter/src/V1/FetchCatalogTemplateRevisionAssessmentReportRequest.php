@@ -24,6 +24,21 @@ class FetchCatalogTemplateRevisionAssessmentReportRequest extends \Google\Protob
     protected $name = '';
 
     /**
+     * @param string $name Required. The catalog template revision name in the following format:
+     *                     `projects/{project}/locations/{location}/spaces/{space}/catalogs/{catalog}/templates/{template}/revisions/{revision}`
+     *                     Please see {@see DesignCenterClient::catalogTemplateRevisionName()} for help formatting this field.
+     *
+     * @return \Google\Cloud\DesignCenter\V1\FetchCatalogTemplateRevisionAssessmentReportRequest
+     *
+     * @experimental
+     */
+    public static function build(string $name): self
+    {
+        return (new self())
+            ->setName($name);
+    }
+
+    /**
      * Constructor.
      *
      * @param array $data {

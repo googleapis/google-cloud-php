@@ -16,7 +16,8 @@ use Google\Protobuf\RepeatedField;
 class SpecContents extends \Google\Protobuf\Internal\Message
 {
     /**
-     * Required. The contents of the spec.
+     * Required. The contents of the spec. The contents should be base64 encoded
+     * when calling methods such as CreateSpec, UpdateSpec and CollectApiData.
      *
      * Generated from protobuf field <code>bytes contents = 1 [(.google.api.field_behavior) = REQUIRED];</code>
      */
@@ -36,7 +37,8 @@ class SpecContents extends \Google\Protobuf\Internal\Message
      *     Optional. Data for populating the Message object.
      *
      *     @type string $contents
-     *           Required. The contents of the spec.
+     *           Required. The contents of the spec. The contents should be base64 encoded
+     *           when calling methods such as CreateSpec, UpdateSpec and CollectApiData.
      *     @type string $mime_type
      *           Required. The mime type of the content for example application/json,
      *           application/yaml, application/wsdl etc.
@@ -48,7 +50,8 @@ class SpecContents extends \Google\Protobuf\Internal\Message
     }
 
     /**
-     * Required. The contents of the spec.
+     * Required. The contents of the spec. The contents should be base64 encoded
+     * when calling methods such as CreateSpec, UpdateSpec and CollectApiData.
      *
      * Generated from protobuf field <code>bytes contents = 1 [(.google.api.field_behavior) = REQUIRED];</code>
      * @return string
@@ -59,7 +62,8 @@ class SpecContents extends \Google\Protobuf\Internal\Message
     }
 
     /**
-     * Required. The contents of the spec.
+     * Required. The contents of the spec. The contents should be base64 encoded
+     * when calling methods such as CreateSpec, UpdateSpec and CollectApiData.
      *
      * Generated from protobuf field <code>bytes contents = 1 [(.google.api.field_behavior) = REQUIRED];</code>
      * @param string $var

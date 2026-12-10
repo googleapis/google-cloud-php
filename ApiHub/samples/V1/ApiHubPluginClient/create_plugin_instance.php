@@ -37,7 +37,7 @@ use Google\Rpc\Status;
  * @param string $formattedParent               The parent of the plugin instance resource.
  *                                              Format: `projects/{project}/locations/{location}/plugins/{plugin}`
  *                                              Please see {@see ApiHubPluginClient::pluginName()} for help formatting this field.
- * @param string $pluginInstanceDisplayName     The display name for this plugin instance. Max length is 255
+ * @param string $pluginInstanceDisplayName     The display name for this plugin instance. Max length is 500
  *                                              characters.
  * @param string $pluginInstanceActionsActionId This should map to one of the [action
  *                                              id][google.cloud.apihub.v1.PluginActionConfig.id] specified in

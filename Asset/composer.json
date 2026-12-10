@@ -6,9 +6,9 @@
     "autoload": {
         "psr-4": {
             "Google\\Cloud\\Asset\\": "src",
-            "Google\\Cloud\\OrgPolicy\\": "external/protos/Cloud/OrgPolicy",
+            "Google\\Cloud\\OrgPolicy\\": "src/OrgPolicy",
             "GPBMetadata\\Google\\Cloud\\Asset\\": "metadata",
-            "GPBMetadata\\Google\\Cloud\\Orgpolicy\\": "external/metadata/Cloud/Orgpolicy"
+            "GPBMetadata\\Google\\Cloud\\Orgpolicy\\": "metadata/Orgpolicy"
         }
     },
     "autoload-dev": {

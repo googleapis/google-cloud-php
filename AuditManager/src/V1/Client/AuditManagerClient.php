@@ -724,7 +724,8 @@ final class AuditManagerClient
     }
 
     /**
-     * Creates a new audit schedule in a given project and location.
+     * Creates a new audit schedule in a given location for an organization,
+     * folder, or project.
      *
      * The async variant is {@see AuditManagerClient::createAuditScheduleAsync()} .
      *
@@ -952,7 +953,8 @@ final class AuditManagerClient
     }
 
     /**
-     * Lists audit schedules in a given project and location.
+     * Lists audit schedules in a given location for an organization, folder, or
+     * project.
      *
      * The async variant is {@see AuditManagerClient::listAuditSchedulesAsync()} .
      *
