@@ -582,62 +582,62 @@ class ResumableUploaderTest extends TestCase
             'unexpected userinfo' => [
                 $defaultEndpoint,
                 'https://user:secret@storage.googleapis.com/upload-session',
-                'Resume URI userinfo does not match the configured upload endpoint.',
+                $defaultOriginMsg,
             ],
             'backslash userinfo parser differential' => [
                 $defaultEndpoint,
                 'https://example.invalid\\@storage.googleapis.com/upload-session',
-                'Resume URI userinfo does not match the configured upload endpoint.',
+                $defaultOriginMsg,
             ],
             'non-http scheme on resume uri' => [
                 $defaultEndpoint,
                 'file://storage.googleapis.com/etc/passwd',
-                'Resume URI must include a valid HTTP(S) scheme and host.',
+                'Resume URI must be a valid HTTP(S) URI.',
             ],
             'non-http scheme on both endpoints' => [
                 'file://storage.googleapis.com/upload',
                 'file://storage.googleapis.com/upload-session',
-                'Configured upload endpoint must include a valid HTTP(S) scheme and host.',
+                'Configured upload endpoint must be a valid HTTP(S) URI.',
             ],
             'protocol-relative uri' => [
                 $defaultEndpoint,
                 '//storage.googleapis.com/upload-session',
-                'Resume URI must include a valid HTTP(S) scheme and host.',
+                'Resume URI must be a valid HTTP(S) URI.',
             ],
             'relative path' => [
                 $defaultEndpoint,
                 '/upload/storage/v1/b/my-bucket/o?upload_id=123',
-                'Resume URI must include a valid HTTP(S) scheme and host.',
+                'Resume URI must be a valid HTTP(S) URI.',
             ],
             'empty string' => [
                 $defaultEndpoint,
                 '',
-                'Resume URI must be a non-empty string or UriInterface.',
+                'Resume URI must be a valid HTTP(S) URI.',
             ],
             'null resume uri' => [
                 $defaultEndpoint,
                 null,
-                'Resume URI must be a non-empty string or UriInterface.',
+                'Resume URI must be a valid HTTP(S) URI.',
             ],
             'control characters' => [
                 $defaultEndpoint,
                 "https://storage.googleapis.com/upload\r\nX-Injected: 1",
-                'Resume URI must not contain control characters.',
+                'Resume URI must be a valid HTTP(S) URI.',
             ],
             'malformed resume uri redacts secrets' => [
                 $defaultEndpoint,
                 'https://user:secret@:443/upload?upload_id=secret-token&X-Goog-Signature=secret-sig',
-                'Resume URI is not a valid URI.',
+                'Resume URI must be a valid HTTP(S) URI.',
             ],
             'malformed configured endpoint redacts secrets' => [
                 'https://:443/upload?X-Goog-Signature=secret-sig',
                 'https://storage.googleapis.com/upload-session',
-                'Configured upload endpoint is not a valid URI.',
+                'Configured upload endpoint must be a valid HTTP(S) URI.',
             ],
             'configured endpoint missing scheme and host' => [
                 '/relative/upload',
                 'https://storage.googleapis.com/upload-session',
-                'Configured upload endpoint must include a valid HTTP(S) scheme and host.',
+                'Configured upload endpoint must be a valid HTTP(S) URI.',
             ],
         ];
     }
