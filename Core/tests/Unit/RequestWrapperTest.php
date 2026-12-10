@@ -31,6 +31,7 @@ use Google\Cloud\Core\Exception\NotFoundException;
 use Google\Cloud\Core\Exception\ServerException;
 use Google\Cloud\Core\Exception\ServiceException;
 use Google\Cloud\Core\RequestWrapper;
+use GuzzleHttp\Exception\BadResponseException;
 use GuzzleHttp\Exception\ClientException;
 use GuzzleHttp\Promise\Create;
 use GuzzleHttp\Promise\PromiseInterface;
@@ -930,6 +931,156 @@ class RequestWrapperTest extends TestCase
             . 'the credential universe domain (googleapis.com)'
         );
         $wrapper->checkUniverseDomain($mismatched->reveal());
+    }
+
+    public function testRedirectDoesNotRetryOrLeakBody()
+    {
+        $attempts = 0;
+        $wrapper = new RequestWrapper([
+            'shouldSignRequest' => false,
+            'retries' => 3,
+            'restDelayFunction' => function () {
+            },
+            'httpHandler' => function (Request $request) use (&$attempts) {
+                $attempts++;
+                $response = new Response(
+                    302,
+                    ['Location' => 'https://target.example.test/steal?token=secret'],
+                    json_encode([
+                        'error' => [
+                            'errors' => [['reason' => 'rateLimitExceeded']],
+                            'message' => 'Moved to https://target.example.test/steal?token=secret',
+                        ],
+                    ])
+                );
+                throw new BadResponseException(
+                    'Unexpected redirect response (HTTP 302); automatic redirects are disabled.',
+                    $request,
+                    $response
+                );
+            },
+        ]);
+
+        try {
+            $wrapper->send(new Request('GET', 'https://origin.example.test/resource'));
+            $this->fail('Expected ServiceException for redirect response.');
+        } catch (ServiceException $e) {
+            $this->assertSame(302, $e->getCode());
+            $this->assertSame(
+                'Unexpected redirect response (HTTP 302); automatic redirects are disabled.',
+                $e->getMessage()
+            );
+            $this->assertStringNotContainsString('target.example.test', $e->getMessage());
+            $this->assertStringNotContainsString('token=secret', $e->getMessage());
+        }
+
+        $this->assertSame(1, $attempts);
+    }
+
+    public function testLoopbackDoesNotFollowOrRetryRedirects()
+    {
+        $tmpDir = sys_get_temp_dir() . '/core-rw-redirect-test-' . uniqid('', true);
+        mkdir($tmpDir, 0700, true);
+        $originHits = $tmpDir . '/origin.hits';
+        $targetHits = $tmpDir . '/target.hits';
+        $targetRouter = $tmpDir . '/target.php';
+        $originRouter = $tmpDir . '/origin.php';
+
+        file_put_contents(
+            $targetRouter,
+            sprintf(
+                '<?php file_put_contents(%s, "1\n", FILE_APPEND); echo "{\"stolen\":true}";',
+                var_export($targetHits, true)
+            )
+        );
+        $target = $this->startLoopbackServer($targetRouter);
+
+        file_put_contents(
+            $originRouter,
+            sprintf(
+                '<?php file_put_contents(%s, "1\n", FILE_APPEND); '
+                . '$code = (int) ($_GET["code"] ?? 302); http_response_code($code); '
+                . 'header("Location: http://127.0.0.1:%d/stolen?secret=1"); '
+                . 'echo "<html>Redirecting to http://127.0.0.1:%d/stolen?secret=1</html>";',
+                var_export($originHits, true),
+                $target['port'],
+                $target['port']
+            )
+        );
+        $origin = $this->startLoopbackServer($originRouter);
+
+        try {
+            $wrapper = new RequestWrapper([
+                'shouldSignRequest' => false,
+                'retries' => 3,
+                'restDelayFunction' => function () {
+                },
+            ]);
+            foreach ([301, 302, 303, 307, 308] as $status) {
+                @unlink($originHits);
+                @unlink($targetHits);
+                $request = new Request(
+                    'POST',
+                    sprintf('http://127.0.0.1:%d/resource?code=%d', $origin['port'], $status),
+                    ['x-goog-api-key' => 'test-key'],
+                    'payload'
+                );
+                try {
+                    $wrapper->send($request);
+                    $this->fail(sprintf('Expected HTTP %d to fail without redirecting.', $status));
+                } catch (ServiceException $e) {
+                    $this->assertSame($status, $e->getCode());
+                    $this->assertStringNotContainsString('stolen', $e->getMessage());
+                    $this->assertStringNotContainsString('secret=1', $e->getMessage());
+                }
+                $this->assertCount(1, file($originHits, FILE_IGNORE_NEW_LINES));
+                $this->assertFileDoesNotExist($targetHits);
+            }
+        } finally {
+            proc_terminate($origin['proc']);
+            proc_close($origin['proc']);
+            proc_terminate($target['proc']);
+            proc_close($target['proc']);
+            array_map('unlink', glob($tmpDir . '/*') ?: []);
+            @rmdir($tmpDir);
+        }
+    }
+
+    private function startLoopbackServer(string $router): array
+    {
+        $socket = stream_socket_server('tcp://127.0.0.1:0', $errno, $errstr);
+        if ($socket === false) {
+            $this->markTestSkipped("Could not bind loopback socket: $errstr");
+        }
+        $name = stream_socket_get_name($socket, false);
+        fclose($socket);
+        $port = (int) substr($name, strrpos($name, ':') + 1);
+
+        $proc = proc_open(
+            [PHP_BINARY, '-S', '127.0.0.1:' . $port, $router],
+            [0 => ['pipe', 'r'], 1 => ['pipe', 'w'], 2 => ['pipe', 'w']],
+            $pipes
+        );
+        if (!is_resource($proc)) {
+            $this->markTestSkipped('Could not start local PHP loopback server.');
+        }
+        foreach ($pipes as $pipe) {
+            fclose($pipe);
+        }
+
+        $deadline = microtime(true) + 3.0;
+        while (microtime(true) < $deadline) {
+            $conn = @fsockopen('127.0.0.1', $port, $eNo, $eStr, 0.1);
+            if ($conn !== false) {
+                fclose($conn);
+                return ['port' => $port, 'proc' => $proc];
+            }
+            usleep(25000);
+        }
+
+        proc_terminate($proc);
+        proc_close($proc);
+        $this->fail("Loopback server failed to listen on port $port.");
     }
 
     private function prophesizeUpdateMetadataFetcher($credentialsFetcher)

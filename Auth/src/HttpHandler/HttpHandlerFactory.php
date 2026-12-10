@@ -39,7 +39,7 @@ class HttpHandlerFactory
         null|false|LoggerInterface $logger = null,
     ) {
         if (is_null($client)) {
-            $config = [];
+            $config = ['allow_redirects' => false];
             if (class_exists(BodySummarizer::class)) {
                 // double the # of characters before truncation by default
                 $bodySummarizer = new BodySummarizer(240);

@@ -58,6 +58,16 @@ trait RetryDeciderTrait
         return function (\Exception $ex) use ($httpRetryCodes, $httpRetryMessages, $shouldRetryMessages) {
             $statusCode = $ex->getCode();
 
+            // Guzzle 7 carries the response on RequestException, Guzzle 8 only
+            // on its ResponseException subclass, hence the method_exists() check.
+            $response = $ex instanceof RequestException && method_exists($ex, 'getResponse')
+                ? $ex->getResponse()
+                : null;
+            $responseStatusCode = $response ? $response->getStatusCode() : $statusCode;
+            if ($responseStatusCode >= 300 && $responseStatusCode < 400) {
+                return false;
+            }
+
             if (in_array($statusCode, $httpRetryCodes)) {
                 return true;
             }
@@ -66,11 +76,6 @@ trait RetryDeciderTrait
                 return false;
             }
 
-            // Guzzle 7 carries the response on RequestException, Guzzle 8 only
-            // on its ResponseException subclass, hence the method_exists() check.
-            $response = $ex instanceof RequestException && method_exists($ex, 'getResponse')
-                ? $ex->getResponse()
-                : null;
             $message = $response
                 ? (string) $response->getBody()
                 : $ex->getMessage();

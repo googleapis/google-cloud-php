@@ -233,6 +233,7 @@ abstract class CredentialsLoader implements
         return new \GuzzleHttp\Client([
             'handler' => $stack,
             'auth' => 'google_auth',
+            'allow_redirects' => false,
         ] + $httpClientOptions);
     }
 
