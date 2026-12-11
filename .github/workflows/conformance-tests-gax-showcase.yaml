@@ -56,6 +56,10 @@ jobs:
             fi
             sleep 0.5
           done
+          if [ ! -s Gax/tests/Conformance/showcase.pem ] || [ ! -s Gax/tests/Conformance/showcase-mlkem1024.pem ]; then
+            echo "Timed out waiting for gapic-showcase CA cert files" >&2
+            exit 1
+          fi
 
       - name: Install dependencies
         run: |

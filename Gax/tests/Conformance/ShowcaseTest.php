@@ -34,6 +34,7 @@ use Google\Showcase\V1beta1\EchoRequest;
 use Google\Showcase\V1beta1\FailEchoWithDetailsRequest;
 use Grpc\ChannelCredentials;
 use GuzzleHttp\Client;
+use GuzzleHttp\Exception\GuzzleException;
 
 final class ShowcaseTest extends TestCase
 {
@@ -45,35 +46,7 @@ final class ShowcaseTest extends TestCase
 
     public function provideTransport()
     {
-        $host = 'localhost:7469';
-        $restConfigPath = __DIR__ . '/src/V1beta1/resources/echo_rest_client_config.php';
-
-        if (file_exists(self::PEM_PATH)) {
-            $pemContents = file_get_contents(self::PEM_PATH);
-            $grpcCredentials = ChannelCredentials::createSsl($pemContents);
-            $requestBuilder = new RequestBuilder($host, $restConfigPath);
-            $guzzleClient = new Client(['verify' => self::PEM_PATH]);
-        } else {
-            $grpcCredentials = ChannelCredentials::createInsecure();
-            $requestBuilder = new InsecureRequestBuilder($host, $restConfigPath);
-            $guzzleClient = null;
-        }
-
-        // build gRPC transport
-        $grpc = GrpcTransport::build(
-            $host,
-            [
-                'stubOpts' => [
-                    'credentials' => $grpcCredentials
-                ]
-            ]
-        );
-
-        // build REST transport
-        $httpHandler = HttpHandlerFactory::build($guzzleClient);
-        $rest = new RestTransport($requestBuilder, [$httpHandler, 'async']);
-
-        return [[$grpc], [$rest]];
+        return array_values(self::buildTransports('localhost:7469', self::PEM_PATH));
     }
 
     /** @dataProvider provideTransport **/
@@ -143,35 +116,7 @@ final class ShowcaseTest extends TestCase
 
     public function provideMlKem1024Transport(): array
     {
-        $restConfigPath = __DIR__ . '/src/V1beta1/resources/echo_rest_client_config.php';
-
-        if (file_exists(self::MLKEM1024_PEM_PATH)) {
-            $pemContents = file_get_contents(self::MLKEM1024_PEM_PATH);
-            $grpcCredentials = ChannelCredentials::createSsl($pemContents);
-            $requestBuilder = new RequestBuilder(self::MLKEM1024_HOST, $restConfigPath);
-            $guzzleClient = new Client(['verify' => self::MLKEM1024_PEM_PATH]);
-        } else {
-            $grpcCredentials = ChannelCredentials::createInsecure();
-            $requestBuilder = new InsecureRequestBuilder(self::MLKEM1024_HOST, $restConfigPath);
-            $guzzleClient = null;
-        }
-
-        $grpc = GrpcTransport::build(
-            self::MLKEM1024_HOST,
-            [
-                'stubOpts' => [
-                    'credentials' => $grpcCredentials,
-                ],
-            ]
-        );
-
-        $httpHandler = HttpHandlerFactory::build($guzzleClient);
-        $rest = new RestTransport($requestBuilder, [$httpHandler, 'async']);
-
-        return [
-            'grpc' => [$grpc],
-            'rest' => [$rest],
-        ];
+        return self::buildTransports(self::MLKEM1024_HOST, self::MLKEM1024_PEM_PATH);
     }
 
     /**
@@ -206,7 +151,7 @@ final class ShowcaseTest extends TestCase
         try {
             $echoClient->echo($echoRequest, ['retrySettings' => ['retriesEnabled' => false]]);
             $this->fail('Expected TLS handshake failure against ML-KEM-1024-only server');
-        } catch (\Throwable $e) {
+        } catch (ApiException|GuzzleException $e) {
             $messages = [];
             for ($cur = $e; $cur !== null; $cur = $cur->getPrevious()) {
                 $messages[] = $cur->getMessage();
@@ -352,6 +297,8 @@ PHP;
             $proc = proc_open(
                 [
                     PHP_BINARY,
+                    '-d',
+                    'display_errors=stderr',
                     '-r',
                     $script,
                     '--',
@@ -395,13 +342,53 @@ PHP;
         }
     }
 
+    /**
+     * @return array{grpc: array{0: GrpcTransport}, rest: array{0: RestTransport}}
+     */
+    private static function buildTransports(string $host, string $pemPath): array
+    {
+        $restConfigPath = __DIR__ . '/src/V1beta1/resources/echo_rest_client_config.php';
+
+        if (file_exists($pemPath)) {
+            $pemContents = file_get_contents($pemPath);
+            $grpcCredentials = ChannelCredentials::createSsl($pemContents);
+            $requestBuilder = new RequestBuilder($host, $restConfigPath);
+            $guzzleClient = new Client(['verify' => $pemPath]);
+        } else {
+            $grpcCredentials = ChannelCredentials::createInsecure();
+            $requestBuilder = new InsecureRequestBuilder($host, $restConfigPath);
+            $guzzleClient = null;
+        }
+
+        $grpc = GrpcTransport::build(
+            $host,
+            [
+                'stubOpts' => [
+                    'credentials' => $grpcCredentials,
+                ],
+            ]
+        );
+
+        $httpHandler = HttpHandlerFactory::build($guzzleClient);
+        $rest = new RestTransport($requestBuilder, [$httpHandler, 'async']);
+
+        return [
+            'grpc' => [$grpc],
+            'rest' => [$rest],
+        ];
+    }
+
     private static function hasOpenSslMlKem1024Support(): bool
     {
         if (function_exists('curl_version')) {
             $curlInfo = curl_version();
             $sslVersion = is_array($curlInfo) ? (string) ($curlInfo['ssl_version'] ?? '') : '';
-            if (preg_match('/OpenSSL\/(\d+\.\d+\.\d+)/', $sslVersion, $matches) === 1) {
-                return version_compare($matches[1], '3.5.0', '>=');
+            if ($sslVersion !== '') {
+                if (preg_match('/OpenSSL\/(\d+\.\d+\.\d+)/', $sslVersion, $matches) === 1) {
+                    return version_compare($matches[1], '3.5.0', '>=');
+                }
+
+                return false;
             }
         }
 
