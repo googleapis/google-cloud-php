@@ -758,10 +758,6 @@ class BigQueryClient
 
         if ($this->connection instanceof Rest && $this->connection->requestWrapper() !== null) {
             $storageConfig['credentials'] = $this->connection->requestWrapper()->getCredentialsFetcher();
-        } elseif (isset($this->clientConfig['credentialsFetcher'])) {
-            $storageConfig['credentials'] = $this->clientConfig['credentialsFetcher'];
-        } elseif (isset($this->clientConfig['keyFile'])) {
-            $storageConfig['credentials'] = $this->clientConfig['keyFile'];
         }
 
         if (isset($this->clientConfig['universeDomain'])) {
