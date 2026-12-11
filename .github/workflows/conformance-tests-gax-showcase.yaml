@@ -8,9 +8,9 @@ permissions:
 jobs:
   gapic-showcase:
     name: "Conformance Tests: GAPIC Showcase"
-    runs-on: ubuntu-latest
+    runs-on: 'ubuntu-26.04'
     env:
-      GAPIC_SHOWCASE_VERSION: 0.44.0
+      GAPIC_SHOWCASE_VERSION: 0.45.0
       OS: linux
       ARCH: amd64
     steps:
@@ -49,7 +49,13 @@ jobs:
         run: |
           curl -L https://github.com/googleapis/gapic-showcase/releases/download/v${GAPIC_SHOWCASE_VERSION}/gapic-showcase-${GAPIC_SHOWCASE_VERSION}-${OS}-${ARCH}.tar.gz | tar -zx
           ./gapic-showcase run --port :7469 --tls --ca-cert-output-file Gax/tests/Conformance/showcase.pem &
-          sleep 2
+          ./gapic-showcase run --port :7470 --fallback-port :1338 --tls --tls-groups 0x0202 --ca-cert-output-file Gax/tests/Conformance/showcase-mlkem1024.pem &
+          for i in $(seq 1 30); do
+            if [ -s Gax/tests/Conformance/showcase.pem ] && [ -s Gax/tests/Conformance/showcase-mlkem1024.pem ]; then
+              break
+            fi
+            sleep 0.5
+          done
 
       - name: Install dependencies
         run: |
