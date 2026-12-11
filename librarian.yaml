@@ -12,7 +12,7 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 language: php
-version: v0.55.0
+version: v0.57.0
 sources:
   googleapis:
     commit: 7fc226ea1398cc6fc87ec859e796d169ac945f7b
@@ -587,6 +587,7 @@ libraries:
     version: 2.2.1
     apis:
       - path: google/cloud/clouddms/v1
+        mixins: []
     copyright_year: "2026"
     output: Dms
   - name: cloudsecuritycompliance
@@ -931,6 +932,7 @@ libraries:
     version: 2.3.1
     apis:
       - path: google/cloud/filestore/v1
+        mixins: []
     copyright_year: "2026"
     output: Filestore
   - name: financialservices
@@ -1148,6 +1150,7 @@ libraries:
     version: 0.3.1
     apis:
       - path: google/cloud/locationfinder/v1
+        mixins: []
     copyright_year: "2026"
     output: LocationFinder
   - name: logging
@@ -1178,6 +1181,8 @@ libraries:
     version: 0.5.1
     apis:
       - path: google/cloud/lustre/v1
+        mixins:
+          - google.cloud.location.Locations
         php:
           additional_protos:
             - google/cloud/location/locations.proto
@@ -1630,6 +1635,7 @@ libraries:
     version: 2.5.2
     apis:
       - path: google/cloud/secretmanager/v1
+        mixins: []
       - path: google/cloud/secretmanager/v1beta2
         php:
           additional_protos:
@@ -1922,6 +1928,7 @@ libraries:
     version: 2.3.4
     apis:
       - path: google/cloud/translate/v3
+        mixins: []
         php:
           proto_package: google.cloud.translation
     copyright_year: "2026"
