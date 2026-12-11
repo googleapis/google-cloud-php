@@ -47,40 +47,18 @@ class ArrowQueryResults implements \IteratorAggregate
 {
     private const MAX_STREAM_RETRIES = 3;
 
-    private string|null $arrowSchema;
-    private string|null $inlineBatch;
-    private bool $hasRemainingRows;
-    private int $startingOffset;
-    private string|null $queryId;
-    private array|null $jobReference;
-    private Job|null $job;
-    private array|null $destinationTable;
-
-    /**
-     * @var ArrowSerializationOptions|null
-     */
-    private $arrowSerializationOptions;
-
-    /**
-     * @var callable|null Returns the shared BigQueryReadClient instance.
-     */
-    private $readClientFactory;
-
     private bool $inlineBatchConsumed = false;
     private bool $streamExhausted = false;
     private string|null $sessionStreamName = null;
     private bool $sessionInitialized = false;
-
     /**
      * @var string[] Record batches buffered while priming the stream for schemaBytes().
      */
     private array $bufferedBatches = [];
-
     /**
      * @var \Generator|null Active stream generator when primed before recordBatchBytes().
      */
     private \Generator|null $primedGenerator = null;
-
     /**
      * @internal
      * @param string|null $arrowSchema Serialized Arrow IPC schema bytes, if already received.
@@ -92,30 +70,20 @@ class ArrowQueryResults implements \IteratorAggregate
      * @param Job|null $job The associated Job instance, if a job was created.
      * @param array|null $destinationTable Explicit destination table identity, if set on the query.
      * @param ArrowSerializationOptions|null $arrowSerializationOptions Protobuf serialization options.
-     * @param callable|null $readClientFactory Factory returning the shared BigQueryReadClient.
+     * @param \Closure|null $readClientFactory Factory returning the shared BigQueryReadClient.
      */
     public function __construct(
-        string|null $arrowSchema,
-        string|null $inlineBatch,
-        bool $hasRemainingRows,
-        int $startingOffset,
-        string|null $queryId,
-        array|null $jobReference,
-        Job|null $job,
-        array|null $destinationTable,
-        $arrowSerializationOptions,
-        callable|null $readClientFactory
+        private string|null $arrowSchema,
+        private string|null $inlineBatch,
+        private bool $hasRemainingRows,
+        private int $startingOffset,
+        private string|null $queryId,
+        private array|null $jobReference,
+        private Job|null $job,
+        private array|null $destinationTable,
+        private ArrowSerializationOptions|null $arrowSerializationOptions,
+        private \Closure|null $readClientFactory
     ) {
-        $this->arrowSchema = $arrowSchema;
-        $this->inlineBatch = ($inlineBatch !== null && $inlineBatch !== '') ? $inlineBatch : null;
-        $this->hasRemainingRows = $hasRemainingRows;
-        $this->startingOffset = $startingOffset;
-        $this->queryId = $queryId;
-        $this->jobReference = $jobReference;
-        $this->job = $job;
-        $this->destinationTable = $destinationTable;
-        $this->arrowSerializationOptions = $arrowSerializationOptions;
-        $this->readClientFactory = $readClientFactory;
     }
 
     /**
@@ -418,7 +386,7 @@ class ArrowQueryResults implements \IteratorAggregate
                     yield $serializedBatch;
                 }
                 $streamFinished = true;
-                return;
+                break;
             } catch (ApiException $e) {
                 $streamFinished = true;
                 if (!$this->isRetryableStreamError($e) || $consecutiveRetries >= self::MAX_STREAM_RETRIES) {

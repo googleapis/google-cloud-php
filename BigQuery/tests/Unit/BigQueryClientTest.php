@@ -1144,7 +1144,6 @@ class BigQueryClientTest extends TestCase
             Argument::withEntry('jobCreationMode', 'JOB_CREATION_OPTIONAL'),
             Argument::withEntry('timeoutMs', 10000),
             Argument::withEntry('arrowSerializationOptions', [
-                'bufferCompression' => 'COMPRESSION_UNSPECIFIED',
                 'picosTimestampPrecision' => 'TIMESTAMP_PRECISION_MICROS',
             ])
         ))

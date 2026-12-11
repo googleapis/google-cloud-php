@@ -24,7 +24,6 @@ use Google\Cloud\BigQuery\Connection\ConnectionInterface;
 use Google\Cloud\BigQuery\Connection\Rest;
 use Google\Cloud\BigQuery\Exception\JobException;
 use Google\Cloud\BigQuery\Storage\V1\ArrowSerializationOptions;
-use Google\Cloud\BigQuery\Storage\V1\ArrowSerializationOptions\CompressionCodec;
 use Google\Cloud\BigQuery\Storage\V1\ArrowSerializationOptions\PicosTimestampPrecision;
 use Google\Cloud\BigQuery\Storage\V1\Client\BigQueryReadClient;
 use Google\Cloud\BigQuery\Storage\V1\ReadRowsRequest;
@@ -92,7 +91,7 @@ class BigQueryClient
      * @var BigQueryReadClient|null Lazily created shared BigQuery Storage read client.
      * @internal
      */
-    protected $readClient = null;
+    protected BigQueryReadClient|null $readClient = null;
 
     /**
      * Create a BigQuery client.
@@ -507,17 +506,21 @@ class BigQueryClient
      * }
      * ```
      *
-     * @param JobConfigurationInterface $query A BigQuery SQL query configuration.
+     * @param QueryJobConfiguration $query A BigQuery SQL query configuration.
      * @param array $options [optional] {
      *     Configuration options.
      *
      *     @type array $arrowSerializationOptions Arrow serialization options
      *           applied consistently across `jobs.query`, `ReadRows`, and
-     *           `CreateReadSession`. Supports `bufferCompression`
-     *           (`COMPRESSION_UNSPECIFIED`, `LZ4_FRAME`, `ZSTD`) and
-     *           `picosTimestampPrecision` (`PICOS_TIMESTAMP_PRECISION_UNSPECIFIED`,
+     *           `CreateReadSession`.
+     *     @type string $arrowSerializationOptions.bufferCompression Compression
+     *           codec to use (`COMPRESSION_UNSPECIFIED`, `LZ4_FRAME`, `ZSTD`).
+     *           **Defaults to** `COMPRESSION_UNSPECIFIED`.
+     *     @type string $arrowSerializationOptions.picosTimestampPrecision
+     *           Timestamp precision (`PICOS_TIMESTAMP_PRECISION_UNSPECIFIED`,
      *           `TIMESTAMP_PRECISION_MICROS`, `TIMESTAMP_PRECISION_NANOS`,
-     *           `TIMESTAMP_PRECISION_PICOS`).
+     *           `TIMESTAMP_PRECISION_PICOS`). **Defaults to**
+     *           `TIMESTAMP_PRECISION_MICROS`.
      *     @type string $jobCreationMode Overrides the job creation mode on
      *           stateless `jobs.query` requests (`JOB_CREATION_OPTIONAL` or
      *           `JOB_CREATION_REQUIRED`). **Defaults to** `JOB_CREATION_OPTIONAL`.
@@ -536,7 +539,7 @@ class BigQueryClient
      * @throws JobException If the maximum number of retries while waiting for
      *         query completion has been exceeded.
      */
-    public function runQueryArrow(JobConfigurationInterface $query, array $options = []): ArrowQueryResults
+    public function runQueryArrow(QueryJobConfiguration $query, array $options = []): ArrowQueryResults
     {
         $this->checkArrowDependencies();
 
@@ -544,8 +547,12 @@ class BigQueryClient
         if (!is_array($arrowSerializationInput)) {
             throw new \InvalidArgumentException('arrowSerializationOptions must be an array.');
         }
-        $restSerializationOptions = $this->resolveArrowSerializationOptions($arrowSerializationInput);
-        $protoSerializationOptions = $this->buildProtoArrowSerializationOptions($restSerializationOptions);
+
+        $protoSerializationOptions = $this->buildArrowSerializationOptions($arrowSerializationInput);
+        $restSerializationOptions = $this->jsonDecode(
+            $protoSerializationOptions->serializeToJsonString(),
+            true
+        ) ?: null;
 
         $jobCreationMode = $this->pluck('jobCreationMode', $options, false);
         // Strip queryResultsFormat if caller passed it; runQueryArrow always uses ARROW on jobs.query
@@ -562,7 +569,7 @@ class BigQueryClient
             return $this->getSharedReadClient();
         };
 
-        if ($query instanceof QueryJobConfiguration && $query->isStateless()) {
+        if ($query->isStateless()) {
             $queryRequest = $query->toQueryRequest();
             if ($jobCreationMode !== null) {
                 $queryRequest['jobCreationMode'] = $jobCreationMode;
@@ -737,7 +744,7 @@ class BigQueryClient
      *
      * @return BigQueryReadClient
      */
-    private function getSharedReadClient()
+    private function getSharedReadClient(): BigQueryReadClient
     {
         if ($this->readClient !== null) {
             return $this->readClient;
@@ -774,68 +781,35 @@ class BigQueryClient
     }
 
     /**
-     * Validates and applies explicit defaults for `arrowSerializationOptions`.
-     *
-     * @param array $options
-     * @return array
-     * @throws \InvalidArgumentException
-     */
-    private function resolveArrowSerializationOptions(array $options): array
-    {
-        $allowedKeys = ['bufferCompression', 'picosTimestampPrecision'];
-        foreach (array_keys($options) as $key) {
-            if (!in_array($key, $allowedKeys, true)) {
-                throw new \InvalidArgumentException(sprintf(
-                    'Unsupported arrowSerializationOptions key: %s',
-                    (string) $key
-                ));
-            }
-        }
-
-        $allowedCompressions = [
-            'COMPRESSION_UNSPECIFIED',
-            'LZ4_FRAME',
-            'ZSTD',
-        ];
-        $bufferCompression = $options['bufferCompression'] ?? 'COMPRESSION_UNSPECIFIED';
-        if (!is_string($bufferCompression) || !in_array($bufferCompression, $allowedCompressions, true)) {
-            throw new \InvalidArgumentException(sprintf(
-                'Unsupported arrowSerializationOptions.bufferCompression value: %s',
-                is_scalar($bufferCompression) ? (string) $bufferCompression : gettype($bufferCompression)
-            ));
-        }
-
-        $allowedPrecisions = [
-            'PICOS_TIMESTAMP_PRECISION_UNSPECIFIED',
-            'TIMESTAMP_PRECISION_MICROS',
-            'TIMESTAMP_PRECISION_NANOS',
-            'TIMESTAMP_PRECISION_PICOS',
-        ];
-        $picosPrecision = $options['picosTimestampPrecision'] ?? 'TIMESTAMP_PRECISION_MICROS';
-        if (!is_string($picosPrecision) || !in_array($picosPrecision, $allowedPrecisions, true)) {
-            throw new \InvalidArgumentException(sprintf(
-                'Unsupported arrowSerializationOptions.picosTimestampPrecision value: %s',
-                is_scalar($picosPrecision) ? (string) $picosPrecision : gettype($picosPrecision)
-            ));
-        }
-
-        return [
-            'bufferCompression' => $bufferCompression,
-            'picosTimestampPrecision' => $picosPrecision,
-        ];
-    }
-
-    /**
-     * Converts normalized REST `arrowSerializationOptions` to the Storage protobuf message.
+     * Hydrates and validates `arrowSerializationOptions` into the Storage protobuf message.
      *
      * @param array $options
      * @return ArrowSerializationOptions
+     * @throws \InvalidArgumentException
      */
-    private function buildProtoArrowSerializationOptions(array $options)
+    private function buildArrowSerializationOptions(array $options): ArrowSerializationOptions
     {
-        return (new ArrowSerializationOptions())
-            ->setBufferCompression(CompressionCodec::value($options['bufferCompression']))
-            ->setPicosTimestampPrecision(PicosTimestampPrecision::value($options['picosTimestampPrecision']));
+        $proto = new ArrowSerializationOptions();
+
+        if (empty($options)) {
+            return $proto->setPicosTimestampPrecision(PicosTimestampPrecision::TIMESTAMP_PRECISION_MICROS);
+        }
+
+        try {
+            $proto->mergeFromJsonString($this->jsonEncode($options));
+        } catch (\Exception $e) {
+            throw new \InvalidArgumentException(
+                'Invalid arrowSerializationOptions: ' . $e->getMessage(),
+                0,
+                $e
+            );
+        }
+
+        if (!isset($options['picosTimestampPrecision'])) {
+            $proto->setPicosTimestampPrecision(PicosTimestampPrecision::TIMESTAMP_PRECISION_MICROS);
+        }
+        
+        return $proto;
     }
 
     /**
