@@ -25,7 +25,7 @@ jobs:
           composer install -d dev --no-interaction --no-progress
       - name: "Check for BC breaks"
         if: github.event.pull_request.user.login != 'release-please[bot]'
-        continue-on-error: ${{ contains(github.event.pull_request.body, 'BREAKING_CHANGE_REASON=') }}
+        continue-on-error: ${{ contains(github.event.pull_request.body, 'BREAKING_CHANGE_REASON=') || contains(github.event.pull_request.body, 'BREAKING_CHANGE_ALLOWED_AS_NON_MAJOR=') }}
         env:
           BASE_REF: ${{ github.base_ref }}
           HAS_BC_LABEL: ${{ contains(github.event.pull_request.title, '!:') }}
