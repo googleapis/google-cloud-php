@@ -808,7 +808,6 @@ class BigQueryClient
         if (!isset($options['picosTimestampPrecision'])) {
             $proto->setPicosTimestampPrecision(PicosTimestampPrecision::TIMESTAMP_PRECISION_MICROS);
         }
-        
         return $proto;
     }
 
