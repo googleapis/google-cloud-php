@@ -1001,6 +1001,12 @@ class StorageObject
      *           as part of the signed URL query string. For allowed values,
      *           see [Reference Headers](https://cloud.google.com/storage/docs/xml-api/reference-headers#query).
      *     @type string $version One of "v2" or "v4". **Defaults to** `"v2"`.
+     *           **Warning:** The legacy V2 signing process isn't considered
+     *           secure and lacks the security protections of V4 signing. For
+     *           stronger security, use the
+     *           [V4 signing process](https://cloud.google.com/storage/docs/access-control/signed-urls)
+     *           (`'version' => 'v4'`) instead and migrate any existing V2
+     *           signed URL workflows to V4.
      *     @type bool $virtualHostedStyle If `true`, URL will be of form
      *           `mybucket.storage.googleapis.com`. If `false`,
      *           `storage.googleapis.com/mybucket`. **Defaults to** `false`.
@@ -1155,6 +1161,12 @@ class StorageObject
      *           as part of the signed URL query string. For allowed values,
      *           see [Reference Headers](https://cloud.google.com/storage/docs/xml-api/reference-headers#query).
      *     @type string $version One of "v2" or "v4". **Defaults to** `"v2"`.
+     *           **Warning:** The legacy V2 signing process isn't considered
+     *           secure and lacks the security protections of V4 signing. For
+     *           stronger security, use the
+     *           [V4 signing process](https://cloud.google.com/storage/docs/access-control/signed-urls)
+     *           (`'version' => 'v4'`) instead and migrate any existing V2
+     *           signed URL workflows to V4.
      * }
      * @return string
      * @throws GoogleException If the configured universe domain does not match
@@ -1283,6 +1295,12 @@ class StorageObject
      *           as part of the signed URL query string. For allowed values,
      *           see [Reference Headers](https://cloud.google.com/storage/docs/xml-api/reference-headers#query).
      *     @type string $version One of "v2" or "v4". **Defaults to** `"v2"`.
+     *           **Warning:** The legacy V2 signing process isn't considered
+     *           secure and lacks the security protections of V4 signing. For
+     *           stronger security, use the
+     *           [V4 signing process](https://cloud.google.com/storage/docs/access-control/signed-urls)
+     *           (`'version' => 'v4'`) instead and migrate any existing V2
+     *           signed URL workflows to V4.
      * }
      * @return string
      * @throws GoogleException If the configured universe domain does not match
