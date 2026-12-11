@@ -54,7 +54,7 @@ class BigQueryClient
         ClientTrait::jsonDecode insteadof RetryDeciderTrait;
     }
 
-    const VERSION = '1.39.5';
+    const VERSION = '1.40.0';
 
     const MAX_DELAY_MICROSECONDS = 32000000;
     const SERVICE_NAME = 'bigquery';

@@ -1,5 +1,47 @@
 # Changelog
 
+## 0.357.0
+
+<details><summary>google/cloud-bigquery 1.40.0</summary>
+
+
+
+### Features
+
+* **BigQuery:** Upgrade Discovery JSON file to latest revision 20261117 ([#9937](https://github.com/googleapis/google-cloud-php/issues/9937)) ([5440720](https://github.com/googleapis/google-cloud-php/commit/54407209ec50c9a85ca24a1a2ec988f28d451c34))
+
+</details>
+
+<details><summary>google/cloud-core 1.75.1</summary>
+
+
+
+### Bug Fixes
+
+* **Core:** validate resume URI origin in ResumableUploader::resume() ([#9876](https://github.com/googleapis/google-cloud-php/issues/9876)) ([359bf8e](https://github.com/googleapis/google-cloud-php/commit/359bf8e008fd09878db51c012fd8849e2442e6b4))
+
+</details>
+
+<details><summary>firebase/php-jwt 7.3.1</summary>
+
+
+
+### Bug Fixes
+
+* **Jwt:** skip unknown key types before checking alg ([#9916](https://github.com/googleapis/google-cloud-php/issues/9916)) ([a146dca](https://github.com/googleapis/google-cloud-php/commit/a146dcab7e2920c1c09ad25e7550bd2657dc8934))
+
+</details>
+
+<details><summary>google/cloud-storage 2.8.1</summary>
+
+
+
+### Documentation
+
+* **storage:** warn to migrate from legacy V2 to V4 signed URLs ([#9939](https://github.com/googleapis/google-cloud-php/issues/9939)) ([8719aad](https://github.com/googleapis/google-cloud-php/commit/8719aadb8c7c198cbf4a1d06ea74aa20af507a58))
+
+</details>
+
 ## 0.356.0
 
 <details><summary>google/cloud-agentregistry 0.4.1</summary>
