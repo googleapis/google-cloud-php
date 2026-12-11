@@ -11,6 +11,7 @@ permissions:
 jobs:
   test:
     strategy:
+      fail-fast: false
       matrix:
         platform: [ubuntu-latest, windows-latest]
         php: [ "8.2", "8.3", "8.4", "8.5", "8.6" ]
@@ -32,7 +33,6 @@ jobs:
             variant: " (no gRPC)"
     name: "Unit Tests: PHP ${{ matrix.php }}${{ matrix.variant }} (${{ matrix.platform }})"
     runs-on: ${{ matrix.platform }}
-    continue-on-error: true
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
