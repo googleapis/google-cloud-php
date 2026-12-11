@@ -20,6 +20,16 @@
                                 "createService"
                             ]
                         },
+                        "CreateSkill": {
+                            "methods": [
+                                "createSkill"
+                            ]
+                        },
+                        "CreateSkillRevision": {
+                            "methods": [
+                                "createSkillRevision"
+                            ]
+                        },
                         "DeleteBinding": {
                             "methods": [
                                 "deleteBinding"
@@ -28,6 +38,16 @@
                         "DeleteService": {
                             "methods": [
                                 "deleteService"
+                            ]
+                        },
+                        "DeleteSkill": {
+                            "methods": [
+                                "deleteSkill"
+                            ]
+                        },
+                        "DeleteSkillRevision": {
+                            "methods": [
+                                "deleteSkillRevision"
                             ]
                         },
                         "FetchAvailableBindings": {
@@ -40,6 +60,26 @@
                                 "getAgent"
                             ]
                         },
+                        "GetAiApplication": {
+                            "methods": [
+                                "getAiApplication"
+                            ]
+                        },
+                        "GetAiApplicationAgent": {
+                            "methods": [
+                                "getAiApplicationAgent"
+                            ]
+                        },
+                        "GetAiApplicationEndpoint": {
+                            "methods": [
+                                "getAiApplicationEndpoint"
+                            ]
+                        },
+                        "GetAiApplicationMcpServer": {
+                            "methods": [
+                                "getAiApplicationMcpServer"
+                            ]
+                        },
                         "GetBinding": {
                             "methods": [
                                 "getBinding"
@@ -50,9 +90,19 @@
                                 "getEndpoint"
                             ]
                         },
+                        "GetFinding": {
+                            "methods": [
+                                "getFinding"
+                            ]
+                        },
                         "GetMcpServer": {
                             "methods": [
                                 "getMcpServer"
+                            ]
+                        },
+                        "GetPublisher": {
+                            "methods": [
+                                "getPublisher"
                             ]
                         },
                         "GetService": {
@@ -60,9 +110,44 @@
                                 "getService"
                             ]
                         },
+                        "GetSkill": {
+                            "methods": [
+                                "getSkill"
+                            ]
+                        },
+                        "GetSkillEncryptionSpec": {
+                            "methods": [
+                                "getSkillEncryptionSpec"
+                            ]
+                        },
+                        "GetSkillRevision": {
+                            "methods": [
+                                "getSkillRevision"
+                            ]
+                        },
                         "ListAgents": {
                             "methods": [
                                 "listAgents"
+                            ]
+                        },
+                        "ListAiApplicationAgents": {
+                            "methods": [
+                                "listAiApplicationAgents"
+                            ]
+                        },
+                        "ListAiApplicationEndpoints": {
+                            "methods": [
+                                "listAiApplicationEndpoints"
+                            ]
+                        },
+                        "ListAiApplicationMcpServers": {
+                            "methods": [
+                                "listAiApplicationMcpServers"
+                            ]
+                        },
+                        "ListAiApplications": {
+                            "methods": [
+                                "listAiApplications"
                             ]
                         },
                         "ListBindings": {
@@ -75,14 +160,34 @@
                                 "listEndpoints"
                             ]
                         },
+                        "ListFindings": {
+                            "methods": [
+                                "listFindings"
+                            ]
+                        },
                         "ListMcpServers": {
                             "methods": [
                                 "listMcpServers"
                             ]
                         },
+                        "ListPublishers": {
+                            "methods": [
+                                "listPublishers"
+                            ]
+                        },
                         "ListServices": {
                             "methods": [
                                 "listServices"
+                            ]
+                        },
+                        "ListSkillRevisions": {
+                            "methods": [
+                                "listSkillRevisions"
+                            ]
+                        },
+                        "ListSkills": {
+                            "methods": [
+                                "listSkills"
                             ]
                         },
                         "SearchAgents": {
@@ -95,6 +200,11 @@
                                 "searchMcpServers"
                             ]
                         },
+                        "SearchSkills": {
+                            "methods": [
+                                "searchSkills"
+                            ]
+                        },
                         "UpdateBinding": {
                             "methods": [
                                 "updateBinding"
@@ -103,6 +213,16 @@
                         "UpdateService": {
                             "methods": [
                                 "updateService"
+                            ]
+                        },
+                        "UpdateSkill": {
+                            "methods": [
+                                "updateSkill"
+                            ]
+                        },
+                        "UpdateSkillEncryptionSpec": {
+                            "methods": [
+                                "updateSkillEncryptionSpec"
                             ]
                         },
                         "GetLocation": {

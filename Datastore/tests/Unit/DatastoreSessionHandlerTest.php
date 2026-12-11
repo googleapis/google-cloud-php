@@ -26,10 +26,15 @@ use Google\Cloud\Datastore\EntityPageIterator;
 use Google\Cloud\Datastore\Key;
 use Google\Cloud\Datastore\Query\Query;
 use Google\Cloud\Datastore\Transaction;
+use Google\Cloud\Datastore\V1\BeginTransactionResponse;
+use Google\Cloud\Datastore\V1\Client\DatastoreClient as GapicDatastoreClient;
+use Google\Cloud\Datastore\V1\LookupRequest;
+use Google\Cloud\Datastore\V1\LookupResponse;
 use InvalidArgumentException;
 use PHPUnit\Framework\TestCase;
 use Prophecy\Argument;
 use Prophecy\PhpUnit\ProphecyTrait;
+use SessionUpdateTimestampHandlerInterface;
 
 /**
  * @group datastore
@@ -107,7 +112,10 @@ class DatastoreSessionHandlerTest extends TestCase
         $this->datastore->key(
             self::KIND,
             'sessionid',
-            ['namespaceId' => self::NAMESPACE_ID]
+            [
+                'namespaceId' => self::NAMESPACE_ID,
+                'identifierType' => Key::TYPE_NAME,
+            ]
         )
             ->shouldBeCalledTimes(1)
             ->willReturn($key);
@@ -133,7 +141,10 @@ class DatastoreSessionHandlerTest extends TestCase
         $this->datastore->key(
             self::KIND,
             'sessionid',
-            ['namespaceId' => self::NAMESPACE_ID]
+            [
+                'namespaceId' => self::NAMESPACE_ID,
+                'identifierType' => Key::TYPE_NAME,
+            ]
         )
             ->shouldBeCalledTimes(1)
             ->willThrow((new Exception()));
@@ -158,7 +169,10 @@ class DatastoreSessionHandlerTest extends TestCase
         $this->datastore->key(
             self::KIND,
             'sessionid',
-            ['namespaceId' => self::NAMESPACE_ID]
+            [
+                'namespaceId' => self::NAMESPACE_ID,
+                'identifierType' => Key::TYPE_NAME,
+            ]
         )
             ->shouldBeCalledTimes(1)
             ->willReturn($key);
@@ -187,7 +201,10 @@ class DatastoreSessionHandlerTest extends TestCase
         $this->datastore->key(
             self::KIND,
             'sessionid',
-            ['namespaceId' => self::NAMESPACE_ID]
+            [
+                'namespaceId' => self::NAMESPACE_ID,
+                'identifierType' => Key::TYPE_NAME,
+            ]
         )
             ->shouldBeCalledTimes(1)
             ->willReturn($key);
@@ -231,7 +248,10 @@ class DatastoreSessionHandlerTest extends TestCase
         $this->datastore->key(
             self::KIND,
             'sessionid',
-            ['namespaceId' => self::NAMESPACE_ID]
+            [
+                'namespaceId' => self::NAMESPACE_ID,
+                'identifierType' => Key::TYPE_NAME,
+            ]
         )
             ->shouldBeCalledTimes(1)
             ->willReturn($key);
@@ -276,7 +296,10 @@ class DatastoreSessionHandlerTest extends TestCase
         $this->datastore->key(
             self::KIND,
             'sessionid',
-            ['namespaceId' => self::NAMESPACE_ID]
+            [
+                'namespaceId' => self::NAMESPACE_ID,
+                'identifierType' => Key::TYPE_NAME,
+            ]
         )
             ->shouldBeCalledTimes(1)
             ->willReturn($key);
@@ -322,7 +345,10 @@ class DatastoreSessionHandlerTest extends TestCase
         $this->datastore->key(
             self::KIND,
             'sessionid',
-            ['namespaceId' => self::NAMESPACE_ID]
+            [
+                'namespaceId' => self::NAMESPACE_ID,
+                'identifierType' => Key::TYPE_NAME,
+            ]
         )
             ->shouldBeCalledTimes(1)
             ->willReturn($key);
@@ -389,7 +415,10 @@ class DatastoreSessionHandlerTest extends TestCase
         $this->datastore->key(
             self::KIND,
             'sessionid',
-            ['namespaceId' => self::NAMESPACE_ID]
+            [
+                'namespaceId' => self::NAMESPACE_ID,
+                'identifierType' => Key::TYPE_NAME,
+            ]
         )
             ->shouldBeCalledTimes(1)
             ->willReturn($key);
@@ -420,7 +449,10 @@ class DatastoreSessionHandlerTest extends TestCase
         $this->datastore->key(
             self::KIND,
             'sessionid',
-            ['namespaceId' => self::NAMESPACE_ID]
+            [
+                'namespaceId' => self::NAMESPACE_ID,
+                'identifierType' => Key::TYPE_NAME,
+            ]
         )
             ->shouldBeCalledTimes(1)
             ->willReturn($key);
@@ -432,6 +464,266 @@ class DatastoreSessionHandlerTest extends TestCase
         $ret = $datastoreSessionHandler->destroy('sessionid');
 
         $this->assertFalse($ret);
+    }
+
+    public function testImplementsSessionUpdateTimestampHandlerInterface()
+    {
+        $datastoreSessionHandler = new DatastoreSessionHandler(
+            $this->datastore->reveal()
+        );
+
+        $this->assertInstanceOf(
+            SessionUpdateTimestampHandlerInterface::class,
+            $datastoreSessionHandler
+        );
+    }
+
+    public function testValidateIdExists()
+    {
+        $key = new Key('projectid');
+        $key->pathElement(self::KIND, 'sessionid', ['identifierType' => Key::TYPE_NAME]);
+        $entity = new Entity($key, ['data' => 'sessiondata']);
+        $this->transaction->lookup($key)
+            ->shouldBeCalledTimes(1)
+            ->willReturn($entity);
+        $this->datastore->transaction(['databaseId' => ''])
+            ->shouldBeCalledTimes(1)
+            ->willReturn($this->transaction->reveal());
+        $this->datastore->key(
+            self::KIND,
+            'sessionid',
+            [
+                'namespaceId' => self::NAMESPACE_ID,
+                'identifierType' => Key::TYPE_NAME,
+            ]
+        )
+            ->shouldBeCalledTimes(1)
+            ->willReturn($key);
+
+        $datastoreSessionHandler = new DatastoreSessionHandler(
+            $this->datastore->reveal()
+        );
+        $datastoreSessionHandler->open(self::NAMESPACE_ID, self::KIND);
+
+        $this->assertTrue($datastoreSessionHandler->validateId('sessionid'));
+    }
+
+    public function testValidateIdNotFound()
+    {
+        $key = new Key('projectid');
+        $key->pathElement(self::KIND, 'sessionid', ['identifierType' => Key::TYPE_NAME]);
+        $this->transaction->lookup($key)
+            ->shouldBeCalledTimes(1)
+            ->willReturn(null);
+        $this->datastore->transaction(['databaseId' => ''])
+            ->shouldBeCalledTimes(1)
+            ->willReturn($this->transaction->reveal());
+        $this->datastore->key(
+            self::KIND,
+            'sessionid',
+            [
+                'namespaceId' => self::NAMESPACE_ID,
+                'identifierType' => Key::TYPE_NAME,
+            ]
+        )
+            ->shouldBeCalledTimes(1)
+            ->willReturn($key);
+
+        $datastoreSessionHandler = new DatastoreSessionHandler(
+            $this->datastore->reveal()
+        );
+        $datastoreSessionHandler->open(self::NAMESPACE_ID, self::KIND);
+
+        $this->assertFalse($datastoreSessionHandler->validateId('sessionid'));
+    }
+
+    public function testValidateIdEmpty()
+    {
+        $this->datastore->transaction(['databaseId' => ''])
+            ->shouldBeCalledTimes(1)
+            ->willReturn($this->transaction->reveal());
+        $this->datastore->key(Argument::cetera())->shouldNotBeCalled();
+        $this->transaction->lookup(Argument::any())->shouldNotBeCalled();
+
+        $datastoreSessionHandler = new DatastoreSessionHandler(
+            $this->datastore->reveal()
+        );
+        $datastoreSessionHandler->open(self::NAMESPACE_ID, self::KIND);
+
+        $this->assertFalse($datastoreSessionHandler->validateId(''));
+    }
+
+    public function testValidateIdWithException()
+    {
+        $this->datastore->transaction(['databaseId' => ''])
+            ->shouldBeCalledTimes(1)
+            ->willReturn($this->transaction->reveal());
+        $this->datastore->key(
+            self::KIND,
+            'sessionid',
+            [
+                'namespaceId' => self::NAMESPACE_ID,
+                'identifierType' => Key::TYPE_NAME,
+            ]
+        )
+            ->shouldBeCalledTimes(1)
+            ->willThrow(new Exception('boom'));
+
+        $datastoreSessionHandler = new DatastoreSessionHandler(
+            $this->datastore->reveal()
+        );
+        $datastoreSessionHandler->open(self::NAMESPACE_ID, self::KIND);
+
+        $warning = null;
+        set_error_handler(static function (int $errno, string $errstr) use (&$warning): bool {
+            $warning = [$errno, $errstr];
+            return true;
+        }, E_USER_WARNING);
+        try {
+            $ret = $datastoreSessionHandler->validateId('sessionid');
+        } finally {
+            restore_error_handler();
+        }
+
+        $this->assertFalse($ret);
+        $this->assertSame([E_USER_WARNING, 'Datastore lookup failed: boom'], $warning);
+    }
+
+    public function testUpdateTimestamp()
+    {
+        $data = 'sessiondata';
+        $key = new Key('projectid');
+        $key->pathElement(self::KIND, 'sessionid', ['identifierType' => Key::TYPE_NAME]);
+        $entity = new Entity($key, ['data' => $data]);
+        $this->transaction->upsert($entity)
+            ->shouldBeCalledTimes(1);
+        $this->transaction->commit()
+            ->shouldBeCalledTimes(1);
+        $this->datastore->transaction(['databaseId' => ''])
+            ->shouldBeCalledTimes(1)
+            ->willReturn($this->transaction->reveal());
+        $this->datastore->key(
+            self::KIND,
+            'sessionid',
+            [
+                'namespaceId' => self::NAMESPACE_ID,
+                'identifierType' => Key::TYPE_NAME,
+            ]
+        )
+            ->shouldBeCalledTimes(1)
+            ->willReturn($key);
+        $that = $this;
+        $this->datastore->entity($key, Argument::type('array'), Argument::type('array'))
+            ->will(function ($args) use ($that, $key, $entity) {
+                $that->assertEquals($key, $args[0]);
+                $that->assertEquals('sessiondata', $args[1]['data']);
+                $that->assertIsInt($args[1]['t']);
+                $that->assertGreaterThanOrEqual($args[1]['t'], time());
+                $that->assertLessThanOrEqual(2, time() - $args[1]['t']);
+                $that->assertEquals(['excludeFromIndexes' => ['data']], $args[2]);
+                return $entity;
+            });
+
+        $datastoreSessionHandler = new DatastoreSessionHandler(
+            $this->datastore->reveal()
+        );
+        $datastoreSessionHandler->open(self::NAMESPACE_ID, self::KIND);
+
+        $this->assertTrue($datastoreSessionHandler->updateTimestamp('sessionid', $data));
+    }
+
+    public function testUpdateTimestampWithException()
+    {
+        $data = 'sessiondata';
+        $key = new Key('projectid');
+        $key->pathElement(self::KIND, 'sessionid', ['identifierType' => Key::TYPE_NAME]);
+        $entity = new Entity($key, ['data' => $data]);
+        $this->transaction->upsert($entity)
+            ->shouldBeCalledTimes(1);
+        $this->transaction->commit()
+            ->shouldBeCalledTimes(1)
+            ->willThrow(new Exception('commit failed'));
+        $this->datastore->transaction(['databaseId' => ''])
+            ->shouldBeCalledTimes(1)
+            ->willReturn($this->transaction->reveal());
+        $this->datastore->key(
+            self::KIND,
+            'sessionid',
+            [
+                'namespaceId' => self::NAMESPACE_ID,
+                'identifierType' => Key::TYPE_NAME,
+            ]
+        )
+            ->shouldBeCalledTimes(1)
+            ->willReturn($key);
+        $this->datastore->entity($key, Argument::type('array'), Argument::type('array'))
+            ->willReturn($entity);
+
+        $datastoreSessionHandler = new DatastoreSessionHandler(
+            $this->datastore->reveal()
+        );
+        $datastoreSessionHandler->open(self::NAMESPACE_ID, self::KIND);
+
+        $warning = null;
+        set_error_handler(static function (int $errno, string $errstr) use (&$warning): bool {
+            $warning = [$errno, $errstr];
+            return true;
+        }, E_USER_WARNING);
+        try {
+            $ret = $datastoreSessionHandler->updateTimestamp('sessionid', $data);
+        } finally {
+            restore_error_handler();
+        }
+
+        $this->assertFalse($ret);
+        $this->assertSame([E_USER_WARNING, 'Datastore upsert failed: commit failed'], $warning);
+    }
+
+    /**
+     * @dataProvider numericSessionIds
+     */
+    public function testNumericSessionIdUsesKeyTypeName(string $sessionId)
+    {
+        $gapicClient = $this->prophesize(GapicDatastoreClient::class);
+        $gapicClient->beginTransaction(Argument::any(), Argument::any())
+            ->shouldBeCalledTimes(1)
+            ->willReturn(
+                (new BeginTransactionResponse())
+                    ->setTransaction('txn-id')
+            );
+        $gapicClient->lookup(
+            Argument::that(function (LookupRequest $request) use ($sessionId) {
+                $pathElement = $request->getKeys()[0]->getPath()[0];
+                $this->assertSame(self::KIND, $pathElement->getKind());
+                $this->assertSame($sessionId, $pathElement->getName());
+                $this->assertSame(0, $pathElement->getId());
+                return true;
+            }),
+            Argument::any()
+        )
+            ->shouldBeCalledTimes(2)
+            ->willReturn(new LookupResponse());
+
+        $client = new DatastoreClient([
+            'credentials' => Fixtures::KEYFILE_STUB_FIXTURE(),
+            'projectId' => 'projectid',
+            'datastoreClient' => $gapicClient->reveal(),
+        ]);
+
+        $handler = new DatastoreSessionHandler($client);
+        $handler->open(self::NAMESPACE_ID, self::KIND);
+
+        $this->assertFalse($handler->validateId($sessionId));
+        $this->assertSame('', $handler->read($sessionId));
+    }
+
+    public function numericSessionIds()
+    {
+        return [
+            ['4242'],
+            ['004242'],
+            ['1e5'],
+        ];
     }
 
     public function testDefaultGcDoesNothing()
@@ -597,6 +889,16 @@ class DatastoreSessionHandlerTest extends TestCase
         $ret = $datastoreSessionHandler->gc(100);
 
         $this->assertFalse($ret);
+    }
+
+    public function testCreateSid()
+    {
+        $datastoreSessionHandler = new DatastoreSessionHandler(
+            $this->datastore->reveal()
+        );
+        $sid = $datastoreSessionHandler->create_sid();
+        $this->assertIsString($sid);
+        $this->assertNotEmpty($sid);
     }
 
     private function expectWarningUsingErrorhandler()

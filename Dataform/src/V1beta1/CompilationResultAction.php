@@ -65,6 +65,8 @@ class CompilationResultAction extends \Google\Protobuf\Internal\Message
      *           The data preparation executed by this action.
      *     @type \Google\Cloud\Dataform\V1beta1\CompilationResultAction\BigQueryUnitTest $bigquery_unit_test
      *           The unit test executed by this action.
+     *     @type \Google\Cloud\Dataform\V1beta1\CompilationResultAction\PropertyGraph $property_graph
+     *           The property graph created by this action.
      *     @type \Google\Cloud\Dataform\V1beta1\Target $target
      *           This action's identifier. Unique within the compilation result.
      *     @type \Google\Cloud\Dataform\V1beta1\Target $canonical_target
@@ -297,6 +299,37 @@ class CompilationResultAction extends \Google\Protobuf\Internal\Message
     {
         GPBUtil::checkMessage($var, \Google\Cloud\Dataform\V1beta1\CompilationResultAction\BigQueryUnitTest::class);
         $this->writeOneof(11, $var);
+
+        return $this;
+    }
+
+    /**
+     * The property graph created by this action.
+     *
+     * Generated from protobuf field <code>.google.cloud.dataform.v1beta1.CompilationResultAction.PropertyGraph property_graph = 12;</code>
+     * @return \Google\Cloud\Dataform\V1beta1\CompilationResultAction\PropertyGraph|null
+     */
+    public function getPropertyGraph()
+    {
+        return $this->readOneof(12);
+    }
+
+    public function hasPropertyGraph()
+    {
+        return $this->hasOneof(12);
+    }
+
+    /**
+     * The property graph created by this action.
+     *
+     * Generated from protobuf field <code>.google.cloud.dataform.v1beta1.CompilationResultAction.PropertyGraph property_graph = 12;</code>
+     * @param \Google\Cloud\Dataform\V1beta1\CompilationResultAction\PropertyGraph $var
+     * @return $this
+     */
+    public function setPropertyGraph($var)
+    {
+        GPBUtil::checkMessage($var, \Google\Cloud\Dataform\V1beta1\CompilationResultAction\PropertyGraph::class);
+        $this->writeOneof(12, $var);
 
         return $this;
     }

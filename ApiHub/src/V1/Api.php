@@ -153,7 +153,7 @@ class Api extends \Google\Protobuf\Internal\Message
     protected $selected_version = '';
     /**
      * Optional. The api requirement doc associated with the API resource.
-     * Carinality is 1 for this attribute. This maps to the following system
+     * Cardinality is 1 for this attribute. This maps to the following system
      * defined attribute:
      * `projects/{project}/locations/{location}/attributes/system-api-requirements`
      * attribute. The value of the attribute should be a proper URI, and in case
@@ -164,7 +164,9 @@ class Api extends \Google\Protobuf\Internal\Message
      */
     protected $api_requirements = null;
     /**
-     * Optional. Fingerprint of the API resource.
+     * Optional. Fingerprint of the API resource. This must be unique for each API
+     * resource. It can neither be unset nor be updated to an existing fingerprint
+     * of another API resource.
      *
      * Generated from protobuf field <code>string fingerprint = 17 [(.google.api.field_behavior) = OPTIONAL];</code>
      */
@@ -178,7 +180,7 @@ class Api extends \Google\Protobuf\Internal\Message
     private $source_metadata;
     /**
      * Optional. The api functional requirements associated with the API resource.
-     * Carinality is 1 for this attribute.
+     * Cardinality is 1 for this attribute.
      * This maps to the following system defined attribute:
      * `projects/{project}/locations/{location}/attributes/system-api-functional-requirements`
      * attribute. The value of the attribute should be a proper URI, and in case
@@ -190,7 +192,7 @@ class Api extends \Google\Protobuf\Internal\Message
     protected $api_functional_requirements = null;
     /**
      * Optional. The api technical requirements associated with the API resource.
-     * Carinality is 1 for this attribute. This maps to the following system
+     * Cardinality is 1 for this attribute. This maps to the following system
      * defined attribute:
      * `projects/{project}/locations/{location}/attributes/system-api-technical-requirements`
      * attribute. The value of the attribute should be a proper URI, and in case
@@ -200,6 +202,17 @@ class Api extends \Google\Protobuf\Internal\Message
      * Generated from protobuf field <code>.google.cloud.apihub.v1.AttributeValues api_technical_requirements = 20 [(.google.api.field_behavior) = OPTIONAL];</code>
      */
     protected $api_technical_requirements = null;
+    /**
+     * Optional. The type of the service.
+     * This maps to the following system defined attribute:
+     * `projects/{project}/locations/{location}/attributes/system-service-type`
+     * attribute.
+     * The cardinality of this attribute is 1. All values should be from the list
+     * of allowed values defined for the attribute.
+     *
+     * Generated from protobuf field <code>.google.cloud.apihub.v1.AttributeValues service_type = 21 [(.google.api.field_behavior) = OPTIONAL];</code>
+     */
+    protected $service_type = null;
 
     /**
      * Constructor.
@@ -285,20 +298,22 @@ class Api extends \Google\Protobuf\Internal\Message
      *           `projects/{project}/locations/{location}/apis/{api}/versions/{version}`
      *     @type \Google\Cloud\ApiHub\V1\AttributeValues $api_requirements
      *           Optional. The api requirement doc associated with the API resource.
-     *           Carinality is 1 for this attribute. This maps to the following system
+     *           Cardinality is 1 for this attribute. This maps to the following system
      *           defined attribute:
      *           `projects/{project}/locations/{location}/attributes/system-api-requirements`
      *           attribute. The value of the attribute should be a proper URI, and in case
      *           of Cloud Storage URI, it should point to a Cloud Storage object,
      *           not a directory.
      *     @type string $fingerprint
-     *           Optional. Fingerprint of the API resource.
+     *           Optional. Fingerprint of the API resource. This must be unique for each API
+     *           resource. It can neither be unset nor be updated to an existing fingerprint
+     *           of another API resource.
      *     @type \Google\Cloud\ApiHub\V1\SourceMetadata[] $source_metadata
      *           Output only. The list of sources and metadata from the sources of the API
      *           resource.
      *     @type \Google\Cloud\ApiHub\V1\AttributeValues $api_functional_requirements
      *           Optional. The api functional requirements associated with the API resource.
-     *           Carinality is 1 for this attribute.
+     *           Cardinality is 1 for this attribute.
      *           This maps to the following system defined attribute:
      *           `projects/{project}/locations/{location}/attributes/system-api-functional-requirements`
      *           attribute. The value of the attribute should be a proper URI, and in case
@@ -306,12 +321,19 @@ class Api extends \Google\Protobuf\Internal\Message
      *           not a directory.
      *     @type \Google\Cloud\ApiHub\V1\AttributeValues $api_technical_requirements
      *           Optional. The api technical requirements associated with the API resource.
-     *           Carinality is 1 for this attribute. This maps to the following system
+     *           Cardinality is 1 for this attribute. This maps to the following system
      *           defined attribute:
      *           `projects/{project}/locations/{location}/attributes/system-api-technical-requirements`
      *           attribute. The value of the attribute should be a proper URI, and in case
      *           of Cloud Storage URI, it should point to a Cloud Storage object,
      *           not a directory.
+     *     @type \Google\Cloud\ApiHub\V1\AttributeValues $service_type
+     *           Optional. The type of the service.
+     *           This maps to the following system defined attribute:
+     *           `projects/{project}/locations/{location}/attributes/system-service-type`
+     *           attribute.
+     *           The cardinality of this attribute is 1. All values should be from the list
+     *           of allowed values defined for the attribute.
      * }
      */
     public function __construct($data = NULL) {
@@ -893,7 +915,7 @@ class Api extends \Google\Protobuf\Internal\Message
 
     /**
      * Optional. The api requirement doc associated with the API resource.
-     * Carinality is 1 for this attribute. This maps to the following system
+     * Cardinality is 1 for this attribute. This maps to the following system
      * defined attribute:
      * `projects/{project}/locations/{location}/attributes/system-api-requirements`
      * attribute. The value of the attribute should be a proper URI, and in case
@@ -920,7 +942,7 @@ class Api extends \Google\Protobuf\Internal\Message
 
     /**
      * Optional. The api requirement doc associated with the API resource.
-     * Carinality is 1 for this attribute. This maps to the following system
+     * Cardinality is 1 for this attribute. This maps to the following system
      * defined attribute:
      * `projects/{project}/locations/{location}/attributes/system-api-requirements`
      * attribute. The value of the attribute should be a proper URI, and in case
@@ -940,7 +962,9 @@ class Api extends \Google\Protobuf\Internal\Message
     }
 
     /**
-     * Optional. Fingerprint of the API resource.
+     * Optional. Fingerprint of the API resource. This must be unique for each API
+     * resource. It can neither be unset nor be updated to an existing fingerprint
+     * of another API resource.
      *
      * Generated from protobuf field <code>string fingerprint = 17 [(.google.api.field_behavior) = OPTIONAL];</code>
      * @return string
@@ -951,7 +975,9 @@ class Api extends \Google\Protobuf\Internal\Message
     }
 
     /**
-     * Optional. Fingerprint of the API resource.
+     * Optional. Fingerprint of the API resource. This must be unique for each API
+     * resource. It can neither be unset nor be updated to an existing fingerprint
+     * of another API resource.
      *
      * Generated from protobuf field <code>string fingerprint = 17 [(.google.api.field_behavior) = OPTIONAL];</code>
      * @param string $var
@@ -995,7 +1021,7 @@ class Api extends \Google\Protobuf\Internal\Message
 
     /**
      * Optional. The api functional requirements associated with the API resource.
-     * Carinality is 1 for this attribute.
+     * Cardinality is 1 for this attribute.
      * This maps to the following system defined attribute:
      * `projects/{project}/locations/{location}/attributes/system-api-functional-requirements`
      * attribute. The value of the attribute should be a proper URI, and in case
@@ -1022,7 +1048,7 @@ class Api extends \Google\Protobuf\Internal\Message
 
     /**
      * Optional. The api functional requirements associated with the API resource.
-     * Carinality is 1 for this attribute.
+     * Cardinality is 1 for this attribute.
      * This maps to the following system defined attribute:
      * `projects/{project}/locations/{location}/attributes/system-api-functional-requirements`
      * attribute. The value of the attribute should be a proper URI, and in case
@@ -1043,7 +1069,7 @@ class Api extends \Google\Protobuf\Internal\Message
 
     /**
      * Optional. The api technical requirements associated with the API resource.
-     * Carinality is 1 for this attribute. This maps to the following system
+     * Cardinality is 1 for this attribute. This maps to the following system
      * defined attribute:
      * `projects/{project}/locations/{location}/attributes/system-api-technical-requirements`
      * attribute. The value of the attribute should be a proper URI, and in case
@@ -1070,7 +1096,7 @@ class Api extends \Google\Protobuf\Internal\Message
 
     /**
      * Optional. The api technical requirements associated with the API resource.
-     * Carinality is 1 for this attribute. This maps to the following system
+     * Cardinality is 1 for this attribute. This maps to the following system
      * defined attribute:
      * `projects/{project}/locations/{location}/attributes/system-api-technical-requirements`
      * attribute. The value of the attribute should be a proper URI, and in case
@@ -1085,6 +1111,52 @@ class Api extends \Google\Protobuf\Internal\Message
     {
         GPBUtil::checkMessage($var, \Google\Cloud\ApiHub\V1\AttributeValues::class);
         $this->api_technical_requirements = $var;
+
+        return $this;
+    }
+
+    /**
+     * Optional. The type of the service.
+     * This maps to the following system defined attribute:
+     * `projects/{project}/locations/{location}/attributes/system-service-type`
+     * attribute.
+     * The cardinality of this attribute is 1. All values should be from the list
+     * of allowed values defined for the attribute.
+     *
+     * Generated from protobuf field <code>.google.cloud.apihub.v1.AttributeValues service_type = 21 [(.google.api.field_behavior) = OPTIONAL];</code>
+     * @return \Google\Cloud\ApiHub\V1\AttributeValues|null
+     */
+    public function getServiceType()
+    {
+        return $this->service_type;
+    }
+
+    public function hasServiceType()
+    {
+        return isset($this->service_type);
+    }
+
+    public function clearServiceType()
+    {
+        unset($this->service_type);
+    }
+
+    /**
+     * Optional. The type of the service.
+     * This maps to the following system defined attribute:
+     * `projects/{project}/locations/{location}/attributes/system-service-type`
+     * attribute.
+     * The cardinality of this attribute is 1. All values should be from the list
+     * of allowed values defined for the attribute.
+     *
+     * Generated from protobuf field <code>.google.cloud.apihub.v1.AttributeValues service_type = 21 [(.google.api.field_behavior) = OPTIONAL];</code>
+     * @param \Google\Cloud\ApiHub\V1\AttributeValues $var
+     * @return $this
+     */
+    public function setServiceType($var)
+    {
+        GPBUtil::checkMessage($var, \Google\Cloud\ApiHub\V1\AttributeValues::class);
+        $this->service_type = $var;
 
         return $this;
     }

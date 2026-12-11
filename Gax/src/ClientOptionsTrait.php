@@ -227,24 +227,26 @@ trait ClientOptionsTrait
             }
         }
 
-        // mTLS: If no apiEndpoint has been supplied by the user, and either
-        // GOOGLE_API_USE_MTLS_ENDPOINT tells us to, or mTLS is available, use the mTLS endpoint.
-        if (is_null($apiEndpoint) && $this->shouldUseMtlsEndpoint($options)) {
-            $apiEndpoint = self::determineMtlsEndpoint($options['apiEndpoint']);
-        }
-
         // If the user has not supplied a universe domain, use the environment variable if set.
         // Otherwise, use the default ("googleapis.com").
         $options['universeDomain'] ??= getenv('GOOGLE_CLOUD_UNIVERSE_DOMAIN')
             ?: GetUniverseDomainInterface::DEFAULT_UNIVERSE_DOMAIN;
 
+        $useMtlsEndpoint = $this->shouldUseMtlsEndpoint($options);
+
         // mTLS: It is not valid to configure mTLS outside of "googleapis.com" (yet)
-        if (isset($options['clientCertSource'])
+        if ((isset($options['clientCertSource']) || $useMtlsEndpoint)
             && $options['universeDomain'] !== GetUniverseDomainInterface::DEFAULT_UNIVERSE_DOMAIN
         ) {
             throw new ValidationException(
                 'mTLS is not supported outside the "googleapis.com" universe'
             );
+        }
+
+        // mTLS: If no apiEndpoint has been supplied by the user, and either
+        // GOOGLE_API_USE_MTLS_ENDPOINT tells us to, or mTLS is available, use the mTLS endpoint.
+        if (is_null($apiEndpoint) && $useMtlsEndpoint) {
+            $apiEndpoint = self::determineMtlsEndpoint($options['apiEndpoint']);
         }
 
         if (is_null($apiEndpoint)) {

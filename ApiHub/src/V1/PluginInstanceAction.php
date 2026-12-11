@@ -54,15 +54,15 @@ class PluginInstanceAction extends \Google\Protobuf\Internal\Message
     protected $schedule_time_zone = '';
     /**
      * Optional. The service account used to publish data. Note, the service
-     * account will only be accepted for non GCP plugins like OPDK.
+     * account will only be accepted for non-Google Cloud plugins like OPDK.
      *
      * Generated from protobuf field <code>string service_account = 8 [(.google.api.field_behavior) = OPTIONAL];</code>
      */
     protected $service_account = '';
     /**
      * Output only. The configuration of resources created for a given plugin
-     * instance action. Note these will be returned only in case of Non-GCP
-     * plugins like OPDK.
+     * instance action. Note these will be returned only in case of non-Google
+     * Cloud plugins like OPDK.
      *
      * Generated from protobuf field <code>.google.cloud.apihub.v1.PluginInstanceAction.ResourceConfig resource_config = 9 [(.google.api.field_behavior) = OUTPUT_ONLY];</code>
      */
@@ -96,11 +96,11 @@ class PluginInstanceAction extends \Google\Protobuf\Internal\Message
      *           UTC will be used.
      *     @type string $service_account
      *           Optional. The service account used to publish data. Note, the service
-     *           account will only be accepted for non GCP plugins like OPDK.
+     *           account will only be accepted for non-Google Cloud plugins like OPDK.
      *     @type \Google\Cloud\ApiHub\V1\PluginInstanceAction\ResourceConfig $resource_config
      *           Output only. The configuration of resources created for a given plugin
-     *           instance action. Note these will be returned only in case of Non-GCP
-     *           plugins like OPDK.
+     *           instance action. Note these will be returned only in case of non-Google
+     *           Cloud plugins like OPDK.
      * }
      */
     public function __construct($data = NULL) {
@@ -295,7 +295,7 @@ class PluginInstanceAction extends \Google\Protobuf\Internal\Message
 
     /**
      * Optional. The service account used to publish data. Note, the service
-     * account will only be accepted for non GCP plugins like OPDK.
+     * account will only be accepted for non-Google Cloud plugins like OPDK.
      *
      * Generated from protobuf field <code>string service_account = 8 [(.google.api.field_behavior) = OPTIONAL];</code>
      * @return string
@@ -307,7 +307,7 @@ class PluginInstanceAction extends \Google\Protobuf\Internal\Message
 
     /**
      * Optional. The service account used to publish data. Note, the service
-     * account will only be accepted for non GCP plugins like OPDK.
+     * account will only be accepted for non-Google Cloud plugins like OPDK.
      *
      * Generated from protobuf field <code>string service_account = 8 [(.google.api.field_behavior) = OPTIONAL];</code>
      * @param string $var
@@ -323,8 +323,8 @@ class PluginInstanceAction extends \Google\Protobuf\Internal\Message
 
     /**
      * Output only. The configuration of resources created for a given plugin
-     * instance action. Note these will be returned only in case of Non-GCP
-     * plugins like OPDK.
+     * instance action. Note these will be returned only in case of non-Google
+     * Cloud plugins like OPDK.
      *
      * Generated from protobuf field <code>.google.cloud.apihub.v1.PluginInstanceAction.ResourceConfig resource_config = 9 [(.google.api.field_behavior) = OUTPUT_ONLY];</code>
      * @return \Google\Cloud\ApiHub\V1\PluginInstanceAction\ResourceConfig|null
@@ -346,8 +346,8 @@ class PluginInstanceAction extends \Google\Protobuf\Internal\Message
 
     /**
      * Output only. The configuration of resources created for a given plugin
-     * instance action. Note these will be returned only in case of Non-GCP
-     * plugins like OPDK.
+     * instance action. Note these will be returned only in case of non-Google
+     * Cloud plugins like OPDK.
      *
      * Generated from protobuf field <code>.google.cloud.apihub.v1.PluginInstanceAction.ResourceConfig resource_config = 9 [(.google.api.field_behavior) = OUTPUT_ONLY];</code>
      * @param \Google\Cloud\ApiHub\V1\PluginInstanceAction\ResourceConfig $var

@@ -35,11 +35,19 @@ class PresetTopology
      * Generated from protobuf enum <code>STAR = 3;</code>
      */
     const STAR = 3;
+    /**
+     * Hybrid inspection has 4 groups ('non-prod', 'prod', 'services', and
+     * 'untrusted') that are automatically created along with hub creation.
+     *
+     * Generated from protobuf enum <code>HYBRID_INSPECTION = 4;</code>
+     */
+    const HYBRID_INSPECTION = 4;
 
     private static $valueToName = [
         self::PRESET_TOPOLOGY_UNSPECIFIED => 'PRESET_TOPOLOGY_UNSPECIFIED',
         self::MESH => 'MESH',
         self::STAR => 'STAR',
+        self::HYBRID_INSPECTION => 'HYBRID_INSPECTION',
     ];
 
     public static function name($value)

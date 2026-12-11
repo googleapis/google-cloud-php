@@ -55,6 +55,14 @@
         "library_type": "GAPIC_AUTO",
         "api_shortname": "agentregistry"
     },
+    "AgentRegistryEndpoint": {
+        "language": "php",
+        "distribution_name": "google/cloud-agentregistryendpoint",
+        "release_level": "preview",
+        "client_documentation": "https://cloud.google.com/php/docs/reference/cloud-agentregistryendpoint/latest",
+        "library_type": "GAPIC_AUTO",
+        "api_shortname": "agentregistryendpoint"
+    },
     "AiPlatform": {
         "language": "php",
         "distribution_name": "google/cloud-ai-platform",
@@ -266,48 +274,6 @@
         "product_documentation": "https://cloud.google.com/batch/docs",
         "issue_tracker": "https://github.com/googleapis/google-cloud-php/issues",
         "api_shortname": "batch"
-    },
-    "BeyondCorpAppConnections": {
-        "language": "php",
-        "distribution_name": "google/cloud-beyondcorp-appconnections",
-        "release_level": "stable",
-        "client_documentation": "https://cloud.google.com/php/docs/reference/cloud-beyondcorp-appconnections/latest",
-        "library_type": "GAPIC_AUTO",
-        "product_documentation": "https://cloud.google.com/beyondcorp-enterprise/docs",
-        "issue_tracker": "https://github.com/googleapis/google-cloud-php/issues",
-        "api_shortname": "beyondcorp"
-    },
-    "BeyondCorpAppConnectors": {
-        "language": "php",
-        "distribution_name": "google/cloud-beyondcorp-appconnectors",
-        "release_level": "stable",
-        "client_documentation": "https://cloud.google.com/php/docs/reference/cloud-beyondcorp-appconnectors/latest",
-        "library_type": "GAPIC_AUTO",
-        "api_shortname": "beyondcorp"
-    },
-    "BeyondCorpAppGateways": {
-        "language": "php",
-        "distribution_name": "google/cloud-beyondcorp-appgateways",
-        "release_level": "stable",
-        "client_documentation": "https://cloud.google.com/php/docs/reference/cloud-beyondcorp-appgateways/latest",
-        "library_type": "GAPIC_AUTO",
-        "api_shortname": "beyondcorp"
-    },
-    "BeyondCorpClientConnectorServices": {
-        "language": "php",
-        "distribution_name": "google/cloud-beyondcorp-clientconnectorservices",
-        "release_level": "stable",
-        "client_documentation": "https://cloud.google.com/php/docs/reference/cloud-beyondcorp-clientconnectorservices/latest",
-        "library_type": "GAPIC_AUTO",
-        "api_shortname": "beyondcorp"
-    },
-    "BeyondCorpClientGateways": {
-        "language": "php",
-        "distribution_name": "google/cloud-beyondcorp-clientgateways",
-        "release_level": "stable",
-        "client_documentation": "https://cloud.google.com/php/docs/reference/cloud-beyondcorp-clientgateways/latest",
-        "library_type": "GAPIC_AUTO",
-        "api_shortname": "beyondcorp"
     },
     "BigQuery": {
         "language": "php",
@@ -1799,6 +1765,14 @@
         "client_documentation": "https://cloud.google.com/php/docs/reference/cloud-translate/latest",
         "library_type": "GAPIC_COMBO",
         "api_shortname": "translate"
+    },
+    "UniversalLedger": {
+        "language": "php",
+        "distribution_name": "google/cloud-universalledger",
+        "release_level": "preview",
+        "client_documentation": "https://cloud.google.com/php/docs/reference/cloud-universalledger/latest",
+        "library_type": "GAPIC_AUTO",
+        "api_shortname": "universalledger"
     },
     "VectorSearch": {
         "language": "php",
