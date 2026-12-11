@@ -18,6 +18,7 @@
 namespace Google\Cloud\BigQuery\Tests\System;
 
 use Google\Cloud\BigQuery\ArrowQueryResults;
+use Google\Cloud\Core\Testing\GrpcTestTrait;
 
 /**
  * @group bigquery
@@ -25,6 +26,12 @@ use Google\Cloud\BigQuery\ArrowQueryResults;
  */
 class ArrowQueryResultsTest extends BigQueryTestCase
 {
+    use GrpcTestTrait;
+
+    public function setUp(): void
+    {
+        $this->checkAndSkipGrpcTests();
+    }
     public function testSinglePageInlineArrowQuery()
     {
         $query = self::$client->query(
@@ -108,5 +115,65 @@ class ArrowQueryResultsTest extends BigQueryTestCase
 
         $this->assertNotEmpty($result->schemaBytes());
         $this->assertSame([], iterator_to_array($result->recordBatchBytes()));
+    }
+
+    public function testJobsInsertWithAnonymousDestinationStreamsDefault()
+    {
+        $query = self::$client->query(
+            "SELECT id, CONCAT('batch_', CAST(id AS STRING)) AS label FROM UNNEST(GENERATE_ARRAY(1, 20)) AS id"
+        )->priority('BATCH');
+
+        $result = self::$client->runQueryArrow($query);
+
+        $this->assertNull($result->queryId());
+        $this->assertNotNull($result->jobReference());
+        $this->assertNotEmpty($result->schemaBytes());
+
+        $batches = iterator_to_array($result->recordBatchBytes());
+        $this->assertGreaterThanOrEqual(1, count($batches));
+    }
+
+    public function testNonUsLocationArrowQuery()
+    {
+        $query = self::$client->query(
+            "SELECT id FROM UNNEST(GENERATE_ARRAY(1, 25)) AS id"
+        )->location('EU');
+
+        $result = self::$client->runQueryArrow($query, [
+            'maxResults' => 5,
+        ]);
+
+        $this->assertNotEmpty($result->schemaBytes());
+        $this->assertSame('EU', $result->jobReference()['location'] ?? null);
+
+        $batches = iterator_to_array($result->recordBatchBytes());
+        $this->assertGreaterThanOrEqual(2, count($batches));
+    }
+
+    public function testDdlAndDmlArrowQueriesReturnEmptySchemaAndBatches()
+    {
+        $tableName = sprintf(
+            '`%s.%s`',
+            self::$dataset->id(),
+            uniqid(self::TESTING_PREFIX)
+        );
+
+        $createResult = self::$client->runQueryArrow(
+            self::$client->query("CREATE TABLE {$tableName} (id INT64)")
+        );
+        $this->assertSame('', $createResult->schemaBytes());
+        $this->assertSame([], iterator_to_array($createResult->recordBatchBytes()));
+
+        $insertResult = self::$client->runQueryArrow(
+            self::$client->query("INSERT INTO {$tableName} (id) VALUES (1), (2)")
+        );
+        $this->assertSame('', $insertResult->schemaBytes());
+        $this->assertSame([], iterator_to_array($insertResult->recordBatchBytes()));
+
+        $dropResult = self::$client->runQueryArrow(
+            self::$client->query("DROP TABLE {$tableName}")
+        );
+        $this->assertSame('', $dropResult->schemaBytes());
+        $this->assertSame([], iterator_to_array($dropResult->recordBatchBytes()));
     }
 }

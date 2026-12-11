@@ -24,7 +24,7 @@
     "suggest": {
         "google/cloud-storage": "Makes it easier to load data from Cloud Storage into BigQuery",
         "google/cloud-bigquery-storage": "Enables streaming Apache Arrow query results via BigQueryClient::runQueryArrow()",
-        "ext-grpc": "Required for streaming multi-page Apache Arrow query results via BigQueryClient::runQueryArrow()"
+        "ext-grpc": "Required for streaming Apache Arrow query results via BigQueryClient::runQueryArrow()"
     },
     "extra": {
         "component": {

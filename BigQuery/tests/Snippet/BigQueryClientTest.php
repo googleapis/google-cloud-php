@@ -17,6 +17,7 @@
 
 namespace Google\Cloud\BigQuery\Tests\Snippet;
 
+use Google\Cloud\BigQuery\ArrowQueryResults;
 use Google\Cloud\BigQuery\BigNumeric;
 use Google\Cloud\BigQuery\BigQueryClient;
 use Google\Cloud\BigQuery\Bytes;
@@ -170,6 +171,27 @@ class BigQueryClientTest extends SnippetTestCase
 
         $this->assertInstanceOf(QueryResults::class, $res->returnVal());
         $this->assertEquals('abcd', $res->output());
+    }
+
+    public function testRunQueryArrow()
+    {
+        $this->checkAndSkipGrpcTests();
+
+        $snippet = $this->snippetFromMethod(BigQueryClient::class, 'runQueryArrow');
+        $snippet->addLocal('bigQuery', $this->client);
+        $this->connection->query(Argument::withEntry('queryResultsFormat', 'ARROW'))
+            ->shouldBeCalledTimes(1)
+            ->willReturn([
+                'jobComplete' => true,
+                'queryId' => 'queryId',
+                'pageRowCount' => '1',
+                'arrowSchema' => ['serializedSchema' => base64_encode('ARROW_SCHEMA')],
+                'arrowRecordBatch' => ['serializedRecordBatch' => base64_encode('ARROW_BATCH')],
+            ]);
+        $this->client->___setProperty('connection', $this->connection->reveal());
+        $res = $snippet->invoke('result');
+
+        $this->assertInstanceOf(ArrowQueryResults::class, $res->returnVal());
     }
 
     public function testRunQueryWithNamedParameters()

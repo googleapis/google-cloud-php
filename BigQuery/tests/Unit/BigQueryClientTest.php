@@ -1142,6 +1142,7 @@ class BigQueryClientTest extends TestCase
             Argument::withEntry('projectId', self::PROJECT_ID),
             Argument::withEntry('queryResultsFormat', 'ARROW'),
             Argument::withEntry('jobCreationMode', 'JOB_CREATION_OPTIONAL'),
+            Argument::withEntry('timeoutMs', 10000),
             Argument::withEntry('arrowSerializationOptions', [
                 'bufferCompression' => 'COMPRESSION_UNSPECIFIED',
                 'picosTimestampPrecision' => 'TIMESTAMP_PRECISION_MICROS',
@@ -1571,6 +1572,89 @@ class BigQueryClientTest extends TestCase
 
         $this->assertInstanceOf(BigQueryReadClient::class, $first);
         $this->assertSame($first, $second);
+    }
+
+    public function testRunQueryArrowCustomTimeoutMs()
+    {
+        $this->connection->query(Argument::withEntry('timeoutMs', 25000))
+            ->willReturn([
+                'jobComplete' => true,
+                'queryId' => 'myQueryId',
+                'arrowSchema' => ['serializedSchema' => base64_encode('S')],
+            ])
+            ->shouldBeCalledTimes(1);
+
+        $transport = $this->prophesize(TransportInterface::class);
+        $client = $this->getArrowClient($transport->reveal());
+        $result = $client->runQueryArrow($client->query(self::QUERY_STRING), [
+            'timeoutMs' => 25000,
+        ]);
+
+        $this->assertSame('S', $result->schemaBytes());
+    }
+
+    public function testRunQueryArrowDryRun()
+    {
+        $this->connection->query(Argument::any())->shouldNotBeCalled();
+        $this->connection->insertJob(Argument::any())
+            ->willReturn([
+                'jobReference' => [
+                    'projectId' => self::PROJECT_ID,
+                    'location' => 'US',
+                ],
+                'configuration' => ['dryRun' => true],
+                'status' => ['state' => 'DONE'],
+            ])
+            ->shouldBeCalledTimes(1);
+        $this->connection->getQueryResults(Argument::any())->shouldNotBeCalled();
+
+        $transport = $this->prophesize(TransportInterface::class);
+        $transport->startServerStreamingCall(Argument::any(), Argument::any())->shouldNotBeCalled();
+        $transport->startUnaryCall(Argument::any(), Argument::any())->shouldNotBeCalled();
+
+        $client = $this->getArrowClient($transport->reveal());
+        $query = $client->query(self::QUERY_STRING)->dryRun(true);
+        $result = $client->runQueryArrow($query);
+
+        $this->assertSame('', $result->schemaBytes());
+        $this->assertSame([], iterator_to_array($result));
+    }
+
+    public function testRunQueryArrowInvalidBase64SchemaThrowsGoogleException()
+    {
+        $this->connection->query(Argument::any())
+            ->willReturn([
+                'jobComplete' => true,
+                'queryId' => 'myQueryId',
+                'arrowSchema' => ['serializedSchema' => '!!!not-valid-base64!!!'],
+            ])
+            ->shouldBeCalledTimes(1);
+
+        $transport = $this->prophesize(TransportInterface::class);
+        $client = $this->getArrowClient($transport->reveal());
+
+        $this->expectException(GoogleException::class);
+        $this->expectExceptionMessage('Invalid base64 encoding in arrowSchema.serializedSchema.');
+        $client->runQueryArrow($client->query(self::QUERY_STRING));
+    }
+
+    public function testRunQueryArrowInvalidBase64BatchThrowsGoogleException()
+    {
+        $this->connection->query(Argument::any())
+            ->willReturn([
+                'jobComplete' => true,
+                'queryId' => 'myQueryId',
+                'arrowSchema' => ['serializedSchema' => base64_encode('S')],
+                'arrowRecordBatch' => ['serializedRecordBatch' => '!!!not-valid-base64!!!'],
+            ])
+            ->shouldBeCalledTimes(1);
+
+        $transport = $this->prophesize(TransportInterface::class);
+        $client = $this->getArrowClient($transport->reveal());
+
+        $this->expectException(GoogleException::class);
+        $this->expectExceptionMessage('Invalid base64 encoding in arrowRecordBatch.serializedRecordBatch.');
+        $client->runQueryArrow($client->query(self::QUERY_STRING));
     }
 
     private function getArrowClient(TransportInterface $transport)

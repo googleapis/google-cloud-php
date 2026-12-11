@@ -28,6 +28,7 @@ use Google\Cloud\BigQuery\Storage\V1\ReadRowsResponse;
 use Google\Cloud\BigQuery\Storage\V1\ReadSession;
 use Google\Cloud\BigQuery\Storage\V1\ReadSession\TableReadOptions;
 use Google\Cloud\Core\Exception\GoogleException;
+use Google\Cloud\Core\ExponentialBackoff;
 use Google\Rpc\Code;
 
 /**
@@ -146,11 +147,11 @@ class ArrowQueryResults implements \IteratorAggregate
         // For _default job streams, the Arrow schema arrives on the first ReadRowsResponse.
         // Prime the stream once so callers can read schemaBytes() before iterating recordBatchBytes().
         if ($this->primedGenerator === null) {
-            $this->primedGenerator = $this->streamFromStorage();
-            if ($this->primedGenerator->valid()) {
-                $this->bufferedBatches[] = $this->primedGenerator->current();
+            $generator = $this->streamFromStorage();
+            if ($generator->valid()) {
+                $this->primedGenerator = $generator;
+                $this->bufferedBatches[] = $generator->current();
             } else {
-                $this->primedGenerator = null;
                 $this->streamExhausted = true;
             }
         }
@@ -161,6 +162,7 @@ class ArrowQueryResults implements \IteratorAggregate
     /**
      * Lazily yields unmodified serialized Arrow IPC RecordBatch byte strings.
      *
+     * Results can only be iterated once; subsequent iterations yield no batches.
      * Ending iteration early (for example via `break`) cancels only this query's
      * active BigQuery Storage `ReadRows` call while leaving the shared client open.
      *
@@ -170,17 +172,18 @@ class ArrowQueryResults implements \IteratorAggregate
      */
     public function recordBatchBytes(): \Generator
     {
-        if (!$this->inlineBatchConsumed && $this->inlineBatch !== null) {
-            $this->inlineBatchConsumed = true;
-            $batch = $this->inlineBatch;
-            $this->inlineBatch = null;
-            yield $batch;
-        }
+        $generator = null;
+        try {
+            if (!$this->inlineBatchConsumed && $this->inlineBatch !== null) {
+                $this->inlineBatchConsumed = true;
+                $batch = $this->inlineBatch;
+                $this->inlineBatch = null;
+                yield $batch;
+            }
 
-        if (!empty($this->bufferedBatches) || $this->primedGenerator !== null) {
-            $generator = $this->primedGenerator;
-            $this->primedGenerator = null;
-            try {
+            if (!empty($this->bufferedBatches) || $this->primedGenerator !== null) {
+                $generator = $this->primedGenerator;
+                $this->primedGenerator = null;
                 while (!empty($this->bufferedBatches)) {
                     yield array_shift($this->bufferedBatches);
                 }
@@ -191,24 +194,24 @@ class ArrowQueryResults implements \IteratorAggregate
                         $generator->next();
                     }
                 }
-            } finally {
-                $this->streamExhausted = true;
-                // Closing the inner generator triggers its finally block to cancel ReadRows on early exit.
-                unset($generator);
+                return;
             }
-            return;
-        }
 
-        if (!$this->hasRemainingRows || $this->streamExhausted) {
-            return;
-        }
+            if (!$this->hasRemainingRows || $this->streamExhausted) {
+                return;
+            }
 
-        try {
             foreach ($this->streamFromStorage() as $batch) {
                 yield $batch;
             }
         } finally {
             $this->streamExhausted = true;
+            $this->inlineBatchConsumed = true;
+            $this->inlineBatch = null;
+            $this->bufferedBatches = [];
+            $this->primedGenerator = null;
+            // Closing the inner generator triggers its finally block to cancel ReadRows on early exit.
+            unset($generator);
         }
     }
 
@@ -288,9 +291,9 @@ class ArrowQueryResults implements \IteratorAggregate
         if ($this->sessionInitialized) {
             return;
         }
-        $this->sessionInitialized = true;
 
         $session = $this->createReadSessionForTable($this->destinationTable);
+        $this->sessionInitialized = true;
         $arrowSchema = $session->getArrowSchema();
         if ($arrowSchema !== null) {
             $this->arrowSchema = $arrowSchema->getSerializedSchema();
@@ -406,7 +409,7 @@ class ArrowQueryResults implements \IteratorAggregate
                         continue;
                     }
 
-                    if ($this->arrowSchema === null) {
+                    if ($this->arrowSchema === null || $this->arrowSchema === '') {
                         throw new GoogleException('Received an Arrow record batch before its schema.');
                     }
 
@@ -421,6 +424,7 @@ class ArrowQueryResults implements \IteratorAggregate
                 if (!$this->isRetryableStreamError($e) || $consecutiveRetries >= self::MAX_STREAM_RETRIES) {
                     throw $e;
                 }
+                $this->usleep(ExponentialBackoff::calculateDelay($consecutiveRetries));
                 $consecutiveRetries++;
             } finally {
                 if (!$streamFinished) {
@@ -489,6 +493,22 @@ class ArrowQueryResults implements \IteratorAggregate
             $info = $this->job->reload();
         }
 
+        if (($info['statistics']['query']['statementType'] ?? 'SELECT') !== 'SELECT') {
+            return null;
+        }
+
         return $info['configuration']['query']['destinationTable'] ?? null;
+    }
+
+    /**
+     * Sleeps for the given number of microseconds between stream retry attempts.
+     *
+     * @codeCoverageIgnore
+     * @param int $microSeconds
+     * @return void
+     */
+    protected function usleep(int $microSeconds): void
+    {
+        usleep($microSeconds);
     }
 }

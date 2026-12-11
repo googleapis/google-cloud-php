@@ -399,7 +399,7 @@ class ArrowQueryResultsTest extends TestCase
                 return $self->createFakeServerStream([$self->makeReadRowsResponse($batch3, 20)]);
             });
 
-        $results = new ArrowQueryResults(
+        $results = $this->createNoSleepResults(
             $schemaBytes,
             $batch1,
             true,
@@ -418,6 +418,7 @@ class ArrowQueryResultsTest extends TestCase
 
         $this->assertSame([$batch1, $batch2, $batch3], iterator_to_array($results));
         $this->assertSame([10, 25, 25], $offsetsSeen);
+        $this->assertCount(2, $results->sleepDelays);
     }
 
     public function testStreamExhaustsRetriesAndRethrowsApiException()
@@ -433,7 +434,7 @@ class ArrowQueryResultsTest extends TestCase
                 );
             });
 
-        $results = new ArrowQueryResults(
+        $results = $this->createNoSleepResults(
             'SCHEMA',
             null,
             true,
@@ -457,6 +458,7 @@ class ArrowQueryResultsTest extends TestCase
             $this->assertSame(Code::UNAVAILABLE, $e->getCode());
             // 1 initial attempt + 3 retries = 4 total calls.
             $this->assertSame(4, $attempts);
+            $this->assertCount(3, $results->sleepDelays);
         }
     }
 
@@ -709,5 +711,220 @@ class ArrowQueryResultsTest extends TestCase
         $this->expectException(GoogleException::class);
         $this->expectExceptionMessage('before its schema');
         iterator_to_array($results);
+    }
+
+    public function testBreakOnInlineBatchExhaustsResultForSubsequentIterations()
+    {
+        $this->transport->startServerStreamingCall(Argument::any(), Argument::any())->shouldNotBeCalled();
+
+        $results = new ArrowQueryResults(
+            'SCHEMA',
+            'INLINE_BATCH',
+            true,
+            5,
+            self::QUERY_ID,
+            [
+                'projectId' => self::PROJECT_ID,
+                'location' => 'US',
+                'jobId' => self::JOB_ID,
+            ],
+            null,
+            null,
+            null,
+            $this->createReadClientFactory()
+        );
+
+        $firstPass = [];
+        foreach ($results->recordBatchBytes() as $batch) {
+            $firstPass[] = $batch;
+            break;
+        }
+
+        $this->assertSame(['INLINE_BATCH'], $firstPass);
+        // Second iteration must yield nothing and must not start streaming page 2+.
+        $this->assertSame([], iterator_to_array($results->recordBatchBytes()));
+    }
+
+    public function testFailedPrimingDoesNotPoisonSubsequentSchemaBytesCall()
+    {
+        $self = $this;
+        $calls = 0;
+        $this->transport->startServerStreamingCall(Argument::type(Call::class), Argument::any())
+            ->will(function () use ($self, &$calls) {
+                $calls++;
+                if ($calls === 1) {
+                    return $self->createFakeServerStream(
+                        [],
+                        new ApiException('denied', Code::PERMISSION_DENIED, 'PERMISSION_DENIED')
+                    );
+                }
+                return $self->createFakeServerStream([
+                    $self->makeReadRowsResponse('B1', 1, 'RECOVERED_SCHEMA'),
+                ]);
+            })
+            ->shouldBeCalledTimes(2);
+
+        $results = new ArrowQueryResults(
+            null,
+            null,
+            true,
+            0,
+            self::QUERY_ID,
+            [
+                'projectId' => self::PROJECT_ID,
+                'location' => 'US',
+                'jobId' => self::JOB_ID,
+            ],
+            null,
+            null,
+            null,
+            $this->createReadClientFactory()
+        );
+
+        try {
+            $results->schemaBytes();
+            $this->fail('Expected ApiException on first priming attempt');
+        } catch (ApiException $e) {
+            $this->assertSame(Code::PERMISSION_DENIED, $e->getCode());
+        }
+
+        $this->assertSame('RECOVERED_SCHEMA', $results->schemaBytes());
+        $this->assertSame(['B1'], iterator_to_array($results->recordBatchBytes()));
+    }
+
+    public function testFailedCreateReadSessionDoesNotPoisonSubsequentRetry()
+    {
+        $sessionStreamName = 'projects/' . self::PROJECT_ID . '/locations/US/sessions/s1/streams/st0';
+        $readSession = (new ReadSession())
+            ->setArrowSchema((new ArrowSchema())->setSerializedSchema('RETRY_SCHEMA'))
+            ->setStreams([(new ReadStream())->setName($sessionStreamName)]);
+
+        $calls = 0;
+        $this->transport->startUnaryCall(Argument::type(Call::class), Argument::any())
+            ->will(function () use (&$calls, $readSession) {
+                $calls++;
+                if ($calls === 1) {
+                    throw new ApiException('transient', Code::UNAVAILABLE, 'UNAVAILABLE');
+                }
+                return Create::promiseFor($readSession);
+            })
+            ->shouldBeCalledTimes(2);
+
+        $this->transport->startServerStreamingCall(Argument::type(Call::class), Argument::any())
+            ->willReturn($this->createFakeServerStream([
+                $this->makeReadRowsResponse('B1', 1),
+            ]))
+            ->shouldBeCalledTimes(1);
+
+        $results = new ArrowQueryResults(
+            null,
+            null,
+            true,
+            0,
+            null,
+            [
+                'projectId' => self::PROJECT_ID,
+                'location' => 'US',
+                'jobId' => self::JOB_ID,
+            ],
+            null,
+            [
+                'projectId' => self::PROJECT_ID,
+                'datasetId' => self::DATASET_ID,
+                'tableId' => self::TABLE_ID,
+            ],
+            null,
+            $this->createReadClientFactory()
+        );
+
+        try {
+            $results->schemaBytes();
+            $this->fail('Expected ApiException on first CreateReadSession call');
+        } catch (ApiException $e) {
+            $this->assertSame(Code::UNAVAILABLE, $e->getCode());
+        }
+
+        $this->assertSame('RETRY_SCHEMA', $results->schemaBytes());
+        $this->assertSame(['B1'], iterator_to_array($results->recordBatchBytes()));
+    }
+
+    public function testEmptyDefaultStreamSkipsCreateReadSessionForDmlStatement()
+    {
+        $job = $this->prophesize(Job::class);
+        $job->info()->willReturn([
+            'statistics' => [
+                'query' => [
+                    'statementType' => 'INSERT',
+                ],
+            ],
+            'configuration' => [
+                'query' => [
+                    'destinationTable' => [
+                        'projectId' => self::PROJECT_ID,
+                        'datasetId' => self::DATASET_ID,
+                        'tableId' => self::TABLE_ID,
+                    ],
+                ],
+            ],
+        ])->shouldBeCalledTimes(1);
+
+        $this->transport->startServerStreamingCall(Argument::type(Call::class), Argument::any())
+            ->willReturn($this->createFakeServerStream([]))
+            ->shouldBeCalledTimes(1);
+        $this->transport->startUnaryCall(Argument::any(), Argument::any())->shouldNotBeCalled();
+
+        $results = new ArrowQueryResults(
+            null,
+            null,
+            true,
+            0,
+            self::QUERY_ID,
+            [
+                'projectId' => self::PROJECT_ID,
+                'location' => 'US',
+                'jobId' => self::JOB_ID,
+            ],
+            $job->reveal(),
+            null,
+            null,
+            $this->createReadClientFactory()
+        );
+
+        $this->assertSame('', $results->schemaBytes());
+        $this->assertSame([], iterator_to_array($results));
+    }
+
+    private function createNoSleepResults(
+        string|null $arrowSchema,
+        string|null $inlineBatch,
+        bool $hasRemainingRows,
+        int $startingOffset,
+        string|null $queryId,
+        array|null $jobReference,
+        Job|null $job,
+        array|null $destinationTable,
+        $arrowSerializationOptions,
+        callable|null $readClientFactory
+    ): ArrowQueryResults {
+        return new class (
+            $arrowSchema,
+            $inlineBatch,
+            $hasRemainingRows,
+            $startingOffset,
+            $queryId,
+            $jobReference,
+            $job,
+            $destinationTable,
+            $arrowSerializationOptions,
+            $readClientFactory
+        ) extends ArrowQueryResults {
+            /** @var int[] */
+            public array $sleepDelays = [];
+
+            protected function usleep(int $microSeconds): void
+            {
+                $this->sleepDelays[] = $microSeconds;
+            }
+        };
     }
 }

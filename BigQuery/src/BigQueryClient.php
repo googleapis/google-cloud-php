@@ -207,9 +207,8 @@ class BigQueryClient
         $config['logger'] = $this->getLogger($config);
         $this->logConfiguration($config['logger'], $config);
 
-        $authConfig = $this->configureAuthentication($config);
-        $this->clientConfig = $authConfig;
-        $this->connection = new Rest($authConfig);
+        $this->clientConfig = $this->configureAuthentication($config);
+        $this->connection = new Rest($this->clientConfig);
         $this->mapper = new ValueMapper($config['returnInt64AsObject']);
     }
 
@@ -574,8 +573,9 @@ class BigQueryClient
                 'projectId' => $this->projectId,
                 'queryResultsFormat' => 'ARROW',
                 'arrowSerializationOptions' => $restSerializationOptions,
-                'timeoutMs' => $waitOptions['timeoutMs'] ?? $waitOptions['initialTimeoutMs'],
             ] + $options;
+
+            $statelessArgs['timeoutMs'] = $waitOptions['timeoutMs'] ?? $waitOptions['initialTimeoutMs'];
 
             if ($maxResults !== null) {
                 $statelessArgs['maxResults'] = $maxResults;
@@ -756,7 +756,9 @@ class BigQueryClient
             ],
         ];
 
-        if (isset($this->clientConfig['credentialsFetcher'])) {
+        if ($this->connection instanceof Rest && $this->connection->requestWrapper() !== null) {
+            $storageConfig['credentials'] = $this->connection->requestWrapper()->getCredentialsFetcher();
+        } elseif (isset($this->clientConfig['credentialsFetcher'])) {
             $storageConfig['credentials'] = $this->clientConfig['credentialsFetcher'];
         } elseif (isset($this->clientConfig['keyFile'])) {
             $storageConfig['credentials'] = $this->clientConfig['keyFile'];
