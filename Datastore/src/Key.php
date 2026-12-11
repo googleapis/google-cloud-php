@@ -477,11 +477,44 @@ class Key implements JsonSerializable
             ));
         }
 
-        if (is_numeric($identifier)) {
+        if ($this->isInt64($identifier)) {
             return self::TYPE_ID;
         }
 
         return self::TYPE_NAME;
+    }
+
+    /**
+     * Check whether the given identifier can be represented as a signed 64-bit integer.
+     *
+     * @param mixed $identifier
+     * @return bool
+     */
+    private function isInt64($identifier): bool
+    {
+        if (is_int($identifier)) {
+            return true;
+        }
+
+        if (!is_string($identifier) || !preg_match('/^-?\d+$/', $identifier)) {
+            return false;
+        }
+
+        $negative = $identifier[0] === '-';
+        $digits = ltrim($negative ? substr($identifier, 1) : $identifier, '0');
+        if ($digits === '') {
+            return true;
+        }
+
+        $limit = $negative ? '9223372036854775808' : '9223372036854775807';
+        $len = strlen($digits);
+        $limitLen = strlen($limit);
+
+        if ($len !== $limitLen) {
+            return $len < $limitLen;
+        }
+
+        return strcmp($digits, $limit) <= 0;
     }
 
     /**
