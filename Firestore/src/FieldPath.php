@@ -180,8 +180,9 @@ class FieldPath
             return $part;
         }
 
-        // If the string is already wrapped in backticks, return as-is.
-        if (substr($part, 0, 1) === '`' && substr($part, -1) === '`' && strlen($part) > 1) {
+        // If the string is already a single valid backtick-wrapped segment
+        // (no unescaped interior backticks or dangling escapes), return as-is.
+        if (preg_match('/^`(?:[^`\\\\]|\\\\[`\\\\])+`$/s', $part)) {
             return $part;
         }
 
