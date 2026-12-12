@@ -23,8 +23,14 @@ use Google\Auth\FetchAuthTokenInterface;
 use Google\Cloud\BigQuery\Connection\ConnectionInterface;
 use Google\Cloud\BigQuery\Connection\Rest;
 use Google\Cloud\BigQuery\Exception\JobException;
+use Google\Cloud\BigQuery\Storage\V1\ArrowSerializationOptions;
+use Google\Cloud\BigQuery\Storage\V1\ArrowSerializationOptions\CompressionCodec;
+use Google\Cloud\BigQuery\Storage\V1\ArrowSerializationOptions\PicosTimestampPrecision;
+use Google\Cloud\BigQuery\Storage\V1\Client\BigQueryReadClient;
+use Google\Cloud\BigQuery\Storage\V1\ReadRowsRequest;
 use Google\Cloud\Core\ArrayTrait;
 use Google\Cloud\Core\ClientTrait;
+use Google\Cloud\Core\Exception\GoogleException;
 use Google\Cloud\Core\Int64;
 use Google\Cloud\Core\Iterator\ItemIterator;
 use Google\Cloud\Core\Iterator\PageIterator;
@@ -76,6 +82,15 @@ class BigQueryClient
      * @var ValueMapper Maps values between PHP and BigQuery.
      */
     private $mapper;
+
+    private string|null $universeDomain = null;
+    private LoggerInterface|false|null $logger = null;
+
+    /**
+     * @var BigQueryReadClient|null Lazily created shared BigQuery Storage read client.
+     * @internal
+     */
+    protected BigQueryReadClient|null $readClient = null;
 
     /**
      * Create a BigQuery client.
@@ -190,6 +205,8 @@ class BigQueryClient
         $config['logger'] = $this->getLogger($config);
         $this->logConfiguration($config['logger'], $config);
 
+        $this->universeDomain = $config['universeDomain'] ?? null;
+        $this->logger = $config['logger'];
         $this->connection = new Rest($this->configureAuthentication($config));
         $this->mapper = new ValueMapper($config['returnInt64AsObject']);
     }
@@ -466,6 +483,393 @@ class BigQueryClient
         $queryResults = $job->queryResults($queryResultsOptions + $options);
         $queryResults->waitUntilComplete();
         return $queryResults;
+    }
+
+    /**
+     * Runs a BigQuery SQL query and returns results as unmodified Apache Arrow
+     * IPC bytes.
+     *
+     * Requires the optional `google/cloud-bigquery-storage` (`^2.6`) package
+     * and the `ext-grpc` PHP extension. Both are verified before sending the
+     * query so multi-page queries never fail mid-read.
+     *
+     * Example:
+     * ```
+     * $query = $bigQuery->query(
+     *     'SELECT id, name FROM `my_dataset.my_table` ORDER BY id LIMIT 1000'
+     * );
+     * $result = $bigQuery->runQueryArrow($query);
+     *
+     * $schema = $result->schemaBytes();
+     * foreach ($result->recordBatchBytes() as $batch) {
+     *     // $batch is a serialized Arrow IPC RecordBatch byte string.
+     * }
+     * ```
+     *
+     * @param QueryJobConfiguration $query A BigQuery SQL query configuration.
+     * @param array $options [optional] {
+     *     Configuration options.
+     *
+     *     @type array $arrowSerializationOptions Arrow serialization options
+     *           applied consistently across `jobs.query`, `ReadRows`, and
+     *           `CreateReadSession`.
+     *     @type string $arrowSerializationOptions.bufferCompression Compression
+     *           codec to use (`COMPRESSION_UNSPECIFIED`, `LZ4_FRAME`, `ZSTD`).
+     *           **Defaults to** `COMPRESSION_UNSPECIFIED`.
+     *     @type string $arrowSerializationOptions.picosTimestampPrecision
+     *           Timestamp precision (`PICOS_TIMESTAMP_PRECISION_UNSPECIFIED`,
+     *           `TIMESTAMP_PRECISION_MICROS`, `TIMESTAMP_PRECISION_NANOS`,
+     *           `TIMESTAMP_PRECISION_PICOS`). **Defaults to**
+     *           `TIMESTAMP_PRECISION_MICROS`.
+     *     @type string $jobCreationMode Overrides the job creation mode on
+     *           stateless `jobs.query` requests (`JOB_CREATION_OPTIONAL` or
+     *           `JOB_CREATION_REQUIRED`). **Defaults to** `JOB_CREATION_OPTIONAL`.
+     *     @type int $maxResults The maximum number of rows to return in the
+     *           inline first page from `jobs.query`.
+     *     @type int $timeoutMs How long, in milliseconds, each API call will
+     *           wait for query results to become available before timing out.
+     *           **Defaults to** `10000` milliseconds (10 seconds).
+     *     @type int $maxRetries The number of times to poll the Job status
+     *           until the job is complete. By default, will poll indefinitely.
+     * }
+     * @return ArrowQueryResults
+     * @throws GoogleException If `google/cloud-bigquery-storage` (`^2.6`) or
+     *         `ext-grpc` is missing, or if an inline Arrow payload is invalid.
+     * @throws \InvalidArgumentException If an unsupported option value is passed.
+     * @throws JobException If the maximum number of retries while waiting for
+     *         query completion has been exceeded.
+     * @experimental The experimental flag means that while we believe this method
+     *      or class is ready for use, it may change before release in backwards-
+     *      incompatible ways. Please use with caution, and test thoroughly when
+     *      upgrading.
+     */
+    public function runQueryArrow(QueryJobConfiguration $query, array $options = []): ArrowQueryResults
+    {
+        $this->checkArrowDependencies();
+
+        $arrowSerializationInput = $this->pluck('arrowSerializationOptions', $options, false) ?? [];
+        if (!is_array($arrowSerializationInput)) {
+            throw new \InvalidArgumentException('arrowSerializationOptions must be an array.');
+        }
+
+        $protoSerializationOptions = $this->buildArrowSerializationOptions($arrowSerializationInput);
+        $restSerializationOptions = $this->jsonDecode(
+            $protoSerializationOptions->serializeToJsonString(),
+            true
+        ) ?: null;
+
+        $jobCreationMode = $this->pluck('jobCreationMode', $options, false);
+        // Strip queryResultsFormat if caller passed it; runQueryArrow always uses ARROW on jobs.query
+        // and omits it on jobs.insert.
+        $this->pluck('queryResultsFormat', $options, false);
+
+        $waitOptions = $this->pluckArray([
+            'timeoutMs',
+            'maxRetries',
+        ], $options);
+        $waitOptions['initialTimeoutMs'] = 10000;
+
+        $readClientFactory = function () {
+            return $this->getSharedReadClient();
+        };
+
+        if ($query->isStateless()) {
+            $queryRequest = $query->toQueryRequest();
+            if ($jobCreationMode !== null) {
+                $queryRequest['jobCreationMode'] = $jobCreationMode;
+            }
+
+            $maxResults = $this->pluck('maxResults', $options, false);
+            $statelessArgs = $queryRequest + [
+                'projectId' => $this->projectId,
+                'queryResultsFormat' => 'ARROW',
+                'arrowSerializationOptions' => $restSerializationOptions,
+            ] + $options;
+
+            $statelessArgs['timeoutMs'] = $waitOptions['timeoutMs'] ?? $waitOptions['initialTimeoutMs'];
+
+            if ($maxResults !== null) {
+                $statelessArgs['maxResults'] = $maxResults;
+            }
+
+            $response = $this->connection->query($statelessArgs);
+
+            $queryId = $response['queryId'] ?? null;
+            $jobReference = !empty($response['jobReference']) ? $response['jobReference'] : null;
+            $jobId = $jobReference['jobId'] ?? '';
+            $job = null;
+
+            if ($jobReference !== null && $jobId !== '') {
+                $jobInfo = ['jobReference' => $jobReference];
+                if (isset($response['statistics'])) {
+                    $jobInfo['statistics'] = $response['statistics'];
+                }
+                $jobInfo['status']['state'] = ($response['jobComplete'] ?? false) ? Job::DONE : null;
+                $job = $this->createJob($jobInfo, $jobId);
+            }
+
+            if (!($response['jobComplete'] ?? false)) {
+                if ($job === null) {
+                    throw new GoogleException(
+                        'Incomplete query response is missing jobReference.'
+                    );
+                }
+
+                $queryResults = $job->queryResults(['maxResults' => 0] + $waitOptions + $options);
+                $queryResults->waitUntilComplete();
+                $resultsInfo = $queryResults->info();
+                $jobReference = $resultsInfo['jobReference'] ?? $jobReference;
+
+                if (empty($resultsInfo['schema']['fields'])) {
+                    return new ArrowQueryResults(
+                        '',
+                        null,
+                        false,
+                        0,
+                        $queryId,
+                        $jobReference,
+                        $job,
+                        null,
+                        $protoSerializationOptions,
+                        $readClientFactory
+                    );
+                }
+
+                return new ArrowQueryResults(
+                    null,
+                    null,
+                    true,
+                    0,
+                    $queryId,
+                    $jobReference,
+                    $job,
+                    null,
+                    $protoSerializationOptions,
+                    $readClientFactory
+                );
+            }
+
+            $arrowSchema = null;
+            if (isset($response['arrowSchema']['serializedSchema'])
+                && $response['arrowSchema']['serializedSchema'] !== ''
+            ) {
+                $arrowSchema = $this->decodeArrowBase64(
+                    $response['arrowSchema']['serializedSchema'],
+                    'arrowSchema.serializedSchema'
+                );
+            }
+
+            $inlineBatch = null;
+            if (isset($response['arrowRecordBatch']['serializedRecordBatch'])
+                && $response['arrowRecordBatch']['serializedRecordBatch'] !== ''
+            ) {
+                if ($arrowSchema === null) {
+                    throw new GoogleException('Received an Arrow record batch before its schema.');
+                }
+                $inlineBatch = $this->decodeArrowBase64(
+                    $response['arrowRecordBatch']['serializedRecordBatch'],
+                    'arrowRecordBatch.serializedRecordBatch'
+                );
+            }
+
+            $inlineRows = isset($response['pageRowCount']) ? (int) $response['pageRowCount'] : 0;
+            // Ignore totalRows (it is "0" for large cached results); decide streaming from pageToken.
+            $hasRemainingRows = !empty($response['pageToken']);
+
+            return new ArrowQueryResults(
+                $arrowSchema,
+                $inlineBatch,
+                $hasRemainingRows,
+                $inlineRows,
+                $queryId,
+                $jobReference,
+                $job,
+                null,
+                $protoSerializationOptions,
+                $readClientFactory
+            );
+        }
+
+        // Non-stateless path: jobs.insert (never sends queryResultsFormat or arrowSerializationOptions).
+        $this->pluck('maxResults', $options, false);
+        $job = $this->startQuery($query, $options);
+        $jobInfo = $job->info();
+        $jobReference = $jobInfo['jobReference'] ?? $job->identity();
+        $queryConfig = $query->toArray();
+
+        if ($queryConfig['configuration']['dryRun'] ?? false) {
+            return new ArrowQueryResults(
+                '',
+                null,
+                false,
+                0,
+                null,
+                $jobReference,
+                $job,
+                null,
+                $protoSerializationOptions,
+                $readClientFactory
+            );
+        }
+
+        $queryResults = $job->queryResults(['maxResults' => 0] + $waitOptions + $options);
+        $queryResults->waitUntilComplete();
+        $resultsInfo = $queryResults->info();
+        $jobReference = $resultsInfo['jobReference'] ?? $jobReference;
+
+        $destinationTable = $queryConfig['configuration']['query']['destinationTable'] ?? null;
+
+        if ($destinationTable === null && empty($resultsInfo['schema']['fields'])) {
+            return new ArrowQueryResults(
+                '',
+                null,
+                false,
+                0,
+                null,
+                $jobReference,
+                $job,
+                null,
+                $protoSerializationOptions,
+                $readClientFactory
+            );
+        }
+
+        return new ArrowQueryResults(
+            null,
+            null,
+            true,
+            0,
+            null,
+            $jobReference,
+            $job,
+            $destinationTable,
+            $protoSerializationOptions,
+            $readClientFactory
+        );
+    }
+
+    /**
+     * Verifies optional Arrow dependencies (`google/cloud-bigquery-storage` >= 2.6
+     * and `ext-grpc`) before sending any query request.
+     *
+     * @throws GoogleException If any required optional dependency is missing or outdated.
+     */
+    private function checkArrowDependencies(): void
+    {
+        if (!class_exists(BigQueryReadClient::class)) {
+            throw new GoogleException(
+                'The google/cloud-bigquery-storage package (^2.6) is required for ' .
+                'Arrow query results. Install it with: composer require google/cloud-bigquery-storage'
+            );
+        }
+
+        if (!method_exists(ReadRowsRequest::class, 'setArrowSerializationOptions')) {
+            throw new GoogleException(
+                'The installed version of google/cloud-bigquery-storage is too old for ' .
+                'Arrow query results. Upgrade to google/cloud-bigquery-storage ^2.6.'
+            );
+        }
+
+        if (!$this->isGrpcLoaded()) {
+            throw new GoogleException(
+                'The gRPC PHP extension (ext-grpc) is required for Arrow query results. ' .
+                $this->getGrpcInstallationMessage()
+            );
+        }
+    }
+
+    /**
+     * Returns a lazily created, shared `BigQueryReadClient` configured with this
+     * client's credentials, universe domain, unlimited receive size, and keepalive.
+     *
+     * @return BigQueryReadClient
+     */
+    private function getSharedReadClient(): BigQueryReadClient
+    {
+        if ($this->readClient !== null) {
+            return $this->readClient;
+        }
+
+        $storageConfig = [
+            'transport' => 'grpc',
+            'transportConfig' => [
+                'grpc' => [
+                    'stubOpts' => [
+                        'grpc.max_receive_message_length' => -1,
+                        'grpc.keepalive_time_ms' => 60000,
+                        'grpc.keepalive_timeout_ms' => 60000,
+                    ],
+                ],
+            ],
+        ];
+
+        if ($this->connection instanceof Rest && $this->connection->requestWrapper() !== null) {
+            $storageConfig['credentials'] = $this->connection->requestWrapper()->getCredentialsFetcher();
+        }
+
+        if ($this->universeDomain !== null) {
+            $storageConfig['universeDomain'] = $this->universeDomain;
+        }
+
+        if ($this->logger !== null) {
+            $storageConfig['logger'] = $this->logger;
+        }
+
+        $this->readClient = new BigQueryReadClient($storageConfig);
+
+        return $this->readClient;
+    }
+
+    /**
+     * Hydrates and validates `arrowSerializationOptions` into the Storage protobuf message.
+     *
+     * @param array $options
+     * @return ArrowSerializationOptions
+     * @throws \InvalidArgumentException
+     */
+    private function buildArrowSerializationOptions(array $options): ArrowSerializationOptions
+    {
+        $proto = new ArrowSerializationOptions();
+
+        if (empty($options)) {
+            return $proto->setPicosTimestampPrecision(PicosTimestampPrecision::TIMESTAMP_PRECISION_MICROS);
+        }
+
+        try {
+            $proto->mergeFromJsonString($this->jsonEncode($options));
+            CompressionCodec::name($proto->getBufferCompression());
+            PicosTimestampPrecision::name($proto->getPicosTimestampPrecision());
+        } catch (\Exception|\TypeError $e) {
+            throw new \InvalidArgumentException(
+                'Invalid arrowSerializationOptions: ' . $e->getMessage(),
+                0,
+                $e
+            );
+        }
+
+        if (!isset($options['picosTimestampPrecision']) && !isset($options['picos_timestamp_precision'])) {
+            $proto->setPicosTimestampPrecision(PicosTimestampPrecision::TIMESTAMP_PRECISION_MICROS);
+        }
+
+        return $proto;
+    }
+
+    /**
+     * Strictly base64-decodes an inline Arrow IPC field from `jobs.query`.
+     *
+     * @param string $encoded
+     * @param string $fieldName
+     * @return string
+     * @throws GoogleException
+     */
+    private function decodeArrowBase64(string $encoded, string $fieldName): string
+    {
+        $decoded = base64_decode($encoded, true);
+        if ($decoded === false) {
+            throw new GoogleException(sprintf('Invalid base64 encoding in %s.', $fieldName));
+        }
+
+        return $decoded;
     }
 
     /**

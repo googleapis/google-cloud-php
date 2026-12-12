@@ -173,15 +173,16 @@ trait JobConfigurationTrait
      */
     public function toArray()
     {
+        $config = $this->config;
         if ($this->jobIdPrefix) {
-            $this->config['jobReference']['jobId'] = sprintf(
+            $config['jobReference']['jobId'] = sprintf(
                 '%s-%s',
                 $this->jobIdPrefix,
-                $this->config['jobReference']['jobId']
+                $config['jobReference']['jobId']
             );
         }
 
-        return $this->config;
+        return $config;
     }
 
     /**
