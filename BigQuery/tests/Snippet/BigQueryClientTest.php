@@ -175,10 +175,7 @@ class BigQueryClientTest extends SnippetTestCase
 
     public function testRunQueryArrow()
     {
-        $this->checkAndSkipGrpcTests();
-
         $snippet = $this->snippetFromMethod(BigQueryClient::class, 'runQueryArrow');
-        $snippet->addLocal('bigQuery', $this->client);
         $this->connection->query(Argument::withEntry('queryResultsFormat', 'ARROW'))
             ->shouldBeCalledTimes(1)
             ->willReturn([
@@ -188,7 +185,22 @@ class BigQueryClientTest extends SnippetTestCase
                 'arrowSchema' => ['serializedSchema' => base64_encode('ARROW_SCHEMA')],
                 'arrowRecordBatch' => ['serializedRecordBatch' => base64_encode('ARROW_BATCH')],
             ]);
-        $this->client->___setProperty('connection', $this->connection->reveal());
+        $client = new class (
+            ['projectId' => self::PROJECT_ID],
+            $this->connection->reveal()
+        ) extends BigQueryClient {
+            public function __construct(array $config, ConnectionInterface $connection)
+            {
+                parent::__construct($config);
+                $this->connection = $connection;
+            }
+
+            protected function isGrpcLoaded()
+            {
+                return true;
+            }
+        };
+        $snippet->addLocal('bigQuery', $client);
         $res = $snippet->invoke('result');
 
         $this->assertInstanceOf(ArrowQueryResults::class, $res->returnVal());

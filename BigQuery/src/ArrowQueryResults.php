@@ -42,6 +42,27 @@ use Google\Rpc\Code;
  * yields unmodified serialized Arrow IPC RecordBatch byte strings. Call
  * {@see ArrowQueryResults::schemaBytes()} to retrieve the serialized Arrow IPC
  * Schema byte string.
+ *
+ * Example:
+ * ```
+ * use Google\Cloud\BigQuery\BigQueryClient;
+ *
+ * $bigQuery = new BigQueryClient();
+ * $query = $bigQuery->query(
+ *     'SELECT id, name FROM `my_dataset.my_table` ORDER BY id LIMIT 1000'
+ * );
+ * $results = $bigQuery->runQueryArrow($query);
+ *
+ * $schema = $results->schemaBytes();
+ * foreach ($results as $batch) {
+ *     // $batch is a serialized Arrow IPC RecordBatch byte string.
+ * }
+ * ```
+ *
+ * @experimental The experimental flag means that while we believe this method
+ *      or class is ready for use, it may change before release in backwards-
+ *      incompatible ways. Please use with caution, and test thoroughly when
+ *      upgrading.
  */
 class ArrowQueryResults implements \IteratorAggregate
 {
@@ -70,7 +91,7 @@ class ArrowQueryResults implements \IteratorAggregate
      * @param Job|null $job The associated Job instance, if a job was created.
      * @param array|null $destinationTable Explicit destination table identity, if set on the query.
      * @param ArrowSerializationOptions|null $arrowSerializationOptions Protobuf serialization options.
-     * @param \Closure|null $readClientFactory Factory returning the shared BigQueryReadClient.
+     * @param \Closure $readClientFactory Factory returning the shared BigQueryReadClient.
      */
     public function __construct(
         private string|null $arrowSchema,
@@ -82,7 +103,7 @@ class ArrowQueryResults implements \IteratorAggregate
         private Job|null $job,
         private array|null $destinationTable,
         private ArrowSerializationOptions|null $arrowSerializationOptions,
-        private \Closure|null $readClientFactory
+        private \Closure $readClientFactory
     ) {
     }
 
@@ -108,7 +129,7 @@ class ArrowQueryResults implements \IteratorAggregate
         }
 
         if ($this->destinationTable !== null) {
-            $this->initializeReadSession();
+            $this->initializeReadSession($this->destinationTable);
             return $this->arrowSchema ?? '';
         }
 
@@ -134,7 +155,7 @@ class ArrowQueryResults implements \IteratorAggregate
      * Ending iteration early (for example via `break`) cancels only this query's
      * active BigQuery Storage `ReadRows` call while leaving the shared client open.
      *
-     * @return \Generator<int, string>
+     * @return \Generator
      * @throws ApiException If a non-retryable BigQuery Storage error occurs.
      * @throws GoogleException If a record batch arrives before its schema.
      */
@@ -184,7 +205,7 @@ class ArrowQueryResults implements \IteratorAggregate
     }
 
     /**
-     * @return \Traversable<int, string>
+     * @return \Traversable
      */
     public function getIterator(): \Traversable
     {
@@ -224,12 +245,12 @@ class ArrowQueryResults implements \IteratorAggregate
     /**
      * Streams serialized Arrow RecordBatch bytes from BigQuery Storage.
      *
-     * @return \Generator<int, string>
+     * @return \Generator
      */
     private function streamFromStorage(): \Generator
     {
         if ($this->destinationTable !== null) {
-            $this->initializeReadSession();
+            $this->initializeReadSession($this->destinationTable);
             if ($this->sessionStreamName === null) {
                 return;
             }
@@ -254,13 +275,13 @@ class ArrowQueryResults implements \IteratorAggregate
     /**
      * Opens a ReadSession (`maxStreamCount = 1`) on an explicit destination table.
      */
-    private function initializeReadSession(): void
+    private function initializeReadSession(array $destinationTable): void
     {
         if ($this->sessionInitialized) {
             return;
         }
 
-        $session = $this->createReadSessionForTable($this->destinationTable);
+        $session = $this->createReadSessionForTable($destinationTable);
         $this->sessionInitialized = true;
         $arrowSchema = $session->getArrowSchema();
         if ($arrowSchema !== null) {
@@ -339,7 +360,7 @@ class ArrowQueryResults implements \IteratorAggregate
      * @param string $streamName Full BigQuery Storage stream resource name.
      * @param int $offset Initial row offset.
      * @param bool $sendSerializationOptions True for `_default` job streams; false for session streams.
-     * @return \Generator<int, string>
+     * @return \Generator
      */
     private function readRowsWithResume(
         string $streamName,
@@ -359,11 +380,12 @@ class ArrowQueryResults implements \IteratorAggregate
                 $request->setArrowSerializationOptions($this->arrowSerializationOptions);
             }
 
-            /** @var ServerStream $stream */
-            $stream = $readClient->readRows($request);
+            /** @var ServerStream|null $stream */
+            $stream = null;
             $streamFinished = false;
 
             try {
+                $stream = $readClient->readRows($request);
                 /** @var ReadRowsResponse $response */
                 foreach ($stream->readAll() as $response) {
                     $schema = $response->getArrowSchema();
@@ -395,7 +417,7 @@ class ArrowQueryResults implements \IteratorAggregate
                 $this->usleep(ExponentialBackoff::calculateDelay($consecutiveRetries));
                 $consecutiveRetries++;
             } finally {
-                if (!$streamFinished) {
+                if (!$streamFinished && $stream !== null) {
                     $call = $stream->getServerStreamingCall();
                     if ($call !== null && method_exists($call, 'cancel')) {
                         $call->cancel();
@@ -457,7 +479,9 @@ class ArrowQueryResults implements \IteratorAggregate
         }
 
         $info = $this->job->info();
-        if (!isset($info['configuration']['query']['destinationTable'])) {
+        if (!isset($info['configuration']['query']['destinationTable'])
+            || !isset($info['statistics']['query']['statementType'])
+        ) {
             $info = $this->job->reload();
         }
 

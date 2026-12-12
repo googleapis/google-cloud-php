@@ -1242,6 +1242,9 @@ class BigQueryClientTest extends TestCase
                     'location' => self::LOCATION,
                     'jobId' => self::JOB_ID,
                 ],
+                'schema' => [
+                    'fields' => [['name' => 'id', 'type' => 'INTEGER']],
+                ],
             ])
             ->shouldBeCalledTimes(1);
 
@@ -1323,6 +1326,9 @@ class BigQueryClientTest extends TestCase
                     'location' => self::LOCATION,
                     'jobId' => self::JOB_ID,
                 ],
+                'schema' => [
+                    'fields' => [['name' => 'id', 'type' => 'INTEGER']],
+                ],
             ])
             ->shouldBeCalledTimes(1);
 
@@ -1392,6 +1398,9 @@ class BigQueryClientTest extends TestCase
                     'projectId' => self::PROJECT_ID,
                     'location' => self::LOCATION,
                     'jobId' => self::JOB_ID,
+                ],
+                'schema' => [
+                    'fields' => [['name' => 'id', 'type' => 'INTEGER']],
                 ],
             ])
             ->shouldBeCalledTimes(1);
@@ -1482,7 +1491,16 @@ class BigQueryClientTest extends TestCase
         $this->connection->query(Argument::any())->shouldNotBeCalled();
         $this->connection->insertJob(Argument::any())->shouldNotBeCalled();
 
-        $client = new class (['projectId' => self::PROJECT_ID]) extends BigQueryClient {
+        $client = new class (
+            ['projectId' => self::PROJECT_ID],
+            $this->connection->reveal()
+        ) extends BigQueryClient {
+            public function __construct(array $config, ConnectionInterface $connection)
+            {
+                parent::__construct($config);
+                $this->connection = $connection;
+            }
+
             protected function isGrpcLoaded()
             {
                 return false;
@@ -1543,12 +1561,11 @@ class BigQueryClientTest extends TestCase
             'logger' => $logger,
         ]);
 
-        $prop = new \ReflectionProperty(BigQueryClient::class, 'clientConfig');
-        $savedConfig = $prop->getValue($client);
+        $universeDomainProp = new \ReflectionProperty(BigQueryClient::class, 'universeDomain');
+        $loggerProp = new \ReflectionProperty(BigQueryClient::class, 'logger');
 
-        $this->assertSame($credentials, $savedConfig['credentialsFetcher']);
-        $this->assertSame('example.com', $savedConfig['universeDomain']);
-        $this->assertSame($logger, $savedConfig['logger']);
+        $this->assertSame('example.com', $universeDomainProp->getValue($client));
+        $this->assertSame($logger, $loggerProp->getValue($client));
     }
 
     public function testGetSharedReadClientConstructsAndCachesBigQueryReadClient()
@@ -1654,6 +1671,80 @@ class BigQueryClientTest extends TestCase
         $this->expectException(GoogleException::class);
         $this->expectExceptionMessage('Invalid base64 encoding in arrowRecordBatch.serializedRecordBatch.');
         $client->runQueryArrow($client->query(self::QUERY_STRING));
+    }
+
+    public function testRunQueryArrowIncompleteDdlReturnsEmptyWithoutCallingReadRows()
+    {
+        $this->connection->query(Argument::withEntry('queryResultsFormat', 'ARROW'))
+            ->willReturn([
+                'jobComplete' => false,
+                'queryId' => 'myQueryId',
+                'jobReference' => [
+                    'projectId' => self::PROJECT_ID,
+                    'location' => 'US',
+                    'jobId' => self::JOB_ID,
+                ],
+            ])
+            ->shouldBeCalledTimes(1);
+
+        $this->connection->getQueryResults(Argument::withEntry('maxResults', 0))
+            ->willReturn([
+                'jobComplete' => true,
+                'jobReference' => [
+                    'projectId' => self::PROJECT_ID,
+                    'location' => 'US',
+                    'jobId' => self::JOB_ID,
+                ],
+            ])
+            ->shouldBeCalledTimes(1);
+
+        $transport = $this->prophesize(TransportInterface::class);
+        $transport->startServerStreamingCall(Argument::any(), Argument::any())->shouldNotBeCalled();
+        $transport->startUnaryCall(Argument::any(), Argument::any())->shouldNotBeCalled();
+
+        $client = $this->getArrowClient($transport->reveal());
+        $result = $client->runQueryArrow($client->query('CREATE TABLE my_dataset.t (id INT64)'));
+
+        $this->assertSame('', $result->schemaBytes());
+        $this->assertSame([], iterator_to_array($result));
+    }
+
+    public function testRunQueryArrowInvalidIntegerEnumRejectedBeforeAnyRequest()
+    {
+        $this->connection->query(Argument::any())->shouldNotBeCalled();
+
+        $transport = $this->prophesize(TransportInterface::class);
+        $client = $this->getArrowClient($transport->reveal());
+
+        $this->expectException(\InvalidArgumentException::class);
+        $client->runQueryArrow($client->query(self::QUERY_STRING), [
+            'arrowSerializationOptions' => [
+                'bufferCompression' => 999,
+            ],
+        ]);
+    }
+
+    public function testRunQueryArrowPreservesSnakeCasePicosTimestampPrecision()
+    {
+        $this->connection->query(Argument::withEntry('arrowSerializationOptions', [
+            'picosTimestampPrecision' => 'TIMESTAMP_PRECISION_PICOS',
+        ]))
+            ->willReturn([
+                'jobComplete' => true,
+                'queryId' => 'myQueryId',
+                'arrowSchema' => ['serializedSchema' => base64_encode('S')],
+            ])
+            ->shouldBeCalledTimes(1);
+
+        $transport = $this->prophesize(TransportInterface::class);
+        $client = $this->getArrowClient($transport->reveal());
+        $result = $client->runQueryArrow($client->query(self::QUERY_STRING), [
+            'arrowSerializationOptions' => [
+                'picos_timestamp_precision' => 'TIMESTAMP_PRECISION_PICOS',
+            ],
+        ]);
+
+        $this->assertSame('S', $result->schemaBytes());
     }
 
     private function getArrowClient(TransportInterface $transport)

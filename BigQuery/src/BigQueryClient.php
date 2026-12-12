@@ -24,6 +24,7 @@ use Google\Cloud\BigQuery\Connection\ConnectionInterface;
 use Google\Cloud\BigQuery\Connection\Rest;
 use Google\Cloud\BigQuery\Exception\JobException;
 use Google\Cloud\BigQuery\Storage\V1\ArrowSerializationOptions;
+use Google\Cloud\BigQuery\Storage\V1\ArrowSerializationOptions\CompressionCodec;
 use Google\Cloud\BigQuery\Storage\V1\ArrowSerializationOptions\PicosTimestampPrecision;
 use Google\Cloud\BigQuery\Storage\V1\Client\BigQueryReadClient;
 use Google\Cloud\BigQuery\Storage\V1\ReadRowsRequest;
@@ -82,10 +83,8 @@ class BigQueryClient
      */
     private $mapper;
 
-    /**
-     * @var array Authenticated client configuration shared with lazily created Storage clients.
-     */
-    private array $clientConfig = [];
+    private string|null $universeDomain = null;
+    private LoggerInterface|false|null $logger = null;
 
     /**
      * @var BigQueryReadClient|null Lazily created shared BigQuery Storage read client.
@@ -206,8 +205,9 @@ class BigQueryClient
         $config['logger'] = $this->getLogger($config);
         $this->logConfiguration($config['logger'], $config);
 
-        $this->clientConfig = $this->configureAuthentication($config);
-        $this->connection = new Rest($this->clientConfig);
+        $this->universeDomain = $config['universeDomain'] ?? null;
+        $this->logger = $config['logger'];
+        $this->connection = new Rest($this->configureAuthentication($config));
         $this->mapper = new ValueMapper($config['returnInt64AsObject']);
     }
 
@@ -538,6 +538,10 @@ class BigQueryClient
      * @throws \InvalidArgumentException If an unsupported option value is passed.
      * @throws JobException If the maximum number of retries while waiting for
      *         query completion has been exceeded.
+     * @experimental The experimental flag means that while we believe this method
+     *      or class is ready for use, it may change before release in backwards-
+     *      incompatible ways. Please use with caution, and test thoroughly when
+     *      upgrading.
      */
     public function runQueryArrow(QueryJobConfiguration $query, array $options = []): ArrowQueryResults
     {
@@ -613,6 +617,23 @@ class BigQueryClient
 
                 $queryResults = $job->queryResults(['maxResults' => 0] + $waitOptions + $options);
                 $queryResults->waitUntilComplete();
+                $resultsInfo = $queryResults->info();
+                $jobReference = $resultsInfo['jobReference'] ?? $jobReference;
+
+                if (empty($resultsInfo['schema']['fields'])) {
+                    return new ArrowQueryResults(
+                        '',
+                        null,
+                        false,
+                        0,
+                        $queryId,
+                        $jobReference,
+                        $job,
+                        null,
+                        $protoSerializationOptions,
+                        $readClientFactory
+                    );
+                }
 
                 return new ArrowQueryResults(
                     null,
@@ -629,7 +650,9 @@ class BigQueryClient
             }
 
             $arrowSchema = null;
-            if (isset($response['arrowSchema']['serializedSchema'])) {
+            if (isset($response['arrowSchema']['serializedSchema'])
+                && $response['arrowSchema']['serializedSchema'] !== ''
+            ) {
                 $arrowSchema = $this->decodeArrowBase64(
                     $response['arrowSchema']['serializedSchema'],
                     'arrowSchema.serializedSchema'
@@ -691,8 +714,25 @@ class BigQueryClient
 
         $queryResults = $job->queryResults(['maxResults' => 0] + $waitOptions + $options);
         $queryResults->waitUntilComplete();
+        $resultsInfo = $queryResults->info();
+        $jobReference = $resultsInfo['jobReference'] ?? $jobReference;
 
         $destinationTable = $queryConfig['configuration']['query']['destinationTable'] ?? null;
+
+        if ($destinationTable === null && empty($resultsInfo['schema']['fields'])) {
+            return new ArrowQueryResults(
+                '',
+                null,
+                false,
+                0,
+                null,
+                $jobReference,
+                $job,
+                null,
+                $protoSerializationOptions,
+                $readClientFactory
+            );
+        }
 
         return new ArrowQueryResults(
             null,
@@ -767,12 +807,12 @@ class BigQueryClient
             $storageConfig['credentials'] = $this->connection->requestWrapper()->getCredentialsFetcher();
         }
 
-        if (isset($this->clientConfig['universeDomain'])) {
-            $storageConfig['universeDomain'] = $this->clientConfig['universeDomain'];
+        if ($this->universeDomain !== null) {
+            $storageConfig['universeDomain'] = $this->universeDomain;
         }
 
-        if (isset($this->clientConfig['logger'])) {
-            $storageConfig['logger'] = $this->clientConfig['logger'];
+        if ($this->logger !== null) {
+            $storageConfig['logger'] = $this->logger;
         }
 
         $this->readClient = new BigQueryReadClient($storageConfig);
@@ -797,7 +837,9 @@ class BigQueryClient
 
         try {
             $proto->mergeFromJsonString($this->jsonEncode($options));
-        } catch (\Exception $e) {
+            CompressionCodec::name($proto->getBufferCompression());
+            PicosTimestampPrecision::name($proto->getPicosTimestampPrecision());
+        } catch (\Exception|\TypeError $e) {
             throw new \InvalidArgumentException(
                 'Invalid arrowSerializationOptions: ' . $e->getMessage(),
                 0,
@@ -805,9 +847,10 @@ class BigQueryClient
             );
         }
 
-        if (!isset($options['picosTimestampPrecision'])) {
+        if (!isset($options['picosTimestampPrecision']) && !isset($options['picos_timestamp_precision'])) {
             $proto->setPicosTimestampPrecision(PicosTimestampPrecision::TIMESTAMP_PRECISION_MICROS);
         }
+
         return $proto;
     }
 

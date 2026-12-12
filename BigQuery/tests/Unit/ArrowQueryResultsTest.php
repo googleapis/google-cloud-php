@@ -804,7 +804,9 @@ class ArrowQueryResultsTest extends TestCase
             ->will(function () use (&$calls, $readSession) {
                 $calls++;
                 if ($calls === 1) {
-                    throw new ApiException('transient', Code::UNAVAILABLE, 'UNAVAILABLE');
+                    return Create::rejectionFor(
+                        new ApiException('denied', Code::PERMISSION_DENIED, 'PERMISSION_DENIED')
+                    );
                 }
                 return Create::promiseFor($readSession);
             })
@@ -841,7 +843,7 @@ class ArrowQueryResultsTest extends TestCase
             $results->schemaBytes();
             $this->fail('Expected ApiException on first CreateReadSession call');
         } catch (ApiException $e) {
-            $this->assertSame(Code::UNAVAILABLE, $e->getCode());
+            $this->assertSame(Code::PERMISSION_DENIED, $e->getCode());
         }
 
         $this->assertSame('RETRY_SCHEMA', $results->schemaBytes());
@@ -894,6 +896,132 @@ class ArrowQueryResultsTest extends TestCase
         $this->assertSame([], iterator_to_array($results));
     }
 
+    public function testEmptyDefaultStreamReloadsJobWhenStatementTypeIsMissing()
+    {
+        $job = $this->prophesize(Job::class);
+        $job->info()->willReturn([
+            'configuration' => [
+                'query' => [
+                    'destinationTable' => [
+                        'projectId' => self::PROJECT_ID,
+                        'datasetId' => self::DATASET_ID,
+                        'tableId' => self::TABLE_ID,
+                    ],
+                ],
+            ],
+        ])->shouldBeCalledTimes(1);
+        $job->reload()->willReturn([
+            'statistics' => [
+                'query' => [
+                    'statementType' => 'INSERT',
+                ],
+            ],
+            'configuration' => [
+                'query' => [
+                    'destinationTable' => [
+                        'projectId' => self::PROJECT_ID,
+                        'datasetId' => self::DATASET_ID,
+                        'tableId' => self::TABLE_ID,
+                    ],
+                ],
+            ],
+        ])->shouldBeCalledTimes(1);
+
+        $this->transport->startServerStreamingCall(Argument::type(Call::class), Argument::any())
+            ->willReturn($this->createFakeServerStream([]))
+            ->shouldBeCalledTimes(1);
+        $this->transport->startUnaryCall(Argument::any(), Argument::any())->shouldNotBeCalled();
+
+        $results = new ArrowQueryResults(
+            null,
+            null,
+            true,
+            0,
+            self::QUERY_ID,
+            [
+                'projectId' => self::PROJECT_ID,
+                'location' => 'US',
+                'jobId' => self::JOB_ID,
+            ],
+            $job->reveal(),
+            null,
+            null,
+            $this->createReadClientFactory()
+        );
+
+        $this->assertSame('', $results->schemaBytes());
+        $this->assertSame([], iterator_to_array($results));
+    }
+
+    public function testExplicitDestinationWithEmptyReadSessionStreamsReturnsSchemaAndZeroBatches()
+    {
+        $schemaBytes = 'EMPTY_DEST_SCHEMA';
+        $readSession = (new ReadSession())
+            ->setArrowSchema((new ArrowSchema())->setSerializedSchema($schemaBytes))
+            ->setStreams([]);
+
+        $this->transport->startUnaryCall(Argument::type(Call::class), Argument::any())
+            ->willReturn(Create::promiseFor($readSession))
+            ->shouldBeCalledTimes(1);
+        $this->transport->startServerStreamingCall(Argument::any(), Argument::any())->shouldNotBeCalled();
+
+        $results = new ArrowQueryResults(
+            null,
+            null,
+            true,
+            0,
+            null,
+            [
+                'projectId' => self::PROJECT_ID,
+                'location' => self::LOCATION,
+                'jobId' => self::JOB_ID,
+            ],
+            null,
+            [
+                'projectId' => self::PROJECT_ID,
+                'datasetId' => self::DATASET_ID,
+                'tableId' => self::TABLE_ID,
+            ],
+            null,
+            $this->createReadClientFactory()
+        );
+
+        $this->assertSame($schemaBytes, $results->schemaBytes());
+        $this->assertSame([], iterator_to_array($results->recordBatchBytes()));
+    }
+
+    public function testSchemaBytesCalledAfterRecordBatchBytesDoesNotReopenStream()
+    {
+        $schemaBytes = 'AFTER_ITER_SCHEMA';
+        $batch1 = 'AFTER_ITER_B1';
+
+        $this->transport->startServerStreamingCall(Argument::type(Call::class), Argument::any())
+            ->willReturn($this->createFakeServerStream([
+                $this->makeReadRowsResponse($batch1, 5, $schemaBytes),
+            ]))
+            ->shouldBeCalledTimes(1);
+
+        $results = new ArrowQueryResults(
+            null,
+            null,
+            true,
+            0,
+            self::QUERY_ID,
+            [
+                'projectId' => self::PROJECT_ID,
+                'location' => 'US',
+                'jobId' => self::JOB_ID,
+            ],
+            null,
+            null,
+            null,
+            $this->createReadClientFactory()
+        );
+
+        $this->assertSame([$batch1], iterator_to_array($results->recordBatchBytes()));
+        $this->assertSame($schemaBytes, $results->schemaBytes());
+    }
+
     private function createNoSleepResults(
         string|null $arrowSchema,
         string|null $inlineBatch,
@@ -904,7 +1032,7 @@ class ArrowQueryResultsTest extends TestCase
         Job|null $job,
         array|null $destinationTable,
         $arrowSerializationOptions,
-        callable|null $readClientFactory
+        \Closure $readClientFactory
     ): ArrowQueryResults {
         return new class (
             $arrowSchema,

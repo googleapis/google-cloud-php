@@ -30,8 +30,10 @@ class ArrowQueryResultsTest extends BigQueryTestCase
 
     public function setUp(): void
     {
+        parent::setUp();
         $this->checkAndSkipGrpcTests();
     }
+
     public function testSinglePageInlineArrowQuery()
     {
         $query = self::$client->query(
@@ -119,9 +121,15 @@ class ArrowQueryResultsTest extends BigQueryTestCase
 
     public function testJobsInsertWithAnonymousDestinationStreamsDefault()
     {
+        // Providing a custom jobId forces jobs.insert while keeping INTERACTIVE priority.
         $query = self::$client->query(
-            "SELECT id, CONCAT('batch_', CAST(id AS STRING)) AS label FROM UNNEST(GENERATE_ARRAY(1, 20)) AS id"
-        )->priority('BATCH');
+            "SELECT id, CONCAT('batch_', CAST(id AS STRING)) AS label FROM UNNEST(GENERATE_ARRAY(1, 20)) AS id",
+            [
+                'jobReference' => [
+                    'jobId' => uniqid(self::TESTING_PREFIX),
+                ],
+            ]
+        );
 
         $result = self::$client->runQueryArrow($query);
 
