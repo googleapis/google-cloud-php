@@ -277,7 +277,7 @@ class FetchAuthTokenCache implements
      * @param string|null $authUri
      * @return array<mixed>|null
      */
-    private function fetchAuthTokenFromCache($authUri = null)
+    private function fetchAuthTokenFromCache($authUri = null): ?array
     {
         // Use the cached value if its available.
         //
@@ -309,7 +309,7 @@ class FetchAuthTokenCache implements
      * @param string|null  $authUri
      * @return void
      */
-    private function saveAuthTokenInCache($authToken, $authUri = null)
+    private function saveAuthTokenInCache($authToken, $authUri = null): void
     {
         if (isset($authToken['access_token']) ||
             isset($authToken['id_token'])) {
