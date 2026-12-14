@@ -47,13 +47,6 @@ class ComponentLocalDepsCommand extends Command
                 null,
                 InputOption::VALUE_NONE,
                 'Use exact versions from each sibling component\'s VERSION file instead of <major>.100 / 0.<minor>.100'
-            )
-            ->addOption(
-                'output',
-                'o',
-                InputOption::VALUE_REQUIRED,
-                'Output filename inside the component directory',
-                'composer-local.json'
             );
     }
 
@@ -61,7 +54,6 @@ class ComponentLocalDepsCommand extends Command
     {
         $component = trim((string) $input->getArgument('component'), '/');
         $strict = (bool) $input->getOption('strict');
-        $outputFile = (string) $input->getOption('output');
 
         $root = rtrim($this->rootPath, '/');
         $componentDir = $root . '/' . $component;
@@ -110,7 +102,7 @@ class ComponentLocalDepsCommand extends Command
         }
 
         file_put_contents(
-            $componentDir . '/' . $outputFile,
+            $componentDir . '/composer-local.json',
             json_encode($composerJson, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES) . PHP_EOL
         );
 
