@@ -55,7 +55,6 @@ class ListPrivateAuctionDealsRequest extends \Google\Protobuf\Internal\Message
      * (...)`).
      * **Filterable fields:**
      * * `archived`
-     * * `auctionPriorityEnabled`
      * * `blockOverrideEnabled`
      * * `buyerAccountId`
      * * `buyerPermissionType`
@@ -63,9 +62,10 @@ class ListPrivateAuctionDealsRequest extends \Google\Protobuf\Internal\Message
      * * `externalDealId`
      * * `floorPrice`
      * * `name`
-     * * `privateAuctionDealId`
+     * * `privateAuction`
      * * `privateAuctionDisplayName`
      * * `privateAuctionId`
+     * * `programmaticBuyer`
      * * `publisherFloorExempt`
      * * `status`
      * * `updateTime`
@@ -138,7 +138,6 @@ class ListPrivateAuctionDealsRequest extends \Google\Protobuf\Internal\Message
      *           (...)`).
      *           **Filterable fields:**
      *           * `archived`
-     *           * `auctionPriorityEnabled`
      *           * `blockOverrideEnabled`
      *           * `buyerAccountId`
      *           * `buyerPermissionType`
@@ -146,9 +145,10 @@ class ListPrivateAuctionDealsRequest extends \Google\Protobuf\Internal\Message
      *           * `externalDealId`
      *           * `floorPrice`
      *           * `name`
-     *           * `privateAuctionDealId`
+     *           * `privateAuction`
      *           * `privateAuctionDisplayName`
      *           * `privateAuctionId`
+     *           * `programmaticBuyer`
      *           * `publisherFloorExempt`
      *           * `status`
      *           * `updateTime`
@@ -274,7 +274,6 @@ class ListPrivateAuctionDealsRequest extends \Google\Protobuf\Internal\Message
      * (...)`).
      * **Filterable fields:**
      * * `archived`
-     * * `auctionPriorityEnabled`
      * * `blockOverrideEnabled`
      * * `buyerAccountId`
      * * `buyerPermissionType`
@@ -282,9 +281,10 @@ class ListPrivateAuctionDealsRequest extends \Google\Protobuf\Internal\Message
      * * `externalDealId`
      * * `floorPrice`
      * * `name`
-     * * `privateAuctionDealId`
+     * * `privateAuction`
      * * `privateAuctionDisplayName`
      * * `privateAuctionId`
+     * * `programmaticBuyer`
      * * `publisherFloorExempt`
      * * `status`
      * * `updateTime`
@@ -310,7 +310,6 @@ class ListPrivateAuctionDealsRequest extends \Google\Protobuf\Internal\Message
      * (...)`).
      * **Filterable fields:**
      * * `archived`
-     * * `auctionPriorityEnabled`
      * * `blockOverrideEnabled`
      * * `buyerAccountId`
      * * `buyerPermissionType`
@@ -318,9 +317,10 @@ class ListPrivateAuctionDealsRequest extends \Google\Protobuf\Internal\Message
      * * `externalDealId`
      * * `floorPrice`
      * * `name`
-     * * `privateAuctionDealId`
+     * * `privateAuction`
      * * `privateAuctionDisplayName`
      * * `privateAuctionId`
+     * * `programmaticBuyer`
      * * `publisherFloorExempt`
      * * `status`
      * * `updateTime`

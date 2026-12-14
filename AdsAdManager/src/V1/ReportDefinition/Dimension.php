@@ -2225,7 +2225,8 @@ class Dimension
      * Demand source.
      * Corresponds to "Demand source value" in the Ad Manager UI (when showing
      * API fields).
-     * Compatible with the following report types: `ADS_TRAFFIC_NAVIGATOR`
+     * Compatible with the following report types: `ADS_TRAFFIC_NAVIGATOR`,
+     * `HISTORICAL`
      * Data format: `ENUM`
      *
      * Generated from protobuf enum <code>DEMAND_SOURCE = 592;</code>
@@ -2243,7 +2244,8 @@ class Dimension
     /**
      * Demand source name.
      * Corresponds to "Demand source" in the Ad Manager UI.
-     * Compatible with the following report types: `ADS_TRAFFIC_NAVIGATOR`
+     * Compatible with the following report types: `ADS_TRAFFIC_NAVIGATOR`,
+     * `HISTORICAL`
      * Data format: `STRING`
      *
      * Generated from protobuf enum <code>DEMAND_SOURCE_NAME = 593;</code>
@@ -2287,7 +2289,7 @@ class Dimension
      * API fields).
      * Compatible with the following report types: `HISTORICAL`,
      * `PRIVACY_AND_MESSAGING`, `AD_SPEED`, `REAL_TIME_VIDEO`,
-     * `OFF_PROPERTY_CAMPAIGNS`, `ON_PLATFORM_MULTICALL`
+     * `OFF_PROPERTY_CAMPAIGNS`, `ON_PLATFORM_MULTICALL`, `YOUTUBE_CONSOLIDATED`
      * Data format: `ENUM`
      *
      * Generated from protobuf enum <code>DEVICE_CATEGORY = 15;</code>
@@ -2299,7 +2301,7 @@ class Dimension
      * Corresponds to "Device category" in the Ad Manager UI.
      * Compatible with the following report types: `HISTORICAL`,
      * `PRIVACY_AND_MESSAGING`, `AD_SPEED`, `REAL_TIME_VIDEO`,
-     * `OFF_PROPERTY_CAMPAIGNS`, `ON_PLATFORM_MULTICALL`
+     * `OFF_PROPERTY_CAMPAIGNS`, `ON_PLATFORM_MULTICALL`, `YOUTUBE_CONSOLIDATED`
      * Data format: `STRING`
      *
      * Generated from protobuf enum <code>DEVICE_CATEGORY_NAME = 16;</code>
@@ -2605,22 +2607,24 @@ class Dimension
      */
     const HOUR = 100;
     /**
-     * Impression Counting Method ENUM.
+     * Deprecated: No longer supported.
+     *  Impression Counting Method ENUM.
      * Corresponds to "Impression counting method value" in the Ad Manager UI
      * (when showing API fields).
      * Compatible with the following report types: `HISTORICAL`
      * Data format: `ENUM`
      *
-     * Generated from protobuf enum <code>IMPRESSION_COUNTING_METHOD = 577;</code>
+     * Generated from protobuf enum <code>IMPRESSION_COUNTING_METHOD = 577 [deprecated = true];</code>
      */
     const IMPRESSION_COUNTING_METHOD = 577;
     /**
-     * Localized impression counting method name.
+     * Deprecated: No longer supported.
+     *  Localized impression counting method name.
      * Corresponds to "Impression counting method" in the Ad Manager UI.
      * Compatible with the following report types: `HISTORICAL`
      * Data format: `STRING`
      *
-     * Generated from protobuf enum <code>IMPRESSION_COUNTING_METHOD_NAME = 578;</code>
+     * Generated from protobuf enum <code>IMPRESSION_COUNTING_METHOD_NAME = 578 [deprecated = true];</code>
      */
     const IMPRESSION_COUNTING_METHOD_NAME = 578;
     /**
@@ -3738,6 +3742,11 @@ class Dimension
     const MOBILE_SDK_VERSION_NAME = 130;
     /**
      * Breaks down reporting data by month and year.
+     *  In
+     *  [FetchReportResultRows][google.ads.admanager.v1.ReportService.FetchReportResultRows],
+     *  this is a 0-indexed integer counting the number of months since January
+     *  1900. For example, 1200 represents January 2000 and 1520 represents
+     *  September 2026.
      * Corresponds to "Month and year" in the Ad Manager UI.
      * Compatible with the following report types: `HISTORICAL`,
      * `FUTURE_SELL_THROUGH`, `REACH`, `PRIVACY_AND_MESSAGING`,
@@ -4386,6 +4395,101 @@ class Dimension
      * Generated from protobuf enum <code>PLACEMENT_STATUS_NAME_ALL = 365;</code>
      */
     const PLACEMENT_STATUS_NAME_ALL = 365;
+    /**
+     * The prefetch stage of a pod request.
+     * Corresponds to "Pod prefetch stage value" in the Ad Manager UI (when
+     * showing API fields).
+     * Compatible with the following report types: `HISTORICAL`
+     * Data format: `ENUM`
+     *
+     * Generated from protobuf enum <code>POD_PREFETCH_STAGE = 879;</code>
+     */
+    const POD_PREFETCH_STAGE = 879;
+    /**
+     * The localized name of the prefetch stage of a pod request.
+     * Corresponds to "Pod prefetch stage" in the Ad Manager UI.
+     * Compatible with the following report types: `HISTORICAL`
+     * Data format: `STRING`
+     *
+     * Generated from protobuf enum <code>POD_PREFETCH_STAGE_NAME = 880;</code>
+     */
+    const POD_PREFETCH_STAGE_NAME = 880;
+    /**
+     * The requested duration bucket of a pod in seconds.
+     * Corresponds to "Pod requested duration bucket value" in the Ad Manager UI
+     * (when showing API fields).
+     * Compatible with the following report types: `HISTORICAL`
+     * Data format: `ENUM`
+     *
+     * Generated from protobuf enum <code>POD_REQUESTED_DURATION_BUCKET = 881;</code>
+     */
+    const POD_REQUESTED_DURATION_BUCKET = 881;
+    /**
+     * The localized name of the requested duration bucket of a pod in seconds.
+     * Corresponds to "Pod requested duration bucket" in the Ad Manager UI.
+     * Compatible with the following report types: `HISTORICAL`
+     * Data format: `STRING`
+     *
+     * Generated from protobuf enum <code>POD_REQUESTED_DURATION_BUCKET_NAME = 882;</code>
+     */
+    const POD_REQUESTED_DURATION_BUCKET_NAME = 882;
+    /**
+     * The served duration bucket of a pod in seconds.
+     * Corresponds to "Pod served duration bucket value" in the Ad Manager UI
+     * (when showing API fields).
+     * Compatible with the following report types: `HISTORICAL`
+     * Data format: `ENUM`
+     *
+     * Generated from protobuf enum <code>POD_SERVED_DURATION_BUCKET = 883;</code>
+     */
+    const POD_SERVED_DURATION_BUCKET = 883;
+    /**
+     * The localized name of the served duration bucket of a pod in seconds.
+     * Corresponds to "Pod served duration bucket" in the Ad Manager UI.
+     * Compatible with the following report types: `HISTORICAL`
+     * Data format: `STRING`
+     *
+     * Generated from protobuf enum <code>POD_SERVED_DURATION_BUCKET_NAME = 884;</code>
+     */
+    const POD_SERVED_DURATION_BUCKET_NAME = 884;
+    /**
+     * The fill rate of the served duration of a pod.
+     * Corresponds to "Pod served duration fill rate value" in the Ad Manager UI
+     * (when showing API fields).
+     * Compatible with the following report types: `HISTORICAL`
+     * Data format: `ENUM`
+     *
+     * Generated from protobuf enum <code>POD_SERVED_DURATION_FILL_RATE = 885;</code>
+     */
+    const POD_SERVED_DURATION_FILL_RATE = 885;
+    /**
+     * The localized name of the fill rate of the served duration of a pod.
+     * Corresponds to "Pod served duration fill rate" in the Ad Manager UI.
+     * Compatible with the following report types: `HISTORICAL`
+     * Data format: `STRING`
+     *
+     * Generated from protobuf enum <code>POD_SERVED_DURATION_FILL_RATE_NAME = 886;</code>
+     */
+    const POD_SERVED_DURATION_FILL_RATE_NAME = 886;
+    /**
+     * The unfilled duration bucket of a pod in seconds.
+     * Corresponds to "Pod unfilled duration bucket value" in the Ad Manager UI
+     * (when showing API fields).
+     * Compatible with the following report types: `HISTORICAL`
+     * Data format: `ENUM`
+     *
+     * Generated from protobuf enum <code>POD_UNFILLED_DURATION_BUCKET = 887;</code>
+     */
+    const POD_UNFILLED_DURATION_BUCKET = 887;
+    /**
+     * The localized name of the unfilled duration bucket of a pod in seconds.
+     * Corresponds to "Pod unfilled duration bucket" in the Ad Manager UI.
+     * Compatible with the following report types: `HISTORICAL`
+     * Data format: `STRING`
+     *
+     * Generated from protobuf enum <code>POD_UNFILLED_DURATION_BUCKET_NAME = 888;</code>
+     */
+    const POD_UNFILLED_DURATION_BUCKET_NAME = 888;
     /**
      * The criteria ID of the postal code in which the ad served.
      * Corresponds to "Postal code ID" in the Ad Manager UI.
@@ -5036,27 +5140,6 @@ class Dimension
      */
     const THIRD_PARTY_ID_STATUS_NAME = 403;
     /**
-     * Deprecated: No longer supported.
-     *   Reports the status of Topics in the ad request.
-     * Corresponds to "Topics status value" in the Ad Manager UI (when showing
-     * API fields).
-     * Compatible with the following report types: `HISTORICAL`
-     * Data format: `ENUM`
-     *
-     * Generated from protobuf enum <code>TOPICS_STATUS = 504 [deprecated = true];</code>
-     */
-    const TOPICS_STATUS = 504;
-    /**
-     * Deprecated: No longer supported.
-     *   The localized name of the status of Topics in the ad request.
-     * Corresponds to "Topics status" in the Ad Manager UI.
-     * Compatible with the following report types: `HISTORICAL`
-     * Data format: `STRING`
-     *
-     * Generated from protobuf enum <code>TOPICS_STATUS_NAME = 505 [deprecated = true];</code>
-     */
-    const TOPICS_STATUS_NAME = 505;
-    /**
      * Inventory top private domain dimension
      * Corresponds to "Domain" in the Ad Manager UI.
      * Compatible with the following report types: `HISTORICAL`,
@@ -5424,7 +5507,8 @@ class Dimension
     /**
      * The position in the video pod. For example 0, 1, 2, etc.
      * Corresponds to "Position in pod" in the Ad Manager UI.
-     * Compatible with the following report types: `HISTORICAL`
+     * Compatible with the following report types: `HISTORICAL`,
+     * `YOUTUBE_CONSOLIDATED`
      * Data format: `STRING`
      *
      * Generated from protobuf enum <code>VIDEO_POSITION_IN_POD = 538;</code>
@@ -5597,12 +5681,35 @@ class Dimension
      */
     const YOUTUBE_AD_TYPE_NAME = 400;
     /**
-     * Deprecated: Use `LANDING_PAGE_DOMAIN` instead.
-     * The domain name of the advertiser.
+     * The YouTube inventory type for the ad request or impression.
+     * Corresponds to "YouTube inventory type value" in the Ad Manager UI (when
+     * showing API fields).
+     * Compatible with the following report types: `YOUTUBE_CONSOLIDATED`
+     * Data format: `ENUM`
      *
-     * Generated from protobuf enum <code>ADVERTISER_DOMAIN_NAME = 242 [deprecated = true];</code>
+     * Generated from protobuf enum <code>YOUTUBE_INVENTORY_TYPE = 900;</code>
      */
-    const ADVERTISER_DOMAIN_NAME = 242;
+    const YOUTUBE_INVENTORY_TYPE = 900;
+    /**
+     * The localized name of the YouTube inventory type for the ad request or
+     *  impression.
+     * Corresponds to "YouTube inventory type" in the Ad Manager UI.
+     * Compatible with the following report types: `YOUTUBE_CONSOLIDATED`
+     * Data format: `STRING`
+     *
+     * Generated from protobuf enum <code>YOUTUBE_INVENTORY_TYPE_NAME = 901;</code>
+     */
+    const YOUTUBE_INVENTORY_TYPE_NAME = 901;
+    /**
+     * The position of the pod in the video stream. For example pre-roll,
+     *  mid-roll, post-roll.
+     * Corresponds to "Position of pod (YouTube)" in the Ad Manager UI.
+     * Compatible with the following report types: `YOUTUBE_CONSOLIDATED`
+     * Data format: `STRING`
+     *
+     * Generated from protobuf enum <code>YOUTUBE_POSITION_OF_POD = 902;</code>
+     */
+    const YOUTUBE_POSITION_OF_POD = 902;
     /**
      * Custom field option ID for Line Item with custom field ID equal to the ID
      * in index 0 of `ReportDefinition.line_item_custom_field_ids`.
@@ -8013,6 +8120,16 @@ class Dimension
         self::PLACEMENT_STATUS => 'PLACEMENT_STATUS',
         self::PLACEMENT_STATUS_NAME => 'PLACEMENT_STATUS_NAME',
         self::PLACEMENT_STATUS_NAME_ALL => 'PLACEMENT_STATUS_NAME_ALL',
+        self::POD_PREFETCH_STAGE => 'POD_PREFETCH_STAGE',
+        self::POD_PREFETCH_STAGE_NAME => 'POD_PREFETCH_STAGE_NAME',
+        self::POD_REQUESTED_DURATION_BUCKET => 'POD_REQUESTED_DURATION_BUCKET',
+        self::POD_REQUESTED_DURATION_BUCKET_NAME => 'POD_REQUESTED_DURATION_BUCKET_NAME',
+        self::POD_SERVED_DURATION_BUCKET => 'POD_SERVED_DURATION_BUCKET',
+        self::POD_SERVED_DURATION_BUCKET_NAME => 'POD_SERVED_DURATION_BUCKET_NAME',
+        self::POD_SERVED_DURATION_FILL_RATE => 'POD_SERVED_DURATION_FILL_RATE',
+        self::POD_SERVED_DURATION_FILL_RATE_NAME => 'POD_SERVED_DURATION_FILL_RATE_NAME',
+        self::POD_UNFILLED_DURATION_BUCKET => 'POD_UNFILLED_DURATION_BUCKET',
+        self::POD_UNFILLED_DURATION_BUCKET_NAME => 'POD_UNFILLED_DURATION_BUCKET_NAME',
         self::POSTAL_CODE_ID => 'POSTAL_CODE_ID',
         self::POSTAL_CODE_NAME => 'POSTAL_CODE_NAME',
         self::PPID_STATUS => 'PPID_STATUS',
@@ -8080,8 +8197,6 @@ class Dimension
         self::TARGETS_CUSTOMER_MATCHING_LIST => 'TARGETS_CUSTOMER_MATCHING_LIST',
         self::THIRD_PARTY_ID_STATUS => 'THIRD_PARTY_ID_STATUS',
         self::THIRD_PARTY_ID_STATUS_NAME => 'THIRD_PARTY_ID_STATUS_NAME',
-        self::TOPICS_STATUS => 'TOPICS_STATUS',
-        self::TOPICS_STATUS_NAME => 'TOPICS_STATUS_NAME',
         self::TOP_PRIVATE_DOMAIN => 'TOP_PRIVATE_DOMAIN',
         self::TRAFFIC_SOURCE => 'TRAFFIC_SOURCE',
         self::TRAFFIC_SOURCE_NAME => 'TRAFFIC_SOURCE_NAME',
@@ -8138,7 +8253,9 @@ class Dimension
         self::YOUTUBE_AD_DURATION_BUCKET_NAME => 'YOUTUBE_AD_DURATION_BUCKET_NAME',
         self::YOUTUBE_AD_TYPE => 'YOUTUBE_AD_TYPE',
         self::YOUTUBE_AD_TYPE_NAME => 'YOUTUBE_AD_TYPE_NAME',
-        self::ADVERTISER_DOMAIN_NAME => 'ADVERTISER_DOMAIN_NAME',
+        self::YOUTUBE_INVENTORY_TYPE => 'YOUTUBE_INVENTORY_TYPE',
+        self::YOUTUBE_INVENTORY_TYPE_NAME => 'YOUTUBE_INVENTORY_TYPE_NAME',
+        self::YOUTUBE_POSITION_OF_POD => 'YOUTUBE_POSITION_OF_POD',
         self::LINE_ITEM_CUSTOM_FIELD_0_OPTION_ID => 'LINE_ITEM_CUSTOM_FIELD_0_OPTION_ID',
         self::LINE_ITEM_CUSTOM_FIELD_1_OPTION_ID => 'LINE_ITEM_CUSTOM_FIELD_1_OPTION_ID',
         self::LINE_ITEM_CUSTOM_FIELD_2_OPTION_ID => 'LINE_ITEM_CUSTOM_FIELD_2_OPTION_ID',

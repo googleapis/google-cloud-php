@@ -33,8 +33,11 @@ use Google\ApiCore\ResourceHelperTrait;
 use Google\ApiCore\RetrySettings;
 use Google\ApiCore\Transport\TransportInterface;
 use Google\ApiCore\ValidationException;
+use Google\Apps\Chat\V1\AppendStreamMessageContentRequest;
 use Google\Apps\Chat\V1\Attachment;
 use Google\Apps\Chat\V1\Availability;
+use Google\Apps\Chat\V1\CommitStreamMessageRequest;
+use Google\Apps\Chat\V1\CommitStreamMessageResponse;
 use Google\Apps\Chat\V1\CompleteImportSpaceRequest;
 use Google\Apps\Chat\V1\CompleteImportSpaceResponse;
 use Google\Apps\Chat\V1\CreateCustomEmojiRequest;
@@ -44,6 +47,7 @@ use Google\Apps\Chat\V1\CreateMessageRequest;
 use Google\Apps\Chat\V1\CreateReactionRequest;
 use Google\Apps\Chat\V1\CreateSectionRequest;
 use Google\Apps\Chat\V1\CreateSpaceRequest;
+use Google\Apps\Chat\V1\CreateStreamMessageRequest;
 use Google\Apps\Chat\V1\CustomEmoji;
 use Google\Apps\Chat\V1\DeleteCustomEmojiRequest;
 use Google\Apps\Chat\V1\DeleteMembershipRequest;
@@ -52,6 +56,7 @@ use Google\Apps\Chat\V1\DeleteMessageRequest;
 use Google\Apps\Chat\V1\DeleteReactionRequest;
 use Google\Apps\Chat\V1\DeleteSectionRequest;
 use Google\Apps\Chat\V1\DeleteSpaceRequest;
+use Google\Apps\Chat\V1\DeleteStreamMessageRequest;
 use Google\Apps\Chat\V1\FindDirectMessageRequest;
 use Google\Apps\Chat\V1\FindGroupChatsRequest;
 use Google\Apps\Chat\V1\GetAttachmentRequest;
@@ -64,6 +69,7 @@ use Google\Apps\Chat\V1\GetSpaceNotificationSettingRequest;
 use Google\Apps\Chat\V1\GetSpaceReadStateRequest;
 use Google\Apps\Chat\V1\GetSpaceRequest;
 use Google\Apps\Chat\V1\GetThreadReadStateRequest;
+use Google\Apps\Chat\V1\GetThreadRequest;
 use Google\Apps\Chat\V1\ListCustomEmojisRequest;
 use Google\Apps\Chat\V1\ListMembershipsRequest;
 use Google\Apps\Chat\V1\ListMessagePinsRequest;
@@ -73,6 +79,7 @@ use Google\Apps\Chat\V1\ListSectionItemsRequest;
 use Google\Apps\Chat\V1\ListSectionsRequest;
 use Google\Apps\Chat\V1\ListSpaceEventsRequest;
 use Google\Apps\Chat\V1\ListSpacesRequest;
+use Google\Apps\Chat\V1\ListThreadsRequest;
 use Google\Apps\Chat\V1\MarkAsActiveRequest;
 use Google\Apps\Chat\V1\MarkAsAwayRequest;
 use Google\Apps\Chat\V1\MarkAsDoNotDisturbRequest;
@@ -94,6 +101,8 @@ use Google\Apps\Chat\V1\Space;
 use Google\Apps\Chat\V1\SpaceEvent;
 use Google\Apps\Chat\V1\SpaceNotificationSetting;
 use Google\Apps\Chat\V1\SpaceReadState;
+use Google\Apps\Chat\V1\StreamMessage;
+use Google\Apps\Chat\V1\Thread;
 use Google\Apps\Chat\V1\ThreadReadState;
 use Google\Apps\Chat\V1\UpdateAvailabilityRequest;
 use Google\Apps\Chat\V1\UpdateMembershipRequest;
@@ -102,7 +111,9 @@ use Google\Apps\Chat\V1\UpdateSectionRequest;
 use Google\Apps\Chat\V1\UpdateSpaceNotificationSettingRequest;
 use Google\Apps\Chat\V1\UpdateSpaceReadStateRequest;
 use Google\Apps\Chat\V1\UpdateSpaceRequest;
+use Google\Apps\Chat\V1\UpdateStreamMessageRequest;
 use Google\Apps\Chat\V1\UpdateThreadReadStateRequest;
+use Google\Apps\Chat\V1\UpdateThreadRequest;
 use Google\Apps\Chat\V1\UploadAttachmentRequest;
 use Google\Apps\Chat\V1\UploadAttachmentResponse;
 use Google\Auth\FetchAuthTokenInterface;
@@ -121,6 +132,8 @@ use Psr\Log\LoggerInterface;
  * name, and additionally a parseName method to extract the individual identifiers
  * contained within formatted names that are returned by the API.
  *
+ * @method PromiseInterface<StreamMessage> appendStreamMessageContentAsync(AppendStreamMessageContentRequest $request, array $optionalArgs = [])
+ * @method PromiseInterface<CommitStreamMessageResponse> commitStreamMessageAsync(CommitStreamMessageRequest $request, array $optionalArgs = [])
  * @method PromiseInterface<CompleteImportSpaceResponse> completeImportSpaceAsync(CompleteImportSpaceRequest $request, array $optionalArgs = [])
  * @method PromiseInterface<CustomEmoji> createCustomEmojiAsync(CreateCustomEmojiRequest $request, array $optionalArgs = [])
  * @method PromiseInterface<Membership> createMembershipAsync(CreateMembershipRequest $request, array $optionalArgs = [])
@@ -129,6 +142,7 @@ use Psr\Log\LoggerInterface;
  * @method PromiseInterface<Reaction> createReactionAsync(CreateReactionRequest $request, array $optionalArgs = [])
  * @method PromiseInterface<Section> createSectionAsync(CreateSectionRequest $request, array $optionalArgs = [])
  * @method PromiseInterface<Space> createSpaceAsync(CreateSpaceRequest $request, array $optionalArgs = [])
+ * @method PromiseInterface<StreamMessage> createStreamMessageAsync(CreateStreamMessageRequest $request, array $optionalArgs = [])
  * @method PromiseInterface<void> deleteCustomEmojiAsync(DeleteCustomEmojiRequest $request, array $optionalArgs = [])
  * @method PromiseInterface<Membership> deleteMembershipAsync(DeleteMembershipRequest $request, array $optionalArgs = [])
  * @method PromiseInterface<void> deleteMessageAsync(DeleteMessageRequest $request, array $optionalArgs = [])
@@ -136,6 +150,7 @@ use Psr\Log\LoggerInterface;
  * @method PromiseInterface<void> deleteReactionAsync(DeleteReactionRequest $request, array $optionalArgs = [])
  * @method PromiseInterface<void> deleteSectionAsync(DeleteSectionRequest $request, array $optionalArgs = [])
  * @method PromiseInterface<void> deleteSpaceAsync(DeleteSpaceRequest $request, array $optionalArgs = [])
+ * @method PromiseInterface<void> deleteStreamMessageAsync(DeleteStreamMessageRequest $request, array $optionalArgs = [])
  * @method PromiseInterface<Space> findDirectMessageAsync(FindDirectMessageRequest $request, array $optionalArgs = [])
  * @method PromiseInterface<PagedListResponse> findGroupChatsAsync(FindGroupChatsRequest $request, array $optionalArgs = [])
  * @method PromiseInterface<Attachment> getAttachmentAsync(GetAttachmentRequest $request, array $optionalArgs = [])
@@ -147,6 +162,7 @@ use Psr\Log\LoggerInterface;
  * @method PromiseInterface<SpaceEvent> getSpaceEventAsync(GetSpaceEventRequest $request, array $optionalArgs = [])
  * @method PromiseInterface<SpaceNotificationSetting> getSpaceNotificationSettingAsync(GetSpaceNotificationSettingRequest $request, array $optionalArgs = [])
  * @method PromiseInterface<SpaceReadState> getSpaceReadStateAsync(GetSpaceReadStateRequest $request, array $optionalArgs = [])
+ * @method PromiseInterface<Thread> getThreadAsync(GetThreadRequest $request, array $optionalArgs = [])
  * @method PromiseInterface<ThreadReadState> getThreadReadStateAsync(GetThreadReadStateRequest $request, array $optionalArgs = [])
  * @method PromiseInterface<PagedListResponse> listCustomEmojisAsync(ListCustomEmojisRequest $request, array $optionalArgs = [])
  * @method PromiseInterface<PagedListResponse> listMembershipsAsync(ListMembershipsRequest $request, array $optionalArgs = [])
@@ -157,6 +173,7 @@ use Psr\Log\LoggerInterface;
  * @method PromiseInterface<PagedListResponse> listSectionsAsync(ListSectionsRequest $request, array $optionalArgs = [])
  * @method PromiseInterface<PagedListResponse> listSpaceEventsAsync(ListSpaceEventsRequest $request, array $optionalArgs = [])
  * @method PromiseInterface<PagedListResponse> listSpacesAsync(ListSpacesRequest $request, array $optionalArgs = [])
+ * @method PromiseInterface<PagedListResponse> listThreadsAsync(ListThreadsRequest $request, array $optionalArgs = [])
  * @method PromiseInterface<Availability> markAsActiveAsync(MarkAsActiveRequest $request, array $optionalArgs = [])
  * @method PromiseInterface<Availability> markAsAwayAsync(MarkAsAwayRequest $request, array $optionalArgs = [])
  * @method PromiseInterface<Availability> markAsDoNotDisturbAsync(MarkAsDoNotDisturbRequest $request, array $optionalArgs = [])
@@ -173,6 +190,8 @@ use Psr\Log\LoggerInterface;
  * @method PromiseInterface<Space> updateSpaceAsync(UpdateSpaceRequest $request, array $optionalArgs = [])
  * @method PromiseInterface<SpaceNotificationSetting> updateSpaceNotificationSettingAsync(UpdateSpaceNotificationSettingRequest $request, array $optionalArgs = [])
  * @method PromiseInterface<SpaceReadState> updateSpaceReadStateAsync(UpdateSpaceReadStateRequest $request, array $optionalArgs = [])
+ * @method PromiseInterface<StreamMessage> updateStreamMessageAsync(UpdateStreamMessageRequest $request, array $optionalArgs = [])
+ * @method PromiseInterface<Thread> updateThreadAsync(UpdateThreadRequest $request, array $optionalArgs = [])
  * @method PromiseInterface<ThreadReadState> updateThreadReadStateAsync(UpdateThreadReadStateRequest $request, array $optionalArgs = [])
  * @method PromiseInterface<UploadAttachmentResponse> uploadAttachmentAsync(UploadAttachmentRequest $request, array $optionalArgs = [])
  */
@@ -512,6 +531,23 @@ final class ChatServiceClient
     }
 
     /**
+     * Formats a string containing the fully-qualified path to represent a
+     * stream_message resource.
+     *
+     * @param string $space
+     * @param string $streamMessage
+     *
+     * @return string The formatted stream_message resource.
+     */
+    public static function streamMessageName(string $space, string $streamMessage): string
+    {
+        return self::getPathTemplate('streamMessage')->render([
+            'space' => $space,
+            'stream_message' => $streamMessage,
+        ]);
+    }
+
+    /**
      * Formats a string containing the fully-qualified path to represent a thread
      * resource.
      *
@@ -580,6 +616,7 @@ final class ChatServiceClient
      * - spaceEvent: spaces/{space}/spaceEvents/{space_event}
      * - spaceNotificationSetting: users/{user}/spaces/{space}/spaceNotificationSetting
      * - spaceReadState: users/{user}/spaces/{space}/spaceReadState
+     * - streamMessage: spaces/{space}/streamMessages/{stream_message}
      * - thread: spaces/{space}/threads/{thread}
      * - threadReadState: users/{user}/spaces/{space}/threads/{thread}/threadReadState
      * - user: users/{user}
@@ -685,6 +722,77 @@ final class ChatServiceClient
 
         array_unshift($args, substr($method, 0, -5));
         return call_user_func_array([$this, 'startAsyncCall'], $args);
+    }
+
+    /**
+     * Appends content chunks to an existing stream message in a Google Chat
+     * space.
+     *
+     * Requires [app
+     * authentication](https://developers.google.com/workspace/chat/authenticate-authorize-chat-app)
+     * with the authorization scope:
+     *
+     * - `https://www.googleapis.com/auth/chat.bot`
+     *
+     * The async variant is {@see ChatServiceClient::appendStreamMessageContentAsync()}
+     * .
+     *
+     * @example samples/V1/ChatServiceClient/append_stream_message_content.php
+     *
+     * @param AppendStreamMessageContentRequest $request     A request to house fields associated with the call.
+     * @param array                             $callOptions {
+     *     Optional.
+     *
+     *     @type RetrySettings|array $retrySettings
+     *           Retry settings to use for this call. Can be a {@see RetrySettings} object, or an
+     *           associative array of retry settings parameters. See the documentation on
+     *           {@see RetrySettings} for example usage.
+     * }
+     *
+     * @return StreamMessage
+     *
+     * @throws ApiException Thrown if the API call fails.
+     */
+    public function appendStreamMessageContent(
+        AppendStreamMessageContentRequest $request,
+        array $callOptions = []
+    ): StreamMessage {
+        return $this->startApiCall('AppendStreamMessageContent', $request, $callOptions)->wait();
+    }
+
+    /**
+     * Commits an active stream message into a finalized message in a Google Chat
+     * space.
+     *
+     * Requires [app
+     * authentication](https://developers.google.com/workspace/chat/authenticate-authorize-chat-app)
+     * with the authorization scope:
+     *
+     * - `https://www.googleapis.com/auth/chat.bot`
+     *
+     * The async variant is {@see ChatServiceClient::commitStreamMessageAsync()} .
+     *
+     * @example samples/V1/ChatServiceClient/commit_stream_message.php
+     *
+     * @param CommitStreamMessageRequest $request     A request to house fields associated with the call.
+     * @param array                      $callOptions {
+     *     Optional.
+     *
+     *     @type RetrySettings|array $retrySettings
+     *           Retry settings to use for this call. Can be a {@see RetrySettings} object, or an
+     *           associative array of retry settings parameters. See the documentation on
+     *           {@see RetrySettings} for example usage.
+     * }
+     *
+     * @return CommitStreamMessageResponse
+     *
+     * @throws ApiException Thrown if the API call fails.
+     */
+    public function commitStreamMessage(
+        CommitStreamMessageRequest $request,
+        array $callOptions = []
+    ): CommitStreamMessageResponse {
+        return $this->startApiCall('CommitStreamMessage', $request, $callOptions)->wait();
     }
 
     /**
@@ -1083,6 +1191,38 @@ final class ChatServiceClient
     }
 
     /**
+     * Initiates a new stream message in a Google Chat space.
+     *
+     * Requires [app
+     * authentication](https://developers.google.com/workspace/chat/authenticate-authorize-chat-app)
+     * with the authorization scope:
+     *
+     * - `https://www.googleapis.com/auth/chat.bot`
+     *
+     * The async variant is {@see ChatServiceClient::createStreamMessageAsync()} .
+     *
+     * @example samples/V1/ChatServiceClient/create_stream_message.php
+     *
+     * @param CreateStreamMessageRequest $request     A request to house fields associated with the call.
+     * @param array                      $callOptions {
+     *     Optional.
+     *
+     *     @type RetrySettings|array $retrySettings
+     *           Retry settings to use for this call. Can be a {@see RetrySettings} object, or an
+     *           associative array of retry settings parameters. See the documentation on
+     *           {@see RetrySettings} for example usage.
+     * }
+     *
+     * @return StreamMessage
+     *
+     * @throws ApiException Thrown if the API call fails.
+     */
+    public function createStreamMessage(CreateStreamMessageRequest $request, array $callOptions = []): StreamMessage
+    {
+        return $this->startApiCall('CreateStreamMessage', $request, $callOptions)->wait();
+    }
+
+    /**
      * Deletes a custom emoji. By default, users can only delete custom emoji they
      * created. [Emoji managers](https://support.google.com/a/answer/12850085)
      * assigned by the administrator can delete any custom emoji in the
@@ -1380,6 +1520,36 @@ final class ChatServiceClient
     public function deleteSpace(DeleteSpaceRequest $request, array $callOptions = []): void
     {
         $this->startApiCall('DeleteSpace', $request, $callOptions)->wait();
+    }
+
+    /**
+     * Deletes an active stream message in a Google Chat space.
+     *
+     * Requires [app
+     * authentication](https://developers.google.com/workspace/chat/authenticate-authorize-chat-app)
+     * with the authorization scope:
+     *
+     * - `https://www.googleapis.com/auth/chat.bot`
+     *
+     * The async variant is {@see ChatServiceClient::deleteStreamMessageAsync()} .
+     *
+     * @example samples/V1/ChatServiceClient/delete_stream_message.php
+     *
+     * @param DeleteStreamMessageRequest $request     A request to house fields associated with the call.
+     * @param array                      $callOptions {
+     *     Optional.
+     *
+     *     @type RetrySettings|array $retrySettings
+     *           Retry settings to use for this call. Can be a {@see RetrySettings} object, or an
+     *           associative array of retry settings parameters. See the documentation on
+     *           {@see RetrySettings} for example usage.
+     * }
+     *
+     * @throws ApiException Thrown if the API call fails.
+     */
+    public function deleteStreamMessage(DeleteStreamMessageRequest $request, array $callOptions = []): void
+    {
+        $this->startApiCall('DeleteStreamMessage', $request, $callOptions)->wait();
     }
 
     /**
@@ -1902,6 +2072,43 @@ final class ChatServiceClient
     }
 
     /**
+     * Gets details about a thread in a 1:1 App DM space.
+     *
+     * Supports the following types of
+     * [authentication](https://developers.google.com/workspace/chat/authenticate-authorize):
+     *
+     * - [App
+     * authentication](https://developers.google.com/workspace/chat/authenticate-authorize-chat-app)
+     * with the authorization scope:
+     * - `https://www.googleapis.com/auth/chat.bot`
+     *
+     * Only supported in 1:1 App DM spaces. Calls in other space types or using
+     * user authentication will return an error.
+     *
+     * The async variant is {@see ChatServiceClient::getThreadAsync()} .
+     *
+     * @example samples/V1/ChatServiceClient/get_thread.php
+     *
+     * @param GetThreadRequest $request     A request to house fields associated with the call.
+     * @param array            $callOptions {
+     *     Optional.
+     *
+     *     @type RetrySettings|array $retrySettings
+     *           Retry settings to use for this call. Can be a {@see RetrySettings} object, or an
+     *           associative array of retry settings parameters. See the documentation on
+     *           {@see RetrySettings} for example usage.
+     * }
+     *
+     * @return Thread
+     *
+     * @throws ApiException Thrown if the API call fails.
+     */
+    public function getThread(GetThreadRequest $request, array $callOptions = []): Thread
+    {
+        return $this->startApiCall('GetThread', $request, $callOptions)->wait();
+    }
+
+    /**
      * Returns details about a user's read state within a thread, used to identify
      * read and unread messages. For an example, see [Get details about a user's
      * thread read
@@ -2353,6 +2560,43 @@ final class ChatServiceClient
     public function listSpaces(ListSpacesRequest $request, array $callOptions = []): PagedListResponse
     {
         return $this->startApiCall('ListSpaces', $request, $callOptions);
+    }
+
+    /**
+     * Lists threads in a 1:1 App DM space.
+     *
+     * Supports the following types of
+     * [authentication](https://developers.google.com/workspace/chat/authenticate-authorize):
+     *
+     * - [App
+     * authentication](https://developers.google.com/workspace/chat/authenticate-authorize-chat-app)
+     * with the authorization scope:
+     * - `https://www.googleapis.com/auth/chat.bot`
+     *
+     * Only supported in 1:1 App DM spaces. Calls in other space types or using
+     * user authentication will return an error.
+     *
+     * The async variant is {@see ChatServiceClient::listThreadsAsync()} .
+     *
+     * @example samples/V1/ChatServiceClient/list_threads.php
+     *
+     * @param ListThreadsRequest $request     A request to house fields associated with the call.
+     * @param array              $callOptions {
+     *     Optional.
+     *
+     *     @type RetrySettings|array $retrySettings
+     *           Retry settings to use for this call. Can be a {@see RetrySettings} object, or an
+     *           associative array of retry settings parameters. See the documentation on
+     *           {@see RetrySettings} for example usage.
+     * }
+     *
+     * @return PagedListResponse
+     *
+     * @throws ApiException Thrown if the API call fails.
+     */
+    public function listThreads(ListThreadsRequest $request, array $callOptions = []): PagedListResponse
+    {
+        return $this->startApiCall('ListThreads', $request, $callOptions);
     }
 
     /**
@@ -3067,6 +3311,75 @@ final class ChatServiceClient
     }
 
     /**
+     * Updates fields in an active stream message in a Google Chat space.
+     *
+     * Requires [app
+     * authentication](https://developers.google.com/workspace/chat/authenticate-authorize-chat-app)
+     * with the authorization scope:
+     *
+     * - `https://www.googleapis.com/auth/chat.bot`
+     *
+     * The async variant is {@see ChatServiceClient::updateStreamMessageAsync()} .
+     *
+     * @example samples/V1/ChatServiceClient/update_stream_message.php
+     *
+     * @param UpdateStreamMessageRequest $request     A request to house fields associated with the call.
+     * @param array                      $callOptions {
+     *     Optional.
+     *
+     *     @type RetrySettings|array $retrySettings
+     *           Retry settings to use for this call. Can be a {@see RetrySettings} object, or an
+     *           associative array of retry settings parameters. See the documentation on
+     *           {@see RetrySettings} for example usage.
+     * }
+     *
+     * @return StreamMessage
+     *
+     * @throws ApiException Thrown if the API call fails.
+     */
+    public function updateStreamMessage(UpdateStreamMessageRequest $request, array $callOptions = []): StreamMessage
+    {
+        return $this->startApiCall('UpdateStreamMessage', $request, $callOptions)->wait();
+    }
+
+    /**
+     * Updates a thread in a 1:1 App DM space.
+     *
+     * Supports the following types of
+     * [authentication](https://developers.google.com/workspace/chat/authenticate-authorize):
+     *
+     * - [App
+     * authentication](https://developers.google.com/workspace/chat/authenticate-authorize-chat-app)
+     * with the authorization scope:
+     * - `https://www.googleapis.com/auth/chat.bot`
+     *
+     * Only supported in 1:1 App DM spaces. Calls in other space types or using
+     * user authentication will return an error.
+     *
+     * The async variant is {@see ChatServiceClient::updateThreadAsync()} .
+     *
+     * @example samples/V1/ChatServiceClient/update_thread.php
+     *
+     * @param UpdateThreadRequest $request     A request to house fields associated with the call.
+     * @param array               $callOptions {
+     *     Optional.
+     *
+     *     @type RetrySettings|array $retrySettings
+     *           Retry settings to use for this call. Can be a {@see RetrySettings} object, or an
+     *           associative array of retry settings parameters. See the documentation on
+     *           {@see RetrySettings} for example usage.
+     * }
+     *
+     * @return Thread
+     *
+     * @throws ApiException Thrown if the API call fails.
+     */
+    public function updateThread(UpdateThreadRequest $request, array $callOptions = []): Thread
+    {
+        return $this->startApiCall('UpdateThread', $request, $callOptions)->wait();
+    }
+
+    /**
      * Updates a user's read state within a thread, used to identify read and
      * unread messages. For an example, see [Update a user's thread read
      * state](https://developers.google.com/workspace/chat/update-thread-read-state).
@@ -3108,14 +3421,26 @@ final class ChatServiceClient
      * [Upload media as a file
      * attachment](https://developers.google.com/workspace/chat/upload-media-attachments).
      *
-     * Requires user
-     * [authentication](https://developers.google.com/workspace/chat/authenticate-authorize-chat-user)
-     * with one of the following [authorization
-     * scopes](https://developers.google.com/workspace/chat/authenticate-authorize#chat-api-scopes):
+     * Supports the following types of
+     * [authentication](https://developers.google.com/workspace/chat/authenticate-authorize):
      *
+     * - [App
+     * authentication](https://developers.google.com/workspace/chat/authenticate-authorize-chat-app)
+     * with the authorization scope:
+     * - `https://www.googleapis.com/auth/chat.bot`
+     * - [User
+     * authentication](https://developers.google.com/workspace/chat/authenticate-authorize-chat-user)
+     * with one of the following authorization scopes:
      * - `https://www.googleapis.com/auth/chat.messages.create`
      * - `https://www.googleapis.com/auth/chat.messages`
-     * - `https://www.googleapis.com/auth/chat.import` (import mode spaces only)
+     * - `https://www.googleapis.com/auth/chat.import` (import mode spaces
+     * only)
+     *
+     * App authentication is only supported for private apps, which are Chat apps
+     * that aren't published publicly to the Google Workspace Marketplace and are
+     * only available to a single Google Workspace organization. Private apps can
+     * only upload attachments to spaces and direct messages that belong to that
+     * organization and don't allow external users.
      *
      * You can upload attachments up to 200 MB. Certain file types aren't
      * supported. For details, see [File types blocked by Google

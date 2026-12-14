@@ -31,7 +31,9 @@ use Google\Developers\DeveloperKnowledge\V1\Client\DeveloperKnowledgeClient;
 /**
  * Answers a query using grounded generation.
  *
- * @param string $query The query to answer.
+ * @param string $query The query to answer. The query must not exceed 2,000 Unicode
+ *                      characters; values longer than 2,000 Unicode characters will result in an
+ *                      `INVALID_ARGUMENT` error.
  */
 function answer_query_sample(string $query): void
 {

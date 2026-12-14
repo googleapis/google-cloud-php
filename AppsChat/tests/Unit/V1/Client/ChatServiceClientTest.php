@@ -26,9 +26,12 @@ use Google\ApiCore\ApiException;
 use Google\ApiCore\CredentialsWrapper;
 use Google\ApiCore\Testing\GeneratedTest;
 use Google\ApiCore\Testing\MockTransport;
+use Google\Apps\Chat\V1\AppendStreamMessageContentRequest;
 use Google\Apps\Chat\V1\Attachment;
 use Google\Apps\Chat\V1\Availability;
 use Google\Apps\Chat\V1\Client\ChatServiceClient;
+use Google\Apps\Chat\V1\CommitStreamMessageRequest;
+use Google\Apps\Chat\V1\CommitStreamMessageResponse;
 use Google\Apps\Chat\V1\CompleteImportSpaceRequest;
 use Google\Apps\Chat\V1\CompleteImportSpaceResponse;
 use Google\Apps\Chat\V1\CreateCustomEmojiRequest;
@@ -38,6 +41,7 @@ use Google\Apps\Chat\V1\CreateMessageRequest;
 use Google\Apps\Chat\V1\CreateReactionRequest;
 use Google\Apps\Chat\V1\CreateSectionRequest;
 use Google\Apps\Chat\V1\CreateSpaceRequest;
+use Google\Apps\Chat\V1\CreateStreamMessageRequest;
 use Google\Apps\Chat\V1\CustomEmoji;
 use Google\Apps\Chat\V1\DeleteCustomEmojiRequest;
 use Google\Apps\Chat\V1\DeleteMembershipRequest;
@@ -46,6 +50,7 @@ use Google\Apps\Chat\V1\DeleteMessageRequest;
 use Google\Apps\Chat\V1\DeleteReactionRequest;
 use Google\Apps\Chat\V1\DeleteSectionRequest;
 use Google\Apps\Chat\V1\DeleteSpaceRequest;
+use Google\Apps\Chat\V1\DeleteStreamMessageRequest;
 use Google\Apps\Chat\V1\Emoji;
 use Google\Apps\Chat\V1\FindDirectMessageRequest;
 use Google\Apps\Chat\V1\FindGroupChatsRequest;
@@ -60,6 +65,7 @@ use Google\Apps\Chat\V1\GetSpaceNotificationSettingRequest;
 use Google\Apps\Chat\V1\GetSpaceReadStateRequest;
 use Google\Apps\Chat\V1\GetSpaceRequest;
 use Google\Apps\Chat\V1\GetThreadReadStateRequest;
+use Google\Apps\Chat\V1\GetThreadRequest;
 use Google\Apps\Chat\V1\ListCustomEmojisRequest;
 use Google\Apps\Chat\V1\ListCustomEmojisResponse;
 use Google\Apps\Chat\V1\ListMembershipsRequest;
@@ -78,6 +84,8 @@ use Google\Apps\Chat\V1\ListSpaceEventsRequest;
 use Google\Apps\Chat\V1\ListSpaceEventsResponse;
 use Google\Apps\Chat\V1\ListSpacesRequest;
 use Google\Apps\Chat\V1\ListSpacesResponse;
+use Google\Apps\Chat\V1\ListThreadsRequest;
+use Google\Apps\Chat\V1\ListThreadsResponse;
 use Google\Apps\Chat\V1\MarkAsActiveRequest;
 use Google\Apps\Chat\V1\MarkAsAwayRequest;
 use Google\Apps\Chat\V1\MarkAsDoNotDisturbRequest;
@@ -104,6 +112,8 @@ use Google\Apps\Chat\V1\Space;
 use Google\Apps\Chat\V1\SpaceEvent;
 use Google\Apps\Chat\V1\SpaceNotificationSetting;
 use Google\Apps\Chat\V1\SpaceReadState;
+use Google\Apps\Chat\V1\StreamMessage;
+use Google\Apps\Chat\V1\Thread;
 use Google\Apps\Chat\V1\ThreadReadState;
 use Google\Apps\Chat\V1\UpdateAvailabilityRequest;
 use Google\Apps\Chat\V1\UpdateMembershipRequest;
@@ -112,7 +122,9 @@ use Google\Apps\Chat\V1\UpdateSectionRequest;
 use Google\Apps\Chat\V1\UpdateSpaceNotificationSettingRequest;
 use Google\Apps\Chat\V1\UpdateSpaceReadStateRequest;
 use Google\Apps\Chat\V1\UpdateSpaceRequest;
+use Google\Apps\Chat\V1\UpdateStreamMessageRequest;
 use Google\Apps\Chat\V1\UpdateThreadReadStateRequest;
+use Google\Apps\Chat\V1\UpdateThreadRequest;
 use Google\Apps\Chat\V1\UploadAttachmentRequest;
 use Google\Apps\Chat\V1\UploadAttachmentResponse;
 use Google\Protobuf\FieldMask;
@@ -148,6 +160,158 @@ class ChatServiceClientTest extends GeneratedTest
             'credentials' => $this->createCredentials(),
         ];
         return new ChatServiceClient($options);
+    }
+
+    /** @test */
+    public function appendStreamMessageContentTest()
+    {
+        $transport = $this->createTransport();
+        $gapicClient = $this->createClient([
+            'transport' => $transport,
+        ]);
+        $this->assertTrue($transport->isExhausted());
+        // Mock response
+        $name2 = 'name2-1052831874';
+        $referencedMessage = 'referencedMessage1377159233';
+        $progressText2 = 'progressText2-924084238';
+        $nextChunkToken = 'nextChunkToken733810267';
+        $expectedResponse = new StreamMessage();
+        $expectedResponse->setName($name2);
+        $expectedResponse->setReferencedMessage($referencedMessage);
+        $expectedResponse->setProgressText($progressText2);
+        $expectedResponse->setNextChunkToken($nextChunkToken);
+        $transport->addResponse($expectedResponse);
+        // Mock request
+        $formattedName = $gapicClient->streamMessageName('[SPACE]', '[STREAM_MESSAGE]');
+        $chunkToken = 'chunkToken-46335577';
+        $streamContentChunks = [];
+        $request = (new AppendStreamMessageContentRequest())
+            ->setName($formattedName)
+            ->setChunkToken($chunkToken)
+            ->setStreamContentChunks($streamContentChunks);
+        $response = $gapicClient->appendStreamMessageContent($request);
+        $this->assertEquals($expectedResponse, $response);
+        $actualRequests = $transport->popReceivedCalls();
+        $this->assertSame(1, count($actualRequests));
+        $actualFuncCall = $actualRequests[0]->getFuncCall();
+        $actualRequestObject = $actualRequests[0]->getRequestObject();
+        $this->assertSame('/google.chat.v1.ChatService/AppendStreamMessageContent', $actualFuncCall);
+        $actualValue = $actualRequestObject->getName();
+        $this->assertProtobufEquals($formattedName, $actualValue);
+        $actualValue = $actualRequestObject->getChunkToken();
+        $this->assertProtobufEquals($chunkToken, $actualValue);
+        $actualValue = $actualRequestObject->getStreamContentChunks();
+        $this->assertProtobufEquals($streamContentChunks, $actualValue);
+        $this->assertTrue($transport->isExhausted());
+    }
+
+    /** @test */
+    public function appendStreamMessageContentExceptionTest()
+    {
+        $transport = $this->createTransport();
+        $gapicClient = $this->createClient([
+            'transport' => $transport,
+        ]);
+        $this->assertTrue($transport->isExhausted());
+        $status = new stdClass();
+        $status->code = Code::DATA_LOSS;
+        $status->details = 'internal error';
+        $expectedExceptionMessage = json_encode(
+            [
+                'message' => 'internal error',
+                'code' => Code::DATA_LOSS,
+                'status' => 'DATA_LOSS',
+                'details' => [],
+            ],
+            JSON_PRETTY_PRINT
+        );
+        $transport->addResponse(null, $status);
+        // Mock request
+        $formattedName = $gapicClient->streamMessageName('[SPACE]', '[STREAM_MESSAGE]');
+        $chunkToken = 'chunkToken-46335577';
+        $streamContentChunks = [];
+        $request = (new AppendStreamMessageContentRequest())
+            ->setName($formattedName)
+            ->setChunkToken($chunkToken)
+            ->setStreamContentChunks($streamContentChunks);
+        try {
+            $gapicClient->appendStreamMessageContent($request);
+            // If the $gapicClient method call did not throw, fail the test
+            $this->fail('Expected an ApiException, but no exception was thrown.');
+        } catch (ApiException $ex) {
+            $this->assertEquals($status->code, $ex->getCode());
+            $this->assertEquals($expectedExceptionMessage, $ex->getMessage());
+        }
+        // Call popReceivedCalls to ensure the stub is exhausted
+        $transport->popReceivedCalls();
+        $this->assertTrue($transport->isExhausted());
+    }
+
+    /** @test */
+    public function commitStreamMessageTest()
+    {
+        $transport = $this->createTransport();
+        $gapicClient = $this->createClient([
+            'transport' => $transport,
+        ]);
+        $this->assertTrue($transport->isExhausted());
+        // Mock response
+        $expectedResponse = new CommitStreamMessageResponse();
+        $transport->addResponse($expectedResponse);
+        // Mock request
+        $formattedName = $gapicClient->streamMessageName('[SPACE]', '[STREAM_MESSAGE]');
+        $chunkToken = 'chunkToken-46335577';
+        $request = (new CommitStreamMessageRequest())->setName($formattedName)->setChunkToken($chunkToken);
+        $response = $gapicClient->commitStreamMessage($request);
+        $this->assertEquals($expectedResponse, $response);
+        $actualRequests = $transport->popReceivedCalls();
+        $this->assertSame(1, count($actualRequests));
+        $actualFuncCall = $actualRequests[0]->getFuncCall();
+        $actualRequestObject = $actualRequests[0]->getRequestObject();
+        $this->assertSame('/google.chat.v1.ChatService/CommitStreamMessage', $actualFuncCall);
+        $actualValue = $actualRequestObject->getName();
+        $this->assertProtobufEquals($formattedName, $actualValue);
+        $actualValue = $actualRequestObject->getChunkToken();
+        $this->assertProtobufEquals($chunkToken, $actualValue);
+        $this->assertTrue($transport->isExhausted());
+    }
+
+    /** @test */
+    public function commitStreamMessageExceptionTest()
+    {
+        $transport = $this->createTransport();
+        $gapicClient = $this->createClient([
+            'transport' => $transport,
+        ]);
+        $this->assertTrue($transport->isExhausted());
+        $status = new stdClass();
+        $status->code = Code::DATA_LOSS;
+        $status->details = 'internal error';
+        $expectedExceptionMessage = json_encode(
+            [
+                'message' => 'internal error',
+                'code' => Code::DATA_LOSS,
+                'status' => 'DATA_LOSS',
+                'details' => [],
+            ],
+            JSON_PRETTY_PRINT
+        );
+        $transport->addResponse(null, $status);
+        // Mock request
+        $formattedName = $gapicClient->streamMessageName('[SPACE]', '[STREAM_MESSAGE]');
+        $chunkToken = 'chunkToken-46335577';
+        $request = (new CommitStreamMessageRequest())->setName($formattedName)->setChunkToken($chunkToken);
+        try {
+            $gapicClient->commitStreamMessage($request);
+            // If the $gapicClient method call did not throw, fail the test
+            $this->fail('Expected an ApiException, but no exception was thrown.');
+        } catch (ApiException $ex) {
+            $this->assertEquals($status->code, $ex->getCode());
+            $this->assertEquals($expectedExceptionMessage, $ex->getMessage());
+        }
+        // Call popReceivedCalls to ensure the stub is exhausted
+        $transport->popReceivedCalls();
+        $this->assertTrue($transport->isExhausted());
     }
 
     /** @test */
@@ -743,6 +907,85 @@ class ChatServiceClientTest extends GeneratedTest
     }
 
     /** @test */
+    public function createStreamMessageTest()
+    {
+        $transport = $this->createTransport();
+        $gapicClient = $this->createClient([
+            'transport' => $transport,
+        ]);
+        $this->assertTrue($transport->isExhausted());
+        // Mock response
+        $name = 'name3373707';
+        $referencedMessage = 'referencedMessage1377159233';
+        $progressText = 'progressText781160447';
+        $nextChunkToken = 'nextChunkToken733810267';
+        $expectedResponse = new StreamMessage();
+        $expectedResponse->setName($name);
+        $expectedResponse->setReferencedMessage($referencedMessage);
+        $expectedResponse->setProgressText($progressText);
+        $expectedResponse->setNextChunkToken($nextChunkToken);
+        $transport->addResponse($expectedResponse);
+        // Mock request
+        $formattedParent = $gapicClient->spaceName('[SPACE]');
+        $streamMessage = new StreamMessage();
+        $streamMessageProgressText = 'streamMessageProgressText1247962881';
+        $streamMessage->setProgressText($streamMessageProgressText);
+        $request = (new CreateStreamMessageRequest())->setParent($formattedParent)->setStreamMessage($streamMessage);
+        $response = $gapicClient->createStreamMessage($request);
+        $this->assertEquals($expectedResponse, $response);
+        $actualRequests = $transport->popReceivedCalls();
+        $this->assertSame(1, count($actualRequests));
+        $actualFuncCall = $actualRequests[0]->getFuncCall();
+        $actualRequestObject = $actualRequests[0]->getRequestObject();
+        $this->assertSame('/google.chat.v1.ChatService/CreateStreamMessage', $actualFuncCall);
+        $actualValue = $actualRequestObject->getParent();
+        $this->assertProtobufEquals($formattedParent, $actualValue);
+        $actualValue = $actualRequestObject->getStreamMessage();
+        $this->assertProtobufEquals($streamMessage, $actualValue);
+        $this->assertTrue($transport->isExhausted());
+    }
+
+    /** @test */
+    public function createStreamMessageExceptionTest()
+    {
+        $transport = $this->createTransport();
+        $gapicClient = $this->createClient([
+            'transport' => $transport,
+        ]);
+        $this->assertTrue($transport->isExhausted());
+        $status = new stdClass();
+        $status->code = Code::DATA_LOSS;
+        $status->details = 'internal error';
+        $expectedExceptionMessage = json_encode(
+            [
+                'message' => 'internal error',
+                'code' => Code::DATA_LOSS,
+                'status' => 'DATA_LOSS',
+                'details' => [],
+            ],
+            JSON_PRETTY_PRINT
+        );
+        $transport->addResponse(null, $status);
+        // Mock request
+        $formattedParent = $gapicClient->spaceName('[SPACE]');
+        $streamMessage = new StreamMessage();
+        $streamMessageProgressText = 'streamMessageProgressText1247962881';
+        $streamMessage->setProgressText($streamMessageProgressText);
+        $request = (new CreateStreamMessageRequest())->setParent($formattedParent)->setStreamMessage($streamMessage);
+        try {
+            $gapicClient->createStreamMessage($request);
+            // If the $gapicClient method call did not throw, fail the test
+            $this->fail('Expected an ApiException, but no exception was thrown.');
+        } catch (ApiException $ex) {
+            $this->assertEquals($status->code, $ex->getCode());
+            $this->assertEquals($expectedExceptionMessage, $ex->getMessage());
+        }
+        // Call popReceivedCalls to ensure the stub is exhausted
+        $transport->popReceivedCalls();
+        $this->assertTrue($transport->isExhausted());
+    }
+
+    /** @test */
     public function deleteCustomEmojiTest()
     {
         $transport = $this->createTransport();
@@ -1168,6 +1411,68 @@ class ChatServiceClientTest extends GeneratedTest
         $request = (new DeleteSpaceRequest())->setName($formattedName);
         try {
             $gapicClient->deleteSpace($request);
+            // If the $gapicClient method call did not throw, fail the test
+            $this->fail('Expected an ApiException, but no exception was thrown.');
+        } catch (ApiException $ex) {
+            $this->assertEquals($status->code, $ex->getCode());
+            $this->assertEquals($expectedExceptionMessage, $ex->getMessage());
+        }
+        // Call popReceivedCalls to ensure the stub is exhausted
+        $transport->popReceivedCalls();
+        $this->assertTrue($transport->isExhausted());
+    }
+
+    /** @test */
+    public function deleteStreamMessageTest()
+    {
+        $transport = $this->createTransport();
+        $gapicClient = $this->createClient([
+            'transport' => $transport,
+        ]);
+        $this->assertTrue($transport->isExhausted());
+        // Mock response
+        $expectedResponse = new GPBEmpty();
+        $transport->addResponse($expectedResponse);
+        // Mock request
+        $formattedName = $gapicClient->streamMessageName('[SPACE]', '[STREAM_MESSAGE]');
+        $request = (new DeleteStreamMessageRequest())->setName($formattedName);
+        $gapicClient->deleteStreamMessage($request);
+        $actualRequests = $transport->popReceivedCalls();
+        $this->assertSame(1, count($actualRequests));
+        $actualFuncCall = $actualRequests[0]->getFuncCall();
+        $actualRequestObject = $actualRequests[0]->getRequestObject();
+        $this->assertSame('/google.chat.v1.ChatService/DeleteStreamMessage', $actualFuncCall);
+        $actualValue = $actualRequestObject->getName();
+        $this->assertProtobufEquals($formattedName, $actualValue);
+        $this->assertTrue($transport->isExhausted());
+    }
+
+    /** @test */
+    public function deleteStreamMessageExceptionTest()
+    {
+        $transport = $this->createTransport();
+        $gapicClient = $this->createClient([
+            'transport' => $transport,
+        ]);
+        $this->assertTrue($transport->isExhausted());
+        $status = new stdClass();
+        $status->code = Code::DATA_LOSS;
+        $status->details = 'internal error';
+        $expectedExceptionMessage = json_encode(
+            [
+                'message' => 'internal error',
+                'code' => Code::DATA_LOSS,
+                'status' => 'DATA_LOSS',
+                'details' => [],
+            ],
+            JSON_PRETTY_PRINT
+        );
+        $transport->addResponse(null, $status);
+        // Mock request
+        $formattedName = $gapicClient->streamMessageName('[SPACE]', '[STREAM_MESSAGE]');
+        $request = (new DeleteStreamMessageRequest())->setName($formattedName);
+        try {
+            $gapicClient->deleteStreamMessage($request);
             // If the $gapicClient method call did not throw, fail the test
             $this->fail('Expected an ApiException, but no exception was thrown.');
         } catch (ApiException $ex) {
@@ -1957,6 +2262,73 @@ class ChatServiceClientTest extends GeneratedTest
     }
 
     /** @test */
+    public function getThreadTest()
+    {
+        $transport = $this->createTransport();
+        $gapicClient = $this->createClient([
+            'transport' => $transport,
+        ]);
+        $this->assertTrue($transport->isExhausted());
+        // Mock response
+        $name2 = 'name2-1052831874';
+        $threadKey = 'threadKey-1184643414';
+        $expectedResponse = new Thread();
+        $expectedResponse->setName($name2);
+        $expectedResponse->setThreadKey($threadKey);
+        $transport->addResponse($expectedResponse);
+        // Mock request
+        $formattedName = $gapicClient->threadName('[SPACE]', '[THREAD]');
+        $request = (new GetThreadRequest())->setName($formattedName);
+        $response = $gapicClient->getThread($request);
+        $this->assertEquals($expectedResponse, $response);
+        $actualRequests = $transport->popReceivedCalls();
+        $this->assertSame(1, count($actualRequests));
+        $actualFuncCall = $actualRequests[0]->getFuncCall();
+        $actualRequestObject = $actualRequests[0]->getRequestObject();
+        $this->assertSame('/google.chat.v1.ChatService/GetThread', $actualFuncCall);
+        $actualValue = $actualRequestObject->getName();
+        $this->assertProtobufEquals($formattedName, $actualValue);
+        $this->assertTrue($transport->isExhausted());
+    }
+
+    /** @test */
+    public function getThreadExceptionTest()
+    {
+        $transport = $this->createTransport();
+        $gapicClient = $this->createClient([
+            'transport' => $transport,
+        ]);
+        $this->assertTrue($transport->isExhausted());
+        $status = new stdClass();
+        $status->code = Code::DATA_LOSS;
+        $status->details = 'internal error';
+        $expectedExceptionMessage = json_encode(
+            [
+                'message' => 'internal error',
+                'code' => Code::DATA_LOSS,
+                'status' => 'DATA_LOSS',
+                'details' => [],
+            ],
+            JSON_PRETTY_PRINT
+        );
+        $transport->addResponse(null, $status);
+        // Mock request
+        $formattedName = $gapicClient->threadName('[SPACE]', '[THREAD]');
+        $request = (new GetThreadRequest())->setName($formattedName);
+        try {
+            $gapicClient->getThread($request);
+            // If the $gapicClient method call did not throw, fail the test
+            $this->fail('Expected an ApiException, but no exception was thrown.');
+        } catch (ApiException $ex) {
+            $this->assertEquals($status->code, $ex->getCode());
+            $this->assertEquals($expectedExceptionMessage, $ex->getMessage());
+        }
+        // Call popReceivedCalls to ensure the stub is exhausted
+        $transport->popReceivedCalls();
+        $this->assertTrue($transport->isExhausted());
+    }
+
+    /** @test */
     public function getThreadReadStateTest()
     {
         $transport = $this->createTransport();
@@ -2641,6 +3013,77 @@ class ChatServiceClientTest extends GeneratedTest
         $request = new ListSpacesRequest();
         try {
             $gapicClient->listSpaces($request);
+            // If the $gapicClient method call did not throw, fail the test
+            $this->fail('Expected an ApiException, but no exception was thrown.');
+        } catch (ApiException $ex) {
+            $this->assertEquals($status->code, $ex->getCode());
+            $this->assertEquals($expectedExceptionMessage, $ex->getMessage());
+        }
+        // Call popReceivedCalls to ensure the stub is exhausted
+        $transport->popReceivedCalls();
+        $this->assertTrue($transport->isExhausted());
+    }
+
+    /** @test */
+    public function listThreadsTest()
+    {
+        $transport = $this->createTransport();
+        $gapicClient = $this->createClient([
+            'transport' => $transport,
+        ]);
+        $this->assertTrue($transport->isExhausted());
+        // Mock response
+        $nextPageToken = '';
+        $threadsElement = new Thread();
+        $threads = [$threadsElement];
+        $expectedResponse = new ListThreadsResponse();
+        $expectedResponse->setNextPageToken($nextPageToken);
+        $expectedResponse->setThreads($threads);
+        $transport->addResponse($expectedResponse);
+        // Mock request
+        $formattedParent = $gapicClient->spaceName('[SPACE]');
+        $request = (new ListThreadsRequest())->setParent($formattedParent);
+        $response = $gapicClient->listThreads($request);
+        $this->assertEquals($expectedResponse, $response->getPage()->getResponseObject());
+        $resources = iterator_to_array($response->iterateAllElements());
+        $this->assertSame(1, count($resources));
+        $this->assertEquals($expectedResponse->getThreads()[0], $resources[0]);
+        $actualRequests = $transport->popReceivedCalls();
+        $this->assertSame(1, count($actualRequests));
+        $actualFuncCall = $actualRequests[0]->getFuncCall();
+        $actualRequestObject = $actualRequests[0]->getRequestObject();
+        $this->assertSame('/google.chat.v1.ChatService/ListThreads', $actualFuncCall);
+        $actualValue = $actualRequestObject->getParent();
+        $this->assertProtobufEquals($formattedParent, $actualValue);
+        $this->assertTrue($transport->isExhausted());
+    }
+
+    /** @test */
+    public function listThreadsExceptionTest()
+    {
+        $transport = $this->createTransport();
+        $gapicClient = $this->createClient([
+            'transport' => $transport,
+        ]);
+        $this->assertTrue($transport->isExhausted());
+        $status = new stdClass();
+        $status->code = Code::DATA_LOSS;
+        $status->details = 'internal error';
+        $expectedExceptionMessage = json_encode(
+            [
+                'message' => 'internal error',
+                'code' => Code::DATA_LOSS,
+                'status' => 'DATA_LOSS',
+                'details' => [],
+            ],
+            JSON_PRETTY_PRINT
+        );
+        $transport->addResponse(null, $status);
+        // Mock request
+        $formattedParent = $gapicClient->spaceName('[SPACE]');
+        $request = (new ListThreadsRequest())->setParent($formattedParent);
+        try {
+            $gapicClient->listThreads($request);
             // If the $gapicClient method call did not throw, fail the test
             $this->fail('Expected an ApiException, but no exception was thrown.');
         } catch (ApiException $ex) {
@@ -3795,6 +4238,156 @@ class ChatServiceClientTest extends GeneratedTest
     }
 
     /** @test */
+    public function updateStreamMessageTest()
+    {
+        $transport = $this->createTransport();
+        $gapicClient = $this->createClient([
+            'transport' => $transport,
+        ]);
+        $this->assertTrue($transport->isExhausted());
+        // Mock response
+        $name = 'name3373707';
+        $referencedMessage = 'referencedMessage1377159233';
+        $progressText = 'progressText781160447';
+        $nextChunkToken = 'nextChunkToken733810267';
+        $expectedResponse = new StreamMessage();
+        $expectedResponse->setName($name);
+        $expectedResponse->setReferencedMessage($referencedMessage);
+        $expectedResponse->setProgressText($progressText);
+        $expectedResponse->setNextChunkToken($nextChunkToken);
+        $transport->addResponse($expectedResponse);
+        // Mock request
+        $streamMessage = new StreamMessage();
+        $streamMessageProgressText = 'streamMessageProgressText1247962881';
+        $streamMessage->setProgressText($streamMessageProgressText);
+        $updateMask = new FieldMask();
+        $request = (new UpdateStreamMessageRequest())->setStreamMessage($streamMessage)->setUpdateMask($updateMask);
+        $response = $gapicClient->updateStreamMessage($request);
+        $this->assertEquals($expectedResponse, $response);
+        $actualRequests = $transport->popReceivedCalls();
+        $this->assertSame(1, count($actualRequests));
+        $actualFuncCall = $actualRequests[0]->getFuncCall();
+        $actualRequestObject = $actualRequests[0]->getRequestObject();
+        $this->assertSame('/google.chat.v1.ChatService/UpdateStreamMessage', $actualFuncCall);
+        $actualValue = $actualRequestObject->getStreamMessage();
+        $this->assertProtobufEquals($streamMessage, $actualValue);
+        $actualValue = $actualRequestObject->getUpdateMask();
+        $this->assertProtobufEquals($updateMask, $actualValue);
+        $this->assertTrue($transport->isExhausted());
+    }
+
+    /** @test */
+    public function updateStreamMessageExceptionTest()
+    {
+        $transport = $this->createTransport();
+        $gapicClient = $this->createClient([
+            'transport' => $transport,
+        ]);
+        $this->assertTrue($transport->isExhausted());
+        $status = new stdClass();
+        $status->code = Code::DATA_LOSS;
+        $status->details = 'internal error';
+        $expectedExceptionMessage = json_encode(
+            [
+                'message' => 'internal error',
+                'code' => Code::DATA_LOSS,
+                'status' => 'DATA_LOSS',
+                'details' => [],
+            ],
+            JSON_PRETTY_PRINT
+        );
+        $transport->addResponse(null, $status);
+        // Mock request
+        $streamMessage = new StreamMessage();
+        $streamMessageProgressText = 'streamMessageProgressText1247962881';
+        $streamMessage->setProgressText($streamMessageProgressText);
+        $updateMask = new FieldMask();
+        $request = (new UpdateStreamMessageRequest())->setStreamMessage($streamMessage)->setUpdateMask($updateMask);
+        try {
+            $gapicClient->updateStreamMessage($request);
+            // If the $gapicClient method call did not throw, fail the test
+            $this->fail('Expected an ApiException, but no exception was thrown.');
+        } catch (ApiException $ex) {
+            $this->assertEquals($status->code, $ex->getCode());
+            $this->assertEquals($expectedExceptionMessage, $ex->getMessage());
+        }
+        // Call popReceivedCalls to ensure the stub is exhausted
+        $transport->popReceivedCalls();
+        $this->assertTrue($transport->isExhausted());
+    }
+
+    /** @test */
+    public function updateThreadTest()
+    {
+        $transport = $this->createTransport();
+        $gapicClient = $this->createClient([
+            'transport' => $transport,
+        ]);
+        $this->assertTrue($transport->isExhausted());
+        // Mock response
+        $name = 'name3373707';
+        $threadKey = 'threadKey-1184643414';
+        $expectedResponse = new Thread();
+        $expectedResponse->setName($name);
+        $expectedResponse->setThreadKey($threadKey);
+        $transport->addResponse($expectedResponse);
+        // Mock request
+        $thread = new Thread();
+        $updateMask = new FieldMask();
+        $request = (new UpdateThreadRequest())->setThread($thread)->setUpdateMask($updateMask);
+        $response = $gapicClient->updateThread($request);
+        $this->assertEquals($expectedResponse, $response);
+        $actualRequests = $transport->popReceivedCalls();
+        $this->assertSame(1, count($actualRequests));
+        $actualFuncCall = $actualRequests[0]->getFuncCall();
+        $actualRequestObject = $actualRequests[0]->getRequestObject();
+        $this->assertSame('/google.chat.v1.ChatService/UpdateThread', $actualFuncCall);
+        $actualValue = $actualRequestObject->getThread();
+        $this->assertProtobufEquals($thread, $actualValue);
+        $actualValue = $actualRequestObject->getUpdateMask();
+        $this->assertProtobufEquals($updateMask, $actualValue);
+        $this->assertTrue($transport->isExhausted());
+    }
+
+    /** @test */
+    public function updateThreadExceptionTest()
+    {
+        $transport = $this->createTransport();
+        $gapicClient = $this->createClient([
+            'transport' => $transport,
+        ]);
+        $this->assertTrue($transport->isExhausted());
+        $status = new stdClass();
+        $status->code = Code::DATA_LOSS;
+        $status->details = 'internal error';
+        $expectedExceptionMessage = json_encode(
+            [
+                'message' => 'internal error',
+                'code' => Code::DATA_LOSS,
+                'status' => 'DATA_LOSS',
+                'details' => [],
+            ],
+            JSON_PRETTY_PRINT
+        );
+        $transport->addResponse(null, $status);
+        // Mock request
+        $thread = new Thread();
+        $updateMask = new FieldMask();
+        $request = (new UpdateThreadRequest())->setThread($thread)->setUpdateMask($updateMask);
+        try {
+            $gapicClient->updateThread($request);
+            // If the $gapicClient method call did not throw, fail the test
+            $this->fail('Expected an ApiException, but no exception was thrown.');
+        } catch (ApiException $ex) {
+            $this->assertEquals($status->code, $ex->getCode());
+            $this->assertEquals($expectedExceptionMessage, $ex->getMessage());
+        }
+        // Call popReceivedCalls to ensure the stub is exhausted
+        $transport->popReceivedCalls();
+        $this->assertTrue($transport->isExhausted());
+    }
+
+    /** @test */
     public function updateThreadReadStateTest()
     {
         $transport = $this->createTransport();
@@ -3935,7 +4528,7 @@ class ChatServiceClientTest extends GeneratedTest
     }
 
     /** @test */
-    public function completeImportSpaceAsyncTest()
+    public function appendStreamMessageContentAsyncTest()
     {
         $transport = $this->createTransport();
         $gapicClient = $this->createClient([
@@ -3943,20 +4536,37 @@ class ChatServiceClientTest extends GeneratedTest
         ]);
         $this->assertTrue($transport->isExhausted());
         // Mock response
-        $expectedResponse = new CompleteImportSpaceResponse();
+        $name2 = 'name2-1052831874';
+        $referencedMessage = 'referencedMessage1377159233';
+        $progressText2 = 'progressText2-924084238';
+        $nextChunkToken = 'nextChunkToken733810267';
+        $expectedResponse = new StreamMessage();
+        $expectedResponse->setName($name2);
+        $expectedResponse->setReferencedMessage($referencedMessage);
+        $expectedResponse->setProgressText($progressText2);
+        $expectedResponse->setNextChunkToken($nextChunkToken);
         $transport->addResponse($expectedResponse);
         // Mock request
-        $formattedName = $gapicClient->spaceName('[SPACE]');
-        $request = (new CompleteImportSpaceRequest())->setName($formattedName);
-        $response = $gapicClient->completeImportSpaceAsync($request)->wait();
+        $formattedName = $gapicClient->streamMessageName('[SPACE]', '[STREAM_MESSAGE]');
+        $chunkToken = 'chunkToken-46335577';
+        $streamContentChunks = [];
+        $request = (new AppendStreamMessageContentRequest())
+            ->setName($formattedName)
+            ->setChunkToken($chunkToken)
+            ->setStreamContentChunks($streamContentChunks);
+        $response = $gapicClient->appendStreamMessageContentAsync($request)->wait();
         $this->assertEquals($expectedResponse, $response);
         $actualRequests = $transport->popReceivedCalls();
         $this->assertSame(1, count($actualRequests));
         $actualFuncCall = $actualRequests[0]->getFuncCall();
         $actualRequestObject = $actualRequests[0]->getRequestObject();
-        $this->assertSame('/google.chat.v1.ChatService/CompleteImportSpace', $actualFuncCall);
+        $this->assertSame('/google.chat.v1.ChatService/AppendStreamMessageContent', $actualFuncCall);
         $actualValue = $actualRequestObject->getName();
         $this->assertProtobufEquals($formattedName, $actualValue);
+        $actualValue = $actualRequestObject->getChunkToken();
+        $this->assertProtobufEquals($chunkToken, $actualValue);
+        $actualValue = $actualRequestObject->getStreamContentChunks();
+        $this->assertProtobufEquals($streamContentChunks, $actualValue);
         $this->assertTrue($transport->isExhausted());
     }
 }

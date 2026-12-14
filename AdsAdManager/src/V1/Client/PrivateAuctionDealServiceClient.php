@@ -566,6 +566,23 @@ final class PrivateAuctionDealServiceClient
 
     /**
      * Formats a string containing the fully-qualified path to represent a
+     * private_auction resource.
+     *
+     * @param string $networkCode
+     * @param string $privateAuction
+     *
+     * @return string The formatted private_auction resource.
+     */
+    public static function privateAuctionName(string $networkCode, string $privateAuction): string
+    {
+        return self::getPathTemplate('privateAuction')->render([
+            'network_code' => $networkCode,
+            'private_auction' => $privateAuction,
+        ]);
+    }
+
+    /**
+     * Formats a string containing the fully-qualified path to represent a
      * private_auction_deal resource.
      *
      * @param string $networkCode
@@ -578,6 +595,23 @@ final class PrivateAuctionDealServiceClient
         return self::getPathTemplate('privateAuctionDeal')->render([
             'network_code' => $networkCode,
             'private_auction_deal' => $privateAuctionDeal,
+        ]);
+    }
+
+    /**
+     * Formats a string containing the fully-qualified path to represent a
+     * programmatic_buyer resource.
+     *
+     * @param string $networkCode
+     * @param string $programmaticBuyer
+     *
+     * @return string The formatted programmatic_buyer resource.
+     */
+    public static function programmaticBuyerName(string $networkCode, string $programmaticBuyer): string
+    {
+        return self::getPathTemplate('programmaticBuyer')->render([
+            'network_code' => $networkCode,
+            'programmatic_buyer' => $programmaticBuyer,
         ]);
     }
 
@@ -628,7 +662,9 @@ final class PrivateAuctionDealServiceClient
      * - operatingSystem: networks/{network_code}/operatingSystems/{operating_system}
      * - operatingSystemVersion: networks/{network_code}/operatingSystemVersions/{operating_system_version}
      * - placement: networks/{network_code}/placements/{placement}
+     * - privateAuction: networks/{network_code}/privateAuctions/{private_auction}
      * - privateAuctionDeal: networks/{network_code}/privateAuctionDeals/{private_auction_deal}
+     * - programmaticBuyer: networks/{network_code}/programmaticBuyers/{programmatic_buyer}
      * - taxonomyCategory: networks/{network_code}/taxonomyCategories/{taxonomy_category}
      *
      * The optional $template argument can be supplied to specify a particular pattern,

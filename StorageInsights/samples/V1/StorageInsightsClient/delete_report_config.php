@@ -28,7 +28,8 @@ use Google\Cloud\StorageInsights\V1\Client\StorageInsightsClient;
 use Google\Cloud\StorageInsights\V1\DeleteReportConfigRequest;
 
 /**
- * Deletes a single ReportConfig.
+ * Deletes an existing inventory report configuration in a given project for a
+ * given location.
  *
  * @param string $formattedName Name of the resource
  *                              Please see {@see StorageInsightsClient::reportConfigName()} for help formatting this field.

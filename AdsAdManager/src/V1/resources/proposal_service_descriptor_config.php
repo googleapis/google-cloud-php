@@ -288,6 +288,7 @@ return [
                 'operatingSystemVersion' => 'networks/{network_code}/operatingSystemVersions/{operating_system_version}',
                 'order' => 'networks/{network_code}/orders/{order}',
                 'placement' => 'networks/{network_code}/placements/{placement}',
+                'programmaticBuyer' => 'networks/{network_code}/programmaticBuyers/{programmatic_buyer}',
                 'proposal' => 'networks/{network_code}/proposals/{proposal}',
                 'taxonomyCategory' => 'networks/{network_code}/taxonomyCategories/{taxonomy_category}',
                 'team' => 'networks/{network_code}/teams/{team}',

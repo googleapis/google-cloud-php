@@ -17,8 +17,9 @@ class Elements
         \GPBMetadata\Google\Api\FieldBehavior::initOnce();
         \GPBMetadata\Google\Chat\V1\Citation::initOnce();
         \GPBMetadata\Google\Chat\V1\CitedSource::initOnce();
+        \GPBMetadata\Google\Chat\V1\Steps::initOnce();
         $pool->internalAddGeneratedFile(
-            "\x0A\x8D\x03\x0A\x1Dgoogle/chat/v1/elements.proto\x12\x0Egoogle.chat.v1\x1A\x1Dgoogle/chat/v1/citation.proto\x1A!google/chat/v1/cited_source.proto\"w\x0A\x08Elements\x128\x0A\x0Dcited_sources\x18\x01 \x03(\x0B2\x1B.google.chat.v1.CitedSourceB\x04\xE2A\x01\x01\x121\x0A\x09citations\x18\x02 \x03(\x0B2\x18.google.chat.v1.CitationB\x04\xE2A\x01\x01B\x98\x01\x0A\x12com.google.chat.v1B\x0DElementsProtoP\x01Z,cloud.google.com/go/chat/apiv1/chatpb;chatpb\xAA\x02\x13Google.Apps.Chat.V1\xCA\x02\x13Google\\Apps\\Chat\\V1\xEA\x02\x16Google::Apps::Chat::V1b\x06proto3"
+            "\x0A\xD6\x03\x0A\x1Dgoogle/chat/v1/elements.proto\x12\x0Egoogle.chat.v1\x1A\x1Dgoogle/chat/v1/citation.proto\x1A!google/chat/v1/cited_source.proto\x1A\x1Agoogle/chat/v1/steps.proto\"\xA3\x01\x0A\x08Elements\x128\x0A\x0Dcited_sources\x18\x01 \x03(\x0B2\x1B.google.chat.v1.CitedSourceB\x04\xE2A\x01\x01\x121\x0A\x09citations\x18\x02 \x03(\x0B2\x18.google.chat.v1.CitationB\x04\xE2A\x01\x01\x12*\x0A\x05steps\x18\x05 \x01(\x0B2\x15.google.chat.v1.StepsB\x04\xE2A\x01\x01B\x98\x01\x0A\x12com.google.chat.v1B\x0DElementsProtoP\x01Z,cloud.google.com/go/chat/apiv1/chatpb;chatpb\xAA\x02\x13Google.Apps.Chat.V1\xCA\x02\x13Google\\Apps\\Chat\\V1\xEA\x02\x16Google::Apps::Chat::V1b\x06proto3"
         , true);
 
         static::$is_initialized = true;

@@ -154,8 +154,8 @@ class SiteServiceClientTest extends GeneratedTest
         $transport->addResponse($expectedResponse);
         // Mock request
         $formattedParent = $gapicClient->networkName('[NETWORK_CODE]');
-        $names = [];
-        $request = (new BatchDeactivateSitesRequest())->setParent($formattedParent)->setNames($names);
+        $formattedNames = [$gapicClient->siteName('[NETWORK_CODE]', '[SITE]')];
+        $request = (new BatchDeactivateSitesRequest())->setParent($formattedParent)->setNames($formattedNames);
         $response = $gapicClient->batchDeactivateSites($request);
         $this->assertEquals($expectedResponse, $response);
         $actualRequests = $transport->popReceivedCalls();
@@ -166,7 +166,7 @@ class SiteServiceClientTest extends GeneratedTest
         $actualValue = $actualRequestObject->getParent();
         $this->assertProtobufEquals($formattedParent, $actualValue);
         $actualValue = $actualRequestObject->getNames();
-        $this->assertProtobufEquals($names, $actualValue);
+        $this->assertProtobufEquals($formattedNames, $actualValue);
         $this->assertTrue($transport->isExhausted());
     }
 
@@ -193,8 +193,8 @@ class SiteServiceClientTest extends GeneratedTest
         $transport->addResponse(null, $status);
         // Mock request
         $formattedParent = $gapicClient->networkName('[NETWORK_CODE]');
-        $names = [];
-        $request = (new BatchDeactivateSitesRequest())->setParent($formattedParent)->setNames($names);
+        $formattedNames = [$gapicClient->siteName('[NETWORK_CODE]', '[SITE]')];
+        $request = (new BatchDeactivateSitesRequest())->setParent($formattedParent)->setNames($formattedNames);
         try {
             $gapicClient->batchDeactivateSites($request);
             // If the $gapicClient method call did not throw, fail the test
@@ -221,8 +221,8 @@ class SiteServiceClientTest extends GeneratedTest
         $transport->addResponse($expectedResponse);
         // Mock request
         $formattedParent = $gapicClient->networkName('[NETWORK_CODE]');
-        $names = [];
-        $request = (new BatchSubmitSitesForApprovalRequest())->setParent($formattedParent)->setNames($names);
+        $formattedNames = [$gapicClient->siteName('[NETWORK_CODE]', '[SITE]')];
+        $request = (new BatchSubmitSitesForApprovalRequest())->setParent($formattedParent)->setNames($formattedNames);
         $response = $gapicClient->batchSubmitSitesForApproval($request);
         $this->assertEquals($expectedResponse, $response);
         $actualRequests = $transport->popReceivedCalls();
@@ -233,7 +233,7 @@ class SiteServiceClientTest extends GeneratedTest
         $actualValue = $actualRequestObject->getParent();
         $this->assertProtobufEquals($formattedParent, $actualValue);
         $actualValue = $actualRequestObject->getNames();
-        $this->assertProtobufEquals($names, $actualValue);
+        $this->assertProtobufEquals($formattedNames, $actualValue);
         $this->assertTrue($transport->isExhausted());
     }
 
@@ -260,8 +260,8 @@ class SiteServiceClientTest extends GeneratedTest
         $transport->addResponse(null, $status);
         // Mock request
         $formattedParent = $gapicClient->networkName('[NETWORK_CODE]');
-        $names = [];
-        $request = (new BatchSubmitSitesForApprovalRequest())->setParent($formattedParent)->setNames($names);
+        $formattedNames = [$gapicClient->siteName('[NETWORK_CODE]', '[SITE]')];
+        $request = (new BatchSubmitSitesForApprovalRequest())->setParent($formattedParent)->setNames($formattedNames);
         try {
             $gapicClient->batchSubmitSitesForApproval($request);
             // If the $gapicClient method call did not throw, fail the test

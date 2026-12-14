@@ -23,9 +23,10 @@ class BatchDeactivateForecastAdjustmentsRequest extends \Google\Protobuf\Interna
     protected $parent = '';
     /**
      * Required. The resource names of the `ForecastAdjustment` objects to
-     * deactivate.
+     * deactivate. Format:
+     * `networks/{network_code}/forecastAdjustments/{forecastAdjustmentId}`
      *
-     * Generated from protobuf field <code>repeated string names = 2 [(.google.api.field_behavior) = REQUIRED];</code>
+     * Generated from protobuf field <code>repeated string names = 2 [(.google.api.field_behavior) = REQUIRED, (.google.api.resource_reference) = {</code>
      */
     private $names;
 
@@ -33,7 +34,9 @@ class BatchDeactivateForecastAdjustmentsRequest extends \Google\Protobuf\Interna
      * @param string   $parent Required. Format: `networks/{network_code}`
      *                         Please see {@see ForecastAdjustmentServiceClient::networkName()} for help formatting this field.
      * @param string[] $names  Required. The resource names of the `ForecastAdjustment` objects to
-     *                         deactivate.
+     *                         deactivate. Format:
+     *                         `networks/{network_code}/forecastAdjustments/{forecastAdjustmentId}`
+     *                         Please see {@see ForecastAdjustmentServiceClient::forecastAdjustmentName()} for help formatting this field.
      *
      * @return \Google\Ads\AdManager\V1\BatchDeactivateForecastAdjustmentsRequest
      *
@@ -56,7 +59,8 @@ class BatchDeactivateForecastAdjustmentsRequest extends \Google\Protobuf\Interna
      *           Required. Format: `networks/{network_code}`
      *     @type string[] $names
      *           Required. The resource names of the `ForecastAdjustment` objects to
-     *           deactivate.
+     *           deactivate. Format:
+     *           `networks/{network_code}/forecastAdjustments/{forecastAdjustmentId}`
      * }
      */
     public function __construct($data = NULL) {
@@ -92,9 +96,10 @@ class BatchDeactivateForecastAdjustmentsRequest extends \Google\Protobuf\Interna
 
     /**
      * Required. The resource names of the `ForecastAdjustment` objects to
-     * deactivate.
+     * deactivate. Format:
+     * `networks/{network_code}/forecastAdjustments/{forecastAdjustmentId}`
      *
-     * Generated from protobuf field <code>repeated string names = 2 [(.google.api.field_behavior) = REQUIRED];</code>
+     * Generated from protobuf field <code>repeated string names = 2 [(.google.api.field_behavior) = REQUIRED, (.google.api.resource_reference) = {</code>
      * @return RepeatedField<string>
      */
     public function getNames()
@@ -104,9 +109,10 @@ class BatchDeactivateForecastAdjustmentsRequest extends \Google\Protobuf\Interna
 
     /**
      * Required. The resource names of the `ForecastAdjustment` objects to
-     * deactivate.
+     * deactivate. Format:
+     * `networks/{network_code}/forecastAdjustments/{forecastAdjustmentId}`
      *
-     * Generated from protobuf field <code>repeated string names = 2 [(.google.api.field_behavior) = REQUIRED];</code>
+     * Generated from protobuf field <code>repeated string names = 2 [(.google.api.field_behavior) = REQUIRED, (.google.api.resource_reference) = {</code>
      * @param string[] $var
      * @return $this
      */
