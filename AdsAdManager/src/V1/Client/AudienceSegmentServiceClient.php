@@ -180,6 +180,23 @@ final class AudienceSegmentServiceClient
 
     /**
      * Formats a string containing the fully-qualified path to represent a
+     * audience_segment_category resource.
+     *
+     * @param string $networkCode
+     * @param string $audienceSegmentCategory
+     *
+     * @return string The formatted audience_segment_category resource.
+     */
+    public static function audienceSegmentCategoryName(string $networkCode, string $audienceSegmentCategory): string
+    {
+        return self::getPathTemplate('audienceSegmentCategory')->render([
+            'network_code' => $networkCode,
+            'audience_segment_category' => $audienceSegmentCategory,
+        ]);
+    }
+
+    /**
+     * Formats a string containing the fully-qualified path to represent a
      * cms_metadata_value resource.
      *
      * @param string $networkCode
@@ -267,6 +284,7 @@ final class AudienceSegmentServiceClient
      * Template: Pattern
      * - adUnit: networks/{network_code}/adUnits/{ad_unit}
      * - audienceSegment: networks/{network_code}/audienceSegments/{audience_segment}
+     * - audienceSegmentCategory: networks/{network_code}/audienceSegmentCategories/{audience_segment_category}
      * - cmsMetadataValue: networks/{network_code}/cmsMetadataValues/{cms_metadata_value}
      * - customTargetingKey: networks/{network_code}/customTargetingKeys/{custom_targeting_key}
      * - customTargetingValue: networks/{network_code}/customTargetingValues/{custom_targeting_value}

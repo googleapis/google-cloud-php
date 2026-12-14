@@ -31,20 +31,22 @@ use Google\ApiCore\ApiException;
 /**
  * Activates a list of `User` objects.
  *
- * @param string $formattedParent Format: `networks/{network_code}`
- *                                Please see {@see UserServiceClient::networkName()} for help formatting this field.
- * @param string $namesElement    The resource names of the `User` objects to activate.
+ * @param string $formattedParent       Format: `networks/{network_code}`
+ *                                      Please see {@see UserServiceClient::networkName()} for help formatting this field.
+ * @param string $formattedNamesElement The resource names of the `User` objects to activate.
+ *                                      Format: `networks/{network_code}/users/{user_id}`
+ *                                      Please see {@see UserServiceClient::userName()} for help formatting this field.
  */
-function batch_activate_users_sample(string $formattedParent, string $namesElement): void
+function batch_activate_users_sample(string $formattedParent, string $formattedNamesElement): void
 {
     // Create a client.
     $userServiceClient = new UserServiceClient();
 
     // Prepare the request message.
-    $names = [$namesElement];
+    $formattedNames = [$formattedNamesElement];
     $request = (new BatchActivateUsersRequest())
         ->setParent($formattedParent)
-        ->setNames($names);
+        ->setNames($formattedNames);
 
     // Call the API and handle any network failures.
     try {
@@ -68,8 +70,8 @@ function batch_activate_users_sample(string $formattedParent, string $namesEleme
 function callSample(): void
 {
     $formattedParent = UserServiceClient::networkName('[NETWORK_CODE]');
-    $namesElement = '[NAMES]';
+    $formattedNamesElement = UserServiceClient::userName('[NETWORK_CODE]', '[USER]');
 
-    batch_activate_users_sample($formattedParent, $namesElement);
+    batch_activate_users_sample($formattedParent, $formattedNamesElement);
 }
 // [END admanager_v1_generated_UserService_BatchActivateUsers_sync]

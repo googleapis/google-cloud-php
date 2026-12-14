@@ -49,6 +49,12 @@ class InteractiveFeatureConfig extends \Google\Protobuf\Internal\Message
      * Generated from protobuf field <code>repeated string allowlisted_testing_principals = 5 [(.google.api.field_behavior) = OPTIONAL];</code>
      */
     private $allowlisted_testing_principals;
+    /**
+     * Optional. Configuration for agentic features of the Chat app.
+     *
+     * Generated from protobuf field <code>.google.cloud.gsuiteaddons.v1.AgenticConfig agentic_config = 6 [(.google.api.field_behavior) = OPTIONAL];</code>
+     */
+    protected $agentic_config = null;
 
     /**
      * Constructor.
@@ -68,6 +74,8 @@ class InteractiveFeatureConfig extends \Google\Protobuf\Internal\Message
      *     @type string[] $allowlisted_testing_principals
      *           Optional. The email addresses of users and groups in your Google Workspace
      *           domain who can find and use the app.
+     *     @type \Google\Cloud\GSuiteAddOns\V1\AgenticConfig $agentic_config
+     *           Optional. Configuration for agentic features of the Chat app.
      * }
      */
     public function __construct($data = NULL) {
@@ -225,6 +233,42 @@ class InteractiveFeatureConfig extends \Google\Protobuf\Internal\Message
     {
         $arr = GPBUtil::checkRepeatedField($var, \Google\Protobuf\Internal\GPBType::STRING);
         $this->allowlisted_testing_principals = $arr;
+
+        return $this;
+    }
+
+    /**
+     * Optional. Configuration for agentic features of the Chat app.
+     *
+     * Generated from protobuf field <code>.google.cloud.gsuiteaddons.v1.AgenticConfig agentic_config = 6 [(.google.api.field_behavior) = OPTIONAL];</code>
+     * @return \Google\Cloud\GSuiteAddOns\V1\AgenticConfig|null
+     */
+    public function getAgenticConfig()
+    {
+        return $this->agentic_config;
+    }
+
+    public function hasAgenticConfig()
+    {
+        return isset($this->agentic_config);
+    }
+
+    public function clearAgenticConfig()
+    {
+        unset($this->agentic_config);
+    }
+
+    /**
+     * Optional. Configuration for agentic features of the Chat app.
+     *
+     * Generated from protobuf field <code>.google.cloud.gsuiteaddons.v1.AgenticConfig agentic_config = 6 [(.google.api.field_behavior) = OPTIONAL];</code>
+     * @param \Google\Cloud\GSuiteAddOns\V1\AgenticConfig $var
+     * @return $this
+     */
+    public function setAgenticConfig($var)
+    {
+        GPBUtil::checkMessage($var, \Google\Cloud\GSuiteAddOns\V1\AgenticConfig::class);
+        $this->agentic_config = $var;
 
         return $this;
     }

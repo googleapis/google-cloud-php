@@ -24,21 +24,6 @@ class EntitySignalsMapping extends \Google\Protobuf\Internal\Message
      */
     protected $name = '';
     /**
-     * Output only. Deprecated: `EntitySignalsMapping` ID.
-     *
-     * Generated from protobuf field <code>optional int64 entity_signals_mapping_id = 2 [deprecated = true, (.google.api.field_behavior) = OUTPUT_ONLY];</code>
-     * @deprecated
-     */
-    protected $entity_signals_mapping_id = null;
-    /**
-     * Optional. Deprecated: The IDs of the categories that are associated with
-     * the referencing entity.
-     *
-     * Generated from protobuf field <code>repeated int64 taxonomy_category_ids = 6 [deprecated = true, (.google.api.field_behavior) = OPTIONAL];</code>
-     * @deprecated
-     */
-    private $taxonomy_category_ids;
-    /**
      * Optional. The resource names of the
      * [TaxonomyCategory][google.ads.admanager.v1.TaxonomyCategory] that are
      * associated with the referencing entity. Format:
@@ -47,7 +32,6 @@ class EntitySignalsMapping extends \Google\Protobuf\Internal\Message
      * Generated from protobuf field <code>repeated string taxonomy_categories = 13 [(.google.api.field_behavior) = OPTIONAL, (.google.api.resource_reference) = {</code>
      */
     private $taxonomy_categories;
-    protected $entity;
     protected $entity_name;
 
     /**
@@ -56,12 +40,6 @@ class EntitySignalsMapping extends \Google\Protobuf\Internal\Message
      * @param array $data {
      *     Optional. Data for populating the Message object.
      *
-     *     @type int|string $audience_segment_id
-     *           Deprecated: ID of an AudienceSegment that this mapping belongs to.
-     *     @type int|string $content_bundle_id
-     *           Deprecated: ID of a ContentBundle that this mapping belongs to.
-     *     @type int|string $custom_targeting_value_id
-     *           Deprecated: ID of a CustomTargetingValue that this mapping belongs to.
      *     @type string $audience_segment
      *           The resource name of an
      *           [AudienceSegment][google.ads.admanager.v1.AudienceSegment] that this
@@ -81,11 +59,6 @@ class EntitySignalsMapping extends \Google\Protobuf\Internal\Message
      *           Identifier. The resource name of the `EntitySignalsMapping`.
      *           Format:
      *           `networks/{network_code}/entitySignalsMappings/{entity_signals_mapping_id}`
-     *     @type int|string $entity_signals_mapping_id
-     *           Output only. Deprecated: `EntitySignalsMapping` ID.
-     *     @type int[]|string[] $taxonomy_category_ids
-     *           Optional. Deprecated: The IDs of the categories that are associated with
-     *           the referencing entity.
      *     @type string[] $taxonomy_categories
      *           Optional. The resource names of the
      *           [TaxonomyCategory][google.ads.admanager.v1.TaxonomyCategory] that are
@@ -96,126 +69,6 @@ class EntitySignalsMapping extends \Google\Protobuf\Internal\Message
     public function __construct($data = NULL) {
         \GPBMetadata\Google\Ads\Admanager\V1\EntitySignalsMappingMessages::initOnce();
         parent::__construct($data);
-    }
-
-    /**
-     * Deprecated: ID of an AudienceSegment that this mapping belongs to.
-     *
-     * Generated from protobuf field <code>int64 audience_segment_id = 3 [deprecated = true];</code>
-     * @return int|string
-     * @deprecated
-     */
-    public function getAudienceSegmentId()
-    {
-        if ($this->hasOneof(3)) {
-            @trigger_error('audience_segment_id is deprecated.', E_USER_DEPRECATED);
-        }
-        return $this->readOneof(3);
-    }
-
-    public function hasAudienceSegmentId()
-    {
-        if ($this->hasOneof(3)) {
-            @trigger_error('audience_segment_id is deprecated.', E_USER_DEPRECATED);
-        }
-        return $this->hasOneof(3);
-    }
-
-    /**
-     * Deprecated: ID of an AudienceSegment that this mapping belongs to.
-     *
-     * Generated from protobuf field <code>int64 audience_segment_id = 3 [deprecated = true];</code>
-     * @param int|string $var
-     * @return $this
-     * @deprecated
-     */
-    public function setAudienceSegmentId($var)
-    {
-        @trigger_error('audience_segment_id is deprecated.', E_USER_DEPRECATED);
-        GPBUtil::checkInt64($var);
-        $this->writeOneof(3, $var);
-
-        return $this;
-    }
-
-    /**
-     * Deprecated: ID of a ContentBundle that this mapping belongs to.
-     *
-     * Generated from protobuf field <code>int64 content_bundle_id = 4 [deprecated = true];</code>
-     * @return int|string
-     * @deprecated
-     */
-    public function getContentBundleId()
-    {
-        if ($this->hasOneof(4)) {
-            @trigger_error('content_bundle_id is deprecated.', E_USER_DEPRECATED);
-        }
-        return $this->readOneof(4);
-    }
-
-    public function hasContentBundleId()
-    {
-        if ($this->hasOneof(4)) {
-            @trigger_error('content_bundle_id is deprecated.', E_USER_DEPRECATED);
-        }
-        return $this->hasOneof(4);
-    }
-
-    /**
-     * Deprecated: ID of a ContentBundle that this mapping belongs to.
-     *
-     * Generated from protobuf field <code>int64 content_bundle_id = 4 [deprecated = true];</code>
-     * @param int|string $var
-     * @return $this
-     * @deprecated
-     */
-    public function setContentBundleId($var)
-    {
-        @trigger_error('content_bundle_id is deprecated.', E_USER_DEPRECATED);
-        GPBUtil::checkInt64($var);
-        $this->writeOneof(4, $var);
-
-        return $this;
-    }
-
-    /**
-     * Deprecated: ID of a CustomTargetingValue that this mapping belongs to.
-     *
-     * Generated from protobuf field <code>int64 custom_targeting_value_id = 5 [deprecated = true];</code>
-     * @return int|string
-     * @deprecated
-     */
-    public function getCustomTargetingValueId()
-    {
-        if ($this->hasOneof(5)) {
-            @trigger_error('custom_targeting_value_id is deprecated.', E_USER_DEPRECATED);
-        }
-        return $this->readOneof(5);
-    }
-
-    public function hasCustomTargetingValueId()
-    {
-        if ($this->hasOneof(5)) {
-            @trigger_error('custom_targeting_value_id is deprecated.', E_USER_DEPRECATED);
-        }
-        return $this->hasOneof(5);
-    }
-
-    /**
-     * Deprecated: ID of a CustomTargetingValue that this mapping belongs to.
-     *
-     * Generated from protobuf field <code>int64 custom_targeting_value_id = 5 [deprecated = true];</code>
-     * @param int|string $var
-     * @return $this
-     * @deprecated
-     */
-    public function setCustomTargetingValueId($var)
-    {
-        @trigger_error('custom_targeting_value_id is deprecated.', E_USER_DEPRECATED);
-        GPBUtil::checkInt64($var);
-        $this->writeOneof(5, $var);
-
-        return $this;
     }
 
     /**
@@ -360,88 +213,6 @@ class EntitySignalsMapping extends \Google\Protobuf\Internal\Message
     }
 
     /**
-     * Output only. Deprecated: `EntitySignalsMapping` ID.
-     *
-     * Generated from protobuf field <code>optional int64 entity_signals_mapping_id = 2 [deprecated = true, (.google.api.field_behavior) = OUTPUT_ONLY];</code>
-     * @return int|string
-     * @deprecated
-     */
-    public function getEntitySignalsMappingId()
-    {
-        if (isset($this->entity_signals_mapping_id)) {
-            @trigger_error('entity_signals_mapping_id is deprecated.', E_USER_DEPRECATED);
-        }
-        return isset($this->entity_signals_mapping_id) ? $this->entity_signals_mapping_id : 0;
-    }
-
-    public function hasEntitySignalsMappingId()
-    {
-        if (isset($this->entity_signals_mapping_id)) {
-            @trigger_error('entity_signals_mapping_id is deprecated.', E_USER_DEPRECATED);
-        }
-        return isset($this->entity_signals_mapping_id);
-    }
-
-    public function clearEntitySignalsMappingId()
-    {
-        @trigger_error('entity_signals_mapping_id is deprecated.', E_USER_DEPRECATED);
-        unset($this->entity_signals_mapping_id);
-    }
-
-    /**
-     * Output only. Deprecated: `EntitySignalsMapping` ID.
-     *
-     * Generated from protobuf field <code>optional int64 entity_signals_mapping_id = 2 [deprecated = true, (.google.api.field_behavior) = OUTPUT_ONLY];</code>
-     * @param int|string $var
-     * @return $this
-     * @deprecated
-     */
-    public function setEntitySignalsMappingId($var)
-    {
-        @trigger_error('entity_signals_mapping_id is deprecated.', E_USER_DEPRECATED);
-        GPBUtil::checkInt64($var);
-        $this->entity_signals_mapping_id = $var;
-
-        return $this;
-    }
-
-    /**
-     * Optional. Deprecated: The IDs of the categories that are associated with
-     * the referencing entity.
-     *
-     * Generated from protobuf field <code>repeated int64 taxonomy_category_ids = 6 [deprecated = true, (.google.api.field_behavior) = OPTIONAL];</code>
-     * @return RepeatedField<int>|RepeatedField<string>
-     * @deprecated
-     */
-    public function getTaxonomyCategoryIds()
-    {
-        if (count($this->taxonomy_category_ids) !== 0) {
-            @trigger_error('taxonomy_category_ids is deprecated.', E_USER_DEPRECATED);
-        }
-        return $this->taxonomy_category_ids;
-    }
-
-    /**
-     * Optional. Deprecated: The IDs of the categories that are associated with
-     * the referencing entity.
-     *
-     * Generated from protobuf field <code>repeated int64 taxonomy_category_ids = 6 [deprecated = true, (.google.api.field_behavior) = OPTIONAL];</code>
-     * @param int[]|string[] $var
-     * @return $this
-     * @deprecated
-     */
-    public function setTaxonomyCategoryIds($var)
-    {
-        $arr = GPBUtil::checkRepeatedField($var, \Google\Protobuf\Internal\GPBType::INT64);
-        if (count($arr) !== 0) {
-            @trigger_error('taxonomy_category_ids is deprecated.', E_USER_DEPRECATED);
-        }
-        $this->taxonomy_category_ids = $arr;
-
-        return $this;
-    }
-
-    /**
      * Optional. The resource names of the
      * [TaxonomyCategory][google.ads.admanager.v1.TaxonomyCategory] that are
      * associated with the referencing entity. Format:
@@ -471,14 +242,6 @@ class EntitySignalsMapping extends \Google\Protobuf\Internal\Message
         $this->taxonomy_categories = $arr;
 
         return $this;
-    }
-
-    /**
-     * @return string
-     */
-    public function getEntity()
-    {
-        return $this->whichOneof("entity");
     }
 
     /**

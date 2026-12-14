@@ -7,7 +7,8 @@ namespace Google\Cloud\StorageInsights\V1\FrequencyOptions;
 use UnexpectedValueException;
 
 /**
- * This ENUM specifies possible frequencies of report generation.
+ * The frequency at which the inventory reports are generated. Values are
+ * `FREQUENCY_UNSPECIFIED`, `DAILY` or `WEEKLY`.
  *
  * Protobuf type <code>google.cloud.storageinsights.v1.FrequencyOptions.Frequency</code>
  */
@@ -20,13 +21,13 @@ class Frequency
      */
     const FREQUENCY_UNSPECIFIED = 0;
     /**
-     * Report will be generated daily.
+     * Inventory report is generated daily.
      *
      * Generated from protobuf enum <code>DAILY = 1;</code>
      */
     const DAILY = 1;
     /**
-     * Report will be generated weekly.
+     * Inventory report is generated weekly.
      *
      * Generated from protobuf enum <code>WEEKLY = 2;</code>
      */

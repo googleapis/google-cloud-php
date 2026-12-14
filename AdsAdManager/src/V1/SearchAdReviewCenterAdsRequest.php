@@ -46,12 +46,24 @@ class SearchAdReviewCenterAdsRequest extends \Google\Protobuf\Internal\Message
      */
     protected $page_token = '';
     /**
-     * Optional. Only return ads with the given AdReviewCenterAd IDs. If provided,
-     * no other filter can be set (other than page size and page token).
+     * Optional. Deprecated: Use `ad_review_center_ads` instead.
+     * Only return ads with the given AdReviewCenterAd IDs. If provided, no other
+     * filter can be set (other than page size and page token).
      *
-     * Generated from protobuf field <code>repeated string ad_review_center_ad_id = 5 [(.google.api.field_behavior) = OPTIONAL];</code>
+     * Generated from protobuf field <code>repeated string ad_review_center_ad_id = 5 [deprecated = true, (.google.api.field_behavior) = OPTIONAL];</code>
+     * @deprecated
      */
     private $ad_review_center_ad_id;
+    /**
+     * Optional. Only return ads with the given
+     * [AdReviewCenterAd][google.ads.admanager.v1.AdReviewCenterAd] instances. If
+     * provided, no other filter can be set (other than page size and page token).
+     * Format:
+     * `networks/{network_code}/webProperties/{web_property_code}/adReviewCenterAds/{ad_review_center_ad_id}`
+     *
+     * Generated from protobuf field <code>repeated string ad_review_center_ads = 19 [(.google.api.field_behavior) = OPTIONAL, (.google.api.resource_reference) = {</code>
+     */
+    private $ad_review_center_ads;
     /**
      * Optional. If provided, only return ads that served within the given date
      * range (inclusive). The date range must be within the last 30 days. If not
@@ -71,13 +83,24 @@ class SearchAdReviewCenterAdsRequest extends \Google\Protobuf\Internal\Message
      */
     private $search_text;
     /**
-     * Optional. If provided, restrict the search to creatives belonging to one of
-     * the given Adx buyer account IDs. Only applicable to RTB creatives. Adx
-     * buyer account IDs can be found using the `ProgrammaticBuyerService`.
+     * Optional. Deprecated: Use `programmatic_buyers` instead.
+     * If provided, restrict the search to creatives belonging to one of the given
+     * Adx buyer account IDs. Only applicable to RTB creatives. Adx buyer account
+     * IDs can be found using the `ProgrammaticBuyerService`.
      *
-     * Generated from protobuf field <code>repeated int64 buyer_account_id = 8 [(.google.api.field_behavior) = OPTIONAL];</code>
+     * Generated from protobuf field <code>repeated int64 buyer_account_id = 8 [deprecated = true, (.google.api.field_behavior) = OPTIONAL];</code>
+     * @deprecated
      */
     private $buyer_account_id;
+    /**
+     * Optional. If provided, restrict the search to creatives belonging to one of
+     * the given [ProgrammaticBuyer][google.ads.admanager.v1.ProgrammaticBuyer]
+     * instances. Only applicable to RTB creatives. Format:
+     * `networks/{network_code}/programmaticBuyers/{programmatic_buyer_id}`
+     *
+     * Generated from protobuf field <code>repeated string programmatic_buyers = 20 [(.google.api.field_behavior) = OPTIONAL, (.google.api.resource_reference) = {</code>
+     */
+    private $programmatic_buyers;
     /**
      * Optional. If provided, only return ads with the given ad response IDs.
      * This filter is exclusive and cannot be combined with any other filters.
@@ -206,8 +229,15 @@ class SearchAdReviewCenterAdsRequest extends \Google\Protobuf\Internal\Message
      *           Optional. The page token to fetch the next page of AdReviewCenterAds. This
      *           is the value returned from a previous Search request, or empty.
      *     @type string[] $ad_review_center_ad_id
-     *           Optional. Only return ads with the given AdReviewCenterAd IDs. If provided,
-     *           no other filter can be set (other than page size and page token).
+     *           Optional. Deprecated: Use `ad_review_center_ads` instead.
+     *           Only return ads with the given AdReviewCenterAd IDs. If provided, no other
+     *           filter can be set (other than page size and page token).
+     *     @type string[] $ad_review_center_ads
+     *           Optional. Only return ads with the given
+     *           [AdReviewCenterAd][google.ads.admanager.v1.AdReviewCenterAd] instances. If
+     *           provided, no other filter can be set (other than page size and page token).
+     *           Format:
+     *           `networks/{network_code}/webProperties/{web_property_code}/adReviewCenterAds/{ad_review_center_ad_id}`
      *     @type \Google\Type\Interval $date_time_range
      *           Optional. If provided, only return ads that served within the given date
      *           range (inclusive). The date range must be within the last 30 days. If not
@@ -219,9 +249,15 @@ class SearchAdReviewCenterAdsRequest extends \Google\Protobuf\Internal\Message
      *           AND. For example, ['car', 'blue'] will match ads that contain both "car"
      *           and "blue", but not an ad that only contains "car".
      *     @type int[]|string[] $buyer_account_id
+     *           Optional. Deprecated: Use `programmatic_buyers` instead.
+     *           If provided, restrict the search to creatives belonging to one of the given
+     *           Adx buyer account IDs. Only applicable to RTB creatives. Adx buyer account
+     *           IDs can be found using the `ProgrammaticBuyerService`.
+     *     @type string[] $programmatic_buyers
      *           Optional. If provided, restrict the search to creatives belonging to one of
-     *           the given Adx buyer account IDs. Only applicable to RTB creatives. Adx
-     *           buyer account IDs can be found using the `ProgrammaticBuyerService`.
+     *           the given [ProgrammaticBuyer][google.ads.admanager.v1.ProgrammaticBuyer]
+     *           instances. Only applicable to RTB creatives. Format:
+     *           `networks/{network_code}/programmaticBuyers/{programmatic_buyer_id}`
      *     @type string[] $ad_response_id
      *           Optional. If provided, only return ads with the given ad response IDs.
      *           This filter is exclusive and cannot be combined with any other filters.
@@ -433,29 +469,73 @@ class SearchAdReviewCenterAdsRequest extends \Google\Protobuf\Internal\Message
     }
 
     /**
-     * Optional. Only return ads with the given AdReviewCenterAd IDs. If provided,
-     * no other filter can be set (other than page size and page token).
+     * Optional. Deprecated: Use `ad_review_center_ads` instead.
+     * Only return ads with the given AdReviewCenterAd IDs. If provided, no other
+     * filter can be set (other than page size and page token).
      *
-     * Generated from protobuf field <code>repeated string ad_review_center_ad_id = 5 [(.google.api.field_behavior) = OPTIONAL];</code>
+     * Generated from protobuf field <code>repeated string ad_review_center_ad_id = 5 [deprecated = true, (.google.api.field_behavior) = OPTIONAL];</code>
      * @return RepeatedField<string>
+     * @deprecated
      */
     public function getAdReviewCenterAdId()
     {
+        if (count($this->ad_review_center_ad_id) !== 0) {
+            @trigger_error('ad_review_center_ad_id is deprecated.', E_USER_DEPRECATED);
+        }
         return $this->ad_review_center_ad_id;
     }
 
     /**
-     * Optional. Only return ads with the given AdReviewCenterAd IDs. If provided,
-     * no other filter can be set (other than page size and page token).
+     * Optional. Deprecated: Use `ad_review_center_ads` instead.
+     * Only return ads with the given AdReviewCenterAd IDs. If provided, no other
+     * filter can be set (other than page size and page token).
      *
-     * Generated from protobuf field <code>repeated string ad_review_center_ad_id = 5 [(.google.api.field_behavior) = OPTIONAL];</code>
+     * Generated from protobuf field <code>repeated string ad_review_center_ad_id = 5 [deprecated = true, (.google.api.field_behavior) = OPTIONAL];</code>
      * @param string[] $var
      * @return $this
+     * @deprecated
      */
     public function setAdReviewCenterAdId($var)
     {
         $arr = GPBUtil::checkRepeatedField($var, \Google\Protobuf\Internal\GPBType::STRING);
+        if (count($arr) !== 0) {
+            @trigger_error('ad_review_center_ad_id is deprecated.', E_USER_DEPRECATED);
+        }
         $this->ad_review_center_ad_id = $arr;
+
+        return $this;
+    }
+
+    /**
+     * Optional. Only return ads with the given
+     * [AdReviewCenterAd][google.ads.admanager.v1.AdReviewCenterAd] instances. If
+     * provided, no other filter can be set (other than page size and page token).
+     * Format:
+     * `networks/{network_code}/webProperties/{web_property_code}/adReviewCenterAds/{ad_review_center_ad_id}`
+     *
+     * Generated from protobuf field <code>repeated string ad_review_center_ads = 19 [(.google.api.field_behavior) = OPTIONAL, (.google.api.resource_reference) = {</code>
+     * @return RepeatedField<string>
+     */
+    public function getAdReviewCenterAds()
+    {
+        return $this->ad_review_center_ads;
+    }
+
+    /**
+     * Optional. Only return ads with the given
+     * [AdReviewCenterAd][google.ads.admanager.v1.AdReviewCenterAd] instances. If
+     * provided, no other filter can be set (other than page size and page token).
+     * Format:
+     * `networks/{network_code}/webProperties/{web_property_code}/adReviewCenterAds/{ad_review_center_ad_id}`
+     *
+     * Generated from protobuf field <code>repeated string ad_review_center_ads = 19 [(.google.api.field_behavior) = OPTIONAL, (.google.api.resource_reference) = {</code>
+     * @param string[] $var
+     * @return $this
+     */
+    public function setAdReviewCenterAds($var)
+    {
+        $arr = GPBUtil::checkRepeatedField($var, \Google\Protobuf\Internal\GPBType::STRING);
+        $this->ad_review_center_ads = $arr;
 
         return $this;
     }
@@ -535,31 +615,73 @@ class SearchAdReviewCenterAdsRequest extends \Google\Protobuf\Internal\Message
     }
 
     /**
-     * Optional. If provided, restrict the search to creatives belonging to one of
-     * the given Adx buyer account IDs. Only applicable to RTB creatives. Adx
-     * buyer account IDs can be found using the `ProgrammaticBuyerService`.
+     * Optional. Deprecated: Use `programmatic_buyers` instead.
+     * If provided, restrict the search to creatives belonging to one of the given
+     * Adx buyer account IDs. Only applicable to RTB creatives. Adx buyer account
+     * IDs can be found using the `ProgrammaticBuyerService`.
      *
-     * Generated from protobuf field <code>repeated int64 buyer_account_id = 8 [(.google.api.field_behavior) = OPTIONAL];</code>
+     * Generated from protobuf field <code>repeated int64 buyer_account_id = 8 [deprecated = true, (.google.api.field_behavior) = OPTIONAL];</code>
      * @return RepeatedField<int>|RepeatedField<string>
+     * @deprecated
      */
     public function getBuyerAccountId()
     {
+        if (count($this->buyer_account_id) !== 0) {
+            @trigger_error('buyer_account_id is deprecated.', E_USER_DEPRECATED);
+        }
         return $this->buyer_account_id;
     }
 
     /**
-     * Optional. If provided, restrict the search to creatives belonging to one of
-     * the given Adx buyer account IDs. Only applicable to RTB creatives. Adx
-     * buyer account IDs can be found using the `ProgrammaticBuyerService`.
+     * Optional. Deprecated: Use `programmatic_buyers` instead.
+     * If provided, restrict the search to creatives belonging to one of the given
+     * Adx buyer account IDs. Only applicable to RTB creatives. Adx buyer account
+     * IDs can be found using the `ProgrammaticBuyerService`.
      *
-     * Generated from protobuf field <code>repeated int64 buyer_account_id = 8 [(.google.api.field_behavior) = OPTIONAL];</code>
+     * Generated from protobuf field <code>repeated int64 buyer_account_id = 8 [deprecated = true, (.google.api.field_behavior) = OPTIONAL];</code>
      * @param int[]|string[] $var
      * @return $this
+     * @deprecated
      */
     public function setBuyerAccountId($var)
     {
         $arr = GPBUtil::checkRepeatedField($var, \Google\Protobuf\Internal\GPBType::INT64);
+        if (count($arr) !== 0) {
+            @trigger_error('buyer_account_id is deprecated.', E_USER_DEPRECATED);
+        }
         $this->buyer_account_id = $arr;
+
+        return $this;
+    }
+
+    /**
+     * Optional. If provided, restrict the search to creatives belonging to one of
+     * the given [ProgrammaticBuyer][google.ads.admanager.v1.ProgrammaticBuyer]
+     * instances. Only applicable to RTB creatives. Format:
+     * `networks/{network_code}/programmaticBuyers/{programmatic_buyer_id}`
+     *
+     * Generated from protobuf field <code>repeated string programmatic_buyers = 20 [(.google.api.field_behavior) = OPTIONAL, (.google.api.resource_reference) = {</code>
+     * @return RepeatedField<string>
+     */
+    public function getProgrammaticBuyers()
+    {
+        return $this->programmatic_buyers;
+    }
+
+    /**
+     * Optional. If provided, restrict the search to creatives belonging to one of
+     * the given [ProgrammaticBuyer][google.ads.admanager.v1.ProgrammaticBuyer]
+     * instances. Only applicable to RTB creatives. Format:
+     * `networks/{network_code}/programmaticBuyers/{programmatic_buyer_id}`
+     *
+     * Generated from protobuf field <code>repeated string programmatic_buyers = 20 [(.google.api.field_behavior) = OPTIONAL, (.google.api.resource_reference) = {</code>
+     * @param string[] $var
+     * @return $this
+     */
+    public function setProgrammaticBuyers($var)
+    {
+        $arr = GPBUtil::checkRepeatedField($var, \Google\Protobuf\Internal\GPBType::STRING);
+        $this->programmatic_buyers = $arr;
 
         return $this;
     }

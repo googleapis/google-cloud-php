@@ -9,46 +9,47 @@ use Google\Protobuf\Internal\GPBUtil;
 use Google\Protobuf\RepeatedField;
 
 /**
- * Message for requesting list of ReportDetails
+ * Request message for
+ * [`ListReportDetails`][google.cloud.storageinsights.v1.StorageInsights.ListReportDetails].
  *
  * Generated from protobuf message <code>google.cloud.storageinsights.v1.ListReportDetailsRequest</code>
  */
 class ListReportDetailsRequest extends \Google\Protobuf\Internal\Message
 {
     /**
-     * Required. Parent value for ListReportDetailsRequest
+     * Required. Parent value for `ListReportDetailsRequest`
      *
      * Generated from protobuf field <code>string parent = 1 [(.google.api.field_behavior) = REQUIRED, (.google.api.resource_reference) = {</code>
      */
     protected $parent = '';
     /**
-     * Requested page size. Server may return fewer items than requested.
-     * If unspecified, server will pick an appropriate default.
+     * Optional. Requested page size. The server might return fewer items than
+     * requested. If unspecified, the server picks the default value.
      *
-     * Generated from protobuf field <code>int32 page_size = 2;</code>
+     * Generated from protobuf field <code>int32 page_size = 2 [(.google.api.field_behavior) = OPTIONAL];</code>
      */
     protected $page_size = 0;
     /**
-     * A token identifying a page of results the server should return.
+     * Optional. A token identifying a page of results the server should return.
      *
-     * Generated from protobuf field <code>string page_token = 3;</code>
+     * Generated from protobuf field <code>string page_token = 3 [(.google.api.field_behavior) = OPTIONAL];</code>
      */
     protected $page_token = '';
     /**
-     * Filtering results
+     * Optional. Filtering results
      *
-     * Generated from protobuf field <code>string filter = 4;</code>
+     * Generated from protobuf field <code>string filter = 4 [(.google.api.field_behavior) = OPTIONAL];</code>
      */
     protected $filter = '';
     /**
-     * Hint for how to order the results
+     * Optional. Hint for how to order the results
      *
-     * Generated from protobuf field <code>string order_by = 5;</code>
+     * Generated from protobuf field <code>string order_by = 5 [(.google.api.field_behavior) = OPTIONAL];</code>
      */
     protected $order_by = '';
 
     /**
-     * @param string $parent Required. Parent value for ListReportDetailsRequest
+     * @param string $parent Required. Parent value for `ListReportDetailsRequest`
      *                       Please see {@see StorageInsightsClient::reportConfigName()} for help formatting this field.
      *
      * @return \Google\Cloud\StorageInsights\V1\ListReportDetailsRequest
@@ -68,16 +69,16 @@ class ListReportDetailsRequest extends \Google\Protobuf\Internal\Message
      *     Optional. Data for populating the Message object.
      *
      *     @type string $parent
-     *           Required. Parent value for ListReportDetailsRequest
+     *           Required. Parent value for `ListReportDetailsRequest`
      *     @type int $page_size
-     *           Requested page size. Server may return fewer items than requested.
-     *           If unspecified, server will pick an appropriate default.
+     *           Optional. Requested page size. The server might return fewer items than
+     *           requested. If unspecified, the server picks the default value.
      *     @type string $page_token
-     *           A token identifying a page of results the server should return.
+     *           Optional. A token identifying a page of results the server should return.
      *     @type string $filter
-     *           Filtering results
+     *           Optional. Filtering results
      *     @type string $order_by
-     *           Hint for how to order the results
+     *           Optional. Hint for how to order the results
      * }
      */
     public function __construct($data = NULL) {
@@ -86,7 +87,7 @@ class ListReportDetailsRequest extends \Google\Protobuf\Internal\Message
     }
 
     /**
-     * Required. Parent value for ListReportDetailsRequest
+     * Required. Parent value for `ListReportDetailsRequest`
      *
      * Generated from protobuf field <code>string parent = 1 [(.google.api.field_behavior) = REQUIRED, (.google.api.resource_reference) = {</code>
      * @return string
@@ -97,7 +98,7 @@ class ListReportDetailsRequest extends \Google\Protobuf\Internal\Message
     }
 
     /**
-     * Required. Parent value for ListReportDetailsRequest
+     * Required. Parent value for `ListReportDetailsRequest`
      *
      * Generated from protobuf field <code>string parent = 1 [(.google.api.field_behavior) = REQUIRED, (.google.api.resource_reference) = {</code>
      * @param string $var
@@ -112,10 +113,10 @@ class ListReportDetailsRequest extends \Google\Protobuf\Internal\Message
     }
 
     /**
-     * Requested page size. Server may return fewer items than requested.
-     * If unspecified, server will pick an appropriate default.
+     * Optional. Requested page size. The server might return fewer items than
+     * requested. If unspecified, the server picks the default value.
      *
-     * Generated from protobuf field <code>int32 page_size = 2;</code>
+     * Generated from protobuf field <code>int32 page_size = 2 [(.google.api.field_behavior) = OPTIONAL];</code>
      * @return int
      */
     public function getPageSize()
@@ -124,10 +125,10 @@ class ListReportDetailsRequest extends \Google\Protobuf\Internal\Message
     }
 
     /**
-     * Requested page size. Server may return fewer items than requested.
-     * If unspecified, server will pick an appropriate default.
+     * Optional. Requested page size. The server might return fewer items than
+     * requested. If unspecified, the server picks the default value.
      *
-     * Generated from protobuf field <code>int32 page_size = 2;</code>
+     * Generated from protobuf field <code>int32 page_size = 2 [(.google.api.field_behavior) = OPTIONAL];</code>
      * @param int $var
      * @return $this
      */
@@ -140,9 +141,9 @@ class ListReportDetailsRequest extends \Google\Protobuf\Internal\Message
     }
 
     /**
-     * A token identifying a page of results the server should return.
+     * Optional. A token identifying a page of results the server should return.
      *
-     * Generated from protobuf field <code>string page_token = 3;</code>
+     * Generated from protobuf field <code>string page_token = 3 [(.google.api.field_behavior) = OPTIONAL];</code>
      * @return string
      */
     public function getPageToken()
@@ -151,9 +152,9 @@ class ListReportDetailsRequest extends \Google\Protobuf\Internal\Message
     }
 
     /**
-     * A token identifying a page of results the server should return.
+     * Optional. A token identifying a page of results the server should return.
      *
-     * Generated from protobuf field <code>string page_token = 3;</code>
+     * Generated from protobuf field <code>string page_token = 3 [(.google.api.field_behavior) = OPTIONAL];</code>
      * @param string $var
      * @return $this
      */
@@ -166,9 +167,9 @@ class ListReportDetailsRequest extends \Google\Protobuf\Internal\Message
     }
 
     /**
-     * Filtering results
+     * Optional. Filtering results
      *
-     * Generated from protobuf field <code>string filter = 4;</code>
+     * Generated from protobuf field <code>string filter = 4 [(.google.api.field_behavior) = OPTIONAL];</code>
      * @return string
      */
     public function getFilter()
@@ -177,9 +178,9 @@ class ListReportDetailsRequest extends \Google\Protobuf\Internal\Message
     }
 
     /**
-     * Filtering results
+     * Optional. Filtering results
      *
-     * Generated from protobuf field <code>string filter = 4;</code>
+     * Generated from protobuf field <code>string filter = 4 [(.google.api.field_behavior) = OPTIONAL];</code>
      * @param string $var
      * @return $this
      */
@@ -192,9 +193,9 @@ class ListReportDetailsRequest extends \Google\Protobuf\Internal\Message
     }
 
     /**
-     * Hint for how to order the results
+     * Optional. Hint for how to order the results
      *
-     * Generated from protobuf field <code>string order_by = 5;</code>
+     * Generated from protobuf field <code>string order_by = 5 [(.google.api.field_behavior) = OPTIONAL];</code>
      * @return string
      */
     public function getOrderBy()
@@ -203,9 +204,9 @@ class ListReportDetailsRequest extends \Google\Protobuf\Internal\Message
     }
 
     /**
-     * Hint for how to order the results
+     * Optional. Hint for how to order the results
      *
-     * Generated from protobuf field <code>string order_by = 5;</code>
+     * Generated from protobuf field <code>string order_by = 5 [(.google.api.field_behavior) = OPTIONAL];</code>
      * @param string $var
      * @return $this
      */

@@ -9,7 +9,8 @@ use Google\Protobuf\Internal\GPBUtil;
 use Google\Protobuf\RepeatedField;
 
 /**
- * The forecasted delivery of a [ProposalLineItem][] or
+ * The forecasted delivery of a
+ * [ProposalLineItem][google.ads.admanager.v1.ProposalLineItem] or
  * [LineItem][google.ads.admanager.v1.LineItem].
  *
  * Generated from protobuf message <code>google.ads.admanager.v1.LineItemDeliveryForecast</code>

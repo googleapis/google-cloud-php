@@ -38,9 +38,9 @@ class DatasetConfig extends \Google\Protobuf\Internal\Message
      */
     protected $update_time = null;
     /**
-     * Labels as key value pairs
+     * Optional. Labels as key value pairs
      *
-     * Generated from protobuf field <code>map<string, string> labels = 4;</code>
+     * Generated from protobuf field <code>map<string, string> labels = 4 [(.google.api.field_behavior) = OPTIONAL];</code>
      */
     private $labels;
     /**
@@ -58,10 +58,10 @@ class DatasetConfig extends \Google\Protobuf\Internal\Message
      */
     protected $organization_number = 0;
     /**
-     * If set to `true`, the request includes all the newly created buckets in the
-     * dataset that meet the inclusion and exclusion rules.
+     * Optional. If set to `true`, the request includes all the newly created
+     * buckets in the dataset that meet the inclusion and exclusion rules.
      *
-     * Generated from protobuf field <code>bool include_newly_created_buckets = 12;</code>
+     * Generated from protobuf field <code>bool include_newly_created_buckets = 12 [(.google.api.field_behavior) = OPTIONAL];</code>
      */
     protected $include_newly_created_buckets = false;
     /**
@@ -75,21 +75,29 @@ class DatasetConfig extends \Google\Protobuf\Internal\Message
      */
     protected $skip_verification_and_ingest = false;
     /**
-     * Number of days of history that must be retained.
+     * Optional. Number of days of history that must be retained.
      *
-     * Generated from protobuf field <code>int32 retention_period_days = 14;</code>
+     * Generated from protobuf field <code>int32 retention_period_days = 14 [(.google.api.field_behavior) = OPTIONAL];</code>
      */
     protected $retention_period_days = 0;
     /**
-     * Details of the linked dataset.
+     * Optional. When set, overrides the retention period for activity data.
+     * Otherwise, the `retention_period_days` value is used for activity data as
+     * well.
      *
-     * Generated from protobuf field <code>.google.cloud.storageinsights.v1.DatasetConfig.Link link = 15;</code>
+     * Generated from protobuf field <code>optional int32 activity_data_retention_period_days = 27 [(.google.api.field_behavior) = OPTIONAL];</code>
+     */
+    protected $activity_data_retention_period_days = null;
+    /**
+     * Output only. Details of the linked dataset.
+     *
+     * Generated from protobuf field <code>.google.cloud.storageinsights.v1.DatasetConfig.Link link = 15 [(.google.api.field_behavior) = OUTPUT_ONLY];</code>
      */
     protected $link = null;
     /**
-     * Identity used by this `datasetConfig`.
+     * Optional. Identity used by this `datasetConfig`.
      *
-     * Generated from protobuf field <code>.google.cloud.storageinsights.v1.Identity identity = 16;</code>
+     * Generated from protobuf field <code>.google.cloud.storageinsights.v1.Identity identity = 16 [(.google.api.field_behavior) = OPTIONAL];</code>
      */
     protected $identity = null;
     /**
@@ -130,7 +138,7 @@ class DatasetConfig extends \Google\Protobuf\Internal\Message
      *           Output only. The UTC time at which the dataset configuration was last
      *           updated. This is auto-populated.
      *     @type array|\Google\Protobuf\Internal\MapField $labels
-     *           Labels as key value pairs
+     *           Optional. Labels as key value pairs
      *     @type string $uid
      *           Output only. System generated unique identifier for the resource.
      *     @type int|string $organization_number
@@ -155,23 +163,31 @@ class DatasetConfig extends \Google\Protobuf\Internal\Message
      *           `folders/9876543210`.
      *           Path must be in the format `gs://{bucket_name}/{object_name}`.
      *     @type \Google\Cloud\StorageInsights\V1\DatasetConfig\CloudStorageLocations $include_cloud_storage_locations
+     *           Cloud Storage locations to include in the dataset.
      *     @type \Google\Cloud\StorageInsights\V1\DatasetConfig\CloudStorageLocations $exclude_cloud_storage_locations
+     *           Cloud Storage locations to exclude from the dataset.
      *     @type \Google\Cloud\StorageInsights\V1\DatasetConfig\CloudStorageBuckets $include_cloud_storage_buckets
+     *           Cloud Storage buckets to include in the dataset.
      *     @type \Google\Cloud\StorageInsights\V1\DatasetConfig\CloudStorageBuckets $exclude_cloud_storage_buckets
+     *           Cloud Storage buckets to exclude from the dataset.
      *     @type bool $include_newly_created_buckets
-     *           If set to `true`, the request includes all the newly created buckets in the
-     *           dataset that meet the inclusion and exclusion rules.
+     *           Optional. If set to `true`, the request includes all the newly created
+     *           buckets in the dataset that meet the inclusion and exclusion rules.
      *     @type bool $skip_verification_and_ingest
      *           Optional. If set to `false`, then all the permission checks must be
      *           successful before the system can start ingesting data. This field can only
      *           be updated before the system ingests data for the first time. Any attempt
      *           to modify the field after data ingestion starts results in an error.
      *     @type int $retention_period_days
-     *           Number of days of history that must be retained.
+     *           Optional. Number of days of history that must be retained.
+     *     @type int $activity_data_retention_period_days
+     *           Optional. When set, overrides the retention period for activity data.
+     *           Otherwise, the `retention_period_days` value is used for activity data as
+     *           well.
      *     @type \Google\Cloud\StorageInsights\V1\DatasetConfig\Link $link
-     *           Details of the linked dataset.
+     *           Output only. Details of the linked dataset.
      *     @type \Google\Cloud\StorageInsights\V1\Identity $identity
-     *           Identity used by this `datasetConfig`.
+     *           Optional. Identity used by this `datasetConfig`.
      *     @type \Google\Rpc\Status $status
      *           Output only. Status of the `datasetConfig`.
      *     @type int $dataset_config_state
@@ -289,9 +305,9 @@ class DatasetConfig extends \Google\Protobuf\Internal\Message
     }
 
     /**
-     * Labels as key value pairs
+     * Optional. Labels as key value pairs
      *
-     * Generated from protobuf field <code>map<string, string> labels = 4;</code>
+     * Generated from protobuf field <code>map<string, string> labels = 4 [(.google.api.field_behavior) = OPTIONAL];</code>
      * @return \Google\Protobuf\Internal\MapField
      */
     public function getLabels()
@@ -300,9 +316,9 @@ class DatasetConfig extends \Google\Protobuf\Internal\Message
     }
 
     /**
-     * Labels as key value pairs
+     * Optional. Labels as key value pairs
      *
-     * Generated from protobuf field <code>map<string, string> labels = 4;</code>
+     * Generated from protobuf field <code>map<string, string> labels = 4 [(.google.api.field_behavior) = OPTIONAL];</code>
      * @param array|\Google\Protobuf\Internal\MapField $var
      * @return $this
      */
@@ -513,6 +529,8 @@ class DatasetConfig extends \Google\Protobuf\Internal\Message
     }
 
     /**
+     * Cloud Storage locations to include in the dataset.
+     *
      * Generated from protobuf field <code>.google.cloud.storageinsights.v1.DatasetConfig.CloudStorageLocations include_cloud_storage_locations = 8;</code>
      * @return \Google\Cloud\StorageInsights\V1\DatasetConfig\CloudStorageLocations|null
      */
@@ -527,6 +545,8 @@ class DatasetConfig extends \Google\Protobuf\Internal\Message
     }
 
     /**
+     * Cloud Storage locations to include in the dataset.
+     *
      * Generated from protobuf field <code>.google.cloud.storageinsights.v1.DatasetConfig.CloudStorageLocations include_cloud_storage_locations = 8;</code>
      * @param \Google\Cloud\StorageInsights\V1\DatasetConfig\CloudStorageLocations $var
      * @return $this
@@ -540,6 +560,8 @@ class DatasetConfig extends \Google\Protobuf\Internal\Message
     }
 
     /**
+     * Cloud Storage locations to exclude from the dataset.
+     *
      * Generated from protobuf field <code>.google.cloud.storageinsights.v1.DatasetConfig.CloudStorageLocations exclude_cloud_storage_locations = 9;</code>
      * @return \Google\Cloud\StorageInsights\V1\DatasetConfig\CloudStorageLocations|null
      */
@@ -554,6 +576,8 @@ class DatasetConfig extends \Google\Protobuf\Internal\Message
     }
 
     /**
+     * Cloud Storage locations to exclude from the dataset.
+     *
      * Generated from protobuf field <code>.google.cloud.storageinsights.v1.DatasetConfig.CloudStorageLocations exclude_cloud_storage_locations = 9;</code>
      * @param \Google\Cloud\StorageInsights\V1\DatasetConfig\CloudStorageLocations $var
      * @return $this
@@ -567,6 +591,8 @@ class DatasetConfig extends \Google\Protobuf\Internal\Message
     }
 
     /**
+     * Cloud Storage buckets to include in the dataset.
+     *
      * Generated from protobuf field <code>.google.cloud.storageinsights.v1.DatasetConfig.CloudStorageBuckets include_cloud_storage_buckets = 10;</code>
      * @return \Google\Cloud\StorageInsights\V1\DatasetConfig\CloudStorageBuckets|null
      */
@@ -581,6 +607,8 @@ class DatasetConfig extends \Google\Protobuf\Internal\Message
     }
 
     /**
+     * Cloud Storage buckets to include in the dataset.
+     *
      * Generated from protobuf field <code>.google.cloud.storageinsights.v1.DatasetConfig.CloudStorageBuckets include_cloud_storage_buckets = 10;</code>
      * @param \Google\Cloud\StorageInsights\V1\DatasetConfig\CloudStorageBuckets $var
      * @return $this
@@ -594,6 +622,8 @@ class DatasetConfig extends \Google\Protobuf\Internal\Message
     }
 
     /**
+     * Cloud Storage buckets to exclude from the dataset.
+     *
      * Generated from protobuf field <code>.google.cloud.storageinsights.v1.DatasetConfig.CloudStorageBuckets exclude_cloud_storage_buckets = 11;</code>
      * @return \Google\Cloud\StorageInsights\V1\DatasetConfig\CloudStorageBuckets|null
      */
@@ -608,6 +638,8 @@ class DatasetConfig extends \Google\Protobuf\Internal\Message
     }
 
     /**
+     * Cloud Storage buckets to exclude from the dataset.
+     *
      * Generated from protobuf field <code>.google.cloud.storageinsights.v1.DatasetConfig.CloudStorageBuckets exclude_cloud_storage_buckets = 11;</code>
      * @param \Google\Cloud\StorageInsights\V1\DatasetConfig\CloudStorageBuckets $var
      * @return $this
@@ -621,10 +653,10 @@ class DatasetConfig extends \Google\Protobuf\Internal\Message
     }
 
     /**
-     * If set to `true`, the request includes all the newly created buckets in the
-     * dataset that meet the inclusion and exclusion rules.
+     * Optional. If set to `true`, the request includes all the newly created
+     * buckets in the dataset that meet the inclusion and exclusion rules.
      *
-     * Generated from protobuf field <code>bool include_newly_created_buckets = 12;</code>
+     * Generated from protobuf field <code>bool include_newly_created_buckets = 12 [(.google.api.field_behavior) = OPTIONAL];</code>
      * @return bool
      */
     public function getIncludeNewlyCreatedBuckets()
@@ -633,10 +665,10 @@ class DatasetConfig extends \Google\Protobuf\Internal\Message
     }
 
     /**
-     * If set to `true`, the request includes all the newly created buckets in the
-     * dataset that meet the inclusion and exclusion rules.
+     * Optional. If set to `true`, the request includes all the newly created
+     * buckets in the dataset that meet the inclusion and exclusion rules.
      *
-     * Generated from protobuf field <code>bool include_newly_created_buckets = 12;</code>
+     * Generated from protobuf field <code>bool include_newly_created_buckets = 12 [(.google.api.field_behavior) = OPTIONAL];</code>
      * @param bool $var
      * @return $this
      */
@@ -687,9 +719,9 @@ class DatasetConfig extends \Google\Protobuf\Internal\Message
     }
 
     /**
-     * Number of days of history that must be retained.
+     * Optional. Number of days of history that must be retained.
      *
-     * Generated from protobuf field <code>int32 retention_period_days = 14;</code>
+     * Generated from protobuf field <code>int32 retention_period_days = 14 [(.google.api.field_behavior) = OPTIONAL];</code>
      * @return int
      */
     public function getRetentionPeriodDays()
@@ -698,9 +730,9 @@ class DatasetConfig extends \Google\Protobuf\Internal\Message
     }
 
     /**
-     * Number of days of history that must be retained.
+     * Optional. Number of days of history that must be retained.
      *
-     * Generated from protobuf field <code>int32 retention_period_days = 14;</code>
+     * Generated from protobuf field <code>int32 retention_period_days = 14 [(.google.api.field_behavior) = OPTIONAL];</code>
      * @param int $var
      * @return $this
      */
@@ -713,9 +745,49 @@ class DatasetConfig extends \Google\Protobuf\Internal\Message
     }
 
     /**
-     * Details of the linked dataset.
+     * Optional. When set, overrides the retention period for activity data.
+     * Otherwise, the `retention_period_days` value is used for activity data as
+     * well.
      *
-     * Generated from protobuf field <code>.google.cloud.storageinsights.v1.DatasetConfig.Link link = 15;</code>
+     * Generated from protobuf field <code>optional int32 activity_data_retention_period_days = 27 [(.google.api.field_behavior) = OPTIONAL];</code>
+     * @return int
+     */
+    public function getActivityDataRetentionPeriodDays()
+    {
+        return isset($this->activity_data_retention_period_days) ? $this->activity_data_retention_period_days : 0;
+    }
+
+    public function hasActivityDataRetentionPeriodDays()
+    {
+        return isset($this->activity_data_retention_period_days);
+    }
+
+    public function clearActivityDataRetentionPeriodDays()
+    {
+        unset($this->activity_data_retention_period_days);
+    }
+
+    /**
+     * Optional. When set, overrides the retention period for activity data.
+     * Otherwise, the `retention_period_days` value is used for activity data as
+     * well.
+     *
+     * Generated from protobuf field <code>optional int32 activity_data_retention_period_days = 27 [(.google.api.field_behavior) = OPTIONAL];</code>
+     * @param int $var
+     * @return $this
+     */
+    public function setActivityDataRetentionPeriodDays($var)
+    {
+        GPBUtil::checkInt32($var);
+        $this->activity_data_retention_period_days = $var;
+
+        return $this;
+    }
+
+    /**
+     * Output only. Details of the linked dataset.
+     *
+     * Generated from protobuf field <code>.google.cloud.storageinsights.v1.DatasetConfig.Link link = 15 [(.google.api.field_behavior) = OUTPUT_ONLY];</code>
      * @return \Google\Cloud\StorageInsights\V1\DatasetConfig\Link|null
      */
     public function getLink()
@@ -734,9 +806,9 @@ class DatasetConfig extends \Google\Protobuf\Internal\Message
     }
 
     /**
-     * Details of the linked dataset.
+     * Output only. Details of the linked dataset.
      *
-     * Generated from protobuf field <code>.google.cloud.storageinsights.v1.DatasetConfig.Link link = 15;</code>
+     * Generated from protobuf field <code>.google.cloud.storageinsights.v1.DatasetConfig.Link link = 15 [(.google.api.field_behavior) = OUTPUT_ONLY];</code>
      * @param \Google\Cloud\StorageInsights\V1\DatasetConfig\Link $var
      * @return $this
      */
@@ -749,9 +821,9 @@ class DatasetConfig extends \Google\Protobuf\Internal\Message
     }
 
     /**
-     * Identity used by this `datasetConfig`.
+     * Optional. Identity used by this `datasetConfig`.
      *
-     * Generated from protobuf field <code>.google.cloud.storageinsights.v1.Identity identity = 16;</code>
+     * Generated from protobuf field <code>.google.cloud.storageinsights.v1.Identity identity = 16 [(.google.api.field_behavior) = OPTIONAL];</code>
      * @return \Google\Cloud\StorageInsights\V1\Identity|null
      */
     public function getIdentity()
@@ -770,9 +842,9 @@ class DatasetConfig extends \Google\Protobuf\Internal\Message
     }
 
     /**
-     * Identity used by this `datasetConfig`.
+     * Optional. Identity used by this `datasetConfig`.
      *
-     * Generated from protobuf field <code>.google.cloud.storageinsights.v1.Identity identity = 16;</code>
+     * Generated from protobuf field <code>.google.cloud.storageinsights.v1.Identity identity = 16 [(.google.api.field_behavior) = OPTIONAL];</code>
      * @param \Google\Cloud\StorageInsights\V1\Identity $var
      * @return $this
      */

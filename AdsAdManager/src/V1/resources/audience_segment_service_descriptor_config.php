@@ -167,6 +167,7 @@ return [
             'templateMap' => [
                 'adUnit' => 'networks/{network_code}/adUnits/{ad_unit}',
                 'audienceSegment' => 'networks/{network_code}/audienceSegments/{audience_segment}',
+                'audienceSegmentCategory' => 'networks/{network_code}/audienceSegmentCategories/{audience_segment_category}',
                 'cmsMetadataValue' => 'networks/{network_code}/cmsMetadataValues/{cms_metadata_value}',
                 'customTargetingKey' => 'networks/{network_code}/customTargetingKeys/{custom_targeting_key}',
                 'customTargetingValue' => 'networks/{network_code}/customTargetingValues/{custom_targeting_value}',

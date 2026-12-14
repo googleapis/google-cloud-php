@@ -37,6 +37,13 @@ class Elements extends \Google\Protobuf\Internal\Message
      * Generated from protobuf field <code>repeated .google.chat.v1.Citation citations = 2 [(.google.api.field_behavior) = OPTIONAL];</code>
      */
     private $citations;
+    /**
+     * Optional. A component that displays the steps taken by a Chat app to
+     * generate the message.
+     *
+     * Generated from protobuf field <code>.google.chat.v1.Steps steps = 5 [(.google.api.field_behavior) = OPTIONAL];</code>
+     */
+    protected $steps = null;
 
     /**
      * Constructor.
@@ -52,6 +59,9 @@ class Elements extends \Google\Protobuf\Internal\Message
      *           Optional. A list of inline citations referenced within the message text
      *           (via
      *           `<chat-citation>` tags) that render as interactive hover cards.
+     *     @type \Google\Apps\Chat\V1\Steps $steps
+     *           Optional. A component that displays the steps taken by a Chat app to
+     *           generate the message.
      * }
      */
     public function __construct($data = NULL) {
@@ -115,6 +125,44 @@ class Elements extends \Google\Protobuf\Internal\Message
     {
         $arr = GPBUtil::checkRepeatedField($var, \Google\Protobuf\Internal\GPBType::MESSAGE, \Google\Apps\Chat\V1\Citation::class);
         $this->citations = $arr;
+
+        return $this;
+    }
+
+    /**
+     * Optional. A component that displays the steps taken by a Chat app to
+     * generate the message.
+     *
+     * Generated from protobuf field <code>.google.chat.v1.Steps steps = 5 [(.google.api.field_behavior) = OPTIONAL];</code>
+     * @return \Google\Apps\Chat\V1\Steps|null
+     */
+    public function getSteps()
+    {
+        return $this->steps;
+    }
+
+    public function hasSteps()
+    {
+        return isset($this->steps);
+    }
+
+    public function clearSteps()
+    {
+        unset($this->steps);
+    }
+
+    /**
+     * Optional. A component that displays the steps taken by a Chat app to
+     * generate the message.
+     *
+     * Generated from protobuf field <code>.google.chat.v1.Steps steps = 5 [(.google.api.field_behavior) = OPTIONAL];</code>
+     * @param \Google\Apps\Chat\V1\Steps $var
+     * @return $this
+     */
+    public function setSteps($var)
+    {
+        GPBUtil::checkMessage($var, \Google\Apps\Chat\V1\Steps::class);
+        $this->steps = $var;
 
         return $this;
     }

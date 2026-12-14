@@ -43,7 +43,7 @@ use Google\ApiCore\ApiException;
  * @param string $formattedRequestsName Resource name of the
  *                                      [ChildPublisher][google.ads.admanager.v1.ChildPublisher] whose agreement is
  *                                      being renegotiated. Format:
- *                                      `networks/{network_code}/childPublisher/{child_publisher_id}`
+ *                                      `networks/{network_code}/childPublishers/{child_publisher_id}`
  *                                      Please see {@see ChildPublisherServiceClient::childPublisherName()} for help formatting this field.
  */
 function batch_renegotiate_child_publisher_agreements_sample(

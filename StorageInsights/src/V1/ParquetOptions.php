@@ -9,7 +9,7 @@ use Google\Protobuf\Internal\GPBUtil;
 use Google\Protobuf\RepeatedField;
 
 /**
- * Options to configure Parquet formatted reports.
+ * Options to configure inventory reports in Parquet format.
  *
  * Generated from protobuf message <code>google.cloud.storageinsights.v1.ParquetOptions</code>
  */

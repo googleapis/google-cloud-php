@@ -56,7 +56,6 @@ class ListCompaniesRequest extends \Google\Protobuf\Internal\Message
      * **Filterable fields:**
      * * `address`
      * * `comment`
-     * * `companyId`
      * * `creditStatus`
      * * `displayName`
      * * `email`
@@ -137,7 +136,6 @@ class ListCompaniesRequest extends \Google\Protobuf\Internal\Message
      *           **Filterable fields:**
      *           * `address`
      *           * `comment`
-     *           * `companyId`
      *           * `creditStatus`
      *           * `displayName`
      *           * `email`
@@ -271,7 +269,6 @@ class ListCompaniesRequest extends \Google\Protobuf\Internal\Message
      * **Filterable fields:**
      * * `address`
      * * `comment`
-     * * `companyId`
      * * `creditStatus`
      * * `displayName`
      * * `email`
@@ -305,7 +302,6 @@ class ListCompaniesRequest extends \Google\Protobuf\Internal\Message
      * **Filterable fields:**
      * * `address`
      * * `comment`
-     * * `companyId`
      * * `creditStatus`
      * * `displayName`
      * * `email`

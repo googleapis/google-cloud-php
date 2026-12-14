@@ -9,31 +9,31 @@ use Google\Protobuf\Internal\GPBUtil;
 use Google\Protobuf\RepeatedField;
 
 /**
- * ReportConfig Resource:
- * Options to setup frequency of report generation.
+ * `FrequencyOptions` resource
+ * Frequency configuration for inventory report generation.
  *
  * Generated from protobuf message <code>google.cloud.storageinsights.v1.FrequencyOptions</code>
  */
 class FrequencyOptions extends \Google\Protobuf\Internal\Message
 {
     /**
-     * Frequency of report generation.
+     * Optional. Frequency of inventory report generation.
      *
-     * Generated from protobuf field <code>.google.cloud.storageinsights.v1.FrequencyOptions.Frequency frequency = 1;</code>
+     * Generated from protobuf field <code>.google.cloud.storageinsights.v1.FrequencyOptions.Frequency frequency = 1 [(.google.api.field_behavior) = OPTIONAL];</code>
      */
     protected $frequency = 0;
     /**
-     * The date from which report generation should start.
-     * UTC time zone.
+     * Optional. The UTC date to start generating inventory reports. For
+     * example,`{"day": 15, "month": 8, "year": 2022}`.
      *
-     * Generated from protobuf field <code>.google.type.Date start_date = 2;</code>
+     * Generated from protobuf field <code>.google.type.Date start_date = 2 [(.google.api.field_behavior) = OPTIONAL];</code>
      */
     protected $start_date = null;
     /**
-     * The date on which report generation should stop (Inclusive).
-     * UTC time zone.
+     * Optional. The UTC date to stop generating inventory reports. For
+     * example,`{"day": 15, "month": 8, "year": 2022}`.
      *
-     * Generated from protobuf field <code>.google.type.Date end_date = 3;</code>
+     * Generated from protobuf field <code>.google.type.Date end_date = 3 [(.google.api.field_behavior) = OPTIONAL];</code>
      */
     protected $end_date = null;
 
@@ -44,13 +44,13 @@ class FrequencyOptions extends \Google\Protobuf\Internal\Message
      *     Optional. Data for populating the Message object.
      *
      *     @type int $frequency
-     *           Frequency of report generation.
+     *           Optional. Frequency of inventory report generation.
      *     @type \Google\Type\Date $start_date
-     *           The date from which report generation should start.
-     *           UTC time zone.
+     *           Optional. The UTC date to start generating inventory reports. For
+     *           example,`{"day": 15, "month": 8, "year": 2022}`.
      *     @type \Google\Type\Date $end_date
-     *           The date on which report generation should stop (Inclusive).
-     *           UTC time zone.
+     *           Optional. The UTC date to stop generating inventory reports. For
+     *           example,`{"day": 15, "month": 8, "year": 2022}`.
      * }
      */
     public function __construct($data = NULL) {
@@ -59,9 +59,9 @@ class FrequencyOptions extends \Google\Protobuf\Internal\Message
     }
 
     /**
-     * Frequency of report generation.
+     * Optional. Frequency of inventory report generation.
      *
-     * Generated from protobuf field <code>.google.cloud.storageinsights.v1.FrequencyOptions.Frequency frequency = 1;</code>
+     * Generated from protobuf field <code>.google.cloud.storageinsights.v1.FrequencyOptions.Frequency frequency = 1 [(.google.api.field_behavior) = OPTIONAL];</code>
      * @return int
      */
     public function getFrequency()
@@ -70,9 +70,9 @@ class FrequencyOptions extends \Google\Protobuf\Internal\Message
     }
 
     /**
-     * Frequency of report generation.
+     * Optional. Frequency of inventory report generation.
      *
-     * Generated from protobuf field <code>.google.cloud.storageinsights.v1.FrequencyOptions.Frequency frequency = 1;</code>
+     * Generated from protobuf field <code>.google.cloud.storageinsights.v1.FrequencyOptions.Frequency frequency = 1 [(.google.api.field_behavior) = OPTIONAL];</code>
      * @param int $var
      * @return $this
      */
@@ -85,10 +85,10 @@ class FrequencyOptions extends \Google\Protobuf\Internal\Message
     }
 
     /**
-     * The date from which report generation should start.
-     * UTC time zone.
+     * Optional. The UTC date to start generating inventory reports. For
+     * example,`{"day": 15, "month": 8, "year": 2022}`.
      *
-     * Generated from protobuf field <code>.google.type.Date start_date = 2;</code>
+     * Generated from protobuf field <code>.google.type.Date start_date = 2 [(.google.api.field_behavior) = OPTIONAL];</code>
      * @return \Google\Type\Date|null
      */
     public function getStartDate()
@@ -107,10 +107,10 @@ class FrequencyOptions extends \Google\Protobuf\Internal\Message
     }
 
     /**
-     * The date from which report generation should start.
-     * UTC time zone.
+     * Optional. The UTC date to start generating inventory reports. For
+     * example,`{"day": 15, "month": 8, "year": 2022}`.
      *
-     * Generated from protobuf field <code>.google.type.Date start_date = 2;</code>
+     * Generated from protobuf field <code>.google.type.Date start_date = 2 [(.google.api.field_behavior) = OPTIONAL];</code>
      * @param \Google\Type\Date $var
      * @return $this
      */
@@ -123,10 +123,10 @@ class FrequencyOptions extends \Google\Protobuf\Internal\Message
     }
 
     /**
-     * The date on which report generation should stop (Inclusive).
-     * UTC time zone.
+     * Optional. The UTC date to stop generating inventory reports. For
+     * example,`{"day": 15, "month": 8, "year": 2022}`.
      *
-     * Generated from protobuf field <code>.google.type.Date end_date = 3;</code>
+     * Generated from protobuf field <code>.google.type.Date end_date = 3 [(.google.api.field_behavior) = OPTIONAL];</code>
      * @return \Google\Type\Date|null
      */
     public function getEndDate()
@@ -145,10 +145,10 @@ class FrequencyOptions extends \Google\Protobuf\Internal\Message
     }
 
     /**
-     * The date on which report generation should stop (Inclusive).
-     * UTC time zone.
+     * Optional. The UTC date to stop generating inventory reports. For
+     * example,`{"day": 15, "month": 8, "year": 2022}`.
      *
-     * Generated from protobuf field <code>.google.type.Date end_date = 3;</code>
+     * Generated from protobuf field <code>.google.type.Date end_date = 3 [(.google.api.field_behavior) = OPTIONAL];</code>
      * @param \Google\Type\Date $var
      * @return $this
      */

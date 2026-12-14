@@ -29,7 +29,8 @@ use Google\Cloud\StorageInsights\V1\GetReportConfigRequest;
 use Google\Cloud\StorageInsights\V1\ReportConfig;
 
 /**
- * Gets details of a single ReportConfig.
+ * Gets the inventory report configuration in a given project for a given
+ * location.
  *
  * @param string $formattedName Name of the resource
  *                              Please see {@see StorageInsightsClient::reportConfigName()} for help formatting this field.

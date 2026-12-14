@@ -36,11 +36,27 @@ class KeyFormat
      * Generated from protobuf enum <code>KEY_FORMAT_PEM_EC_P256_SHA256 = 2;</code>
      */
     const KEY_FORMAT_PEM_EC_P256_SHA256 = 2;
+    /**
+     * A PEM-encoded ML-DSA-44 signing key intended to meet NIST's level 2
+     * security category for post-quantum cryptography.
+     *
+     * Generated from protobuf enum <code>KEY_FORMAT_PEM_ML_DSA44 = 5;</code>
+     */
+    const KEY_FORMAT_PEM_ML_DSA44 = 5;
+    /**
+     * A PEM-encoded ML-DSA-65 signing key intended to meet NIST's level 3
+     * security category for post-quantum cryptography.
+     *
+     * Generated from protobuf enum <code>KEY_FORMAT_PEM_ML_DSA65 = 6;</code>
+     */
+    const KEY_FORMAT_PEM_ML_DSA65 = 6;
 
     private static $valueToName = [
         self::KEY_FORMAT_UNSPECIFIED => 'KEY_FORMAT_UNSPECIFIED',
         self::KEY_FORMAT_TINK_WIRE_FORMAT => 'KEY_FORMAT_TINK_WIRE_FORMAT',
         self::KEY_FORMAT_PEM_EC_P256_SHA256 => 'KEY_FORMAT_PEM_EC_P256_SHA256',
+        self::KEY_FORMAT_PEM_ML_DSA44 => 'KEY_FORMAT_PEM_ML_DSA44',
+        self::KEY_FORMAT_PEM_ML_DSA65 => 'KEY_FORMAT_PEM_ML_DSA65',
     ];
 
     public static function name($value)

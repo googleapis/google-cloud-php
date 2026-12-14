@@ -23,18 +23,6 @@
 return [
     'interfaces' => [
         'google.ads.admanager.v1.OrderService' => [
-            'BatchApproveAndOverbookOrders' => [
-                'callType' => \Google\ApiCore\Call::UNARY_CALL,
-                'responseType' => 'Google\Ads\AdManager\V1\BatchApproveAndOverbookOrdersResponse',
-                'headerParams' => [
-                    [
-                        'keyName' => 'parent',
-                        'fieldAccessors' => [
-                            'getParent',
-                        ],
-                    ],
-                ],
-            ],
             'BatchApproveOrders' => [
                 'callType' => \Google\ApiCore\Call::UNARY_CALL,
                 'responseType' => 'Google\Ads\AdManager\V1\BatchApproveOrdersResponse',
@@ -131,18 +119,6 @@ return [
                     ],
                 ],
             ],
-            'BatchResumeAndOverbookOrders' => [
-                'callType' => \Google\ApiCore\Call::UNARY_CALL,
-                'responseType' => 'Google\Ads\AdManager\V1\BatchResumeAndOverbookOrdersResponse',
-                'headerParams' => [
-                    [
-                        'keyName' => 'parent',
-                        'fieldAccessors' => [
-                            'getParent',
-                        ],
-                    ],
-                ],
-            ],
             'BatchResumeOrders' => [
                 'callType' => \Google\ApiCore\Call::UNARY_CALL,
                 'responseType' => 'Google\Ads\AdManager\V1\BatchResumeOrdersResponse',
@@ -182,18 +158,6 @@ return [
             'BatchSubmitOrdersForApproval' => [
                 'callType' => \Google\ApiCore\Call::UNARY_CALL,
                 'responseType' => 'Google\Ads\AdManager\V1\BatchSubmitOrdersForApprovalResponse',
-                'headerParams' => [
-                    [
-                        'keyName' => 'parent',
-                        'fieldAccessors' => [
-                            'getParent',
-                        ],
-                    ],
-                ],
-            ],
-            'BatchSubmitOrdersForApprovalAndOverbook' => [
-                'callType' => \Google\ApiCore\Call::UNARY_CALL,
-                'responseType' => 'Google\Ads\AdManager\V1\BatchSubmitOrdersForApprovalAndOverbookResponse',
                 'headerParams' => [
                     [
                         'keyName' => 'parent',

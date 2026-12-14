@@ -59,7 +59,6 @@ class ListUsersRequest extends \Google\Protobuf\Internal\Message
      * * `name`
      * * `role`
      * * `serviceAccount`
-     * * `userId`
      *
      * Generated from protobuf field <code>string filter = 4 [(.google.api.field_behavior) = OPTIONAL];</code>
      */
@@ -132,7 +131,6 @@ class ListUsersRequest extends \Google\Protobuf\Internal\Message
      *           * `name`
      *           * `role`
      *           * `serviceAccount`
-     *           * `userId`
      *     @type string $order_by
      *           Optional. Expression to specify sorting order.
      *           See syntax details at
@@ -257,7 +255,6 @@ class ListUsersRequest extends \Google\Protobuf\Internal\Message
      * * `name`
      * * `role`
      * * `serviceAccount`
-     * * `userId`
      *
      * Generated from protobuf field <code>string filter = 4 [(.google.api.field_behavior) = OPTIONAL];</code>
      * @return string
@@ -286,7 +283,6 @@ class ListUsersRequest extends \Google\Protobuf\Internal\Message
      * * `name`
      * * `role`
      * * `serviceAccount`
-     * * `userId`
      *
      * Generated from protobuf field <code>string filter = 4 [(.google.api.field_behavior) = OPTIONAL];</code>
      * @param string $var
