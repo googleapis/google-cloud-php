@@ -26,6 +26,7 @@ use Google\Cloud\Dev\Command\ComponentAddVersionCommand;
 use Google\Cloud\Dev\Command\ComponentBreakingChangesCommand;
 use Google\Cloud\Dev\Command\ComponentExecuteCommand;
 use Google\Cloud\Dev\Command\ComponentInfoCommand;
+use Google\Cloud\Dev\Command\ComponentLocalDepsCommand;
 use Google\Cloud\Dev\Command\ComponentNewCommand;
 use Google\Cloud\Dev\Command\ComponentUpdateCommand;
 use Google\Cloud\Dev\Command\ComponentUpdateReadmeSampleCommand;
@@ -50,6 +51,7 @@ $rootDirectory = realpath(__DIR__ . '/../') . '/';
 
 $app = new Application;
 $app->add(new ComponentInfoCommand());
+$app->add(new ComponentLocalDepsCommand($rootDirectory));
 $app->add(new ComponentAddVersionCommand($rootDirectory));
 $app->add(new ComponentBreakingChangesCommand($rootDirectory));
 $app->add(new ComponentExecuteCommand());

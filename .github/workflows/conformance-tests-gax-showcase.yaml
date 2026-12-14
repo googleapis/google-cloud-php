@@ -53,7 +53,9 @@ jobs:
 
       - name: Install dependencies
         run: |
-          composer update --prefer-dist --no-interaction --no-suggest -d Gax/
+          composer --no-interaction --no-ansi --no-progress --no-dev update -d dev
+          dev/google-cloud component:local-deps Gax
+          COMPOSER=composer-local.json composer update --prefer-dist --no-interaction --no-suggest -d Gax/
 
       - name: Run PHPUnit
         run: Gax/vendor/bin/phpunit -c Gax/phpunit-conformance.xml.dist

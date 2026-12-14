@@ -92,6 +92,8 @@ jobs:
         with:
           php-version: '8.2'
           extensions: grpc
+      - name: Install dev dependencies
+        run: composer --no-interaction --no-ansi --no-progress --no-dev update -d dev
       - name: Run Package Test Suites
         run: bash .github/run-package-tests.sh
 
@@ -107,6 +109,8 @@ jobs:
         with:
           php-version: '8.2'
           extensions: grpc
+      - name: Install dev dependencies
+        run: composer --no-interaction --no-ansi --no-progress --no-dev update -d dev
       - name: Run Package Test Suites
         env:
           PREFER_LOWEST: ${{ (github.event.pull_request.user.login == 'release-please[bot]' || github.event_name == 'release') && '--prefer-lowest-strict' || '--prefer-lowest' }}

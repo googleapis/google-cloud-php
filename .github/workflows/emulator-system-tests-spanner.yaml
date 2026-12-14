@@ -5,6 +5,7 @@ on:
     paths:
       - 'Spanner/**'
       - '.github/workflows/emulator-system-tests-spanner.yaml'
+      - 'dev/src/Command/ComponentLocalDepsCommand.php'
 name: Emulator System Tests
 permissions:
   contents: read
@@ -46,9 +47,9 @@ jobs:
 
       - name: Install dependencies
         run: |
-          # ensure composer uses local Core instead of pulling from packagist
-          composer config repositories.local  --json '{"type":"path", "url": "../Core", "options": {"versions": {"google/cloud-core": "1.100"}},"canonical":false}' -d Spanner
-          composer update --prefer-dist --no-interaction --no-suggest -d Spanner/
+          composer --no-interaction --no-ansi --no-progress --no-dev update -d dev
+          dev/google-cloud component:local-deps Spanner
+          COMPOSER=composer-local.json composer update --prefer-dist --no-interaction --no-suggest -d Spanner/
 
       - name: Run system tests
         run: |
