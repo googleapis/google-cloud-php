@@ -69,12 +69,15 @@ class Operation
     use ApiHelperTrait;
     use RequestProcessorTrait;
     use MutationTrait;
+    use QueueMutationTrait;
 
     const OP_INSERT = 'insert';
     const OP_UPDATE = 'update';
     const OP_INSERT_OR_UPDATE = 'insertOrUpdate';
     const OP_REPLACE = 'replace';
     const OP_DELETE = 'delete';
+    const OP_SEND = 'send';
+    const OP_ACK = 'ack';
 
     private ValueMapper $mapper;
     private bool $routeToLeader;
