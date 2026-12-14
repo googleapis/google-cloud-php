@@ -18,7 +18,7 @@
     "AdsAdManager": {
         "language": "php",
         "distribution_name": "googleads/ad-manager",
-        "release_level": "preview",
+        "release_level": "stable",
         "client_documentation": "https://cloud.google.com/php/docs/reference/googleads/ad-manager/latest",
         "library_type": "GAPIC_AUTO",
         "api_shortname": "admanager"
