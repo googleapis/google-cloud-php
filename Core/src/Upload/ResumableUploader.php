@@ -117,9 +117,11 @@ class ResumableUploader extends AbstractUploader
     /**
      * Resumes a download using the provided URI.
      *
-     * @param string $resumeUri
+     * @param string|UriInterface $resumeUri
      * @return array
      * @throws GoogleException
+     * @throws \InvalidArgumentException When the resume URI or configured upload
+     *         endpoint is invalid or their origins do not match.
      */
     public function resume($resumeUri)
     {
@@ -127,7 +129,7 @@ class ResumableUploader extends AbstractUploader
             throw new GoogleException('Cannot resume upload on a stream which cannot be seeked.');
         }
 
-        $this->resumeUri = $resumeUri;
+        $this->resumeUri = $this->validateResumeUri($resumeUri);
         $response = $this->getStatusResponse();
 
         if ($response->getBody()->getSize() > 0) {
@@ -403,7 +405,7 @@ class ResumableUploader extends AbstractUploader
      * @return string
      * @throws \InvalidArgumentException
      */
-    protected function validateResumeUri($resumeUri): string
+    private function validateResumeUri($resumeUri): string
     {
         $expectedUri = $this->parseEndpointUri($this->uri, 'Configured upload endpoint');
         $parsedResumeUri = $this->parseEndpointUri($resumeUri, 'Resume URI');
@@ -411,6 +413,7 @@ class ResumableUploader extends AbstractUploader
         if ($parsedResumeUri->getScheme() !== $expectedUri->getScheme()
             || $parsedResumeUri->getHost() !== $expectedUri->getHost()
             || $parsedResumeUri->getPort() !== $expectedUri->getPort()
+            || $parsedResumeUri->getUserInfo() !== $expectedUri->getUserInfo()
         ) {
             $expectedOrigin = $expectedUri->getScheme() . '://' . $expectedUri->getHost();
             if ($expectedUri->getPort() !== null) {
@@ -421,12 +424,6 @@ class ResumableUploader extends AbstractUploader
                 'Resume URI origin does not match the configured upload endpoint origin (%s).',
                 $expectedOrigin
             ));
-        }
-
-        if ($parsedResumeUri->getUserInfo() !== $expectedUri->getUserInfo()) {
-            throw new \InvalidArgumentException(
-                'Resume URI userinfo does not match the configured upload endpoint.'
-            );
         }
 
         return (string) $parsedResumeUri;
@@ -444,28 +441,20 @@ class ResumableUploader extends AbstractUploader
     private function parseEndpointUri($uri, string $label): Uri
     {
         $uriString = (is_string($uri) || $uri instanceof UriInterface) ? (string) $uri : '';
-        if ($uriString === '') {
-            throw new \InvalidArgumentException(sprintf('%s must be a non-empty string or UriInterface.', $label));
-        }
-
-        if (preg_match('/[\x00-\x1F\x7F]/', $uriString) !== 0) {
-            throw new \InvalidArgumentException(sprintf('%s must not contain control characters.', $label));
-        }
-
-        $invalidSchemeOrHostMsg = sprintf('%s must include a valid HTTP(S) scheme and host.', $label);
-        if (preg_match('/\Ahttps?:\/\//i', $uriString) !== 1) {
-            throw new \InvalidArgumentException($invalidSchemeOrHostMsg);
+        $invalidUriMsg = sprintf('%s must be a valid HTTP(S) URI.', $label);
+        if ($uriString === '' || preg_match('/[\x00-\x1F\x7F]/', $uriString) !== 0) {
+            throw new \InvalidArgumentException($invalidUriMsg);
         }
 
         try {
             $parsedUri = new Uri($uriString);
         } catch (\InvalidArgumentException) {
             // Intentionally drop Guzzle's MalformedUriException to avoid leaking raw URIs/tokens via $previous.
-            throw new \InvalidArgumentException(sprintf('%s is not a valid URI.', $label));
+            throw new \InvalidArgumentException($invalidUriMsg);
         }
 
         if (!in_array($parsedUri->getScheme(), ['http', 'https'], true) || $parsedUri->getHost() === '') {
-            throw new \InvalidArgumentException($invalidSchemeOrHostMsg);
+            throw new \InvalidArgumentException($invalidUriMsg);
         }
 
         return $parsedUri;
