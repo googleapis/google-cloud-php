@@ -13,7 +13,7 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 
-# Generates <DIR>/composer-local.json with local path repositories for shared
+# Generates <DIR>/composer-local.json with local path repositories for all
 # sibling packages (using exact VERSION with --strict, or <major>.100 / 0.<minor>.100).
 #
 # Usage: configure-local-deps.sh <DIR> [--strict]
@@ -24,34 +24,16 @@ DIR="${1:?usage: configure-local-deps.sh <DIR> [--strict]}"
 DIR="${DIR%/}"
 STRICT="${2:-}"
 
-PACKAGE_DEPENDENCIES=(
-    "Auth,google/auth"
-    "Gax,google/gax"
-    "CommonProtos,google/common-protos"
-    "CloudCommonProtos,google/cloud-common-protos"
-    "LongRunning,google/longrunning"
-    "BigQuery,google/cloud-bigquery"
-    "Core,google/cloud-core"
-    "Jwt,firebase/php-jwt"
-    "Logging,google/cloud-logging"
-    "PubSub,google/cloud-pubsub"
-    "Storage,google/cloud-storage"
-    "ShoppingCommonProtos,google/shopping-common-protos"
-    "GeoCommonProtos,google/geo-common-protos"
-    "Monitoring,google/cloud-monitoring"
-)
-
 REPOS=()
-for entry in "${PACKAGE_DEPENDENCIES[@]}"; do
-    IFS="," read -r PKG_DIR PKG_NAME <<< "$entry"
-    [ "$PKG_DIR" != "$DIR" ] || continue
-    VERSION=$(tr -d '[:space:]' < "${PKG_DIR}/VERSION")
+while IFS=$'\t' read -r PKG_DIR PKG_NAME; do
+    [ "$PKG_DIR" != "$DIR" ] && [ -n "$PKG_NAME" ] && [ -f "${PKG_DIR}/VERSION" ] || continue
+    read -r VERSION < "${PKG_DIR}/VERSION" || true
     if [ "$STRICT" != "--strict" ]; then
         IFS='.' read -r MAJOR MINOR _ <<< "$VERSION"
-        VERSION=$([ "$MAJOR" = "0" ] && echo "0.${MINOR%%-*}.100" || echo "${MAJOR}.100")
+        if [ "$MAJOR" = "0" ]; then VERSION="0.${MINOR%%-*}.100"; else VERSION="${MAJOR}.100"; fi
     fi
-    REPOS+=("\"${PKG_NAME#*/}\":{\"type\":\"path\",\"url\":\"../${PKG_DIR}\",\"options\":{\"versions\":{\"${PKG_NAME}\":\"${VERSION}\"}},\"canonical\":false}")
-done
+    REPOS+=("\"${PKG_DIR}\":{\"type\":\"path\",\"url\":\"../${PKG_DIR}\",\"options\":{\"versions\":{\"${PKG_NAME}\":\"${VERSION}\"}},\"canonical\":false}")
+done < <(jq -r '(input_filename | split("/")[0]) + "\t" + (.name // "")' [A-Z]*/composer.json)
 
 IFS=","
 jq --argjson repos "{${REPOS[*]}}" '.repositories = $repos' \
