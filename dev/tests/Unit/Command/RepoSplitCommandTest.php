@@ -119,7 +119,7 @@ class RepoSplitCommandTest extends TestCase
 
         $github->addWebhook(
             self::REPO_NAME,
-            'https://packagist.org/api/update-package?username=' . self::PACKAGIST_USER,
+            'https://packagist.org/api/github?username=' . self::PACKAGIST_USER,
             self::PACKAGIST_SAFE_TOKEN
         )->shouldBeCalledOnce()->willReturn(true);
 
