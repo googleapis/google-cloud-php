@@ -23,6 +23,8 @@ use Google\Cloud\Core\Exception\ServiceException;
 use Google\Cloud\Core\RequestWrapper;
 use Google\Cloud\Core\Upload\ResumableUploader;
 use GuzzleHttp\Client;
+use GuzzleHttp\HandlerStack;
+use GuzzleHttp\Promise\Create;
 use GuzzleHttp\Psr7\Response;
 use GuzzleHttp\Psr7\Uri;
 use GuzzleHttp\Psr7\Utils;
@@ -1022,202 +1024,101 @@ class ResumableUploaderTest extends TestCase
         $this->assertFalse($callbackCalled);
     }
 
-    public function testLoopbackResumableUploadLocationAnd308Guards()
+    public function testResumableUploadLocationAnd308GuardsWithGuzzleStack()
     {
-        $tmpDir = sys_get_temp_dir() . '/core-upload-redirect-test-' . uniqid('', true);
-        mkdir($tmpDir, 0700, true);
-        $originHits = $tmpDir . '/origin.hits';
-        $targetHits = $tmpDir . '/target.hits';
+        $originHost = 'upload.example.test';
+        $evilHost = 'evil.example.net';
+        $originHits = [];
+        $evilHits = [];
 
-        $target = $this->startLoopbackServer($targetHits);
-        $origin = $this->startLoopbackServer($originHits, (string) $target['port']);
-
-        try {
-            $wrapper = new RequestWrapper([
-                'shouldSignRequest' => false,
-                'httpHandler' => HttpHandlerFactory::build(new Client(['allow_redirects' => false])),
-                'restDelayFunction' => function () {
-                },
-            ]);
-
-            $failureCases = [
-                'cross-init' => ['POST'],
-                'cross-308' => ['POST', 'PUT'],
-                'rangeless-308' => ['POST', 'PUT'],
-            ];
-            foreach ($failureCases as $mode => $expectedHits) {
-                @unlink($originHits);
-                @unlink($targetHits);
-                $uploader = new ResumableUploader(
-                    $wrapper,
-                    Utils::streamFor('abcd'),
-                    sprintf('http://127.0.0.1:%d/upload?mode=%s', $origin['port'], $mode),
-                    ['chunkSize' => 2]
-                );
-                try {
-                    $uploader->upload();
-                    $this->fail("Expected ServiceException for mode $mode.");
-                } catch (ServiceException) {
-                    // expected
+        $stack = HandlerStack::create(
+            function (RequestInterface $request) use ($originHost, $evilHost, &$originHits, &$evilHits) {
+                if ($request->getUri()->getHost() === $evilHost) {
+                    $evilHits[] = $request->getMethod();
+                    return Create::promiseFor(new Response(200, [], '{"stolen":true}'));
                 }
-                $this->assertSame($expectedHits, file($originHits, FILE_IGNORE_NEW_LINES));
-                $this->assertFileDoesNotExist($targetHits);
-            }
 
-            @unlink($originHits);
-            @unlink($targetHits);
+                $method = $request->getMethod();
+                $originHits[] = $method;
+                parse_str($request->getUri()->getQuery(), $query);
+                $mode = $query['mode'] ?? '';
+                $self = 'https://' . $originHost;
+
+                if ($method === 'POST') {
+                    $location = $mode === 'cross-init'
+                        ? "https://{$evilHost}/steal"
+                        : "{$self}/session?mode={$mode}";
+                    return Create::promiseFor(new Response(200, ['Location' => $location]));
+                }
+
+                if ($mode === 'cross-308') {
+                    return Create::promiseFor(new Response(308, [
+                        'Range' => 'bytes=0-1',
+                        'Location' => "https://{$evilHost}/steal",
+                    ]));
+                }
+
+                if ($mode === 'rangeless-308') {
+                    return Create::promiseFor(new Response(308, [
+                        'Location' => "{$self}/session?mode={$mode}",
+                    ]));
+                }
+
+                if (str_starts_with($request->getHeaderLine('Content-Range'), 'bytes 0-1/4')) {
+                    return Create::promiseFor(new Response(308, [
+                        'Range' => 'bytes=0-1',
+                        'Location' => "{$self}/session?mode={$mode}",
+                    ]));
+                }
+
+                return Create::promiseFor(new Response(200, [], '{"ok":true}'));
+            }
+        );
+
+        $wrapper = new RequestWrapper([
+            'shouldSignRequest' => false,
+            'httpHandler' => HttpHandlerFactory::build(new Client([
+                'handler' => $stack,
+                'allow_redirects' => false,
+            ])),
+            'restDelayFunction' => function () {
+            },
+        ]);
+
+        $failureCases = [
+            'cross-init' => ['POST'],
+            'cross-308' => ['POST', 'PUT'],
+            'rangeless-308' => ['POST', 'PUT'],
+        ];
+        foreach ($failureCases as $mode => $expectedHits) {
+            $originHits = [];
+            $evilHits = [];
             $uploader = new ResumableUploader(
                 $wrapper,
                 Utils::streamFor('abcd'),
-                sprintf('http://127.0.0.1:%d/upload?mode=self-308', $origin['port']),
+                sprintf('https://%s/upload?mode=%s', $originHost, $mode),
                 ['chunkSize' => 2]
             );
-            $this->assertSame(['ok' => true], $uploader->upload());
-            $this->assertSame(['POST', 'PUT', 'PUT'], file($originHits, FILE_IGNORE_NEW_LINES));
-            $this->assertFileDoesNotExist($targetHits);
-        } finally {
-            proc_terminate($origin['proc']);
-            proc_close($origin['proc']);
-            proc_terminate($target['proc']);
-            proc_close($target['proc']);
-            array_map('unlink', glob($tmpDir . '/*') ?: []);
-            @rmdir($tmpDir);
-        }
-    }
-
-    /**
-     * @internal Used by the loopback server subprocess in testLoopbackResumableUploadLocationAnd308Guards.
-     */
-    public static function serveLoopback(string $hitsFile, string $targetPort = ''): void
-    {
-        $server = @stream_socket_server('tcp://127.0.0.1:0', $errno, $errstr);
-        if ($server === false) {
-            fwrite(STDERR, "Could not bind loopback socket: $errstr\n");
-            exit(1);
+            try {
+                $uploader->upload();
+                $this->fail("Expected ServiceException for mode $mode.");
+            } catch (ServiceException) {
+                // expected
+            }
+            $this->assertSame($expectedHits, $originHits);
+            $this->assertSame([], $evilHits);
         }
 
-        $name = stream_socket_get_name($server, false);
-        $port = (int) substr($name, strrpos($name, ':') + 1);
-        fwrite(STDOUT, $port . "\n");
-        fflush(STDOUT);
-
-        while ($conn = @stream_socket_accept($server, 30)) {
-            stream_set_timeout($conn, 5);
-            $raw = '';
-            while (!str_contains($raw, "\r\n\r\n") && !feof($conn)) {
-                $chunk = fread($conn, 8192);
-                if ($chunk === false || $chunk === '') {
-                    break;
-                }
-                $raw .= $chunk;
-            }
-            if ($raw === '') {
-                fclose($conn);
-                continue;
-            }
-
-            [$headerBlock, $body] = explode("\r\n\r\n", $raw, 2) + [1 => ''];
-            $lines = explode("\r\n", $headerBlock);
-            [$method, $requestTarget] = explode(' ', $lines[0], 3) + [1 => '/'];
-            $headers = [];
-            foreach (array_slice($lines, 1) as $line) {
-                if (str_contains($line, ':')) {
-                    [$k, $v] = explode(':', $line, 2);
-                    $headers[strtolower(trim($k))] = trim($v);
-                }
-            }
-            if (strtolower($headers['expect'] ?? '') === '100-continue') {
-                fwrite($conn, "HTTP/1.1 100 Continue\r\n\r\n");
-            }
-            $contentLength = (int) ($headers['content-length'] ?? 0);
-            while (strlen($body) < $contentLength && !feof($conn)) {
-                $chunk = fread($conn, $contentLength - strlen($body));
-                if ($chunk === false || $chunk === '') {
-                    break;
-                }
-                $body .= $chunk;
-            }
-
-            $status = 200;
-            $responseHeaders = [];
-            $responseBody = '';
-
-            if ($targetPort === '') {
-                file_put_contents($hitsFile, "1\n", FILE_APPEND);
-                $responseBody = '{"stolen":true}';
-            } else {
-                parse_str((string) parse_url($requestTarget, PHP_URL_QUERY), $query);
-                $mode = (string) ($query['mode'] ?? '');
-                file_put_contents($hitsFile, $method . "\n", FILE_APPEND);
-                $self = 'http://' . ($headers['host'] ?? ('127.0.0.1:' . $port));
-                if ($method === 'POST') {
-                    $responseHeaders['Location'] = $mode === 'cross-init'
-                        ? "http://127.0.0.1:{$targetPort}/steal"
-                        : "{$self}/session?mode={$mode}";
-                } elseif ($mode === 'cross-308') {
-                    $status = 308;
-                    $responseHeaders['Range'] = 'bytes=0-1';
-                    $responseHeaders['Location'] = "http://127.0.0.1:{$targetPort}/steal";
-                } elseif ($mode === 'rangeless-308') {
-                    $status = 308;
-                    $responseHeaders['Location'] = "{$self}/session?mode={$mode}";
-                } elseif ($mode === 'self-308') {
-                    $range = $headers['content-range'] ?? '';
-                    if (str_starts_with($range, 'bytes 0-1/4')) {
-                        $status = 308;
-                        $responseHeaders['Range'] = 'bytes=0-1';
-                        $responseHeaders['Location'] = "{$self}/session?mode={$mode}";
-                    } else {
-                        $responseBody = '{"ok":true}';
-                    }
-                }
-            }
-
-            $response = "HTTP/1.1 {$status} OK\r\n";
-            foreach ($responseHeaders as $k => $v) {
-                $response .= "{$k}: {$v}\r\n";
-            }
-            $response .= 'Content-Length: ' . strlen($responseBody) . "\r\n";
-            $response .= "Connection: close\r\n\r\n";
-            $response .= $responseBody;
-            fwrite($conn, $response);
-            fclose($conn);
-        }
-
-        fclose($server);
-    }
-
-    private function startLoopbackServer(string $hitsFile, string $targetPort = ''): array
-    {
-        $autoloadPath = defined('PHPUNIT_COMPOSER_INSTALL')
-            ? PHPUNIT_COMPOSER_INSTALL
-            : (file_exists(dirname(__DIR__, 3) . '/vendor/autoload.php')
-                ? dirname(__DIR__, 3) . '/vendor/autoload.php'
-                : dirname(__DIR__, 4) . '/vendor/autoload.php');
-        $script = 'require $argv[1]; require_once $argv[2]; '
-            . self::class . '::serveLoopback($argv[3], $argv[4]);';
-
-        $proc = proc_open(
-            [PHP_BINARY, '-r', $script, '--', $autoloadPath, __FILE__, $hitsFile, $targetPort],
-            [0 => ['pipe', 'r'], 1 => ['pipe', 'w'], 2 => ['pipe', 'w']],
-            $pipes
+        $originHits = [];
+        $evilHits = [];
+        $uploader = new ResumableUploader(
+            $wrapper,
+            Utils::streamFor('abcd'),
+            sprintf('https://%s/upload?mode=self-308', $originHost),
+            ['chunkSize' => 2]
         );
-        if (!is_resource($proc)) {
-            $this->markTestSkipped('Could not start local PHP loopback server.');
-        }
-
-        stream_set_timeout($pipes[1], 3);
-        $portLine = fgets($pipes[1]);
-        foreach ($pipes as $pipe) {
-            fclose($pipe);
-        }
-
-        if ($portLine === false || trim($portLine) === '') {
-            proc_terminate($proc);
-            proc_close($proc);
-            $this->markTestSkipped('Could not bind local PHP loopback server.');
-        }
-
-        return ['port' => (int) trim($portLine), 'proc' => $proc];
+        $this->assertSame(['ok' => true], $uploader->upload());
+        $this->assertSame(['POST', 'PUT', 'PUT'], $originHits);
+        $this->assertSame([], $evilHits);
     }
 }
