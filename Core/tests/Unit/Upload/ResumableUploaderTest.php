@@ -1028,51 +1028,15 @@ class ResumableUploaderTest extends TestCase
         mkdir($tmpDir, 0700, true);
         $originHits = $tmpDir . '/origin.hits';
         $targetHits = $tmpDir . '/target.hits';
-        $targetRouter = $tmpDir . '/target.php';
-        $originRouter = $tmpDir . '/origin.php';
+        $router = __DIR__ . '/fixtures/resumable_upload_loopback_router.php';
 
-        file_put_contents(
-            $targetRouter,
-            sprintf(
-                '<?php file_put_contents(%s, "1\n", FILE_APPEND); echo "{\"stolen\":true}";',
-                var_export($targetHits, true)
-            )
-        );
-        $target = $this->startLoopbackServer($targetRouter);
-
-        $routerCode = <<<'PHP'
-<?php
-$originHits = %s;
-$targetPort = %d;
-$mode = $_GET['mode'] ?? '';
-$method = $_SERVER['REQUEST_METHOD'];
-file_put_contents($originHits, $method . "\n", FILE_APPEND);
-$self = 'http://' . $_SERVER['HTTP_HOST'];
-if ($method === 'POST') {
-    if ($mode === 'cross-init') {
-        header("Location: http://127.0.0.1:{$targetPort}/steal", true, 200);
-    } else {
-        header("Location: {$self}/session?mode={$mode}", true, 200);
-    }
-    exit;
-}
-if ($mode === 'cross-308') {
-    header('Range: bytes=0-1');
-    header("Location: http://127.0.0.1:{$targetPort}/steal", true, 308);
-} elseif ($mode === 'rangeless-308') {
-    header("Location: {$self}/session?mode={$mode}", true, 308);
-} elseif ($mode === 'self-308') {
-    $range = $_SERVER['HTTP_CONTENT_RANGE'] ?? '';
-    if (str_starts_with($range, 'bytes 0-1/4')) {
-        header('Range: bytes=0-1');
-        header("Location: {$self}/session?mode={$mode}", true, 308);
-    } else {
-        echo '{"ok":true}';
-    }
-}
-PHP;
-        file_put_contents($originRouter, sprintf($routerCode, var_export($originHits, true), $target['port']));
-        $origin = $this->startLoopbackServer($originRouter);
+        $target = $this->startLoopbackServer($router, [
+            'LOOPBACK_HITS_FILE' => $targetHits,
+        ]);
+        $origin = $this->startLoopbackServer($router, [
+            'LOOPBACK_HITS_FILE' => $originHits,
+            'LOOPBACK_TARGET_PORT' => (string) $target['port'],
+        ]);
 
         try {
             $wrapper = new RequestWrapper([
@@ -1127,7 +1091,7 @@ PHP;
         }
     }
 
-    private function startLoopbackServer(string $router): array
+    private function startLoopbackServer(string $router, array $env = []): array
     {
         $socket = stream_socket_server('tcp://127.0.0.1:0', $errno, $errstr);
         if ($socket === false) {
@@ -1140,7 +1104,9 @@ PHP;
         $proc = proc_open(
             [PHP_BINARY, '-S', '127.0.0.1:' . $port, $router],
             [0 => ['pipe', 'r'], 1 => ['pipe', 'w'], 2 => ['pipe', 'w']],
-            $pipes
+            $pipes,
+            null,
+            array_merge(getenv(), $env)
         );
         if (!is_resource($proc)) {
             $this->markTestSkipped('Could not start local PHP loopback server.');
