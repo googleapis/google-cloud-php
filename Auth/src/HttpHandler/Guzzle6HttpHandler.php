@@ -54,9 +54,16 @@ class Guzzle6HttpHandler
     /**
      * Accepts a PSR-7 request and an array of options and returns a PSR-7 response.
      *
+     * Automatic HTTP redirects are disabled by default (`allow_redirects => false`),
+     * and unexpected 3xx redirect responses throw a `BadResponseException` (304 Not Modified
+     * and 308 Resume Incomplete responses on `PUT` requests with a `Content-Range` header
+     * are preserved). Pass `'allow_redirects' => true` (or a Guzzle redirect options array)
+     * in `$options` to enable redirects for a request.
+     *
      * @param RequestInterface $request
      * @param array<mixed> $options
      * @return ResponseInterface
+     * @throws BadResponseException
      */
     public function __invoke(RequestInterface $request, array $options = [])
     {
@@ -78,7 +85,13 @@ class Guzzle6HttpHandler
     }
 
     /**
-     * Accepts a PSR-7 request and an array of options and returns a PromiseInterface
+     * Accepts a PSR-7 request and an array of options and returns a PromiseInterface.
+     *
+     * Automatic HTTP redirects are disabled by default (`allow_redirects => false`),
+     * and unexpected 3xx redirect responses reject the promise with a `BadResponseException`
+     * (304 Not Modified and 308 Resume Incomplete responses on `PUT` requests with a
+     * `Content-Range` header are preserved). Pass `'allow_redirects' => true` (or a Guzzle
+     * redirect options array) in `$options` to enable redirects for a request.
      *
      * @param RequestInterface $request
      * @param array<mixed> $options

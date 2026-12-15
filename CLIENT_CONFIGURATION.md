@@ -222,3 +222,22 @@ The following options can be passed to the constructor of any generated client (
 | `disableRetries` | `bool` | If `true`, disables the default retry logic for all methods in the client. |
 | `logger` | `Psr\Log\LoggerInterface` | A PSR-3 compliant logger for client-level logging and tracing. |
 | `universeDomain` | `string` | Overrides the default service domain (defaults to `googleapis.com`) for Cloud Universe support. |
+
+## 7. HTTP Redirects
+
+By default, HTTP handlers used by the REST and `grpc-fallback` transports disable automatic HTTP
+redirects (`allow_redirects => false`) and throw an exception on unexpected `3xx` redirect
+responses instead of following or retrying them.
+
+If you need to follow redirects for a specific call, opt in via per-call transport options:
+
+```php
+$response = $client->someMethod($request, [
+    'transportOptions' => [
+        'restOptions' => ['allow_redirects' => true],
+    ],
+]);
+```
+
+For handwritten clients that use `Google\Cloud\Core\RequestWrapper` (such as Storage or BigQuery),
+pass `['restOptions' => ['allow_redirects' => true]]` in the client or request options.

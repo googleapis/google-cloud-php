@@ -130,7 +130,11 @@ class RequestWrapper
      *     @type callable $httpHandler A handler used to deliver PSR-7 requests.
      *           Function signature should match:
      *           `function (RequestInterface $request, array $options = []) : ResponseInterface`.
+     *           The default handler disables automatic HTTP redirects (`allow_redirects => false`).
      *     @type array $restOptions HTTP client specific configuration options.
+     *           Automatic HTTP redirects are disabled by default (`allow_redirects => false`),
+     *           throwing a {@see ServiceException} on unexpected 3xx responses; pass
+     *           `'allow_redirects' => true` to enable redirects.
      *     @type bool $shouldSignRequest Whether to enable request signing.
      *     @type callable $restRetryFunction Sets the conditions for whether or
      *           not a request should attempt to retry. Function signature should
@@ -220,6 +224,9 @@ class RequestWrapper
      *           determining how long to wait between attempts to retry. Function
      *           signature should match: `function (int $attempt) : int`.
      *     @type array $restOptions HTTP client specific configuration options.
+     *           Automatic HTTP redirects are disabled by default (`allow_redirects => false`),
+     *           throwing a {@see ServiceException} on unexpected 3xx responses; pass
+     *           `'allow_redirects' => true` to enable redirects for this request.
      * }
      * @return ResponseInterface
      * @throws ServiceException
@@ -272,6 +279,9 @@ class RequestWrapper
      *           determining how long to wait between attempts to retry. Function
      *           signature should match: `function (int $attempt) : int`.
      *     @type array $restOptions HTTP client specific configuration options.
+     *           Automatic HTTP redirects are disabled by default (`allow_redirects => false`),
+     *           throwing a {@see ServiceException} on unexpected 3xx responses; pass
+     *           `'allow_redirects' => true` to enable redirects for this request.
      * }
      * @return PromiseInterface<ResponseInterface>
      * @throws ServiceException
