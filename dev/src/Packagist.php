@@ -29,7 +29,7 @@ use Symfony\Component\Console\Output\OutputInterface;
  */
 class Packagist
 {
-    private const WEBHOOK_URL = 'https://packagist.org/api/update-package?username=%s';
+    private const WEBHOOK_URL = 'https://packagist.org/api/github?username=%s';
     private const CREATE_PACKAGE_ENDPOINT = 'https://packagist.org/api/create-package';
 
     public function __construct(
