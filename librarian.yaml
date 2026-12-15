@@ -1476,6 +1476,7 @@ libraries:
             - google/cloud/location/locations.proto
     copyright_year: "2026"
     output: Parallelstore
+    skip_generate: true
   - name: parametermanager
     version: 0.6.1
     apis:
