@@ -1692,9 +1692,10 @@ class ResumableUploadClientTest extends TestCase
         } catch (ApiException $e) {
             $this->assertSame(ApiStatus::UNRECOGNIZED_CODE, $e->getCode());
             $this->assertSame(ApiStatus::UNRECOGNIZED_STATUS, $e->getStatus());
+            $this->assertNull($e->getPrevious());
             $this->assertStringContainsString("HTTP {$statusCode}", $e->getMessage());
-            $this->assertStringNotContainsString('evil.example.net', $e->getMessage());
-            $this->assertStringNotContainsString('token=secret', $e->getMessage());
+            $this->assertStringNotContainsString('evil.example.net', (string) $e);
+            $this->assertStringNotContainsString('token=secret', (string) $e);
         }
 
         $this->assertCount(2, $requests);

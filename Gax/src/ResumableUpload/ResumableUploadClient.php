@@ -542,7 +542,7 @@ class ResumableUploadClient
 
         $isRedirect308 = $code === 308 && $response?->hasHeader('Location');
         if (in_array($code, [301, 302, 303, 307], true) || $isRedirect308) {
-            $this->throwRedirectException($code, $e);
+            $this->throwRedirectException($code);
         }
 
         // For transient HTTP errors, return the current phase unchanged so that the match loop
@@ -623,14 +623,12 @@ class ResumableUploadClient
         );
     }
 
-    private function throwRedirectException(int $statusCode, ?Throwable $previous = null): never
+    private function throwRedirectException(int $statusCode): never
     {
-        $optionalArgs = $previous !== null ? ['previous' => $previous] : [];
         throw new ApiException(
             sprintf('Unexpected redirect response (HTTP %d); automatic redirects are disabled.', $statusCode),
             ApiStatus::UNRECOGNIZED_CODE,
-            ApiStatus::UNRECOGNIZED_STATUS,
-            $optionalArgs
+            ApiStatus::UNRECOGNIZED_STATUS
         );
     }
 
