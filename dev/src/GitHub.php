@@ -521,9 +521,13 @@ class GitHub
 
         $webhooks = json_decode((string) $res->getBody(), true);
 
-        // Find the webhook with the matching URL
+        $expectedBaseUrl = explode('?', $webhookUrl, 2)[0];
+
+        // Find the webhook with the matching base URL (ignoring query parameters)
         foreach ($webhooks as $webhook) {
-            if (isset($webhook['config']['url']) && $webhook['config']['url'] === $webhookUrl) {
+            if (isset($webhook['config']['url'])
+                && explode('?', $webhook['config']['url'], 2)[0] === $expectedBaseUrl
+            ) {
                 return $webhook['id'];
             }
         }
