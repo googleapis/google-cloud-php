@@ -38,6 +38,7 @@ use Google\ApiCore\Call;
 use Google\ApiCore\CredentialsWrapper;
 use Google\ApiCore\Middleware\RetryMiddleware;
 use Google\ApiCore\RetrySettings;
+use Google\ApiCore\UriTrait;
 use Google\ApiCore\ValidationException;
 use Google\Protobuf\Internal\Message;
 use Google\Rpc\Code;
@@ -45,7 +46,6 @@ use GuzzleHttp\Exception\RequestException;
 use GuzzleHttp\Exception\TransferException;
 use GuzzleHttp\Promise\Create;
 use GuzzleHttp\Psr7\Request;
-use GuzzleHttp\Psr7\Uri;
 use Psr\Http\Message\RequestInterface;
 use Psr\Http\Message\ResponseInterface;
 use Psr\Http\Message\StreamInterface;
@@ -61,6 +61,8 @@ use Throwable;
  */
 class ResumableUploadClient
 {
+    use UriTrait;
+
     private const PHASE_STARTING = 'STARTING';
     private const PHASE_TRANSMITTING = 'TRANSMITTING';
     private const PHASE_FINALIZING = 'FINALIZING';
@@ -634,45 +636,16 @@ class ResumableUploadClient
 
     private function validateUploadUrl(UriInterface $expectedUri, string $uploadUrl): string
     {
-        $invalidUrlMsg = 'Upload URL must be a valid HTTP(S) URI.';
-        if ($uploadUrl === '' || preg_match('/[\x00-\x1F\x7F]/', $uploadUrl) !== 0) {
-            throw new ApiException($invalidUrlMsg, Code::INTERNAL, ApiStatus::INTERNAL);
-        }
-
-        $canonicalExpected = new Uri((string) $expectedUri);
-        if ($canonicalExpected->getScheme() === 'https' && stripos($uploadUrl, 'http://') === 0) {
-            $uploadUrl = 'https://' . substr($uploadUrl, 7);
-        }
-
         try {
-            $parsedUploadUri = new Uri($uploadUrl);
-        } catch (\InvalidArgumentException) {
-            throw new ApiException($invalidUrlMsg, Code::INTERNAL, ApiStatus::INTERNAL);
-        }
-
-        if (!in_array($parsedUploadUri->getScheme(), ['http', 'https'], true)
-            || $parsedUploadUri->getHost() === ''
-        ) {
-            throw new ApiException($invalidUrlMsg, Code::INTERNAL, ApiStatus::INTERNAL);
-        }
-
-        if ($parsedUploadUri->getScheme() !== $canonicalExpected->getScheme()
-            || $parsedUploadUri->getHost() !== $canonicalExpected->getHost()
-            || $parsedUploadUri->getPort() !== $canonicalExpected->getPort()
-            || $parsedUploadUri->getUserInfo() !== $canonicalExpected->getUserInfo()
-        ) {
-            $expectedOrigin = $canonicalExpected->getScheme() . '://' . $canonicalExpected->getHost();
-            if ($canonicalExpected->getPort() !== null) {
-                $expectedOrigin .= ':' . $canonicalExpected->getPort();
-            }
-
-            throw new ApiException(
-                sprintf('Upload URL origin does not match the configured endpoint origin (%s).', $expectedOrigin),
-                Code::INTERNAL,
-                ApiStatus::INTERNAL
+            return $this->validateSameOriginUri(
+                $expectedUri,
+                $uploadUrl,
+                'Upload URL',
+                'Configured endpoint',
+                true
             );
+        } catch (\InvalidArgumentException $e) {
+            throw new ApiException($e->getMessage(), Code::INTERNAL, ApiStatus::INTERNAL);
         }
-
-        return (string) $parsedUploadUri;
     }
 }

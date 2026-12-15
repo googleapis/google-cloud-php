@@ -17,6 +17,7 @@
 
 namespace Google\Cloud\Core\Upload;
 
+use Google\ApiCore\UriTrait;
 use Google\Cloud\Core\Exception\GoogleException;
 use Google\Cloud\Core\Exception\ServiceException;
 use Google\Cloud\Core\JsonTrait;
@@ -24,7 +25,6 @@ use Google\Cloud\Core\RequestWrapper;
 use GuzzleHttp\Promise\PromiseInterface;
 use GuzzleHttp\Psr7\LimitStream;
 use GuzzleHttp\Psr7\Request;
-use GuzzleHttp\Psr7\Uri;
 use Psr\Http\Message\ResponseInterface;
 use Psr\Http\Message\StreamInterface;
 use Psr\Http\Message\UriInterface;
@@ -35,6 +35,7 @@ use Psr\Http\Message\UriInterface;
 class ResumableUploader extends AbstractUploader
 {
     use JsonTrait;
+    use UriTrait;
 
     /**
      * @var callable
@@ -418,56 +419,11 @@ class ResumableUploader extends AbstractUploader
      */
     private function validateResumeUri($resumeUri): string
     {
-        $expectedUri = $this->parseEndpointUri($this->uri, 'Configured upload endpoint');
-        $parsedResumeUri = $this->parseEndpointUri($resumeUri, 'Resume URI');
-
-        if ($parsedResumeUri->getScheme() !== $expectedUri->getScheme()
-            || $parsedResumeUri->getHost() !== $expectedUri->getHost()
-            || $parsedResumeUri->getPort() !== $expectedUri->getPort()
-            || $parsedResumeUri->getUserInfo() !== $expectedUri->getUserInfo()
-        ) {
-            $expectedOrigin = $expectedUri->getScheme() . '://' . $expectedUri->getHost();
-            if ($expectedUri->getPort() !== null) {
-                $expectedOrigin .= ':' . $expectedUri->getPort();
-            }
-
-            throw new \InvalidArgumentException(sprintf(
-                'Resume URI origin does not match the configured upload endpoint origin (%s).',
-                $expectedOrigin
-            ));
-        }
-
-        return (string) $parsedResumeUri;
-    }
-
-    /**
-     * Parses and validates an HTTP(S) URI without leaking raw URI values in
-     * exception messages.
-     *
-     * @param mixed $uri
-     * @param string $label
-     * @return Uri
-     * @throws \InvalidArgumentException
-     */
-    private function parseEndpointUri($uri, string $label): Uri
-    {
-        $uriString = (is_string($uri) || $uri instanceof UriInterface) ? (string) $uri : '';
-        $invalidUriMsg = sprintf('%s must be a valid HTTP(S) URI.', $label);
-        if ($uriString === '' || preg_match('/[\x00-\x1F\x7F]/', $uriString) !== 0) {
-            throw new \InvalidArgumentException($invalidUriMsg);
-        }
-
-        try {
-            $parsedUri = new Uri($uriString);
-        } catch (\InvalidArgumentException) {
-            // Intentionally drop Guzzle's MalformedUriException to avoid leaking raw URIs/tokens via $previous.
-            throw new \InvalidArgumentException($invalidUriMsg);
-        }
-
-        if (!in_array($parsedUri->getScheme(), ['http', 'https'], true) || $parsedUri->getHost() === '') {
-            throw new \InvalidArgumentException($invalidUriMsg);
-        }
-
-        return $parsedUri;
+        return $this->validateSameOriginUri(
+            $this->uri,
+            $resumeUri,
+            'Resume URI',
+            'Configured upload endpoint'
+        );
     }
 }

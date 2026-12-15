@@ -33,6 +33,7 @@
 namespace Google\ApiCore;
 
 use GuzzleHttp\Psr7\Query;
+use GuzzleHttp\Psr7\Uri;
 use GuzzleHttp\Psr7\Utils;
 use Psr\Http\Message\UriInterface;
 
@@ -65,5 +66,92 @@ trait UriTrait
             ->withQuery(
                 Query::build($query)
             );
+    }
+
+    /**
+     * Validates that a URI is a valid HTTP(S) URI matching the expected URI's
+     * scheme, host, port, and userinfo, and returns its canonical string
+     * representation without including raw URI values in exception messages.
+     *
+     * @param string|UriInterface $expectedUri
+     * @param mixed $candidateUri
+     * @param string $label Label used in exception messages for the candidate URI.
+     * @param string $expectedLabel Label used in exception messages for the expected URI.
+     * @param bool $upgradeHttpToHttps Whether to upgrade an `http://` candidate URI to
+     *        `https://` when the expected URI uses `https`.
+     * @return string
+     * @throws \InvalidArgumentException
+     */
+    protected function validateSameOriginUri(
+        mixed $expectedUri,
+        mixed $candidateUri,
+        string $label = 'URI',
+        string $expectedLabel = 'Configured endpoint',
+        bool $upgradeHttpToHttps = false
+    ): string {
+        $parsedExpected = $this->parseHttpUri($expectedUri, $expectedLabel);
+
+        if ($upgradeHttpToHttps
+            && $parsedExpected->getScheme() === 'https'
+            && (is_string($candidateUri) || $candidateUri instanceof UriInterface)
+        ) {
+            $candidateString = (string) $candidateUri;
+            if (stripos($candidateString, 'http://') === 0) {
+                $candidateUri = 'https://' . substr($candidateString, 7);
+            }
+        }
+
+        $parsedCandidate = $this->parseHttpUri($candidateUri, $label);
+
+        if ($parsedCandidate->getScheme() !== $parsedExpected->getScheme()
+            || $parsedCandidate->getHost() !== $parsedExpected->getHost()
+            || $parsedCandidate->getPort() !== $parsedExpected->getPort()
+            || $parsedCandidate->getUserInfo() !== $parsedExpected->getUserInfo()
+        ) {
+            $expectedOrigin = $parsedExpected->getScheme() . '://' . $parsedExpected->getHost();
+            if ($parsedExpected->getPort() !== null) {
+                $expectedOrigin .= ':' . $parsedExpected->getPort();
+            }
+
+            throw new \InvalidArgumentException(sprintf(
+                '%s origin does not match the %s origin (%s).',
+                $label,
+                strtolower($expectedLabel),
+                $expectedOrigin
+            ));
+        }
+
+        return (string) $parsedCandidate;
+    }
+
+    /**
+     * Parses and validates an HTTP(S) URI without including raw URI values in
+     * exception messages.
+     *
+     * @param mixed $uri
+     * @param string $label
+     * @return Uri
+     * @throws \InvalidArgumentException
+     */
+    private function parseHttpUri(mixed $uri, string $label): Uri
+    {
+        $uriString = (is_string($uri) || $uri instanceof UriInterface) ? (string) $uri : '';
+        $invalidUriMsg = sprintf('%s must be a valid HTTP(S) URI.', $label);
+        if ($uriString === '' || preg_match('/[\x00-\x1F\x7F]/', $uriString) !== 0) {
+            throw new \InvalidArgumentException($invalidUriMsg);
+        }
+
+        try {
+            $parsedUri = new Uri($uriString);
+        } catch (\InvalidArgumentException) {
+            // Intentionally drop Guzzle's MalformedUriException to avoid exposing raw URIs/tokens via $previous.
+            throw new \InvalidArgumentException($invalidUriMsg);
+        }
+
+        if (!in_array($parsedUri->getScheme(), ['http', 'https'], true) || $parsedUri->getHost() === '') {
+            throw new \InvalidArgumentException($invalidUriMsg);
+        }
+
+        return $parsedUri;
     }
 }
