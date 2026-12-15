@@ -47,8 +47,7 @@ class SysvProcessor implements ProcessItemInterface
     public function submit($item, $idNum)
     {
         if (!array_key_exists($idNum, $this->sysvQs)) {
-            $this->sysvQs[$idNum] =
-                msg_get_queue($this->getSysvKey($idNum));
+            $this->sysvQs[$idNum] = $this->getSysvQueue($idNum);
         }
         $result = @msg_send(
             $this->sysvQs[$idNum],
@@ -60,6 +59,7 @@ class SysvProcessor implements ProcessItemInterface
         if ($result === false) {
             // Try to put the content in a temp file and send the filename.
             $tempFile = tempnam(sys_get_temp_dir(), 'Item');
+            @chmod($tempFile, 0600);
             $result = file_put_contents($tempFile, serialize($item));
             if ($result === false) {
                 throw new \RuntimeException(

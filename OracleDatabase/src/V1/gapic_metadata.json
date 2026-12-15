@@ -530,6 +530,11 @@
                                 "updateGoldengateDeployment"
                             ]
                         },
+                        "UpdateOdbDnsZone": {
+                            "methods": [
+                                "updateOdbDnsZone"
+                            ]
+                        },
                         "UpdateOdbNetwork": {
                             "methods": [
                                 "updateOdbNetwork"

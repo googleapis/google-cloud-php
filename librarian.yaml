@@ -12,11 +12,11 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 language: php
-version: v0.52.0
+version: v0.58.0
 sources:
   googleapis:
-    commit: a74d0502444d12c07abc7ed95f90ebb52950e918
-    sha256: 9e619a21b96e142c3d017d9a492463419464677d80026a6bea1809d8217d6ec3
+    commit: b958589b4265234f5052c120077ca729f9e372e7
+    sha256: f8361ad8c43f598666b787784d5411d953b1002f13f70f9252a5c2dea53da748
 tools:
   composer:
     - name: google-cloud-php/dev
@@ -84,6 +84,14 @@ libraries:
           staging_subdir: v1
     copyright_year: "2026"
     output: AgentRegistry
+  - name: agentregistryendpoint
+    version: 0.0.0
+    apis:
+      - path: google/cloud/agentregistryendpoint/v1
+        php:
+          staging_subdir: v1
+    copyright_year: "2026"
+    output: AgentRegistryEndpoint
   - name: aiplatform
     version: 1.66.0
     apis:
@@ -318,7 +326,16 @@ libraries:
     version: 2.4.1
     apis:
       - path: google/cloud/asset/v1
+      - path: google/cloud/orgpolicy/v1
+        php:
+          generate_gapic: false
+          staging_subdir: orgpolicy-v1
     copyright_year: "2026"
+    keep:
+      - src/OrgPolicy/V1/Policy_BooleanPolicy.php
+      - src/OrgPolicy/V1/Policy_ListPolicy.php
+      - src/OrgPolicy/V1/Policy_ListPolicy_AllValues.php
+      - src/OrgPolicy/V1/Policy_RestoreDefault.php
     output: Asset
   - name: assuredworkloads
     version: 1.2.1
@@ -570,6 +587,7 @@ libraries:
     version: 2.2.1
     apis:
       - path: google/cloud/clouddms/v1
+        mixins: []
     copyright_year: "2026"
     output: Dms
   - name: cloudsecuritycompliance
@@ -914,6 +932,7 @@ libraries:
     version: 2.3.1
     apis:
       - path: google/cloud/filestore/v1
+        mixins: []
     copyright_year: "2026"
     output: Filestore
   - name: financialservices
@@ -1027,6 +1046,10 @@ libraries:
     version: 1.2.1
     apis:
       - path: google/cloud/gsuiteaddons/v1
+      - path: google/apps/script/type
+        php:
+          generate_gapic: false
+          staging_subdir: apps-script-type
     copyright_year: "2026"
     output: GSuiteAddOns
   - name: hypercomputecluster
@@ -1127,6 +1150,7 @@ libraries:
     version: 0.3.1
     apis:
       - path: google/cloud/locationfinder/v1
+        mixins: []
     copyright_year: "2026"
     output: LocationFinder
   - name: logging
@@ -1157,6 +1181,8 @@ libraries:
     version: 0.5.1
     apis:
       - path: google/cloud/lustre/v1
+        mixins:
+          - google.cloud.location.Locations
         php:
           additional_protos:
             - google/cloud/location/locations.proto
@@ -1609,6 +1635,7 @@ libraries:
     version: 2.5.2
     apis:
       - path: google/cloud/secretmanager/v1
+        mixins: []
       - path: google/cloud/secretmanager/v1beta2
         php:
           additional_protos:
@@ -1901,10 +1928,21 @@ libraries:
     version: 2.3.4
     apis:
       - path: google/cloud/translate/v3
+        mixins: []
         php:
           proto_package: google.cloud.translation
     copyright_year: "2026"
     output: Translate
+  - name: universalledger
+    version: 0.0.0
+    apis:
+      - path: google/cloud/universalledger/v1
+        php:
+          additional_protos:
+            - google/cloud/location/locations.proto
+          staging_subdir: v1
+    copyright_year: "2026"
+    output: UniversalLedger
   - name: vectorsearch
     version: 0.8.0
     apis:

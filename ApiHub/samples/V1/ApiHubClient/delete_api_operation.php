@@ -31,6 +31,8 @@ use Google\Cloud\ApiHub\V1\DeleteApiOperationRequest;
  * Delete an operation in an API version and we can delete only the
  * operations created via create API. If the operation was created by parsing
  * the spec, then it can be deleted by editing or deleting the spec.
+ * Deleting an operation will also remove any links between the operation and
+ * deployments.
  *
  * @param string $formattedName The name of the operation resource to delete.
  *                              Format:

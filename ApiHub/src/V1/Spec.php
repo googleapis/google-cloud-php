@@ -112,6 +112,20 @@ class Spec extends \Google\Protobuf\Internal\Message
      * Generated from protobuf field <code>repeated .google.cloud.apihub.v1.SourceMetadata source_metadata = 13 [(.google.api.field_behavior) = OUTPUT_ONLY];</code>
      */
     private $source_metadata;
+    /**
+     * Output only. The additional spec contents for the spec.
+     *
+     * Generated from protobuf field <code>repeated .google.cloud.apihub.v1.AdditionalSpecContent additional_spec_contents = 14 [(.google.api.field_behavior) = OUTPUT_ONLY];</code>
+     */
+    private $additional_spec_contents;
+    /**
+     * Optional. The deployments linked directly to this spec.
+     * Format is
+     * `projects/{project}/locations/{location}/deployments/{deployment}`
+     *
+     * Generated from protobuf field <code>repeated string deployments = 15 [(.google.api.field_behavior) = OPTIONAL, (.google.api.resource_reference) = {</code>
+     */
+    private $deployments;
 
     /**
      * Constructor.
@@ -162,6 +176,12 @@ class Spec extends \Google\Protobuf\Internal\Message
      *           Specification (OAS) parsing.
      *     @type \Google\Cloud\ApiHub\V1\SourceMetadata[] $source_metadata
      *           Output only. The list of sources and metadata from the sources of the spec.
+     *     @type \Google\Cloud\ApiHub\V1\AdditionalSpecContent[] $additional_spec_contents
+     *           Output only. The additional spec contents for the spec.
+     *     @type string[] $deployments
+     *           Optional. The deployments linked directly to this spec.
+     *           Format is
+     *           `projects/{project}/locations/{location}/deployments/{deployment}`
      * }
      */
     public function __construct($data = NULL) {
@@ -607,6 +627,62 @@ class Spec extends \Google\Protobuf\Internal\Message
     {
         $arr = GPBUtil::checkRepeatedField($var, \Google\Protobuf\Internal\GPBType::MESSAGE, \Google\Cloud\ApiHub\V1\SourceMetadata::class);
         $this->source_metadata = $arr;
+
+        return $this;
+    }
+
+    /**
+     * Output only. The additional spec contents for the spec.
+     *
+     * Generated from protobuf field <code>repeated .google.cloud.apihub.v1.AdditionalSpecContent additional_spec_contents = 14 [(.google.api.field_behavior) = OUTPUT_ONLY];</code>
+     * @return RepeatedField<\Google\Cloud\ApiHub\V1\AdditionalSpecContent>
+     */
+    public function getAdditionalSpecContents()
+    {
+        return $this->additional_spec_contents;
+    }
+
+    /**
+     * Output only. The additional spec contents for the spec.
+     *
+     * Generated from protobuf field <code>repeated .google.cloud.apihub.v1.AdditionalSpecContent additional_spec_contents = 14 [(.google.api.field_behavior) = OUTPUT_ONLY];</code>
+     * @param \Google\Cloud\ApiHub\V1\AdditionalSpecContent[] $var
+     * @return $this
+     */
+    public function setAdditionalSpecContents($var)
+    {
+        $arr = GPBUtil::checkRepeatedField($var, \Google\Protobuf\Internal\GPBType::MESSAGE, \Google\Cloud\ApiHub\V1\AdditionalSpecContent::class);
+        $this->additional_spec_contents = $arr;
+
+        return $this;
+    }
+
+    /**
+     * Optional. The deployments linked directly to this spec.
+     * Format is
+     * `projects/{project}/locations/{location}/deployments/{deployment}`
+     *
+     * Generated from protobuf field <code>repeated string deployments = 15 [(.google.api.field_behavior) = OPTIONAL, (.google.api.resource_reference) = {</code>
+     * @return RepeatedField<string>
+     */
+    public function getDeployments()
+    {
+        return $this->deployments;
+    }
+
+    /**
+     * Optional. The deployments linked directly to this spec.
+     * Format is
+     * `projects/{project}/locations/{location}/deployments/{deployment}`
+     *
+     * Generated from protobuf field <code>repeated string deployments = 15 [(.google.api.field_behavior) = OPTIONAL, (.google.api.resource_reference) = {</code>
+     * @param string[] $var
+     * @return $this
+     */
+    public function setDeployments($var)
+    {
+        $arr = GPBUtil::checkRepeatedField($var, \Google\Protobuf\Internal\GPBType::STRING);
+        $this->deployments = $arr;
 
         return $this;
     }

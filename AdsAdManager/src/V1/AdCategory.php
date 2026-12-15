@@ -22,6 +22,32 @@ class AdCategory extends \Google\Protobuf\Internal\Message
      * Generated from protobuf field <code>string name = 1 [(.google.api.field_behavior) = IDENTIFIER];</code>
      */
     protected $name = '';
+    /**
+     * Output only. Display name of the AdCategory.
+     *
+     * Generated from protobuf field <code>optional string display_name = 3 [(.google.api.field_behavior) = OUTPUT_ONLY];</code>
+     */
+    protected $display_name = null;
+    /**
+     * Output only. The resource name of the `AdCategory` parent.
+     * Format: `networks/{network_code}/adCategories/{ad_category_id}`
+     *
+     * Generated from protobuf field <code>optional string parent = 5 [(.google.api.field_behavior) = OUTPUT_ONLY, (.google.api.resource_reference) = {</code>
+     */
+    protected $parent = null;
+    /**
+     * Output only. The resource names of the `AdCategory` children.
+     * Format: `networks/{network_code}/adCategories/{ad_category_id}`
+     *
+     * Generated from protobuf field <code>repeated string children = 6 [(.google.api.field_behavior) = OUTPUT_ONLY, (.google.api.resource_reference) = {</code>
+     */
+    private $children;
+    /**
+     * Output only. The type of the AdCategory.
+     *
+     * Generated from protobuf field <code>optional .google.ads.admanager.v1.AdCategoryTypeEnum.AdCategoryType type = 7 [(.google.api.field_behavior) = OUTPUT_ONLY];</code>
+     */
+    protected $type = null;
 
     /**
      * Constructor.
@@ -32,6 +58,16 @@ class AdCategory extends \Google\Protobuf\Internal\Message
      *     @type string $name
      *           Identifier. The resource name of the `AdCategory`.
      *           Format: `networks/{network_code}/adCategories/{ad_category_id}`
+     *     @type string $display_name
+     *           Output only. Display name of the AdCategory.
+     *     @type string $parent
+     *           Output only. The resource name of the `AdCategory` parent.
+     *           Format: `networks/{network_code}/adCategories/{ad_category_id}`
+     *     @type string[] $children
+     *           Output only. The resource names of the `AdCategory` children.
+     *           Format: `networks/{network_code}/adCategories/{ad_category_id}`
+     *     @type int $type
+     *           Output only. The type of the AdCategory.
      * }
      */
     public function __construct($data = NULL) {
@@ -63,6 +99,144 @@ class AdCategory extends \Google\Protobuf\Internal\Message
     {
         GPBUtil::checkString($var, True);
         $this->name = $var;
+
+        return $this;
+    }
+
+    /**
+     * Output only. Display name of the AdCategory.
+     *
+     * Generated from protobuf field <code>optional string display_name = 3 [(.google.api.field_behavior) = OUTPUT_ONLY];</code>
+     * @return string
+     */
+    public function getDisplayName()
+    {
+        return isset($this->display_name) ? $this->display_name : '';
+    }
+
+    public function hasDisplayName()
+    {
+        return isset($this->display_name);
+    }
+
+    public function clearDisplayName()
+    {
+        unset($this->display_name);
+    }
+
+    /**
+     * Output only. Display name of the AdCategory.
+     *
+     * Generated from protobuf field <code>optional string display_name = 3 [(.google.api.field_behavior) = OUTPUT_ONLY];</code>
+     * @param string $var
+     * @return $this
+     */
+    public function setDisplayName($var)
+    {
+        GPBUtil::checkString($var, True);
+        $this->display_name = $var;
+
+        return $this;
+    }
+
+    /**
+     * Output only. The resource name of the `AdCategory` parent.
+     * Format: `networks/{network_code}/adCategories/{ad_category_id}`
+     *
+     * Generated from protobuf field <code>optional string parent = 5 [(.google.api.field_behavior) = OUTPUT_ONLY, (.google.api.resource_reference) = {</code>
+     * @return string
+     */
+    public function getParent()
+    {
+        return isset($this->parent) ? $this->parent : '';
+    }
+
+    public function hasParent()
+    {
+        return isset($this->parent);
+    }
+
+    public function clearParent()
+    {
+        unset($this->parent);
+    }
+
+    /**
+     * Output only. The resource name of the `AdCategory` parent.
+     * Format: `networks/{network_code}/adCategories/{ad_category_id}`
+     *
+     * Generated from protobuf field <code>optional string parent = 5 [(.google.api.field_behavior) = OUTPUT_ONLY, (.google.api.resource_reference) = {</code>
+     * @param string $var
+     * @return $this
+     */
+    public function setParent($var)
+    {
+        GPBUtil::checkString($var, True);
+        $this->parent = $var;
+
+        return $this;
+    }
+
+    /**
+     * Output only. The resource names of the `AdCategory` children.
+     * Format: `networks/{network_code}/adCategories/{ad_category_id}`
+     *
+     * Generated from protobuf field <code>repeated string children = 6 [(.google.api.field_behavior) = OUTPUT_ONLY, (.google.api.resource_reference) = {</code>
+     * @return RepeatedField<string>
+     */
+    public function getChildren()
+    {
+        return $this->children;
+    }
+
+    /**
+     * Output only. The resource names of the `AdCategory` children.
+     * Format: `networks/{network_code}/adCategories/{ad_category_id}`
+     *
+     * Generated from protobuf field <code>repeated string children = 6 [(.google.api.field_behavior) = OUTPUT_ONLY, (.google.api.resource_reference) = {</code>
+     * @param string[] $var
+     * @return $this
+     */
+    public function setChildren($var)
+    {
+        $arr = GPBUtil::checkRepeatedField($var, \Google\Protobuf\Internal\GPBType::STRING);
+        $this->children = $arr;
+
+        return $this;
+    }
+
+    /**
+     * Output only. The type of the AdCategory.
+     *
+     * Generated from protobuf field <code>optional .google.ads.admanager.v1.AdCategoryTypeEnum.AdCategoryType type = 7 [(.google.api.field_behavior) = OUTPUT_ONLY];</code>
+     * @return int
+     */
+    public function getType()
+    {
+        return isset($this->type) ? $this->type : 0;
+    }
+
+    public function hasType()
+    {
+        return isset($this->type);
+    }
+
+    public function clearType()
+    {
+        unset($this->type);
+    }
+
+    /**
+     * Output only. The type of the AdCategory.
+     *
+     * Generated from protobuf field <code>optional .google.ads.admanager.v1.AdCategoryTypeEnum.AdCategoryType type = 7 [(.google.api.field_behavior) = OUTPUT_ONLY];</code>
+     * @param int $var
+     * @return $this
+     */
+    public function setType($var)
+    {
+        GPBUtil::checkEnum($var, \Google\Ads\AdManager\V1\AdCategoryTypeEnum\AdCategoryType::class);
+        $this->type = $var;
 
         return $this;
     }

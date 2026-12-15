@@ -33,13 +33,15 @@ use Google\Cloud\AuditManager\V1\ScheduleConfig\Frequency;
 use Google\Protobuf\Timestamp;
 
 /**
- * Creates a new audit schedule in a given project and location.
+ * Creates a new audit schedule in a given location for an organization,
+ * folder, or project.
  *
- * @param string $formattedParent                      Project or folder that this audit schedule is for, in one of the
- *                                                     following formats:
+ * @param string $formattedParent                      Project, folder, or organization that this audit schedule is for,
+ *                                                     in one of the following formats:
  *
  *                                                     * `projects/{project}/locations/{location}`
  *                                                     * `folders/{folder}/locations/{location}`
+ *                                                     * `organizations/{organization}/locations/{location}`
  *                                                     Please see {@see AuditManagerClient::folderLocationName()} for help formatting this field.
  * @param string $auditScheduleGcsUri                  Cloud Storage bucket where Audit Manager can upload the audit
  *                                                     report and evidence. The format is `gs://{bucket_name}`.

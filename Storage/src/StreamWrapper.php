@@ -38,6 +38,28 @@ class StreamWrapper
 
     const TAIL_NAME_SUFFIX = '~';
 
+    private const REQUEST_OPTION_KEYS = [
+        'userProject',
+        'restOptions',
+        'retries',
+        'retryStrategy',
+        'requestTimeout',
+        'restRetryFunction',
+        'restRetryListener',
+        'restDelayFunction',
+        'restCalcDelayFunction',
+    ];
+
+    private const ENCRYPTION_OPTION_KEYS = [
+        'encryptionKey',
+        'encryptionKeySHA256',
+    ];
+
+    private const COMPOSE_OPTION_KEYS = [
+        'predefinedAcl',
+        'metadata',
+    ];
+
     /**
      * @var resource|null Must be public according to the PHP documentation.
      *
@@ -255,20 +277,22 @@ class StreamWrapper
             );
         } elseif ($mode == 'a') {
             try {
-                $info = $this->bucket->object($this->file)->info();
+                $info = $this->objectInfo();
                 $this->composing = ($info['size'] > 0);
             } catch (NotFoundException $e) {
             }
 
             $this->stream = new WriteStream(null, $options);
-            $name = $this->file;
-            if ($this->composing) {
-                $name .= self::TAIL_NAME_SUFFIX;
-            }
+            $name = $this->composing
+                ? $this->file . self::TAIL_NAME_SUFFIX
+                : $this->file;
+            $uploadOptions = $this->composing
+                ? $this->tailUploadOptions()
+                : $this->options;
             $this->stream->setUploader(
                 $this->bucket->getStreamableUploader(
                     $this->stream,
-                    $options + ['name' => $name]
+                    $uploadOptions + ['name' => $name]
                 )
             );
         } elseif ($mode == 'x') {
@@ -379,7 +403,7 @@ class StreamWrapper
                 $this->dirty = false;
             }
             try {
-                $this->bucket->object($this->file . self::TAIL_NAME_SUFFIX)->delete();
+                $this->bucket->object($this->file . self::TAIL_NAME_SUFFIX)->delete($this->requestOptions());
             } catch (NotFoundException $e) {
             }
             $this->composing = false;
@@ -561,16 +585,33 @@ class StreamWrapper
         ];
 
         $destinationBucket = $destination['host'];
-        $destinationPath = substr($destination['path'], 1);
+        $destinationPath = ltrim($destination['path'], '/');
 
         // loop through to rename file and children, if given path is a directory.
         $objects = $this->bucket->objects([
             'prefix' => $this->file
         ]);
 
+        $sourceBucket = $this->bucket->name();
+        $sourcePrefix = $this->makeDirectory($this->file);
+        $sourcePrefixLen = strlen($sourcePrefix);
+        $sourceIsDir = str_ends_with($this->file, '/');
+        $destinationPrefix = $this->makeDirectory($destinationPath);
+
         foreach ($objects as $obj) {
             $oldName = $obj->name();
-            $newPath = str_replace($this->file, $destinationPath, $oldName);
+            if (!$sourceIsDir && $oldName === $this->file) {
+                $newPath = $destinationPath;
+            } elseif (str_starts_with($oldName, $sourcePrefix)) {
+                $newPath = $destinationPrefix . substr($oldName, $sourcePrefixLen);
+            } else {
+                // Skip sibling objects that only share the raw name prefix.
+                continue;
+            }
+            if ($destinationBucket === $sourceBucket && $newPath === $oldName) {
+                // Skip self-renames; StorageObject::rename() copies then deletes.
+                continue;
+            }
             try {
                 $obj->rename($newPath, [
                     'destinationBucket' => $destinationBucket
@@ -670,7 +711,7 @@ class StreamWrapper
     public function stream_flush()
     {
         if (!$this->flushing) {
-            return false;
+            return true;
         }
 
         if (!$this->dirty) {
@@ -685,7 +726,7 @@ class StreamWrapper
             $this->compose();
         }
 
-        $options = $this->options;
+        $options = $this->tailUploadOptions();
         $this->stream = new WriteStream(null, $options);
         $this->stream->setUploader(
             $this->bucket->getStreamableUploader(
@@ -905,13 +946,77 @@ class StreamWrapper
         return 'private';
     }
 
+    /**
+     * Extract request-level options from the stream context options.
+     *
+     * @param bool $includeEncryption Whether to include customer-supplied encryption options.
+     * @return array
+     */
+    private function requestOptions(bool $includeEncryption = false): array
+    {
+        $keys = $includeEncryption
+            ? array_merge(self::REQUEST_OPTION_KEYS, self::ENCRYPTION_OPTION_KEYS)
+            : self::REQUEST_OPTION_KEYS;
+
+        return array_intersect_key($this->options, array_flip($keys));
+    }
+
+    /**
+     * Fetch metadata for the opened object using request and encryption options.
+     *
+     * @return array
+     */
+    private function objectInfo(): array
+    {
+        return $this->bucket->object($this->file)->info($this->requestOptions(true));
+    }
+
+    /**
+     * Return upload options for the temporary tail object without object preconditions or retention/hold settings.
+     *
+     * @return array
+     */
+    private function tailUploadOptions(): array
+    {
+        $options = $this->options;
+        unset(
+            $options['ifGenerationMatch'],
+            $options['ifGenerationNotMatch'],
+            $options['ifMetagenerationMatch'],
+            $options['ifMetagenerationNotMatch'],
+            $options['retention'],
+            $options['metadata']['retention'],
+            $options['metadata']['temporaryHold'],
+            $options['metadata']['eventBasedHold']
+        );
+
+        return $options;
+    }
+
     private function compose()
     {
-        if (!isset($this->contentType)) {
-            $info = $this->bucket->object($this->file)->info();
-            $this->contentType = $info['contentType'] ?: 'application/octet-stream';
+        $options = $this->requestOptions(true)
+            + array_intersect_key($this->options, array_flip(self::COMPOSE_OPTION_KEYS));
+        // Match Rest::resolveUploadOptions(): top-level retention/contexts populate the object resource.
+        foreach (['retention', 'contexts'] as $key) {
+            if (isset($this->options[$key])) {
+                $options['metadata'][$key] = $this->options[$key];
+            }
         }
-        $options = ['destination' => ['contentType' => $this->contentType]];
+        // objects.compose reads the KMS key from the kmsKeyName query parameter.
+        if (isset($options['metadata']['kmsKeyName'])) {
+            $options['kmsKeyName'] = $options['metadata']['kmsKeyName'];
+            unset($options['metadata']['kmsKeyName']);
+        }
+        if (!isset($options['metadata']['contentType'])) {
+            if (!isset($this->contentType)) {
+                $info = $this->objectInfo();
+                $this->contentType = !empty($info['contentType'])
+                    ? $info['contentType']
+                    : 'application/octet-stream';
+            }
+            $options['metadata']['contentType'] = $this->contentType;
+        }
         $this->bucket->compose([$this->file, $this->file . self::TAIL_NAME_SUFFIX], $this->file, $options);
     }
 }

@@ -887,6 +887,51 @@ class RequestWrapperTest extends TestCase
         ];
     }
 
+    public function testUniverseDomain()
+    {
+        $defaultWrapper = new RequestWrapper();
+        $this->assertSame(
+            GetUniverseDomainInterface::DEFAULT_UNIVERSE_DOMAIN,
+            $defaultWrapper->universeDomain()
+        );
+
+        $customWrapper = new RequestWrapper(['universeDomain' => 'example.com']);
+        $this->assertSame('example.com', $customWrapper->universeDomain());
+    }
+
+    public function testCheckUniverseDomainMethodValidatesProvidedCredentials()
+    {
+        $matching = $this->prophesize(FetchAuthTokenInterface::class);
+        $matching->willImplement(GetUniverseDomainInterface::class);
+        $matching->getUniverseDomain()->willReturn('example.com');
+        $matching->getLastReceivedToken()->willReturn(null);
+        $matching->fetchAuthToken(Argument::any())->willReturn(['access_token' => 'abc']);
+        $matching->getCacheKey()->willReturn(null);
+
+        $wrapper = new RequestWrapper([
+            'universeDomain' => 'example.com',
+            'credentialsFetcher' => $matching->reveal(),
+            'httpHandler' => function () {
+                return new Response(200);
+            },
+        ]);
+
+        // Initial send populates $hasCheckedUniverse for the wrapper's own credentials.
+        $wrapper->send(new Request('GET', 'http://www.example.com'));
+        $wrapper->checkUniverseDomain($matching->reveal());
+
+        $mismatched = $this->prophesize(FetchAuthTokenInterface::class);
+        $mismatched->willImplement(GetUniverseDomainInterface::class);
+        $mismatched->getUniverseDomain()->willReturn('googleapis.com');
+
+        $this->expectException(GoogleException::class);
+        $this->expectExceptionMessage(
+            'The configured universe domain (example.com) does not match '
+            . 'the credential universe domain (googleapis.com)'
+        );
+        $wrapper->checkUniverseDomain($mismatched->reveal());
+    }
+
     private function prophesizeUpdateMetadataFetcher($credentialsFetcher)
     {
         // We have to mock this message because RequestWrapper wraps the credentials using the

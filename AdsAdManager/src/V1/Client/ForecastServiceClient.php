@@ -665,6 +665,40 @@ final class ForecastServiceClient
     }
 
     /**
+     * Formats a string containing the fully-qualified path to represent a proposal
+     * resource.
+     *
+     * @param string $networkCode
+     * @param string $proposal
+     *
+     * @return string The formatted proposal resource.
+     */
+    public static function proposalName(string $networkCode, string $proposal): string
+    {
+        return self::getPathTemplate('proposal')->render([
+            'network_code' => $networkCode,
+            'proposal' => $proposal,
+        ]);
+    }
+
+    /**
+     * Formats a string containing the fully-qualified path to represent a
+     * proposal_line_item resource.
+     *
+     * @param string $networkCode
+     * @param string $proposalLineItem
+     *
+     * @return string The formatted proposal_line_item resource.
+     */
+    public static function proposalLineItemName(string $networkCode, string $proposalLineItem): string
+    {
+        return self::getPathTemplate('proposalLineItem')->render([
+            'network_code' => $networkCode,
+            'proposal_line_item' => $proposalLineItem,
+        ]);
+    }
+
+    /**
      * Formats a string containing the fully-qualified path to represent a
      * taxonomy_category resource.
      *
@@ -717,6 +751,8 @@ final class ForecastServiceClient
      * - operatingSystemVersion: networks/{network_code}/operatingSystemVersions/{operating_system_version}
      * - order: networks/{network_code}/orders/{order}
      * - placement: networks/{network_code}/placements/{placement}
+     * - proposal: networks/{network_code}/proposals/{proposal}
+     * - proposalLineItem: networks/{network_code}/proposalLineItems/{proposal_line_item}
      * - taxonomyCategory: networks/{network_code}/taxonomyCategories/{taxonomy_category}
      *
      * The optional $template argument can be supplied to specify a particular pattern,
@@ -820,7 +856,8 @@ final class ForecastServiceClient
     }
 
     /**
-     * Gets the availability forecast for a [ProposalLineItem][] or
+     * Gets the availability forecast for a
+     * [ProposalLineItem][google.ads.admanager.v1.ProposalLineItem] or
      * [LineItem][google.ads.admanager.v1.LineItem]. An availability forecast
      * reports the maximum number of available units that the line item can book,
      * and the total number of units matching the line item's targeting.

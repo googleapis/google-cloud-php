@@ -23,8 +23,9 @@ class BatchDeactivateSitesRequest extends \Google\Protobuf\Internal\Message
     protected $parent = '';
     /**
      * Required. The resource names of the `Site` objects to deactivate.
+     * Format: `networks/{network_code}/sites/{site_id}`
      *
-     * Generated from protobuf field <code>repeated string names = 2 [(.google.api.field_behavior) = REQUIRED];</code>
+     * Generated from protobuf field <code>repeated string names = 2 [(.google.api.field_behavior) = REQUIRED, (.google.api.resource_reference) = {</code>
      */
     private $names;
 
@@ -32,6 +33,8 @@ class BatchDeactivateSitesRequest extends \Google\Protobuf\Internal\Message
      * @param string   $parent Required. Format: `networks/{network_code}`
      *                         Please see {@see SiteServiceClient::networkName()} for help formatting this field.
      * @param string[] $names  Required. The resource names of the `Site` objects to deactivate.
+     *                         Format: `networks/{network_code}/sites/{site_id}`
+     *                         Please see {@see SiteServiceClient::siteName()} for help formatting this field.
      *
      * @return \Google\Ads\AdManager\V1\BatchDeactivateSitesRequest
      *
@@ -54,6 +57,7 @@ class BatchDeactivateSitesRequest extends \Google\Protobuf\Internal\Message
      *           Required. Format: `networks/{network_code}`
      *     @type string[] $names
      *           Required. The resource names of the `Site` objects to deactivate.
+     *           Format: `networks/{network_code}/sites/{site_id}`
      * }
      */
     public function __construct($data = NULL) {
@@ -89,8 +93,9 @@ class BatchDeactivateSitesRequest extends \Google\Protobuf\Internal\Message
 
     /**
      * Required. The resource names of the `Site` objects to deactivate.
+     * Format: `networks/{network_code}/sites/{site_id}`
      *
-     * Generated from protobuf field <code>repeated string names = 2 [(.google.api.field_behavior) = REQUIRED];</code>
+     * Generated from protobuf field <code>repeated string names = 2 [(.google.api.field_behavior) = REQUIRED, (.google.api.resource_reference) = {</code>
      * @return RepeatedField<string>
      */
     public function getNames()
@@ -100,8 +105,9 @@ class BatchDeactivateSitesRequest extends \Google\Protobuf\Internal\Message
 
     /**
      * Required. The resource names of the `Site` objects to deactivate.
+     * Format: `networks/{network_code}/sites/{site_id}`
      *
-     * Generated from protobuf field <code>repeated string names = 2 [(.google.api.field_behavior) = REQUIRED];</code>
+     * Generated from protobuf field <code>repeated string names = 2 [(.google.api.field_behavior) = REQUIRED, (.google.api.resource_reference) = {</code>
      * @param string[] $var
      * @return $this
      */
