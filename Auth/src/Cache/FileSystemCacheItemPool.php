@@ -77,6 +77,8 @@ class FileSystemCacheItemPool implements CacheItemPoolInterface
 
         $locked = false;
         try {
+            // Blocking lock; returns false only on an OS/filesystem lock error,
+            // in which case we fall back to a PSR-6 cache miss.
             $locked = flock($handle, LOCK_SH);
             if (!$locked) {
                 return new TypedItem($key);
@@ -145,6 +147,8 @@ class FileSystemCacheItemPool implements CacheItemPoolInterface
 
         $locked = false;
         try {
+            // Blocking lock; returns false only on an OS/filesystem lock error,
+            // in which case we abort the write without truncating the file.
             $locked = flock($handle, LOCK_EX);
             if (!$locked) {
                 return false;
