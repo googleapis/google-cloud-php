@@ -240,4 +240,20 @@ $response = $client->someMethod($request, [
 ```
 
 For handwritten clients that use `Google\Cloud\Core\RequestWrapper` (such as Storage or BigQuery),
-pass `['restOptions' => ['allow_redirects' => true]]` in the client or request options.
+pass `['restOptions' => ['allow_redirects' => true]]` in the client or request options:
+
+```php
+use Google\Cloud\Storage\StorageClient;
+
+// Enable redirects for all requests on a handwritten client
+$storage = new StorageClient([
+    'restOptions' => ['allow_redirects' => true],
+]);
+
+// Or enable redirects for a single request
+$contents = $storage->bucket('my-bucket')
+    ->object('my-object')
+    ->downloadAsString([
+        'restOptions' => ['allow_redirects' => true],
+    ]);
+```

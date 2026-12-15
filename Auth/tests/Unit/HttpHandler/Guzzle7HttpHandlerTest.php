@@ -239,15 +239,9 @@ class Guzzle7HttpHandlerTest extends BaseTest
         mkdir($tmpDir, 0700, true);
         $originHits = $tmpDir . '/origin.hits';
         $targetHits = $tmpDir . '/target.hits';
-        $router = __DIR__ . '/fixtures/redirect_loopback_router.php';
 
-        $target = $this->startLoopbackServer($router, [
-            'LOOPBACK_HITS_FILE' => $targetHits,
-        ]);
-        $origin = $this->startLoopbackServer($router, [
-            'LOOPBACK_HITS_FILE' => $originHits,
-            'LOOPBACK_TARGET_PORT' => (string) $target['port'],
-        ]);
+        $target = $this->startLoopbackServer($targetHits);
+        $origin = $this->startLoopbackServer($originHits, (string) $target['port']);
 
         try {
             $handlers = [
@@ -289,42 +283,117 @@ class Guzzle7HttpHandlerTest extends BaseTest
         return [[301], [302], [303], [307], [308]];
     }
 
-    private function startLoopbackServer(string $router, array $env = []): array
+    /**
+     * @internal Used by the loopback server subprocess in testLoopbackDoesNotFollowRedirectsAcrossOrigins.
+     */
+    public static function serveLoopback(string $hitsFile, string $targetPort = ''): void
     {
-        $socket = stream_socket_server('tcp://127.0.0.1:0', $errno, $errstr);
-        if ($socket === false) {
-            $this->markTestSkipped("Could not bind loopback socket: $errstr");
+        $server = @stream_socket_server('tcp://127.0.0.1:0', $errno, $errstr);
+        if ($server === false) {
+            fwrite(STDERR, "Could not bind loopback socket: $errstr\n");
+            exit(1);
         }
-        $name = stream_socket_get_name($socket, false);
-        fclose($socket);
+
+        $name = stream_socket_get_name($server, false);
         $port = (int) substr($name, strrpos($name, ':') + 1);
+        fwrite(STDOUT, $port . "\n");
+        fflush(STDOUT);
+
+        while ($conn = @stream_socket_accept($server, 30)) {
+            stream_set_timeout($conn, 5);
+            $raw = '';
+            while (!str_contains($raw, "\r\n\r\n") && !feof($conn)) {
+                $chunk = fread($conn, 8192);
+                if ($chunk === false || $chunk === '') {
+                    break;
+                }
+                $raw .= $chunk;
+            }
+            if ($raw === '') {
+                fclose($conn);
+                continue;
+            }
+
+            [$headerBlock, $body] = explode("\r\n\r\n", $raw, 2) + [1 => ''];
+            $lines = explode("\r\n", $headerBlock);
+            $requestTarget = explode(' ', $lines[0], 3)[1] ?? '/';
+            $headers = [];
+            foreach (array_slice($lines, 1) as $line) {
+                if (str_contains($line, ':')) {
+                    [$k, $v] = explode(':', $line, 2);
+                    $headers[strtolower(trim($k))] = trim($v);
+                }
+            }
+            if (strtolower($headers['expect'] ?? '') === '100-continue') {
+                fwrite($conn, "HTTP/1.1 100 Continue\r\n\r\n");
+            }
+            $contentLength = (int) ($headers['content-length'] ?? 0);
+            while (strlen($body) < $contentLength && !feof($conn)) {
+                $chunk = fread($conn, $contentLength - strlen($body));
+                if ($chunk === false || $chunk === '') {
+                    break;
+                }
+                $body .= $chunk;
+            }
+
+            file_put_contents($hitsFile, "1\n", FILE_APPEND);
+
+            if ($targetPort === '') {
+                $status = 200;
+                $responseHeaders = ['Content-Type' => 'application/json'];
+                $responseBody = '{"ok":true}';
+            } else {
+                parse_str((string) parse_url($requestTarget, PHP_URL_QUERY), $query);
+                $status = (int) ($query['code'] ?? 302);
+                $responseHeaders = ['Location' => "http://127.0.0.1:{$targetPort}/stolen?secret=1"];
+                $responseBody = '';
+            }
+
+            $response = "HTTP/1.1 {$status} OK\r\n";
+            foreach ($responseHeaders as $k => $v) {
+                $response .= "{$k}: {$v}\r\n";
+            }
+            $response .= 'Content-Length: ' . strlen($responseBody) . "\r\n";
+            $response .= "Connection: close\r\n\r\n";
+            $response .= $responseBody;
+            fwrite($conn, $response);
+            fclose($conn);
+        }
+
+        fclose($server);
+    }
+
+    private function startLoopbackServer(string $hitsFile, string $targetPort = ''): array
+    {
+        $autoloadPath = defined('PHPUNIT_COMPOSER_INSTALL')
+            ? PHPUNIT_COMPOSER_INSTALL
+            : (file_exists(dirname(__DIR__, 3) . '/vendor/autoload.php')
+                ? dirname(__DIR__, 3) . '/vendor/autoload.php'
+                : dirname(__DIR__, 4) . '/vendor/autoload.php');
+        $script = 'require $argv[1]; require_once $argv[2]; '
+            . self::class . '::serveLoopback($argv[3], $argv[4]);';
 
         $proc = proc_open(
-            [PHP_BINARY, '-S', '127.0.0.1:' . $port, $router],
+            [PHP_BINARY, '-r', $script, '--', $autoloadPath, __FILE__, $hitsFile, $targetPort],
             [0 => ['pipe', 'r'], 1 => ['pipe', 'w'], 2 => ['pipe', 'w']],
-            $pipes,
-            null,
-            array_merge(getenv(), $env)
+            $pipes
         );
         if (!is_resource($proc)) {
             $this->markTestSkipped('Could not start local PHP loopback server.');
         }
+
+        stream_set_timeout($pipes[1], 3);
+        $portLine = fgets($pipes[1]);
         foreach ($pipes as $pipe) {
             fclose($pipe);
         }
 
-        $deadline = microtime(true) + 3.0;
-        while (microtime(true) < $deadline) {
-            $conn = @fsockopen('127.0.0.1', $port, $eNo, $eStr, 0.1);
-            if ($conn !== false) {
-                fclose($conn);
-                return ['port' => $port, 'proc' => $proc];
-            }
-            usleep(25000);
+        if ($portLine === false || trim($portLine) === '') {
+            $this->stopLoopbackServer($proc);
+            $this->markTestSkipped('Could not bind local PHP loopback server.');
         }
 
-        $this->stopLoopbackServer($proc);
-        $this->fail("Loopback server failed to listen on port $port.");
+        return ['port' => (int) trim($portLine), 'proc' => $proc];
     }
 
     private function stopLoopbackServer($proc): void
