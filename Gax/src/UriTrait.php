@@ -82,7 +82,7 @@ trait UriTrait
      * @return string
      * @throws \InvalidArgumentException
      */
-    protected function validateSameOriginUri(
+    private function validateSameOriginUri(
         mixed $expectedUri,
         mixed $candidateUri,
         string $label = 'URI',
