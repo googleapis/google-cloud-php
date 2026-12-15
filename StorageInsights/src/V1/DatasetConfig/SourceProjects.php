@@ -16,7 +16,9 @@ use Google\Protobuf\RepeatedField;
 class SourceProjects extends \Google\Protobuf\Internal\Message
 {
     /**
-     * Generated from protobuf field <code>repeated int64 project_numbers = 1;</code>
+     * Optional. The list of project numbers to include in the dataset.
+     *
+     * Generated from protobuf field <code>repeated int64 project_numbers = 1 [(.google.api.field_behavior) = OPTIONAL];</code>
      */
     private $project_numbers;
 
@@ -27,6 +29,7 @@ class SourceProjects extends \Google\Protobuf\Internal\Message
      *     Optional. Data for populating the Message object.
      *
      *     @type int[]|string[] $project_numbers
+     *           Optional. The list of project numbers to include in the dataset.
      * }
      */
     public function __construct($data = NULL) {
@@ -35,7 +38,9 @@ class SourceProjects extends \Google\Protobuf\Internal\Message
     }
 
     /**
-     * Generated from protobuf field <code>repeated int64 project_numbers = 1;</code>
+     * Optional. The list of project numbers to include in the dataset.
+     *
+     * Generated from protobuf field <code>repeated int64 project_numbers = 1 [(.google.api.field_behavior) = OPTIONAL];</code>
      * @return RepeatedField<int>|RepeatedField<string>
      */
     public function getProjectNumbers()
@@ -44,7 +49,9 @@ class SourceProjects extends \Google\Protobuf\Internal\Message
     }
 
     /**
-     * Generated from protobuf field <code>repeated int64 project_numbers = 1;</code>
+     * Optional. The list of project numbers to include in the dataset.
+     *
+     * Generated from protobuf field <code>repeated int64 project_numbers = 1 [(.google.api.field_behavior) = OPTIONAL];</code>
      * @param int[]|string[] $var
      * @return $this
      */

@@ -1002,6 +1002,26 @@ return [
                     ],
                 ],
             ],
+            'UpdateOdbDnsZone' => [
+                'longRunning' => [
+                    'operationReturnType' => '\Google\Cloud\OracleDatabase\V1\OdbDnsZone',
+                    'metadataReturnType' => '\Google\Cloud\OracleDatabase\V1\OperationMetadata',
+                    'initialPollDelayMillis' => '500',
+                    'pollDelayMultiplier' => '1.5',
+                    'maxPollDelayMillis' => '5000',
+                    'totalPollTimeoutMillis' => '300000',
+                ],
+                'callType' => \Google\ApiCore\Call::LONGRUNNING_CALL,
+                'headerParams' => [
+                    [
+                        'keyName' => 'odb_dns_zone.name',
+                        'fieldAccessors' => [
+                            'getOdbDnsZone',
+                            'getName',
+                        ],
+                    ],
+                ],
+            ],
             'UpdateOdbNetwork' => [
                 'longRunning' => [
                     'operationReturnType' => '\Google\Cloud\OracleDatabase\V1\OdbNetwork',

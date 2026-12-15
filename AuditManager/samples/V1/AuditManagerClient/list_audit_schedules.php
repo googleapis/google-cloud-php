@@ -30,7 +30,8 @@ use Google\Cloud\AuditManager\V1\Client\AuditManagerClient;
 use Google\Cloud\AuditManager\V1\ListAuditSchedulesRequest;
 
 /**
- * Lists audit schedules in a given project and location.
+ * Lists audit schedules in a given location for an organization, folder, or
+ * project.
  *
  * @param string $formattedParent Parent for the audit schedule, in one of the following formats:
  *

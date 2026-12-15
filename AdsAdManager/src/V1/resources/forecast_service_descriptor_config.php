@@ -92,6 +92,8 @@ return [
                 'operatingSystemVersion' => 'networks/{network_code}/operatingSystemVersions/{operating_system_version}',
                 'order' => 'networks/{network_code}/orders/{order}',
                 'placement' => 'networks/{network_code}/placements/{placement}',
+                'proposal' => 'networks/{network_code}/proposals/{proposal}',
+                'proposalLineItem' => 'networks/{network_code}/proposalLineItems/{proposal_line_item}',
                 'taxonomyCategory' => 'networks/{network_code}/taxonomyCategories/{taxonomy_category}',
             ],
         ],

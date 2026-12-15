@@ -91,8 +91,10 @@ class ForecastAdjustmentServiceClientTest extends GeneratedTest
         $transport->addResponse($expectedResponse);
         // Mock request
         $formattedParent = $gapicClient->networkName('[NETWORK_CODE]');
-        $names = [];
-        $request = (new BatchActivateForecastAdjustmentsRequest())->setParent($formattedParent)->setNames($names);
+        $formattedNames = [$gapicClient->forecastAdjustmentName('[NETWORK_CODE]', '[FORECAST_ADJUSTMENT]')];
+        $request = (new BatchActivateForecastAdjustmentsRequest())
+            ->setParent($formattedParent)
+            ->setNames($formattedNames);
         $response = $gapicClient->batchActivateForecastAdjustments($request);
         $this->assertEquals($expectedResponse, $response);
         $actualRequests = $transport->popReceivedCalls();
@@ -106,7 +108,7 @@ class ForecastAdjustmentServiceClientTest extends GeneratedTest
         $actualValue = $actualRequestObject->getParent();
         $this->assertProtobufEquals($formattedParent, $actualValue);
         $actualValue = $actualRequestObject->getNames();
-        $this->assertProtobufEquals($names, $actualValue);
+        $this->assertProtobufEquals($formattedNames, $actualValue);
         $this->assertTrue($transport->isExhausted());
     }
 
@@ -133,8 +135,10 @@ class ForecastAdjustmentServiceClientTest extends GeneratedTest
         $transport->addResponse(null, $status);
         // Mock request
         $formattedParent = $gapicClient->networkName('[NETWORK_CODE]');
-        $names = [];
-        $request = (new BatchActivateForecastAdjustmentsRequest())->setParent($formattedParent)->setNames($names);
+        $formattedNames = [$gapicClient->forecastAdjustmentName('[NETWORK_CODE]', '[FORECAST_ADJUSTMENT]')];
+        $request = (new BatchActivateForecastAdjustmentsRequest())
+            ->setParent($formattedParent)
+            ->setNames($formattedNames);
         try {
             $gapicClient->batchActivateForecastAdjustments($request);
             // If the $gapicClient method call did not throw, fail the test
@@ -231,8 +235,10 @@ class ForecastAdjustmentServiceClientTest extends GeneratedTest
         $transport->addResponse($expectedResponse);
         // Mock request
         $formattedParent = $gapicClient->networkName('[NETWORK_CODE]');
-        $names = [];
-        $request = (new BatchDeactivateForecastAdjustmentsRequest())->setParent($formattedParent)->setNames($names);
+        $formattedNames = [$gapicClient->forecastAdjustmentName('[NETWORK_CODE]', '[FORECAST_ADJUSTMENT]')];
+        $request = (new BatchDeactivateForecastAdjustmentsRequest())
+            ->setParent($formattedParent)
+            ->setNames($formattedNames);
         $response = $gapicClient->batchDeactivateForecastAdjustments($request);
         $this->assertEquals($expectedResponse, $response);
         $actualRequests = $transport->popReceivedCalls();
@@ -246,7 +252,7 @@ class ForecastAdjustmentServiceClientTest extends GeneratedTest
         $actualValue = $actualRequestObject->getParent();
         $this->assertProtobufEquals($formattedParent, $actualValue);
         $actualValue = $actualRequestObject->getNames();
-        $this->assertProtobufEquals($names, $actualValue);
+        $this->assertProtobufEquals($formattedNames, $actualValue);
         $this->assertTrue($transport->isExhausted());
     }
 
@@ -273,8 +279,10 @@ class ForecastAdjustmentServiceClientTest extends GeneratedTest
         $transport->addResponse(null, $status);
         // Mock request
         $formattedParent = $gapicClient->networkName('[NETWORK_CODE]');
-        $names = [];
-        $request = (new BatchDeactivateForecastAdjustmentsRequest())->setParent($formattedParent)->setNames($names);
+        $formattedNames = [$gapicClient->forecastAdjustmentName('[NETWORK_CODE]', '[FORECAST_ADJUSTMENT]')];
+        $request = (new BatchDeactivateForecastAdjustmentsRequest())
+            ->setParent($formattedParent)
+            ->setNames($formattedNames);
         try {
             $gapicClient->batchDeactivateForecastAdjustments($request);
             // If the $gapicClient method call did not throw, fail the test
@@ -814,8 +822,10 @@ class ForecastAdjustmentServiceClientTest extends GeneratedTest
         $transport->addResponse($expectedResponse);
         // Mock request
         $formattedParent = $gapicClient->networkName('[NETWORK_CODE]');
-        $names = [];
-        $request = (new BatchActivateForecastAdjustmentsRequest())->setParent($formattedParent)->setNames($names);
+        $formattedNames = [$gapicClient->forecastAdjustmentName('[NETWORK_CODE]', '[FORECAST_ADJUSTMENT]')];
+        $request = (new BatchActivateForecastAdjustmentsRequest())
+            ->setParent($formattedParent)
+            ->setNames($formattedNames);
         $response = $gapicClient->batchActivateForecastAdjustmentsAsync($request)->wait();
         $this->assertEquals($expectedResponse, $response);
         $actualRequests = $transport->popReceivedCalls();
@@ -829,7 +839,7 @@ class ForecastAdjustmentServiceClientTest extends GeneratedTest
         $actualValue = $actualRequestObject->getParent();
         $this->assertProtobufEquals($formattedParent, $actualValue);
         $actualValue = $actualRequestObject->getNames();
-        $this->assertProtobufEquals($names, $actualValue);
+        $this->assertProtobufEquals($formattedNames, $actualValue);
         $this->assertTrue($transport->isExhausted());
     }
 }

@@ -76,7 +76,11 @@ use Google\Cloud\DesignCenter\V1\ExportApplicationTemplateRevisionIaCRequest;
 use Google\Cloud\DesignCenter\V1\ExportApplicationTemplateRevisionIaCResponse;
 use Google\Cloud\DesignCenter\V1\FetchApplicationAssessmentReportRequest;
 use Google\Cloud\DesignCenter\V1\FetchApplicationAssessmentReportResponse;
+use Google\Cloud\DesignCenter\V1\FetchCatalogTemplateRevisionAssessmentReportRequest;
+use Google\Cloud\DesignCenter\V1\FetchCatalogTemplateRevisionAssessmentReportResponse;
 use Google\Cloud\DesignCenter\V1\FetchFrameworksRequest;
+use Google\Cloud\DesignCenter\V1\FetchSharedTemplateRevisionAssessmentReportRequest;
+use Google\Cloud\DesignCenter\V1\FetchSharedTemplateRevisionAssessmentReportResponse;
 use Google\Cloud\DesignCenter\V1\GenerateApplicationAssessmentReportRequest;
 use Google\Cloud\DesignCenter\V1\GenerateApplicationAssessmentReportResponse;
 use Google\Cloud\DesignCenter\V1\GenerateApplicationIaCRequest;
@@ -198,7 +202,9 @@ use Psr\Log\LoggerInterface;
  * @method PromiseInterface<OperationResponse> exportApplicationTemplateIaCAsync(ExportApplicationTemplateIaCRequest $request, array $optionalArgs = [])
  * @method PromiseInterface<OperationResponse> exportApplicationTemplateRevisionIaCAsync(ExportApplicationTemplateRevisionIaCRequest $request, array $optionalArgs = [])
  * @method PromiseInterface<FetchApplicationAssessmentReportResponse> fetchApplicationAssessmentReportAsync(FetchApplicationAssessmentReportRequest $request, array $optionalArgs = [])
+ * @method PromiseInterface<FetchCatalogTemplateRevisionAssessmentReportResponse> fetchCatalogTemplateRevisionAssessmentReportAsync(FetchCatalogTemplateRevisionAssessmentReportRequest $request, array $optionalArgs = [])
  * @method PromiseInterface<PagedListResponse> fetchFrameworksAsync(FetchFrameworksRequest $request, array $optionalArgs = [])
+ * @method PromiseInterface<FetchSharedTemplateRevisionAssessmentReportResponse> fetchSharedTemplateRevisionAssessmentReportAsync(FetchSharedTemplateRevisionAssessmentReportRequest $request, array $optionalArgs = [])
  * @method PromiseInterface<OperationResponse> generateApplicationAssessmentReportAsync(GenerateApplicationAssessmentReportRequest $request, array $optionalArgs = [])
  * @method PromiseInterface<GenerateApplicationIaCResponse> generateApplicationIaCAsync(GenerateApplicationIaCRequest $request, array $optionalArgs = [])
  * @method PromiseInterface<OperationResponse> generateApplicationTemplateAssessmentReportAsync(GenerateApplicationTemplateAssessmentReportRequest $request, array $optionalArgs = [])
@@ -1746,6 +1752,35 @@ final class DesignCenterClient
     }
 
     /**
+     * Fetches the assessment report of a catalog template revision if present.
+     *
+     * The async variant is
+     * {@see DesignCenterClient::fetchCatalogTemplateRevisionAssessmentReportAsync()} .
+     *
+     * @example samples/V1/DesignCenterClient/fetch_catalog_template_revision_assessment_report.php
+     *
+     * @param FetchCatalogTemplateRevisionAssessmentReportRequest $request     A request to house fields associated with the call.
+     * @param array                                               $callOptions {
+     *     Optional.
+     *
+     *     @type RetrySettings|array $retrySettings
+     *           Retry settings to use for this call. Can be a {@see RetrySettings} object, or an
+     *           associative array of retry settings parameters. See the documentation on
+     *           {@see RetrySettings} for example usage.
+     * }
+     *
+     * @return FetchCatalogTemplateRevisionAssessmentReportResponse
+     *
+     * @throws ApiException Thrown if the API call fails.
+     */
+    public function fetchCatalogTemplateRevisionAssessmentReport(
+        FetchCatalogTemplateRevisionAssessmentReportRequest $request,
+        array $callOptions = []
+    ): FetchCatalogTemplateRevisionAssessmentReportResponse {
+        return $this->startApiCall('FetchCatalogTemplateRevisionAssessmentReport', $request, $callOptions)->wait();
+    }
+
+    /**
      * Fetches all frameworks for assessment report.
      *
      * The async variant is {@see DesignCenterClient::fetchFrameworksAsync()} .
@@ -1769,6 +1804,35 @@ final class DesignCenterClient
     public function fetchFrameworks(FetchFrameworksRequest $request, array $callOptions = []): PagedListResponse
     {
         return $this->startApiCall('FetchFrameworks', $request, $callOptions);
+    }
+
+    /**
+     * Fetches the assessment report of a shared template revision if present.
+     *
+     * The async variant is
+     * {@see DesignCenterClient::fetchSharedTemplateRevisionAssessmentReportAsync()} .
+     *
+     * @example samples/V1/DesignCenterClient/fetch_shared_template_revision_assessment_report.php
+     *
+     * @param FetchSharedTemplateRevisionAssessmentReportRequest $request     A request to house fields associated with the call.
+     * @param array                                              $callOptions {
+     *     Optional.
+     *
+     *     @type RetrySettings|array $retrySettings
+     *           Retry settings to use for this call. Can be a {@see RetrySettings} object, or an
+     *           associative array of retry settings parameters. See the documentation on
+     *           {@see RetrySettings} for example usage.
+     * }
+     *
+     * @return FetchSharedTemplateRevisionAssessmentReportResponse
+     *
+     * @throws ApiException Thrown if the API call fails.
+     */
+    public function fetchSharedTemplateRevisionAssessmentReport(
+        FetchSharedTemplateRevisionAssessmentReportRequest $request,
+        array $callOptions = []
+    ): FetchSharedTemplateRevisionAssessmentReportResponse {
+        return $this->startApiCall('FetchSharedTemplateRevisionAssessmentReport', $request, $callOptions)->wait();
     }
 
     /**

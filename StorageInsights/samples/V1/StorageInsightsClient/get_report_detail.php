@@ -29,7 +29,7 @@ use Google\Cloud\StorageInsights\V1\GetReportDetailRequest;
 use Google\Cloud\StorageInsights\V1\ReportDetail;
 
 /**
- * Gets details of a single ReportDetail.
+ * Gets an existing inventory report in a given project for a given location.
  *
  * @param string $formattedName Name of the resource
  *                              Please see {@see StorageInsightsClient::reportDetailName()} for help formatting this field.

@@ -9,8 +9,9 @@ use Google\Protobuf\Internal\GPBUtil;
 use Google\Protobuf\RepeatedField;
 
 /**
- * A [LineItem][google.ads.admanager.v1.LineItem] or [ProposalLineItem][] to be
- * forecasted along with an optional override advertiser.
+ * A [LineItem][google.ads.admanager.v1.LineItem] or
+ * [ProposalLineItem][google.ads.admanager.v1.ProposalLineItem] to be forecasted
+ * along with an optional override advertiser.
  *
  * Generated from protobuf message <code>google.ads.admanager.v1.ForecastingLineItem</code>
  */
@@ -34,6 +35,10 @@ class ForecastingLineItem extends \Google\Protobuf\Internal\Message
      *
      *     @type \Google\Ads\AdManager\V1\LineItem $line_item
      *           Optional. The [LineItem][google.ads.admanager.v1.LineItem] to be
+     *           forecasted.
+     *     @type \Google\Ads\AdManager\V1\ProposalLineItem $proposal_line_item
+     *           Optional. The
+     *           [ProposalLineItem][google.ads.admanager.v1.ProposalLineItem] to be
      *           forecasted.
      *     @type string $advertiser
      *           Optional. The resource name of the advertiser
@@ -75,6 +80,41 @@ class ForecastingLineItem extends \Google\Protobuf\Internal\Message
     {
         GPBUtil::checkMessage($var, \Google\Ads\AdManager\V1\LineItem::class);
         $this->writeOneof(1, $var);
+
+        return $this;
+    }
+
+    /**
+     * Optional. The
+     * [ProposalLineItem][google.ads.admanager.v1.ProposalLineItem] to be
+     * forecasted.
+     *
+     * Generated from protobuf field <code>.google.ads.admanager.v1.ProposalLineItem proposal_line_item = 2 [(.google.api.field_behavior) = OPTIONAL];</code>
+     * @return \Google\Ads\AdManager\V1\ProposalLineItem|null
+     */
+    public function getProposalLineItem()
+    {
+        return $this->readOneof(2);
+    }
+
+    public function hasProposalLineItem()
+    {
+        return $this->hasOneof(2);
+    }
+
+    /**
+     * Optional. The
+     * [ProposalLineItem][google.ads.admanager.v1.ProposalLineItem] to be
+     * forecasted.
+     *
+     * Generated from protobuf field <code>.google.ads.admanager.v1.ProposalLineItem proposal_line_item = 2 [(.google.api.field_behavior) = OPTIONAL];</code>
+     * @param \Google\Ads\AdManager\V1\ProposalLineItem $var
+     * @return $this
+     */
+    public function setProposalLineItem($var)
+    {
+        GPBUtil::checkMessage($var, \Google\Ads\AdManager\V1\ProposalLineItem::class);
+        $this->writeOneof(2, $var);
 
         return $this;
     }

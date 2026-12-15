@@ -21,6 +21,10 @@ use Monolog\Logger;
 
 /**
  * Factory to build out an AppEngineFlexHandler for the installed version of Monolog.
+ *
+ * @deprecated Legacy App Engine flexible file-based logging factory; use
+ *     `\Google\Cloud\Logging\LoggingClient::psrBatchLogger()` or structured
+ *     stdout logging instead.
  */
 class AppEngineFlexHandlerFactory
 {

@@ -40,6 +40,14 @@ class LastExecution extends \Google\Protobuf\Internal\Message
      * Generated from protobuf field <code>.google.protobuf.Timestamp end_time = 4 [(.google.api.field_behavior) = OUTPUT_ONLY];</code>
      */
     protected $end_time = null;
+    /**
+     * Output only. The result metadata of the last execution of the plugin
+     * instance. This will be a string representation of a JSON object and will
+     * be available on successful execution.
+     *
+     * Generated from protobuf field <code>string result_metadata = 5 [(.google.api.field_behavior) = OUTPUT_ONLY];</code>
+     */
+    protected $result_metadata = '';
 
     /**
      * Constructor.
@@ -56,6 +64,10 @@ class LastExecution extends \Google\Protobuf\Internal\Message
      *           Output only. The last execution start time of the plugin instance.
      *     @type \Google\Protobuf\Timestamp $end_time
      *           Output only. The last execution end time of the plugin instance.
+     *     @type string $result_metadata
+     *           Output only. The result metadata of the last execution of the plugin
+     *           instance. This will be a string representation of a JSON object and will
+     *           be available on successful execution.
      * }
      */
     public function __construct($data = NULL) {
@@ -185,6 +197,36 @@ class LastExecution extends \Google\Protobuf\Internal\Message
     {
         GPBUtil::checkMessage($var, \Google\Protobuf\Timestamp::class);
         $this->end_time = $var;
+
+        return $this;
+    }
+
+    /**
+     * Output only. The result metadata of the last execution of the plugin
+     * instance. This will be a string representation of a JSON object and will
+     * be available on successful execution.
+     *
+     * Generated from protobuf field <code>string result_metadata = 5 [(.google.api.field_behavior) = OUTPUT_ONLY];</code>
+     * @return string
+     */
+    public function getResultMetadata()
+    {
+        return $this->result_metadata;
+    }
+
+    /**
+     * Output only. The result metadata of the last execution of the plugin
+     * instance. This will be a string representation of a JSON object and will
+     * be available on successful execution.
+     *
+     * Generated from protobuf field <code>string result_metadata = 5 [(.google.api.field_behavior) = OUTPUT_ONLY];</code>
+     * @param string $var
+     * @return $this
+     */
+    public function setResultMetadata($var)
+    {
+        GPBUtil::checkString($var, True);
+        $this->result_metadata = $var;
 
         return $this;
     }

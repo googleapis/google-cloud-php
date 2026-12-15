@@ -25,6 +25,11 @@
                                 "getAuthorization"
                             ]
                         },
+                        "GetChatAppConfig": {
+                            "methods": [
+                                "getChatAppConfig"
+                            ]
+                        },
                         "GetDeployment": {
                             "methods": [
                                 "getDeployment"
@@ -53,6 +58,11 @@
                         "UninstallDeployment": {
                             "methods": [
                                 "uninstallDeployment"
+                            ]
+                        },
+                        "UpdateChatAppConfig": {
+                            "methods": [
+                                "updateChatAppConfig"
                             ]
                         }
                     }

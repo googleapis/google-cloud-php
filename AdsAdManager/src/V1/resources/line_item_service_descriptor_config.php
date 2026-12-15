@@ -95,33 +95,9 @@ return [
                     ],
                 ],
             ],
-            'BatchReserveAndOverbookLineItems' => [
-                'callType' => \Google\ApiCore\Call::UNARY_CALL,
-                'responseType' => 'Google\Ads\AdManager\V1\BatchReserveAndOverbookLineItemsResponse',
-                'headerParams' => [
-                    [
-                        'keyName' => 'parent',
-                        'fieldAccessors' => [
-                            'getParent',
-                        ],
-                    ],
-                ],
-            ],
             'BatchReserveLineItems' => [
                 'callType' => \Google\ApiCore\Call::UNARY_CALL,
                 'responseType' => 'Google\Ads\AdManager\V1\BatchReserveLineItemsResponse',
-                'headerParams' => [
-                    [
-                        'keyName' => 'parent',
-                        'fieldAccessors' => [
-                            'getParent',
-                        ],
-                    ],
-                ],
-            ],
-            'BatchResumeAndOverbookLineItems' => [
-                'callType' => \Google\ApiCore\Call::UNARY_CALL,
-                'responseType' => 'Google\Ads\AdManager\V1\BatchResumeAndOverbookLineItemsResponse',
                 'headerParams' => [
                     [
                         'keyName' => 'parent',

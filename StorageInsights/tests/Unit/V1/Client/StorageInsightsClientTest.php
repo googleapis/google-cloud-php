@@ -119,6 +119,7 @@ class StorageInsightsClientTest extends GeneratedTest
         $includeNewlyCreatedBuckets = false;
         $skipVerificationAndIngest = true;
         $retentionPeriodDays = 2064636812;
+        $activityDataRetentionPeriodDays = 999641905;
         $description = 'description-1724546052';
         $expectedResponse = new DatasetConfig();
         $expectedResponse->setName($name);
@@ -128,6 +129,7 @@ class StorageInsightsClientTest extends GeneratedTest
         $expectedResponse->setIncludeNewlyCreatedBuckets($includeNewlyCreatedBuckets);
         $expectedResponse->setSkipVerificationAndIngest($skipVerificationAndIngest);
         $expectedResponse->setRetentionPeriodDays($retentionPeriodDays);
+        $expectedResponse->setActivityDataRetentionPeriodDays($activityDataRetentionPeriodDays);
         $expectedResponse->setDescription($description);
         $anyResponse = new Any();
         $anyResponse->setValue($expectedResponse->serializeToString());
@@ -514,6 +516,7 @@ class StorageInsightsClientTest extends GeneratedTest
         $includeNewlyCreatedBuckets = false;
         $skipVerificationAndIngest = true;
         $retentionPeriodDays = 2064636812;
+        $activityDataRetentionPeriodDays = 999641905;
         $description = 'description-1724546052';
         $expectedResponse = new DatasetConfig();
         $expectedResponse->setName($name2);
@@ -523,6 +526,7 @@ class StorageInsightsClientTest extends GeneratedTest
         $expectedResponse->setIncludeNewlyCreatedBuckets($includeNewlyCreatedBuckets);
         $expectedResponse->setSkipVerificationAndIngest($skipVerificationAndIngest);
         $expectedResponse->setRetentionPeriodDays($retentionPeriodDays);
+        $expectedResponse->setActivityDataRetentionPeriodDays($activityDataRetentionPeriodDays);
         $expectedResponse->setDescription($description);
         $transport->addResponse($expectedResponse);
         // Mock request
@@ -1208,6 +1212,7 @@ class StorageInsightsClientTest extends GeneratedTest
         $includeNewlyCreatedBuckets = false;
         $skipVerificationAndIngest = true;
         $retentionPeriodDays = 2064636812;
+        $activityDataRetentionPeriodDays = 999641905;
         $description = 'description-1724546052';
         $expectedResponse = new DatasetConfig();
         $expectedResponse->setName($name);
@@ -1217,6 +1222,7 @@ class StorageInsightsClientTest extends GeneratedTest
         $expectedResponse->setIncludeNewlyCreatedBuckets($includeNewlyCreatedBuckets);
         $expectedResponse->setSkipVerificationAndIngest($skipVerificationAndIngest);
         $expectedResponse->setRetentionPeriodDays($retentionPeriodDays);
+        $expectedResponse->setActivityDataRetentionPeriodDays($activityDataRetentionPeriodDays);
         $expectedResponse->setDescription($description);
         $anyResponse = new Any();
         $anyResponse->setValue($expectedResponse->serializeToString());
@@ -1549,6 +1555,7 @@ class StorageInsightsClientTest extends GeneratedTest
         $includeNewlyCreatedBuckets = false;
         $skipVerificationAndIngest = true;
         $retentionPeriodDays = 2064636812;
+        $activityDataRetentionPeriodDays = 999641905;
         $description = 'description-1724546052';
         $expectedResponse = new DatasetConfig();
         $expectedResponse->setName($name);
@@ -1558,6 +1565,7 @@ class StorageInsightsClientTest extends GeneratedTest
         $expectedResponse->setIncludeNewlyCreatedBuckets($includeNewlyCreatedBuckets);
         $expectedResponse->setSkipVerificationAndIngest($skipVerificationAndIngest);
         $expectedResponse->setRetentionPeriodDays($retentionPeriodDays);
+        $expectedResponse->setActivityDataRetentionPeriodDays($activityDataRetentionPeriodDays);
         $expectedResponse->setDescription($description);
         $anyResponse = new Any();
         $anyResponse->setValue($expectedResponse->serializeToString());

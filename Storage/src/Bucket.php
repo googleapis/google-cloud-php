@@ -1637,9 +1637,17 @@ class Bucket
      *     @type array $queryParams Additional query parameters to be included
      *           as part of the signed URL query string. For allowed values,
      *           see [Reference Headers](https://cloud.google.com/storage/docs/xml-api/reference-headers#query).
-     *     @type string $version One of "v2" or "v4". *Defaults to** `"v2"`.
+     *     @type string $version One of "v2" or "v4". **Defaults to** `"v2"`.
+     *           **Warning:** The legacy V2 signing process isn't considered
+     *           secure and lacks the security protections of V4 signing. For
+     *           stronger security, use the
+     *           [V4 signing process](https://cloud.google.com/storage/docs/access-control/signed-urls)
+     *           (`'version' => 'v4'`) instead and migrate any existing V2
+     *           signed URL workflows to V4.
      * }
      * @return string
+     * @throws GoogleException If the configured universe domain does not match
+     *         the credentials universe domain.
      * @throws \InvalidArgumentException If the given expiration is invalid or in the past.
      * @throws \InvalidArgumentException If the given `$options.method` is not valid.
      * @throws \InvalidArgumentException If the given `$options.keyFilePath` is not valid.
@@ -1764,9 +1772,12 @@ class Bucket
      *           Regardless of the method used, it is always your responsibility to validate
      *           configurations received from external sources.
      *           @see https://cloud.google.com/docs/authentication/external/externally-sourced-credentials
-     *           hostname is provided via `$options.bucketBoundHostname`. If a
-     *           custom bucketBoundHostname is provided, **defaults to** `http`.
-     *           In all other cases, **defaults to** `https`.
+     *     @type string $scheme Either `http` or `https`. Only used if a custom
+     *           hostname is provided via `$options.bucketBoundHostname`. When
+     *           omitted, if a custom bucketBoundHostname includes an
+     *           `http://` or `https://` prefix, that scheme is preserved;
+     *           otherwise, **defaults to** `http`. In all other cases,
+     *           **defaults to** `https`.
      *     @type string|array $scopes One or more authentication scopes to be
      *           used with a key file. This option is ignored unless
      *           `$options.keyFile` or `$options.keyFilePath` is set.
@@ -1776,6 +1787,8 @@ class Bucket
      * }
      * @return array An associative array, containing (string) `uri` and
      *        (array) `fields` keys.
+     * @throws GoogleException If the configured universe domain does not match
+     *         the credentials universe domain.
      */
     public function generateSignedPostPolicyV4($objectName, $expires, array $options = [])
     {

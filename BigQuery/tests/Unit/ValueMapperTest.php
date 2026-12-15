@@ -94,6 +94,12 @@ class ValueMapperTest extends TestCase
         $mapper = new ValueMapper(false);
         $actual = $mapper->fromBigQuery($value, $schema);
 
+        if ($expected instanceof Time) {
+            $this->assertInstanceOf(Time::class, $actual);
+            $this->assertSame($expected->formatAsString(), $actual->formatAsString());
+            return;
+        }
+
         $this->assertEquals($expected, $actual);
     }
 

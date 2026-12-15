@@ -30,9 +30,10 @@ use Google\Cloud\StorageInsights\V1\ListReportConfigsRequest;
 use Google\Cloud\StorageInsights\V1\ReportConfig;
 
 /**
- * Lists ReportConfigs in a given project and location.
+ * Lists the inventory report configurations in a given project for a given
+ * location.
  *
- * @param string $formattedParent Parent value for ListReportConfigsRequest
+ * @param string $formattedParent Parent value for `ListReportConfigsRequest`
  *                                Please see {@see StorageInsightsClient::locationName()} for help formatting this field.
  */
 function list_report_configs_sample(string $formattedParent): void

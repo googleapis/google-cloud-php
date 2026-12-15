@@ -16,7 +16,9 @@ use Google\Protobuf\RepeatedField;
 class CloudStorageBuckets extends \Google\Protobuf\Internal\Message
 {
     /**
-     * Generated from protobuf field <code>repeated .google.cloud.storageinsights.v1.DatasetConfig.CloudStorageBuckets.CloudStorageBucket cloud_storage_buckets = 1;</code>
+     * Optional. The list of Cloud Storage buckets.
+     *
+     * Generated from protobuf field <code>repeated .google.cloud.storageinsights.v1.DatasetConfig.CloudStorageBuckets.CloudStorageBucket cloud_storage_buckets = 1 [(.google.api.field_behavior) = OPTIONAL];</code>
      */
     private $cloud_storage_buckets;
 
@@ -27,6 +29,7 @@ class CloudStorageBuckets extends \Google\Protobuf\Internal\Message
      *     Optional. Data for populating the Message object.
      *
      *     @type \Google\Cloud\StorageInsights\V1\DatasetConfig\CloudStorageBuckets\CloudStorageBucket[] $cloud_storage_buckets
+     *           Optional. The list of Cloud Storage buckets.
      * }
      */
     public function __construct($data = NULL) {
@@ -35,7 +38,9 @@ class CloudStorageBuckets extends \Google\Protobuf\Internal\Message
     }
 
     /**
-     * Generated from protobuf field <code>repeated .google.cloud.storageinsights.v1.DatasetConfig.CloudStorageBuckets.CloudStorageBucket cloud_storage_buckets = 1;</code>
+     * Optional. The list of Cloud Storage buckets.
+     *
+     * Generated from protobuf field <code>repeated .google.cloud.storageinsights.v1.DatasetConfig.CloudStorageBuckets.CloudStorageBucket cloud_storage_buckets = 1 [(.google.api.field_behavior) = OPTIONAL];</code>
      * @return RepeatedField<\Google\Cloud\StorageInsights\V1\DatasetConfig\CloudStorageBuckets\CloudStorageBucket>
      */
     public function getCloudStorageBuckets()
@@ -44,7 +49,9 @@ class CloudStorageBuckets extends \Google\Protobuf\Internal\Message
     }
 
     /**
-     * Generated from protobuf field <code>repeated .google.cloud.storageinsights.v1.DatasetConfig.CloudStorageBuckets.CloudStorageBucket cloud_storage_buckets = 1;</code>
+     * Optional. The list of Cloud Storage buckets.
+     *
+     * Generated from protobuf field <code>repeated .google.cloud.storageinsights.v1.DatasetConfig.CloudStorageBuckets.CloudStorageBucket cloud_storage_buckets = 1 [(.google.api.field_behavior) = OPTIONAL];</code>
      * @param \Google\Cloud\StorageInsights\V1\DatasetConfig\CloudStorageBuckets\CloudStorageBucket[] $var
      * @return $this
      */

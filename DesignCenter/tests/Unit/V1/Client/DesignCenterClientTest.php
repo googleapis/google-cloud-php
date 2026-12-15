@@ -71,8 +71,12 @@ use Google\Cloud\DesignCenter\V1\ExportApplicationTemplateRevisionIaCRequest;
 use Google\Cloud\DesignCenter\V1\ExportApplicationTemplateRevisionIaCResponse;
 use Google\Cloud\DesignCenter\V1\FetchApplicationAssessmentReportRequest;
 use Google\Cloud\DesignCenter\V1\FetchApplicationAssessmentReportResponse;
+use Google\Cloud\DesignCenter\V1\FetchCatalogTemplateRevisionAssessmentReportRequest;
+use Google\Cloud\DesignCenter\V1\FetchCatalogTemplateRevisionAssessmentReportResponse;
 use Google\Cloud\DesignCenter\V1\FetchFrameworksRequest;
 use Google\Cloud\DesignCenter\V1\FetchFrameworksResponse;
+use Google\Cloud\DesignCenter\V1\FetchSharedTemplateRevisionAssessmentReportRequest;
+use Google\Cloud\DesignCenter\V1\FetchSharedTemplateRevisionAssessmentReportResponse;
 use Google\Cloud\DesignCenter\V1\Framework;
 use Google\Cloud\DesignCenter\V1\GenerateApplicationAssessmentReportRequest;
 use Google\Cloud\DesignCenter\V1\GenerateApplicationAssessmentReportResponse;
@@ -3012,6 +3016,86 @@ class DesignCenterClientTest extends GeneratedTest
     }
 
     /** @test */
+    public function fetchCatalogTemplateRevisionAssessmentReportTest()
+    {
+        $transport = $this->createTransport();
+        $gapicClient = $this->createClient([
+            'transport' => $transport,
+        ]);
+        $this->assertTrue($transport->isExhausted());
+        // Mock response
+        $expectedResponse = new FetchCatalogTemplateRevisionAssessmentReportResponse();
+        $transport->addResponse($expectedResponse);
+        // Mock request
+        $formattedName = $gapicClient->catalogTemplateRevisionName(
+            '[PROJECT]',
+            '[LOCATION]',
+            '[SPACE]',
+            '[CATALOG]',
+            '[CATALOG_TEMPLATE]',
+            '[REVISION]'
+        );
+        $request = (new FetchCatalogTemplateRevisionAssessmentReportRequest())->setName($formattedName);
+        $response = $gapicClient->fetchCatalogTemplateRevisionAssessmentReport($request);
+        $this->assertEquals($expectedResponse, $response);
+        $actualRequests = $transport->popReceivedCalls();
+        $this->assertSame(1, count($actualRequests));
+        $actualFuncCall = $actualRequests[0]->getFuncCall();
+        $actualRequestObject = $actualRequests[0]->getRequestObject();
+        $this->assertSame(
+            '/google.cloud.designcenter.v1.DesignCenter/FetchCatalogTemplateRevisionAssessmentReport',
+            $actualFuncCall
+        );
+        $actualValue = $actualRequestObject->getName();
+        $this->assertProtobufEquals($formattedName, $actualValue);
+        $this->assertTrue($transport->isExhausted());
+    }
+
+    /** @test */
+    public function fetchCatalogTemplateRevisionAssessmentReportExceptionTest()
+    {
+        $transport = $this->createTransport();
+        $gapicClient = $this->createClient([
+            'transport' => $transport,
+        ]);
+        $this->assertTrue($transport->isExhausted());
+        $status = new stdClass();
+        $status->code = Code::DATA_LOSS;
+        $status->details = 'internal error';
+        $expectedExceptionMessage = json_encode(
+            [
+                'message' => 'internal error',
+                'code' => Code::DATA_LOSS,
+                'status' => 'DATA_LOSS',
+                'details' => [],
+            ],
+            JSON_PRETTY_PRINT
+        );
+        $transport->addResponse(null, $status);
+        // Mock request
+        $formattedName = $gapicClient->catalogTemplateRevisionName(
+            '[PROJECT]',
+            '[LOCATION]',
+            '[SPACE]',
+            '[CATALOG]',
+            '[CATALOG_TEMPLATE]',
+            '[REVISION]'
+        );
+        $request = (new FetchCatalogTemplateRevisionAssessmentReportRequest())->setName($formattedName);
+        try {
+            $gapicClient->fetchCatalogTemplateRevisionAssessmentReport($request);
+            // If the $gapicClient method call did not throw, fail the test
+            $this->fail('Expected an ApiException, but no exception was thrown.');
+        } catch (ApiException $ex) {
+            $this->assertEquals($status->code, $ex->getCode());
+            $this->assertEquals($expectedExceptionMessage, $ex->getMessage());
+        }
+        // Call popReceivedCalls to ensure the stub is exhausted
+        $transport->popReceivedCalls();
+        $this->assertTrue($transport->isExhausted());
+    }
+
+    /** @test */
     public function fetchFrameworksTest()
     {
         $transport = $this->createTransport();
@@ -3071,6 +3155,84 @@ class DesignCenterClientTest extends GeneratedTest
         $request = (new FetchFrameworksRequest())->setParent($parent);
         try {
             $gapicClient->fetchFrameworks($request);
+            // If the $gapicClient method call did not throw, fail the test
+            $this->fail('Expected an ApiException, but no exception was thrown.');
+        } catch (ApiException $ex) {
+            $this->assertEquals($status->code, $ex->getCode());
+            $this->assertEquals($expectedExceptionMessage, $ex->getMessage());
+        }
+        // Call popReceivedCalls to ensure the stub is exhausted
+        $transport->popReceivedCalls();
+        $this->assertTrue($transport->isExhausted());
+    }
+
+    /** @test */
+    public function fetchSharedTemplateRevisionAssessmentReportTest()
+    {
+        $transport = $this->createTransport();
+        $gapicClient = $this->createClient([
+            'transport' => $transport,
+        ]);
+        $this->assertTrue($transport->isExhausted());
+        // Mock response
+        $expectedResponse = new FetchSharedTemplateRevisionAssessmentReportResponse();
+        $transport->addResponse($expectedResponse);
+        // Mock request
+        $formattedName = $gapicClient->sharedTemplateRevisionName(
+            '[PROJECT]',
+            '[LOCATION]',
+            '[SPACE]',
+            '[SHARED_TEMPLATE]',
+            '[REVISION]'
+        );
+        $request = (new FetchSharedTemplateRevisionAssessmentReportRequest())->setName($formattedName);
+        $response = $gapicClient->fetchSharedTemplateRevisionAssessmentReport($request);
+        $this->assertEquals($expectedResponse, $response);
+        $actualRequests = $transport->popReceivedCalls();
+        $this->assertSame(1, count($actualRequests));
+        $actualFuncCall = $actualRequests[0]->getFuncCall();
+        $actualRequestObject = $actualRequests[0]->getRequestObject();
+        $this->assertSame(
+            '/google.cloud.designcenter.v1.DesignCenter/FetchSharedTemplateRevisionAssessmentReport',
+            $actualFuncCall
+        );
+        $actualValue = $actualRequestObject->getName();
+        $this->assertProtobufEquals($formattedName, $actualValue);
+        $this->assertTrue($transport->isExhausted());
+    }
+
+    /** @test */
+    public function fetchSharedTemplateRevisionAssessmentReportExceptionTest()
+    {
+        $transport = $this->createTransport();
+        $gapicClient = $this->createClient([
+            'transport' => $transport,
+        ]);
+        $this->assertTrue($transport->isExhausted());
+        $status = new stdClass();
+        $status->code = Code::DATA_LOSS;
+        $status->details = 'internal error';
+        $expectedExceptionMessage = json_encode(
+            [
+                'message' => 'internal error',
+                'code' => Code::DATA_LOSS,
+                'status' => 'DATA_LOSS',
+                'details' => [],
+            ],
+            JSON_PRETTY_PRINT
+        );
+        $transport->addResponse(null, $status);
+        // Mock request
+        $formattedName = $gapicClient->sharedTemplateRevisionName(
+            '[PROJECT]',
+            '[LOCATION]',
+            '[SPACE]',
+            '[SHARED_TEMPLATE]',
+            '[REVISION]'
+        );
+        $request = (new FetchSharedTemplateRevisionAssessmentReportRequest())->setName($formattedName);
+        try {
+            $gapicClient->fetchSharedTemplateRevisionAssessmentReport($request);
             // If the $gapicClient method call did not throw, fail the test
             $this->fail('Expected an ApiException, but no exception was thrown.');
         } catch (ApiException $ex) {

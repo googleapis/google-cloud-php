@@ -28,11 +28,15 @@ use Google\ApiCore\Testing\GeneratedTest;
 use Google\ApiCore\Testing\MockTransport;
 use Google\Cloud\ApiHub\V1\Api;
 use Google\Cloud\ApiHub\V1\ApiOperation;
+use Google\Cloud\ApiHub\V1\ApiView;
+use Google\Cloud\ApiHub\V1\ApiViewType;
 use Google\Cloud\ApiHub\V1\Attribute;
 use Google\Cloud\ApiHub\V1\AttributeValues;
 use Google\Cloud\ApiHub\V1\Attribute\DataType;
 use Google\Cloud\ApiHub\V1\Attribute\Scope;
 use Google\Cloud\ApiHub\V1\Client\ApiHubClient;
+use Google\Cloud\ApiHub\V1\ConfigureAndDeployServerRequest;
+use Google\Cloud\ApiHub\V1\ConfigureAndDeployServerResponse;
 use Google\Cloud\ApiHub\V1\CreateApiOperationRequest;
 use Google\Cloud\ApiHub\V1\CreateApiRequest;
 use Google\Cloud\ApiHub\V1\CreateAttributeRequest;
@@ -50,6 +54,8 @@ use Google\Cloud\ApiHub\V1\DeleteSpecRequest;
 use Google\Cloud\ApiHub\V1\DeleteVersionRequest;
 use Google\Cloud\ApiHub\V1\Deployment;
 use Google\Cloud\ApiHub\V1\ExternalApi;
+use Google\Cloud\ApiHub\V1\FetchAdditionalSpecContentRequest;
+use Google\Cloud\ApiHub\V1\FetchAdditionalSpecContentResponse;
 use Google\Cloud\ApiHub\V1\GetApiOperationRequest;
 use Google\Cloud\ApiHub\V1\GetApiRequest;
 use Google\Cloud\ApiHub\V1\GetAttributeRequest;
@@ -73,6 +79,8 @@ use Google\Cloud\ApiHub\V1\ListSpecsRequest;
 use Google\Cloud\ApiHub\V1\ListSpecsResponse;
 use Google\Cloud\ApiHub\V1\ListVersionsRequest;
 use Google\Cloud\ApiHub\V1\ListVersionsResponse;
+use Google\Cloud\ApiHub\V1\RetrieveApiViewsRequest;
+use Google\Cloud\ApiHub\V1\RetrieveApiViewsResponse;
 use Google\Cloud\ApiHub\V1\SearchResourcesRequest;
 use Google\Cloud\ApiHub\V1\SearchResourcesResponse;
 use Google\Cloud\ApiHub\V1\SearchResult;
@@ -90,6 +98,10 @@ use Google\Cloud\Location\GetLocationRequest;
 use Google\Cloud\Location\ListLocationsRequest;
 use Google\Cloud\Location\ListLocationsResponse;
 use Google\Cloud\Location\Location;
+use Google\LongRunning\Client\OperationsClient;
+use Google\LongRunning\GetOperationRequest;
+use Google\LongRunning\Operation;
+use Google\Protobuf\Any;
 use Google\Protobuf\FieldMask;
 use Google\Protobuf\GPBEmpty;
 use Google\Rpc\Code;
@@ -123,6 +135,128 @@ class ApiHubClientTest extends GeneratedTest
             'credentials' => $this->createCredentials(),
         ];
         return new ApiHubClient($options);
+    }
+
+    /** @test */
+    public function configureAndDeployServerTest()
+    {
+        $operationsTransport = $this->createTransport();
+        $operationsClient = new OperationsClient([
+            'apiEndpoint' => '',
+            'transport' => $operationsTransport,
+            'credentials' => $this->createCredentials(),
+        ]);
+        $transport = $this->createTransport();
+        $gapicClient = $this->createClient([
+            'transport' => $transport,
+            'operationsClient' => $operationsClient,
+        ]);
+        $this->assertTrue($transport->isExhausted());
+        $this->assertTrue($operationsTransport->isExhausted());
+        // Mock response
+        $incompleteOperation = new Operation();
+        $incompleteOperation->setName('operations/configureAndDeployServerTest');
+        $incompleteOperation->setDone(false);
+        $transport->addResponse($incompleteOperation);
+        $expectedResponse = new ConfigureAndDeployServerResponse();
+        $anyResponse = new Any();
+        $anyResponse->setValue($expectedResponse->serializeToString());
+        $completeOperation = new Operation();
+        $completeOperation->setName('operations/configureAndDeployServerTest');
+        $completeOperation->setDone(true);
+        $completeOperation->setResponse($anyResponse);
+        $operationsTransport->addResponse($completeOperation);
+        // Mock request
+        $formattedParent = $gapicClient->locationName('[PROJECT]', '[LOCATION]');
+        $request = (new ConfigureAndDeployServerRequest())->setParent($formattedParent);
+        $response = $gapicClient->configureAndDeployServer($request);
+        $this->assertFalse($response->isDone());
+        $this->assertNull($response->getResult());
+        $apiRequests = $transport->popReceivedCalls();
+        $this->assertSame(1, count($apiRequests));
+        $operationsRequestsEmpty = $operationsTransport->popReceivedCalls();
+        $this->assertSame(0, count($operationsRequestsEmpty));
+        $actualApiFuncCall = $apiRequests[0]->getFuncCall();
+        $actualApiRequestObject = $apiRequests[0]->getRequestObject();
+        $this->assertSame('/google.cloud.apihub.v1.ApiHub/ConfigureAndDeployServer', $actualApiFuncCall);
+        $actualValue = $actualApiRequestObject->getParent();
+        $this->assertProtobufEquals($formattedParent, $actualValue);
+        $expectedOperationsRequestObject = new GetOperationRequest();
+        $expectedOperationsRequestObject->setName('operations/configureAndDeployServerTest');
+        $response->pollUntilComplete([
+            'initialPollDelayMillis' => 1,
+        ]);
+        $this->assertTrue($response->isDone());
+        $this->assertEquals($expectedResponse, $response->getResult());
+        $apiRequestsEmpty = $transport->popReceivedCalls();
+        $this->assertSame(0, count($apiRequestsEmpty));
+        $operationsRequests = $operationsTransport->popReceivedCalls();
+        $this->assertSame(1, count($operationsRequests));
+        $actualOperationsFuncCall = $operationsRequests[0]->getFuncCall();
+        $actualOperationsRequestObject = $operationsRequests[0]->getRequestObject();
+        $this->assertSame('/google.longrunning.Operations/GetOperation', $actualOperationsFuncCall);
+        $this->assertEquals($expectedOperationsRequestObject, $actualOperationsRequestObject);
+        $this->assertTrue($transport->isExhausted());
+        $this->assertTrue($operationsTransport->isExhausted());
+    }
+
+    /** @test */
+    public function configureAndDeployServerExceptionTest()
+    {
+        $operationsTransport = $this->createTransport();
+        $operationsClient = new OperationsClient([
+            'apiEndpoint' => '',
+            'transport' => $operationsTransport,
+            'credentials' => $this->createCredentials(),
+        ]);
+        $transport = $this->createTransport();
+        $gapicClient = $this->createClient([
+            'transport' => $transport,
+            'operationsClient' => $operationsClient,
+        ]);
+        $this->assertTrue($transport->isExhausted());
+        $this->assertTrue($operationsTransport->isExhausted());
+        // Mock response
+        $incompleteOperation = new Operation();
+        $incompleteOperation->setName('operations/configureAndDeployServerTest');
+        $incompleteOperation->setDone(false);
+        $transport->addResponse($incompleteOperation);
+        $status = new stdClass();
+        $status->code = Code::DATA_LOSS;
+        $status->details = 'internal error';
+        $expectedExceptionMessage = json_encode(
+            [
+                'message' => 'internal error',
+                'code' => Code::DATA_LOSS,
+                'status' => 'DATA_LOSS',
+                'details' => [],
+            ],
+            JSON_PRETTY_PRINT
+        );
+        $operationsTransport->addResponse(null, $status);
+        // Mock request
+        $formattedParent = $gapicClient->locationName('[PROJECT]', '[LOCATION]');
+        $request = (new ConfigureAndDeployServerRequest())->setParent($formattedParent);
+        $response = $gapicClient->configureAndDeployServer($request);
+        $this->assertFalse($response->isDone());
+        $this->assertNull($response->getResult());
+        $expectedOperationsRequestObject = new GetOperationRequest();
+        $expectedOperationsRequestObject->setName('operations/configureAndDeployServerTest');
+        try {
+            $response->pollUntilComplete([
+                'initialPollDelayMillis' => 1,
+            ]);
+            // If the pollUntilComplete() method call did not throw, fail the test
+            $this->fail('Expected an ApiException, but no exception was thrown.');
+        } catch (ApiException $ex) {
+            $this->assertEquals($status->code, $ex->getCode());
+            $this->assertEquals($expectedExceptionMessage, $ex->getMessage());
+        }
+        // Call popReceivedCalls to ensure the stubs are exhausted
+        $transport->popReceivedCalls();
+        $operationsTransport->popReceivedCalls();
+        $this->assertTrue($transport->isExhausted());
+        $this->assertTrue($operationsTransport->isExhausted());
     }
 
     /** @test */
@@ -381,6 +515,7 @@ class ApiHubClientTest extends GeneratedTest
         $resourceUri = 'resourceUri-384040517';
         $sourceProject = 'sourceProject620760821';
         $sourceEnvironment = 'sourceEnvironment-1428969489';
+        $sourceRevision = 'sourceRevision-1493340289';
         $expectedResponse = new Deployment();
         $expectedResponse->setName($name);
         $expectedResponse->setDisplayName($displayName);
@@ -388,6 +523,7 @@ class ApiHubClientTest extends GeneratedTest
         $expectedResponse->setResourceUri($resourceUri);
         $expectedResponse->setSourceProject($sourceProject);
         $expectedResponse->setSourceEnvironment($sourceEnvironment);
+        $expectedResponse->setSourceRevision($sourceRevision);
         $transport->addResponse($expectedResponse);
         // Mock request
         $formattedParent = $gapicClient->locationName('[PROJECT]', '[LOCATION]');
@@ -1133,6 +1269,69 @@ class ApiHubClientTest extends GeneratedTest
     }
 
     /** @test */
+    public function fetchAdditionalSpecContentTest()
+    {
+        $transport = $this->createTransport();
+        $gapicClient = $this->createClient([
+            'transport' => $transport,
+        ]);
+        $this->assertTrue($transport->isExhausted());
+        // Mock response
+        $expectedResponse = new FetchAdditionalSpecContentResponse();
+        $transport->addResponse($expectedResponse);
+        // Mock request
+        $formattedName = $gapicClient->specName('[PROJECT]', '[LOCATION]', '[API]', '[VERSION]', '[SPEC]');
+        $request = (new FetchAdditionalSpecContentRequest())->setName($formattedName);
+        $response = $gapicClient->fetchAdditionalSpecContent($request);
+        $this->assertEquals($expectedResponse, $response);
+        $actualRequests = $transport->popReceivedCalls();
+        $this->assertSame(1, count($actualRequests));
+        $actualFuncCall = $actualRequests[0]->getFuncCall();
+        $actualRequestObject = $actualRequests[0]->getRequestObject();
+        $this->assertSame('/google.cloud.apihub.v1.ApiHub/FetchAdditionalSpecContent', $actualFuncCall);
+        $actualValue = $actualRequestObject->getName();
+        $this->assertProtobufEquals($formattedName, $actualValue);
+        $this->assertTrue($transport->isExhausted());
+    }
+
+    /** @test */
+    public function fetchAdditionalSpecContentExceptionTest()
+    {
+        $transport = $this->createTransport();
+        $gapicClient = $this->createClient([
+            'transport' => $transport,
+        ]);
+        $this->assertTrue($transport->isExhausted());
+        $status = new stdClass();
+        $status->code = Code::DATA_LOSS;
+        $status->details = 'internal error';
+        $expectedExceptionMessage = json_encode(
+            [
+                'message' => 'internal error',
+                'code' => Code::DATA_LOSS,
+                'status' => 'DATA_LOSS',
+                'details' => [],
+            ],
+            JSON_PRETTY_PRINT
+        );
+        $transport->addResponse(null, $status);
+        // Mock request
+        $formattedName = $gapicClient->specName('[PROJECT]', '[LOCATION]', '[API]', '[VERSION]', '[SPEC]');
+        $request = (new FetchAdditionalSpecContentRequest())->setName($formattedName);
+        try {
+            $gapicClient->fetchAdditionalSpecContent($request);
+            // If the $gapicClient method call did not throw, fail the test
+            $this->fail('Expected an ApiException, but no exception was thrown.');
+        } catch (ApiException $ex) {
+            $this->assertEquals($status->code, $ex->getCode());
+            $this->assertEquals($expectedExceptionMessage, $ex->getMessage());
+        }
+        // Call popReceivedCalls to ensure the stub is exhausted
+        $transport->popReceivedCalls();
+        $this->assertTrue($transport->isExhausted());
+    }
+
+    /** @test */
     public function getApiTest()
     {
         $transport = $this->createTransport();
@@ -1427,6 +1626,7 @@ class ApiHubClientTest extends GeneratedTest
         $resourceUri = 'resourceUri-384040517';
         $sourceProject = 'sourceProject620760821';
         $sourceEnvironment = 'sourceEnvironment-1428969489';
+        $sourceRevision = 'sourceRevision-1493340289';
         $expectedResponse = new Deployment();
         $expectedResponse->setName($name2);
         $expectedResponse->setDisplayName($displayName);
@@ -1434,6 +1634,7 @@ class ApiHubClientTest extends GeneratedTest
         $expectedResponse->setResourceUri($resourceUri);
         $expectedResponse->setSourceProject($sourceProject);
         $expectedResponse->setSourceEnvironment($sourceEnvironment);
+        $expectedResponse->setSourceRevision($sourceRevision);
         $transport->addResponse($expectedResponse);
         // Mock request
         $formattedName = $gapicClient->deploymentName('[PROJECT]', '[LOCATION]', '[DEPLOYMENT]');
@@ -2261,6 +2462,81 @@ class ApiHubClientTest extends GeneratedTest
     }
 
     /** @test */
+    public function retrieveApiViewsTest()
+    {
+        $transport = $this->createTransport();
+        $gapicClient = $this->createClient([
+            'transport' => $transport,
+        ]);
+        $this->assertTrue($transport->isExhausted());
+        // Mock response
+        $nextPageToken = '';
+        $apiViewsElement = new ApiView();
+        $apiViews = [$apiViewsElement];
+        $expectedResponse = new RetrieveApiViewsResponse();
+        $expectedResponse->setNextPageToken($nextPageToken);
+        $expectedResponse->setApiViews($apiViews);
+        $transport->addResponse($expectedResponse);
+        // Mock request
+        $formattedParent = $gapicClient->locationName('[PROJECT]', '[LOCATION]');
+        $view = ApiViewType::API_VIEW_TYPE_UNSPECIFIED;
+        $request = (new RetrieveApiViewsRequest())->setParent($formattedParent)->setView($view);
+        $response = $gapicClient->retrieveApiViews($request);
+        $this->assertEquals($expectedResponse, $response->getPage()->getResponseObject());
+        $resources = iterator_to_array($response->iterateAllElements());
+        $this->assertSame(1, count($resources));
+        $this->assertEquals($expectedResponse->getApiViews()[0], $resources[0]);
+        $actualRequests = $transport->popReceivedCalls();
+        $this->assertSame(1, count($actualRequests));
+        $actualFuncCall = $actualRequests[0]->getFuncCall();
+        $actualRequestObject = $actualRequests[0]->getRequestObject();
+        $this->assertSame('/google.cloud.apihub.v1.ApiHub/RetrieveApiViews', $actualFuncCall);
+        $actualValue = $actualRequestObject->getParent();
+        $this->assertProtobufEquals($formattedParent, $actualValue);
+        $actualValue = $actualRequestObject->getView();
+        $this->assertProtobufEquals($view, $actualValue);
+        $this->assertTrue($transport->isExhausted());
+    }
+
+    /** @test */
+    public function retrieveApiViewsExceptionTest()
+    {
+        $transport = $this->createTransport();
+        $gapicClient = $this->createClient([
+            'transport' => $transport,
+        ]);
+        $this->assertTrue($transport->isExhausted());
+        $status = new stdClass();
+        $status->code = Code::DATA_LOSS;
+        $status->details = 'internal error';
+        $expectedExceptionMessage = json_encode(
+            [
+                'message' => 'internal error',
+                'code' => Code::DATA_LOSS,
+                'status' => 'DATA_LOSS',
+                'details' => [],
+            ],
+            JSON_PRETTY_PRINT
+        );
+        $transport->addResponse(null, $status);
+        // Mock request
+        $formattedParent = $gapicClient->locationName('[PROJECT]', '[LOCATION]');
+        $view = ApiViewType::API_VIEW_TYPE_UNSPECIFIED;
+        $request = (new RetrieveApiViewsRequest())->setParent($formattedParent)->setView($view);
+        try {
+            $gapicClient->retrieveApiViews($request);
+            // If the $gapicClient method call did not throw, fail the test
+            $this->fail('Expected an ApiException, but no exception was thrown.');
+        } catch (ApiException $ex) {
+            $this->assertEquals($status->code, $ex->getCode());
+            $this->assertEquals($expectedExceptionMessage, $ex->getMessage());
+        }
+        // Call popReceivedCalls to ensure the stub is exhausted
+        $transport->popReceivedCalls();
+        $this->assertTrue($transport->isExhausted());
+    }
+
+    /** @test */
     public function searchResourcesTest()
     {
         $transport = $this->createTransport();
@@ -2591,6 +2867,7 @@ class ApiHubClientTest extends GeneratedTest
         $resourceUri = 'resourceUri-384040517';
         $sourceProject = 'sourceProject620760821';
         $sourceEnvironment = 'sourceEnvironment-1428969489';
+        $sourceRevision = 'sourceRevision-1493340289';
         $expectedResponse = new Deployment();
         $expectedResponse->setName($name);
         $expectedResponse->setDisplayName($displayName);
@@ -2598,6 +2875,7 @@ class ApiHubClientTest extends GeneratedTest
         $expectedResponse->setResourceUri($resourceUri);
         $expectedResponse->setSourceProject($sourceProject);
         $expectedResponse->setSourceEnvironment($sourceEnvironment);
+        $expectedResponse->setSourceRevision($sourceRevision);
         $transport->addResponse($expectedResponse);
         // Mock request
         $deployment = new Deployment();
@@ -3037,43 +3315,65 @@ class ApiHubClientTest extends GeneratedTest
     }
 
     /** @test */
-    public function createApiAsyncTest()
+    public function configureAndDeployServerAsyncTest()
     {
+        $operationsTransport = $this->createTransport();
+        $operationsClient = new OperationsClient([
+            'apiEndpoint' => '',
+            'transport' => $operationsTransport,
+            'credentials' => $this->createCredentials(),
+        ]);
         $transport = $this->createTransport();
         $gapicClient = $this->createClient([
             'transport' => $transport,
+            'operationsClient' => $operationsClient,
         ]);
         $this->assertTrue($transport->isExhausted());
+        $this->assertTrue($operationsTransport->isExhausted());
         // Mock response
-        $name = 'name3373707';
-        $displayName = 'displayName1615086568';
-        $description = 'description-1724546052';
-        $selectedVersion = 'selectedVersion-1981289676';
-        $fingerprint = 'fingerprint-1375934236';
-        $expectedResponse = new Api();
-        $expectedResponse->setName($name);
-        $expectedResponse->setDisplayName($displayName);
-        $expectedResponse->setDescription($description);
-        $expectedResponse->setSelectedVersion($selectedVersion);
-        $expectedResponse->setFingerprint($fingerprint);
-        $transport->addResponse($expectedResponse);
+        $incompleteOperation = new Operation();
+        $incompleteOperation->setName('operations/configureAndDeployServerTest');
+        $incompleteOperation->setDone(false);
+        $transport->addResponse($incompleteOperation);
+        $expectedResponse = new ConfigureAndDeployServerResponse();
+        $anyResponse = new Any();
+        $anyResponse->setValue($expectedResponse->serializeToString());
+        $completeOperation = new Operation();
+        $completeOperation->setName('operations/configureAndDeployServerTest');
+        $completeOperation->setDone(true);
+        $completeOperation->setResponse($anyResponse);
+        $operationsTransport->addResponse($completeOperation);
         // Mock request
         $formattedParent = $gapicClient->locationName('[PROJECT]', '[LOCATION]');
-        $api = new Api();
-        $apiDisplayName = 'apiDisplayName-540110861';
-        $api->setDisplayName($apiDisplayName);
-        $request = (new CreateApiRequest())->setParent($formattedParent)->setApi($api);
-        $response = $gapicClient->createApiAsync($request)->wait();
-        $this->assertEquals($expectedResponse, $response);
-        $actualRequests = $transport->popReceivedCalls();
-        $this->assertSame(1, count($actualRequests));
-        $actualFuncCall = $actualRequests[0]->getFuncCall();
-        $actualRequestObject = $actualRequests[0]->getRequestObject();
-        $this->assertSame('/google.cloud.apihub.v1.ApiHub/CreateApi', $actualFuncCall);
-        $actualValue = $actualRequestObject->getParent();
+        $request = (new ConfigureAndDeployServerRequest())->setParent($formattedParent);
+        $response = $gapicClient->configureAndDeployServerAsync($request)->wait();
+        $this->assertFalse($response->isDone());
+        $this->assertNull($response->getResult());
+        $apiRequests = $transport->popReceivedCalls();
+        $this->assertSame(1, count($apiRequests));
+        $operationsRequestsEmpty = $operationsTransport->popReceivedCalls();
+        $this->assertSame(0, count($operationsRequestsEmpty));
+        $actualApiFuncCall = $apiRequests[0]->getFuncCall();
+        $actualApiRequestObject = $apiRequests[0]->getRequestObject();
+        $this->assertSame('/google.cloud.apihub.v1.ApiHub/ConfigureAndDeployServer', $actualApiFuncCall);
+        $actualValue = $actualApiRequestObject->getParent();
         $this->assertProtobufEquals($formattedParent, $actualValue);
-        $actualValue = $actualRequestObject->getApi();
-        $this->assertProtobufEquals($api, $actualValue);
+        $expectedOperationsRequestObject = new GetOperationRequest();
+        $expectedOperationsRequestObject->setName('operations/configureAndDeployServerTest');
+        $response->pollUntilComplete([
+            'initialPollDelayMillis' => 1,
+        ]);
+        $this->assertTrue($response->isDone());
+        $this->assertEquals($expectedResponse, $response->getResult());
+        $apiRequestsEmpty = $transport->popReceivedCalls();
+        $this->assertSame(0, count($apiRequestsEmpty));
+        $operationsRequests = $operationsTransport->popReceivedCalls();
+        $this->assertSame(1, count($operationsRequests));
+        $actualOperationsFuncCall = $operationsRequests[0]->getFuncCall();
+        $actualOperationsRequestObject = $operationsRequests[0]->getRequestObject();
+        $this->assertSame('/google.longrunning.Operations/GetOperation', $actualOperationsFuncCall);
+        $this->assertEquals($expectedOperationsRequestObject, $actualOperationsRequestObject);
         $this->assertTrue($transport->isExhausted());
+        $this->assertTrue($operationsTransport->isExhausted());
     }
 }

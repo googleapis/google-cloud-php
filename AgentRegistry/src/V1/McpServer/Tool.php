@@ -33,6 +33,13 @@ class Tool extends \Google\Protobuf\Internal\Message
      * Generated from protobuf field <code>.google.cloud.agentregistry.v1.McpServer.Tool.Annotations annotations = 3 [(.google.api.field_behavior) = OUTPUT_ONLY];</code>
      */
     protected $annotations = null;
+    /**
+     * Output only. Protocol-level tool metadata conforming to MCP _meta
+     * specification. Output only.
+     *
+     * Generated from protobuf field <code>.google.protobuf.Struct meta = 4 [json_name = "_meta", (.google.api.field_behavior) = OUTPUT_ONLY];</code>
+     */
+    protected $meta = null;
 
     /**
      * Constructor.
@@ -46,6 +53,9 @@ class Tool extends \Google\Protobuf\Internal\Message
      *           Output only. Description of what the tool does.
      *     @type \Google\Cloud\AgentRegistry\V1\McpServer\Tool\Annotations $annotations
      *           Output only. Annotations associated with the tool.
+     *     @type \Google\Protobuf\Struct $meta
+     *           Output only. Protocol-level tool metadata conforming to MCP _meta
+     *           specification. Output only.
      * }
      */
     public function __construct($data = NULL) {
@@ -137,6 +147,44 @@ class Tool extends \Google\Protobuf\Internal\Message
     {
         GPBUtil::checkMessage($var, \Google\Cloud\AgentRegistry\V1\McpServer\Tool\Annotations::class);
         $this->annotations = $var;
+
+        return $this;
+    }
+
+    /**
+     * Output only. Protocol-level tool metadata conforming to MCP _meta
+     * specification. Output only.
+     *
+     * Generated from protobuf field <code>.google.protobuf.Struct meta = 4 [json_name = "_meta", (.google.api.field_behavior) = OUTPUT_ONLY];</code>
+     * @return \Google\Protobuf\Struct|null
+     */
+    public function getMeta()
+    {
+        return $this->meta;
+    }
+
+    public function hasMeta()
+    {
+        return isset($this->meta);
+    }
+
+    public function clearMeta()
+    {
+        unset($this->meta);
+    }
+
+    /**
+     * Output only. Protocol-level tool metadata conforming to MCP _meta
+     * specification. Output only.
+     *
+     * Generated from protobuf field <code>.google.protobuf.Struct meta = 4 [json_name = "_meta", (.google.api.field_behavior) = OUTPUT_ONLY];</code>
+     * @param \Google\Protobuf\Struct $var
+     * @return $this
+     */
+    public function setMeta($var)
+    {
+        GPBUtil::checkMessage($var, \Google\Protobuf\Struct::class);
+        $this->meta = $var;
 
         return $this;
     }
