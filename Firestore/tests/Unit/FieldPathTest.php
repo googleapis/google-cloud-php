@@ -104,6 +104,7 @@ class FieldPathTest extends TestCase
             ['`\`a\\\\\``',                     new FieldPath(['`a\\`'])],
             ['`\`\``',                          new FieldPath(['``'])],
             ['`a\\`b`',                         new FieldPath(['`a\\`b`'])],
+            ["`\\`a\\`\n`",                     new FieldPath(["`a`\n"])],
         ];
     }
 }

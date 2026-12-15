@@ -182,8 +182,11 @@ class FieldPath
 
         // If the string is already a single valid backtick-wrapped segment
         // (no unescaped interior backticks or dangling escapes), return as-is.
-        if (preg_match('/^`(?:[^`\\\\]|\\\\[`\\\\])+`$/s', $part)) {
-            return $part;
+        if (str_starts_with($part, '`') && str_ends_with($part, '`') && strlen($part) > 2) {
+            $stripped = strtr(substr($part, 1, -1), ['\\\\' => '', '\\`' => '']);
+            if (!str_contains($stripped, '`') && !str_contains($stripped, '\\')) {
+                return $part;
+            }
         }
 
         return '`' . str_replace('`', '\\`', str_replace('\\', '\\\\', $part)) . '`';
