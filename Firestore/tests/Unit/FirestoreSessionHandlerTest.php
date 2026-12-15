@@ -807,6 +807,8 @@ class FirestoreSessionHandlerTest extends TestCase
             'single slash' => ['/'],
             'odd slashes' => ['a/b'],
             'even slashes (nested path)' => ['a/sub/b'],
+            'single dot' => ['.'],
+            'double dot' => ['..'],
         ];
     }
 

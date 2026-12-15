@@ -528,6 +528,6 @@ class FirestoreSessionHandler implements SessionHandlerInterface
      */
     private function isValidDocumentId(string $id): bool
     {
-        return $id !== '' && !str_contains($id, '/');
+        return $id !== '' && $id !== '.' && $id !== '..' && !str_contains($id, '/');
     }
 }
