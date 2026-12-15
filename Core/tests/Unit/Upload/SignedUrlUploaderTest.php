@@ -18,6 +18,7 @@
 namespace Google\Cloud\Core\Tests\Unit\Upload;
 
 use Google\Cloud\Core\Exception\GoogleException;
+use Google\Cloud\Core\Exception\ServiceException;
 use Google\Cloud\Core\RequestWrapper;
 use Google\Cloud\Core\Upload\SignedUrlUploader;
 use GuzzleHttp\Psr7\Request;
@@ -49,7 +50,7 @@ class SignedUrlUploaderTest extends TestCase
 
     public function testGetResumeUri()
     {
-        $resumeUri = 'theResumeUri';
+        $resumeUri = 'http://www.example.com/resume';
         $response = new Response(200, ['Location' => $resumeUri]);
 
         $this->requestWrapper->send(
@@ -101,6 +102,37 @@ class SignedUrlUploaderTest extends TestCase
             $uploader->resume('https://example.invalid/upload-session?upload_id=secret-session');
             $this->fail('Expected InvalidArgumentException was not thrown.');
         } catch (\InvalidArgumentException $e) {
+            $this->assertSame(
+                'Resume URI origin does not match the configured upload endpoint origin '
+                    . '(https://storage.googleapis.com).',
+                $e->getMessage()
+            );
+            $this->assertNull($e->getPrevious());
+        }
+    }
+
+    public function testGetResumeUriRejectsCrossOriginLocation()
+    {
+        $response = new Response(
+            200,
+            ['Location' => 'https://example.invalid/upload-session?upload_id=secret-session']
+        );
+
+        $this->requestWrapper->send(
+            Argument::which('getMethod', 'POST'),
+            Argument::type('array')
+        )->shouldBeCalledTimes(1)->willReturn($response);
+
+        $uploader = new SignedUrlUploader(
+            $this->requestWrapper->reveal(),
+            $this->stream,
+            'https://storage.googleapis.com/my-bucket/obj.bin?X-Goog-Signature=secret-signature'
+        );
+
+        try {
+            $uploader->getResumeUri();
+            $this->fail('Expected ServiceException was not thrown.');
+        } catch (ServiceException $e) {
             $this->assertSame(
                 'Resume URI origin does not match the configured upload endpoint origin '
                     . '(https://storage.googleapis.com).',

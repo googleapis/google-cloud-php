@@ -33,12 +33,8 @@ use Google\Ads\AdManager\V1\BatchPauseLineItemsRequest;
 use Google\Ads\AdManager\V1\BatchPauseLineItemsResponse;
 use Google\Ads\AdManager\V1\BatchReleaseLineItemsRequest;
 use Google\Ads\AdManager\V1\BatchReleaseLineItemsResponse;
-use Google\Ads\AdManager\V1\BatchReserveAndOverbookLineItemsRequest;
-use Google\Ads\AdManager\V1\BatchReserveAndOverbookLineItemsResponse;
 use Google\Ads\AdManager\V1\BatchReserveLineItemsRequest;
 use Google\Ads\AdManager\V1\BatchReserveLineItemsResponse;
-use Google\Ads\AdManager\V1\BatchResumeAndOverbookLineItemsRequest;
-use Google\Ads\AdManager\V1\BatchResumeAndOverbookLineItemsResponse;
 use Google\Ads\AdManager\V1\BatchResumeLineItemsRequest;
 use Google\Ads\AdManager\V1\BatchResumeLineItemsResponse;
 use Google\Ads\AdManager\V1\BatchUnarchiveLineItemsRequest;
@@ -498,77 +494,6 @@ class LineItemServiceClientTest extends GeneratedTest
     }
 
     /** @test */
-    public function batchReserveAndOverbookLineItemsTest()
-    {
-        $transport = $this->createTransport();
-        $gapicClient = $this->createClient([
-            'transport' => $transport,
-        ]);
-        $this->assertTrue($transport->isExhausted());
-        // Mock response
-        $expectedResponse = new BatchReserveAndOverbookLineItemsResponse();
-        $transport->addResponse($expectedResponse);
-        // Mock request
-        $formattedParent = $gapicClient->networkName('[NETWORK_CODE]');
-        $formattedNames = [$gapicClient->lineItemName('[NETWORK_CODE]', '[LINE_ITEM]')];
-        $request = (new BatchReserveAndOverbookLineItemsRequest())
-            ->setParent($formattedParent)
-            ->setNames($formattedNames);
-        $response = $gapicClient->batchReserveAndOverbookLineItems($request);
-        $this->assertEquals($expectedResponse, $response);
-        $actualRequests = $transport->popReceivedCalls();
-        $this->assertSame(1, count($actualRequests));
-        $actualFuncCall = $actualRequests[0]->getFuncCall();
-        $actualRequestObject = $actualRequests[0]->getRequestObject();
-        $this->assertSame('/google.ads.admanager.v1.LineItemService/BatchReserveAndOverbookLineItems', $actualFuncCall);
-        $actualValue = $actualRequestObject->getParent();
-        $this->assertProtobufEquals($formattedParent, $actualValue);
-        $actualValue = $actualRequestObject->getNames();
-        $this->assertProtobufEquals($formattedNames, $actualValue);
-        $this->assertTrue($transport->isExhausted());
-    }
-
-    /** @test */
-    public function batchReserveAndOverbookLineItemsExceptionTest()
-    {
-        $transport = $this->createTransport();
-        $gapicClient = $this->createClient([
-            'transport' => $transport,
-        ]);
-        $this->assertTrue($transport->isExhausted());
-        $status = new stdClass();
-        $status->code = Code::DATA_LOSS;
-        $status->details = 'internal error';
-        $expectedExceptionMessage = json_encode(
-            [
-                'message' => 'internal error',
-                'code' => Code::DATA_LOSS,
-                'status' => 'DATA_LOSS',
-                'details' => [],
-            ],
-            JSON_PRETTY_PRINT
-        );
-        $transport->addResponse(null, $status);
-        // Mock request
-        $formattedParent = $gapicClient->networkName('[NETWORK_CODE]');
-        $formattedNames = [$gapicClient->lineItemName('[NETWORK_CODE]', '[LINE_ITEM]')];
-        $request = (new BatchReserveAndOverbookLineItemsRequest())
-            ->setParent($formattedParent)
-            ->setNames($formattedNames);
-        try {
-            $gapicClient->batchReserveAndOverbookLineItems($request);
-            // If the $gapicClient method call did not throw, fail the test
-            $this->fail('Expected an ApiException, but no exception was thrown.');
-        } catch (ApiException $ex) {
-            $this->assertEquals($status->code, $ex->getCode());
-            $this->assertEquals($expectedExceptionMessage, $ex->getMessage());
-        }
-        // Call popReceivedCalls to ensure the stub is exhausted
-        $transport->popReceivedCalls();
-        $this->assertTrue($transport->isExhausted());
-    }
-
-    /** @test */
     public function batchReserveLineItemsTest()
     {
         $transport = $this->createTransport();
@@ -624,77 +549,6 @@ class LineItemServiceClientTest extends GeneratedTest
         $request = (new BatchReserveLineItemsRequest())->setParent($formattedParent)->setNames($formattedNames);
         try {
             $gapicClient->batchReserveLineItems($request);
-            // If the $gapicClient method call did not throw, fail the test
-            $this->fail('Expected an ApiException, but no exception was thrown.');
-        } catch (ApiException $ex) {
-            $this->assertEquals($status->code, $ex->getCode());
-            $this->assertEquals($expectedExceptionMessage, $ex->getMessage());
-        }
-        // Call popReceivedCalls to ensure the stub is exhausted
-        $transport->popReceivedCalls();
-        $this->assertTrue($transport->isExhausted());
-    }
-
-    /** @test */
-    public function batchResumeAndOverbookLineItemsTest()
-    {
-        $transport = $this->createTransport();
-        $gapicClient = $this->createClient([
-            'transport' => $transport,
-        ]);
-        $this->assertTrue($transport->isExhausted());
-        // Mock response
-        $expectedResponse = new BatchResumeAndOverbookLineItemsResponse();
-        $transport->addResponse($expectedResponse);
-        // Mock request
-        $formattedParent = $gapicClient->networkName('[NETWORK_CODE]');
-        $formattedNames = [$gapicClient->lineItemName('[NETWORK_CODE]', '[LINE_ITEM]')];
-        $request = (new BatchResumeAndOverbookLineItemsRequest())
-            ->setParent($formattedParent)
-            ->setNames($formattedNames);
-        $response = $gapicClient->batchResumeAndOverbookLineItems($request);
-        $this->assertEquals($expectedResponse, $response);
-        $actualRequests = $transport->popReceivedCalls();
-        $this->assertSame(1, count($actualRequests));
-        $actualFuncCall = $actualRequests[0]->getFuncCall();
-        $actualRequestObject = $actualRequests[0]->getRequestObject();
-        $this->assertSame('/google.ads.admanager.v1.LineItemService/BatchResumeAndOverbookLineItems', $actualFuncCall);
-        $actualValue = $actualRequestObject->getParent();
-        $this->assertProtobufEquals($formattedParent, $actualValue);
-        $actualValue = $actualRequestObject->getNames();
-        $this->assertProtobufEquals($formattedNames, $actualValue);
-        $this->assertTrue($transport->isExhausted());
-    }
-
-    /** @test */
-    public function batchResumeAndOverbookLineItemsExceptionTest()
-    {
-        $transport = $this->createTransport();
-        $gapicClient = $this->createClient([
-            'transport' => $transport,
-        ]);
-        $this->assertTrue($transport->isExhausted());
-        $status = new stdClass();
-        $status->code = Code::DATA_LOSS;
-        $status->details = 'internal error';
-        $expectedExceptionMessage = json_encode(
-            [
-                'message' => 'internal error',
-                'code' => Code::DATA_LOSS,
-                'status' => 'DATA_LOSS',
-                'details' => [],
-            ],
-            JSON_PRETTY_PRINT
-        );
-        $transport->addResponse(null, $status);
-        // Mock request
-        $formattedParent = $gapicClient->networkName('[NETWORK_CODE]');
-        $formattedNames = [$gapicClient->lineItemName('[NETWORK_CODE]', '[LINE_ITEM]')];
-        $request = (new BatchResumeAndOverbookLineItemsRequest())
-            ->setParent($formattedParent)
-            ->setNames($formattedNames);
-        try {
-            $gapicClient->batchResumeAndOverbookLineItems($request);
             // If the $gapicClient method call did not throw, fail the test
             $this->fail('Expected an ApiException, but no exception was thrown.');
         } catch (ApiException $ex) {

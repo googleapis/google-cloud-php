@@ -59,7 +59,8 @@ class GrpcFallbackTransportOptions implements ArrayAccess, OptionsInterface
      *    @type callable $clientCertSource
      *          A callable which returns the client cert as a string.
      *    @type callable $httpHandler
-     *          A handler used to deliver PSR-7 requests.
+     *          A handler used to deliver PSR-7 requests. The default handler disables automatic
+     *          HTTP redirects (`allow_redirects => false`).
      *    @type null|false|LoggerInterface
      *          A PSR-3 logger interface instance.
      * }

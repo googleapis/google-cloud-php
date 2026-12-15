@@ -38,6 +38,7 @@ use Google\ApiCore\Call;
 use Google\ApiCore\CredentialsWrapper;
 use Google\ApiCore\Middleware\RetryMiddleware;
 use Google\ApiCore\RetrySettings;
+use Google\ApiCore\UriTrait;
 use Google\ApiCore\ValidationException;
 use Google\Protobuf\Internal\Message;
 use Google\Rpc\Code;
@@ -48,6 +49,7 @@ use GuzzleHttp\Psr7\Request;
 use Psr\Http\Message\RequestInterface;
 use Psr\Http\Message\ResponseInterface;
 use Psr\Http\Message\StreamInterface;
+use Psr\Http\Message\UriInterface;
 use Throwable;
 
 /**
@@ -59,6 +61,8 @@ use Throwable;
  */
 class ResumableUploadClient
 {
+    use UriTrait;
+
     private const PHASE_STARTING = 'STARTING';
     private const PHASE_TRANSMITTING = 'TRANSMITTING';
     private const PHASE_FINALIZING = 'FINALIZING';
@@ -279,12 +283,7 @@ class ResumableUploadClient
         }
         $urlHeader = $response->getHeaderLine('X-Goog-Upload-URL');
         if (!empty($urlHeader)) {
-            if ($request->getUri()->getScheme() === 'https'
-                && str_starts_with($urlHeader, 'http://')
-            ) {
-                $urlHeader = 'https://' . substr($urlHeader, 7);
-            }
-            $state->uploadUrl = $urlHeader;
+            $state->uploadUrl = $this->validateUploadUrl($request->getUri(), $urlHeader);
         }
         if ($state->uploadUrl !== null) {
             $upload->setUploadUrl($state->uploadUrl);
@@ -535,11 +534,17 @@ class ResumableUploadClient
         $this->checkDeadline($state, $globalDeadlineMs, $e);
 
         $code = (int) $e->getCode();
+        $response = null;
         if ($e instanceof RequestException) {
             $response = method_exists($e, 'getResponse') ? $e->getResponse() : null;
             if ($response) {
                 $code = $response->getStatusCode();
             }
+        }
+
+        $isRedirect308 = $code === 308 && $response?->hasHeader('Location');
+        if (in_array($code, [301, 302, 303, 307], true) || $isRedirect308) {
+            $this->throwRedirectException($code);
         }
 
         // For transient HTTP errors, return the current phase unchanged so that the match loop
@@ -550,10 +555,14 @@ class ResumableUploadClient
             return $state->phase;
         }
 
-        // For range mismatch or bad request errors, transition to the query/recovery phase to
-        // verify the server's received offset and resume transmitting from there, provided
-        // an uploadUrl session has already been established.
-        if ($state->uploadUrl !== null && in_array($code, [308, 400, 412, 416])) {
+        // For range mismatch or bad request errors during upload, transition to the
+        // query/recovery phase to verify the server's received offset and resume
+        // transmitting from there. Never loop back into recovery when already in
+        // recovery or when a 308 carries a Location redirect header.
+        if ($state->uploadUrl !== null
+            && $state->phase !== self::PHASE_RECOVERY
+            && in_array($code, [308, 400, 412, 416])
+        ) {
             return self::PHASE_RECOVERY;
         }
 
@@ -593,6 +602,12 @@ class ResumableUploadClient
     private function handleErrorResponse(ResponseInterface $response): never
     {
         $statusCode = $response->getStatusCode();
+        if (in_array($statusCode, [301, 302, 303, 307], true)
+            || ($statusCode === 308 && $response->hasHeader('Location'))
+        ) {
+            $this->throwRedirectException($statusCode);
+        }
+
         $body = (string) $response->getBody();
 
         if ($response->getHeaderLine('X-Goog-Upload-Status') === 'final') {
@@ -608,5 +623,29 @@ class ResumableUploadClient
             $statusCode,
             ApiStatus::statusFromRpcCode(ApiStatus::rpcCodeFromHttpStatusCode($statusCode))
         );
+    }
+
+    private function throwRedirectException(int $statusCode): never
+    {
+        throw new ApiException(
+            sprintf('Unexpected redirect response (HTTP %d); automatic redirects are disabled.', $statusCode),
+            ApiStatus::UNRECOGNIZED_CODE,
+            ApiStatus::UNRECOGNIZED_STATUS
+        );
+    }
+
+    private function validateUploadUrl(UriInterface $expectedUri, string $uploadUrl): string
+    {
+        try {
+            return $this->validateSameOriginUri(
+                $expectedUri,
+                $uploadUrl,
+                'Upload URL',
+                'Configured endpoint',
+                true
+            );
+        } catch (\InvalidArgumentException $e) {
+            throw new ApiException($e->getMessage(), Code::INTERNAL, ApiStatus::INTERNAL);
+        }
     }
 }

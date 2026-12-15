@@ -254,4 +254,40 @@ class GitHubTest extends TestCase
 
         $this->github->push(self::TARGET, 'foo', 'main', true);
     }
+
+    /**
+     * @dataProvider getWebhookProvider
+     */
+    public function testGetWebhook(string $configuredUrl, string $expectedUrl, string|null $expectedId)
+    {
+        $uri = sprintf(GitHub::GITHUB_WEBHOOKS_LIST_ENDPOINT, self::TARGET_CLEAN);
+        $this->guzzle->get($uri, [
+            'auth' => ['', self::TOKEN]
+        ])->shouldBeCalled()->willReturn(new Response(200, [], json_encode([
+            ['id' => 123, 'config' => ['url' => $configuredUrl]]
+        ])));
+
+        $this->assertSame($expectedId, $this->github->getWebhook(self::TARGET, $expectedUrl));
+    }
+
+    public function getWebhookProvider(): array
+    {
+        return [
+            'exact match with query string' => [
+                'https://packagist.org/api/github?username=google-cloud',
+                'https://packagist.org/api/github?username=google-cloud',
+                '123',
+            ],
+            'bare url matches expected url with query string' => [
+                'https://packagist.org/api/github',
+                'https://packagist.org/api/github?username=google-cloud',
+                '123',
+            ],
+            'legacy update-package url does not match' => [
+                'https://packagist.org/api/update-package?username=google-cloud',
+                'https://packagist.org/api/github?username=google-cloud',
+                null,
+            ],
+        ];
+    }
 }

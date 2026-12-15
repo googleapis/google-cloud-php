@@ -29,9 +29,9 @@ class ProposalMarketplaceInfo extends \Google\Protobuf\Internal\Message
      * from Marketplace. If the buyer updates the Proposal while this is open for
      * local editing, Google will set
      * [newVersionFromBuyer][google.ads.admanager.v1.ProposalMarketplaceInfo.new_version_from_buyer]
-     * to `true`. You will then need to call
-     * [ProposalService.BatchDiscardDraftProposals][google.ads.admanager.v1.ProposalService.BatchDiscardDraftProposals]
-     * to revert your edits to get the buyer's latest changes.
+     * to `true`. To revert your local edits and get the buyer's latest changes,
+     * call
+     * [ProposalService.BatchDiscardDraftProposals][google.ads.admanager.v1.ProposalService.BatchDiscardDraftProposals].
      *
      * Generated from protobuf field <code>optional bool draft_proposal = 3 [(.google.api.field_behavior) = OUTPUT_ONLY];</code>
      */
@@ -59,10 +59,11 @@ class ProposalMarketplaceInfo extends \Google\Protobuf\Internal\Message
      */
     protected $new_version_from_buyer = null;
     /**
-     * Required. The account ID of the buyer that this Proposal is being
-     * negotiated with.
+     * Optional. Deprecated: The account ID of the buyer that this Proposal is
+     * being negotiated with.
      *
-     * Generated from protobuf field <code>optional int64 buyer_account_id = 9 [(.google.api.field_behavior) = REQUIRED];</code>
+     * Generated from protobuf field <code>optional int64 buyer_account_id = 9 [deprecated = true, (.google.api.field_behavior) = OPTIONAL];</code>
+     * @deprecated
      */
     protected $buyer_account_id = null;
     /**
@@ -73,6 +74,15 @@ class ProposalMarketplaceInfo extends \Google\Protobuf\Internal\Message
      * Generated from protobuf field <code>optional string partner_client_id = 10 [(.google.api.field_behavior) = OUTPUT_ONLY];</code>
      */
     protected $partner_client_id = null;
+    /**
+     * Optional. The resource name of the
+     * [ProgrammaticBuyer][google.ads.admanager.v1.ProgrammaticBuyer] that this
+     * Proposal is being negotiated with. Format:
+     * `networks/{network_code}/programmaticBuyers/{buyer_account_id}`
+     *
+     * Generated from protobuf field <code>optional string programmatic_buyer = 12 [(.google.api.field_behavior) = OPTIONAL, (.google.api.resource_reference) = {</code>
+     */
+    protected $programmatic_buyer = null;
 
     /**
      * Constructor.
@@ -90,9 +100,9 @@ class ProposalMarketplaceInfo extends \Google\Protobuf\Internal\Message
      *           from Marketplace. If the buyer updates the Proposal while this is open for
      *           local editing, Google will set
      *           [newVersionFromBuyer][google.ads.admanager.v1.ProposalMarketplaceInfo.new_version_from_buyer]
-     *           to `true`. You will then need to call
-     *           [ProposalService.BatchDiscardDraftProposals][google.ads.admanager.v1.ProposalService.BatchDiscardDraftProposals]
-     *           to revert your edits to get the buyer's latest changes.
+     *           to `true`. To revert your local edits and get the buyer's latest changes,
+     *           call
+     *           [ProposalService.BatchDiscardDraftProposals][google.ads.admanager.v1.ProposalService.BatchDiscardDraftProposals].
      *     @type int $negotiation_status
      *           Output only. The negotiation status of the Proposal.
      *     @type string $marketplace_comment
@@ -104,12 +114,17 @@ class ProposalMarketplaceInfo extends \Google\Protobuf\Internal\Message
      *           [draftProposal][google.ads.admanager.v1.ProposalMarketplaceInfo.draft_proposal]
      *           is `true`).
      *     @type int|string $buyer_account_id
-     *           Required. The account ID of the buyer that this Proposal is being
-     *           negotiated with.
+     *           Optional. Deprecated: The account ID of the buyer that this Proposal is
+     *           being negotiated with.
      *     @type string $partner_client_id
      *           Output only. The ID used to represent the Display & Video 360 client buyer
      *           partner ID (if Display & Video 360) or the Authorized Buyers client buyer
      *           account ID.
+     *     @type string $programmatic_buyer
+     *           Optional. The resource name of the
+     *           [ProgrammaticBuyer][google.ads.admanager.v1.ProgrammaticBuyer] that this
+     *           Proposal is being negotiated with. Format:
+     *           `networks/{network_code}/programmaticBuyers/{buyer_account_id}`
      * }
      */
     public function __construct($data = NULL) {
@@ -163,9 +178,9 @@ class ProposalMarketplaceInfo extends \Google\Protobuf\Internal\Message
      * from Marketplace. If the buyer updates the Proposal while this is open for
      * local editing, Google will set
      * [newVersionFromBuyer][google.ads.admanager.v1.ProposalMarketplaceInfo.new_version_from_buyer]
-     * to `true`. You will then need to call
-     * [ProposalService.BatchDiscardDraftProposals][google.ads.admanager.v1.ProposalService.BatchDiscardDraftProposals]
-     * to revert your edits to get the buyer's latest changes.
+     * to `true`. To revert your local edits and get the buyer's latest changes,
+     * call
+     * [ProposalService.BatchDiscardDraftProposals][google.ads.admanager.v1.ProposalService.BatchDiscardDraftProposals].
      *
      * Generated from protobuf field <code>optional bool draft_proposal = 3 [(.google.api.field_behavior) = OUTPUT_ONLY];</code>
      * @return bool
@@ -191,9 +206,9 @@ class ProposalMarketplaceInfo extends \Google\Protobuf\Internal\Message
      * from Marketplace. If the buyer updates the Proposal while this is open for
      * local editing, Google will set
      * [newVersionFromBuyer][google.ads.admanager.v1.ProposalMarketplaceInfo.new_version_from_buyer]
-     * to `true`. You will then need to call
-     * [ProposalService.BatchDiscardDraftProposals][google.ads.admanager.v1.ProposalService.BatchDiscardDraftProposals]
-     * to revert your edits to get the buyer's latest changes.
+     * to `true`. To revert your local edits and get the buyer's latest changes,
+     * call
+     * [ProposalService.BatchDiscardDraftProposals][google.ads.admanager.v1.ProposalService.BatchDiscardDraftProposals].
      *
      * Generated from protobuf field <code>optional bool draft_proposal = 3 [(.google.api.field_behavior) = OUTPUT_ONLY];</code>
      * @param bool $var
@@ -324,37 +339,47 @@ class ProposalMarketplaceInfo extends \Google\Protobuf\Internal\Message
     }
 
     /**
-     * Required. The account ID of the buyer that this Proposal is being
-     * negotiated with.
+     * Optional. Deprecated: The account ID of the buyer that this Proposal is
+     * being negotiated with.
      *
-     * Generated from protobuf field <code>optional int64 buyer_account_id = 9 [(.google.api.field_behavior) = REQUIRED];</code>
+     * Generated from protobuf field <code>optional int64 buyer_account_id = 9 [deprecated = true, (.google.api.field_behavior) = OPTIONAL];</code>
      * @return int|string
+     * @deprecated
      */
     public function getBuyerAccountId()
     {
+        if (isset($this->buyer_account_id)) {
+            @trigger_error('buyer_account_id is deprecated.', E_USER_DEPRECATED);
+        }
         return isset($this->buyer_account_id) ? $this->buyer_account_id : 0;
     }
 
     public function hasBuyerAccountId()
     {
+        if (isset($this->buyer_account_id)) {
+            @trigger_error('buyer_account_id is deprecated.', E_USER_DEPRECATED);
+        }
         return isset($this->buyer_account_id);
     }
 
     public function clearBuyerAccountId()
     {
+        @trigger_error('buyer_account_id is deprecated.', E_USER_DEPRECATED);
         unset($this->buyer_account_id);
     }
 
     /**
-     * Required. The account ID of the buyer that this Proposal is being
-     * negotiated with.
+     * Optional. Deprecated: The account ID of the buyer that this Proposal is
+     * being negotiated with.
      *
-     * Generated from protobuf field <code>optional int64 buyer_account_id = 9 [(.google.api.field_behavior) = REQUIRED];</code>
+     * Generated from protobuf field <code>optional int64 buyer_account_id = 9 [deprecated = true, (.google.api.field_behavior) = OPTIONAL];</code>
      * @param int|string $var
      * @return $this
+     * @deprecated
      */
     public function setBuyerAccountId($var)
     {
+        @trigger_error('buyer_account_id is deprecated.', E_USER_DEPRECATED);
         GPBUtil::checkInt64($var);
         $this->buyer_account_id = $var;
 
@@ -397,6 +422,48 @@ class ProposalMarketplaceInfo extends \Google\Protobuf\Internal\Message
     {
         GPBUtil::checkString($var, True);
         $this->partner_client_id = $var;
+
+        return $this;
+    }
+
+    /**
+     * Optional. The resource name of the
+     * [ProgrammaticBuyer][google.ads.admanager.v1.ProgrammaticBuyer] that this
+     * Proposal is being negotiated with. Format:
+     * `networks/{network_code}/programmaticBuyers/{buyer_account_id}`
+     *
+     * Generated from protobuf field <code>optional string programmatic_buyer = 12 [(.google.api.field_behavior) = OPTIONAL, (.google.api.resource_reference) = {</code>
+     * @return string
+     */
+    public function getProgrammaticBuyer()
+    {
+        return isset($this->programmatic_buyer) ? $this->programmatic_buyer : '';
+    }
+
+    public function hasProgrammaticBuyer()
+    {
+        return isset($this->programmatic_buyer);
+    }
+
+    public function clearProgrammaticBuyer()
+    {
+        unset($this->programmatic_buyer);
+    }
+
+    /**
+     * Optional. The resource name of the
+     * [ProgrammaticBuyer][google.ads.admanager.v1.ProgrammaticBuyer] that this
+     * Proposal is being negotiated with. Format:
+     * `networks/{network_code}/programmaticBuyers/{buyer_account_id}`
+     *
+     * Generated from protobuf field <code>optional string programmatic_buyer = 12 [(.google.api.field_behavior) = OPTIONAL, (.google.api.resource_reference) = {</code>
+     * @param string $var
+     * @return $this
+     */
+    public function setProgrammaticBuyer($var)
+    {
+        GPBUtil::checkString($var, True);
+        $this->programmatic_buyer = $var;
 
         return $this;
     }

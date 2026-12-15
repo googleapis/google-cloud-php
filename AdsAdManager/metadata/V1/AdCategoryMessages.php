@@ -14,10 +14,11 @@ class AdCategoryMessages
         if (static::$is_initialized == true) {
           return;
         }
+        \GPBMetadata\Google\Ads\Admanager\V1\AdCategoryEnums::initOnce();
         \GPBMetadata\Google\Api\FieldBehavior::initOnce();
         \GPBMetadata\Google\Api\Resource::initOnce();
         $pool->internalAddGeneratedFile(
-            "\x0A\xD9\x03\x0A2google/ads/admanager/v1/ad_category_messages.proto\x12\x17google.ads.admanager.v1\x1A\x19google/api/resource.proto\"\x98\x01\x0A\x0AAdCategory\x12\x12\x0A\x04name\x18\x01 \x01(\x09B\x04\xE2A\x01\x08:v\xEAAs\x0A#admanager.googleapis.com/AdCategory\x122networks/{network_code}/adCategories/{ad_category}*\x0CadCategories2\x0AadCategoryB\xCB\x01\x0A\x1Bcom.google.ads.admanager.v1B\x17AdCategoryMessagesProtoP\x01Z@google.golang.org/genproto/googleapis/ads/admanager/v1;admanager\xAA\x02\x17Google.Ads.AdManager.V1\xCA\x02\x17Google\\Ads\\AdManager\\V1\xEA\x02\x1AGoogle::Ads::AdManager::V1b\x06proto3"
+            "\x0A\x98\x06\x0A2google/ads/admanager/v1/ad_category_messages.proto\x12\x17google.ads.admanager.v1\x1A\x1Fgoogle/api/field_behavior.proto\x1A\x19google/api/resource.proto\"\xB6\x03\x0A\x0AAdCategory\x12\x12\x0A\x04name\x18\x01 \x01(\x09B\x04\xE2A\x01\x08\x12\x1F\x0A\x0Cdisplay_name\x18\x03 \x01(\x09B\x04\xE2A\x01\x03H\x00\x88\x01\x01\x12A\x0A\x06parent\x18\x05 \x01(\x09B,\xE2A\x01\x03\xFAA%\x0A#admanager.googleapis.com/AdCategoryH\x01\x88\x01\x01\x12>\x0A\x08children\x18\x06 \x03(\x09B,\xE2A\x01\x03\xFAA%\x0A#admanager.googleapis.com/AdCategory\x12S\x0A\x04type\x18\x07 \x01(\x0E2:.google.ads.admanager.v1.AdCategoryTypeEnum.AdCategoryTypeB\x04\xE2A\x01\x03H\x02\x88\x01\x01:v\xEAAs\x0A#admanager.googleapis.com/AdCategory\x122networks/{network_code}/adCategories/{ad_category}*\x0CadCategories2\x0AadCategoryB\x0F\x0A\x0D_display_nameB\x09\x0A\x07_parentB\x07\x0A\x05_typeB\xCB\x01\x0A\x1Bcom.google.ads.admanager.v1B\x17AdCategoryMessagesProtoP\x01Z@google.golang.org/genproto/googleapis/ads/admanager/v1;admanager\xAA\x02\x17Google.Ads.AdManager.V1\xCA\x02\x17Google\\Ads\\AdManager\\V1\xEA\x02\x1AGoogle::Ads::AdManager::V1b\x06proto3"
         , true);
 
         static::$is_initialized = true;

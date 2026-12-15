@@ -9,17 +9,16 @@ use Google\Protobuf\Internal\GPBUtil;
 use Google\Protobuf\RepeatedField;
 
 /**
- * Report specification for exporting object metadata.
- * Next ID: 4
+ * Options for including metadata in an inventory report.
  *
  * Generated from protobuf message <code>google.cloud.storageinsights.v1.ObjectMetadataReportOptions</code>
  */
 class ObjectMetadataReportOptions extends \Google\Protobuf\Internal\Message
 {
     /**
-     * Metadata fields to be included in the report.
+     * Optional. The metadata fields included in an inventory report.
      *
-     * Generated from protobuf field <code>repeated string metadata_fields = 1;</code>
+     * Generated from protobuf field <code>repeated string metadata_fields = 1 [(.google.api.field_behavior) = OPTIONAL];</code>
      */
     private $metadata_fields;
     protected $filter;
@@ -32,11 +31,11 @@ class ObjectMetadataReportOptions extends \Google\Protobuf\Internal\Message
      *     Optional. Data for populating the Message object.
      *
      *     @type string[] $metadata_fields
-     *           Metadata fields to be included in the report.
+     *           Optional. The metadata fields included in an inventory report.
      *     @type \Google\Cloud\StorageInsights\V1\CloudStorageFilters $storage_filters
-     *           Cloud Storage as the storage system.
+     *           Filters buckets to generate inventory reports for Cloud Storage.
      *     @type \Google\Cloud\StorageInsights\V1\CloudStorageDestinationOptions $storage_destination_options
-     *           Cloud Storage as the storage system.
+     *           Options to store reports in Cloud Storage.
      * }
      */
     public function __construct($data = NULL) {
@@ -45,9 +44,9 @@ class ObjectMetadataReportOptions extends \Google\Protobuf\Internal\Message
     }
 
     /**
-     * Metadata fields to be included in the report.
+     * Optional. The metadata fields included in an inventory report.
      *
-     * Generated from protobuf field <code>repeated string metadata_fields = 1;</code>
+     * Generated from protobuf field <code>repeated string metadata_fields = 1 [(.google.api.field_behavior) = OPTIONAL];</code>
      * @return RepeatedField<string>
      */
     public function getMetadataFields()
@@ -56,9 +55,9 @@ class ObjectMetadataReportOptions extends \Google\Protobuf\Internal\Message
     }
 
     /**
-     * Metadata fields to be included in the report.
+     * Optional. The metadata fields included in an inventory report.
      *
-     * Generated from protobuf field <code>repeated string metadata_fields = 1;</code>
+     * Generated from protobuf field <code>repeated string metadata_fields = 1 [(.google.api.field_behavior) = OPTIONAL];</code>
      * @param string[] $var
      * @return $this
      */
@@ -71,7 +70,7 @@ class ObjectMetadataReportOptions extends \Google\Protobuf\Internal\Message
     }
 
     /**
-     * Cloud Storage as the storage system.
+     * Filters buckets to generate inventory reports for Cloud Storage.
      *
      * Generated from protobuf field <code>.google.cloud.storageinsights.v1.CloudStorageFilters storage_filters = 2;</code>
      * @return \Google\Cloud\StorageInsights\V1\CloudStorageFilters|null
@@ -87,7 +86,7 @@ class ObjectMetadataReportOptions extends \Google\Protobuf\Internal\Message
     }
 
     /**
-     * Cloud Storage as the storage system.
+     * Filters buckets to generate inventory reports for Cloud Storage.
      *
      * Generated from protobuf field <code>.google.cloud.storageinsights.v1.CloudStorageFilters storage_filters = 2;</code>
      * @param \Google\Cloud\StorageInsights\V1\CloudStorageFilters $var
@@ -102,7 +101,7 @@ class ObjectMetadataReportOptions extends \Google\Protobuf\Internal\Message
     }
 
     /**
-     * Cloud Storage as the storage system.
+     * Options to store reports in Cloud Storage.
      *
      * Generated from protobuf field <code>.google.cloud.storageinsights.v1.CloudStorageDestinationOptions storage_destination_options = 3;</code>
      * @return \Google\Cloud\StorageInsights\V1\CloudStorageDestinationOptions|null
@@ -118,7 +117,7 @@ class ObjectMetadataReportOptions extends \Google\Protobuf\Internal\Message
     }
 
     /**
-     * Cloud Storage as the storage system.
+     * Options to store reports in Cloud Storage.
      *
      * Generated from protobuf field <code>.google.cloud.storageinsights.v1.CloudStorageDestinationOptions storage_destination_options = 3;</code>
      * @param \Google\Cloud\StorageInsights\V1\CloudStorageDestinationOptions $var

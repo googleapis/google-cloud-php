@@ -31,23 +31,25 @@ use Google\ApiCore\ApiException;
 /**
  * Deactivates a list of `ForecastAdjustment` objects.
  *
- * @param string $formattedParent Format: `networks/{network_code}`
- *                                Please see {@see ForecastAdjustmentServiceClient::networkName()} for help formatting this field.
- * @param string $namesElement    The resource names of the `ForecastAdjustment` objects to
- *                                deactivate.
+ * @param string $formattedParent       Format: `networks/{network_code}`
+ *                                      Please see {@see ForecastAdjustmentServiceClient::networkName()} for help formatting this field.
+ * @param string $formattedNamesElement The resource names of the `ForecastAdjustment` objects to
+ *                                      deactivate. Format:
+ *                                      `networks/{network_code}/forecastAdjustments/{forecastAdjustmentId}`
+ *                                      Please see {@see ForecastAdjustmentServiceClient::forecastAdjustmentName()} for help formatting this field.
  */
 function batch_deactivate_forecast_adjustments_sample(
     string $formattedParent,
-    string $namesElement
+    string $formattedNamesElement
 ): void {
     // Create a client.
     $forecastAdjustmentServiceClient = new ForecastAdjustmentServiceClient();
 
     // Prepare the request message.
-    $names = [$namesElement];
+    $formattedNames = [$formattedNamesElement];
     $request = (new BatchDeactivateForecastAdjustmentsRequest())
         ->setParent($formattedParent)
-        ->setNames($names);
+        ->setNames($formattedNames);
 
     // Call the API and handle any network failures.
     try {
@@ -71,8 +73,11 @@ function batch_deactivate_forecast_adjustments_sample(
 function callSample(): void
 {
     $formattedParent = ForecastAdjustmentServiceClient::networkName('[NETWORK_CODE]');
-    $namesElement = '[NAMES]';
+    $formattedNamesElement = ForecastAdjustmentServiceClient::forecastAdjustmentName(
+        '[NETWORK_CODE]',
+        '[FORECAST_ADJUSTMENT]'
+    );
 
-    batch_deactivate_forecast_adjustments_sample($formattedParent, $namesElement);
+    batch_deactivate_forecast_adjustments_sample($formattedParent, $formattedNamesElement);
 }
 // [END admanager_v1_generated_ForecastAdjustmentService_BatchDeactivateForecastAdjustments_sync]

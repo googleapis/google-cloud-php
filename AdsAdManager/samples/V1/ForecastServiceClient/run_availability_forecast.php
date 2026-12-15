@@ -30,7 +30,8 @@ use Google\Ads\AdManager\V1\RunAvailabilityForecastResponse;
 use Google\ApiCore\ApiException;
 
 /**
- * Gets the availability forecast for a [ProposalLineItem][] or
+ * Gets the availability forecast for a
+ * [ProposalLineItem][google.ads.admanager.v1.ProposalLineItem] or
  * [LineItem][google.ads.admanager.v1.LineItem]. An availability forecast
  * reports the maximum number of available units that the line item can book,
  * and the total number of units matching the line item's targeting.

@@ -60,6 +60,7 @@ class ListAudienceSegmentsRequest extends \Google\Protobuf\Internal\Message
      * (...)`).
      * **Filterable fields:**
      * * `adIdSize`
+     * * `audienceSegmentCategories`
      * * `categoryIds`
      * * `dataProviderDisplayName`
      * * `displayName`
@@ -148,6 +149,7 @@ class ListAudienceSegmentsRequest extends \Google\Protobuf\Internal\Message
      *           (...)`).
      *           **Filterable fields:**
      *           * `adIdSize`
+     *           * `audienceSegmentCategories`
      *           * `categoryIds`
      *           * `dataProviderDisplayName`
      *           * `displayName`
@@ -288,6 +290,7 @@ class ListAudienceSegmentsRequest extends \Google\Protobuf\Internal\Message
      * (...)`).
      * **Filterable fields:**
      * * `adIdSize`
+     * * `audienceSegmentCategories`
      * * `categoryIds`
      * * `dataProviderDisplayName`
      * * `displayName`
@@ -332,6 +335,7 @@ class ListAudienceSegmentsRequest extends \Google\Protobuf\Internal\Message
      * (...)`).
      * **Filterable fields:**
      * * `adIdSize`
+     * * `audienceSegmentCategories`
      * * `categoryIds`
      * * `dataProviderDisplayName`
      * * `displayName`

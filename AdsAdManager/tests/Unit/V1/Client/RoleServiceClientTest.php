@@ -74,13 +74,11 @@ class RoleServiceClientTest extends GeneratedTest
         $this->assertTrue($transport->isExhausted());
         // Mock response
         $name2 = 'name2-1052831874';
-        $roleId = 1376884100;
         $displayName = 'displayName1615086568';
         $description = 'description-1724546052';
         $builtIn = true;
         $expectedResponse = new Role();
         $expectedResponse->setName($name2);
-        $expectedResponse->setRoleId($roleId);
         $expectedResponse->setDisplayName($displayName);
         $expectedResponse->setDescription($description);
         $expectedResponse->setBuiltIn($builtIn);
@@ -220,13 +218,11 @@ class RoleServiceClientTest extends GeneratedTest
         $this->assertTrue($transport->isExhausted());
         // Mock response
         $name2 = 'name2-1052831874';
-        $roleId = 1376884100;
         $displayName = 'displayName1615086568';
         $description = 'description-1724546052';
         $builtIn = true;
         $expectedResponse = new Role();
         $expectedResponse->setName($name2);
-        $expectedResponse->setRoleId($roleId);
         $expectedResponse->setDisplayName($displayName);
         $expectedResponse->setDescription($description);
         $expectedResponse->setBuiltIn($builtIn);

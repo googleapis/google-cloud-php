@@ -204,6 +204,23 @@ final class CreativeServiceClient
     }
 
     /**
+     * Formats a string containing the fully-qualified path to represent a
+     * creative_template resource.
+     *
+     * @param string $networkCode
+     * @param string $creativeTemplate
+     *
+     * @return string The formatted creative_template resource.
+     */
+    public static function creativeTemplateName(string $networkCode, string $creativeTemplate): string
+    {
+        return self::getPathTemplate('creativeTemplate')->render([
+            'network_code' => $networkCode,
+            'creative_template' => $creativeTemplate,
+        ]);
+    }
+
+    /**
      * Formats a string containing the fully-qualified path to represent a custom_field
      * resource.
      *
@@ -254,18 +271,18 @@ final class CreativeServiceClient
 
     /**
      * Formats a string containing the fully-qualified path to represent a
-     * third_party_company resource.
+     * rich_media_ads_company resource.
      *
      * @param string $networkCode
-     * @param string $thirdPartyCompany
+     * @param string $richMediaAdsCompany
      *
-     * @return string The formatted third_party_company resource.
+     * @return string The formatted rich_media_ads_company resource.
      */
-    public static function thirdPartyCompanyName(string $networkCode, string $thirdPartyCompany): string
+    public static function richMediaAdsCompanyName(string $networkCode, string $richMediaAdsCompany): string
     {
-        return self::getPathTemplate('thirdPartyCompany')->render([
+        return self::getPathTemplate('richMediaAdsCompany')->render([
             'network_code' => $networkCode,
-            'third_party_company' => $thirdPartyCompany,
+            'rich_media_ads_company' => $richMediaAdsCompany,
         ]);
     }
 
@@ -277,10 +294,11 @@ final class CreativeServiceClient
      * - company: networks/{network_code}/companies/{company}
      * - creative: networks/{network_code}/creatives/{creative}
      * - creativeSet: networks/{network_code}/creativeSets/{creative_set}
+     * - creativeTemplate: networks/{network_code}/creativeTemplates/{creative_template}
      * - customField: networks/{network_code}/customFields/{custom_field}
      * - label: networks/{network_code}/labels/{label}
      * - network: networks/{network_code}
-     * - thirdPartyCompany: networks/{network_code}/thirdPartyCompanies/{third_party_company}
+     * - richMediaAdsCompany: networks/{network_code}/richMediaAdsCompanies/{rich_media_ads_company}
      *
      * The optional $template argument can be supplied to specify a particular pattern,
      * and must match one of the templates listed above. If no $template argument is

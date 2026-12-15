@@ -9,17 +9,16 @@ use Google\Protobuf\Internal\GPBUtil;
 use Google\Protobuf\RepeatedField;
 
 /**
- * Options to filter data on storage systems.
- * Next ID: 2
+ * Filters buckets to generate inventory reports for Cloud Storage.
  *
  * Generated from protobuf message <code>google.cloud.storageinsights.v1.CloudStorageFilters</code>
  */
 class CloudStorageFilters extends \Google\Protobuf\Internal\Message
 {
     /**
-     * Bucket for which the report will be generated.
+     * Optional. Bucket for which the inventory report is generated.
      *
-     * Generated from protobuf field <code>string bucket = 1;</code>
+     * Generated from protobuf field <code>string bucket = 1 [(.google.api.field_behavior) = OPTIONAL];</code>
      */
     protected $bucket = '';
 
@@ -30,7 +29,7 @@ class CloudStorageFilters extends \Google\Protobuf\Internal\Message
      *     Optional. Data for populating the Message object.
      *
      *     @type string $bucket
-     *           Bucket for which the report will be generated.
+     *           Optional. Bucket for which the inventory report is generated.
      * }
      */
     public function __construct($data = NULL) {
@@ -39,9 +38,9 @@ class CloudStorageFilters extends \Google\Protobuf\Internal\Message
     }
 
     /**
-     * Bucket for which the report will be generated.
+     * Optional. Bucket for which the inventory report is generated.
      *
-     * Generated from protobuf field <code>string bucket = 1;</code>
+     * Generated from protobuf field <code>string bucket = 1 [(.google.api.field_behavior) = OPTIONAL];</code>
      * @return string
      */
     public function getBucket()
@@ -50,9 +49,9 @@ class CloudStorageFilters extends \Google\Protobuf\Internal\Message
     }
 
     /**
-     * Bucket for which the report will be generated.
+     * Optional. Bucket for which the inventory report is generated.
      *
-     * Generated from protobuf field <code>string bucket = 1;</code>
+     * Generated from protobuf field <code>string bucket = 1 [(.google.api.field_behavior) = OPTIONAL];</code>
      * @param string $var
      * @return $this
      */
