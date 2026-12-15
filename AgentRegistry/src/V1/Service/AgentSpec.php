@@ -16,9 +16,9 @@ use Google\Protobuf\RepeatedField;
 class AgentSpec extends \Google\Protobuf\Internal\Message
 {
     /**
-     * Required. The type of the agent spec content.
+     * Required. Immutable. The type of the agent spec content.
      *
-     * Generated from protobuf field <code>.google.cloud.agentregistry.v1.Service.AgentSpec.Type type = 1 [(.google.api.field_behavior) = REQUIRED];</code>
+     * Generated from protobuf field <code>.google.cloud.agentregistry.v1.Service.AgentSpec.Type type = 1 [(.google.api.field_behavior) = REQUIRED, (.google.api.field_behavior) = IMMUTABLE];</code>
      */
     protected $type = 0;
     /**
@@ -37,7 +37,7 @@ class AgentSpec extends \Google\Protobuf\Internal\Message
      *     Optional. Data for populating the Message object.
      *
      *     @type int $type
-     *           Required. The type of the agent spec content.
+     *           Required. Immutable. The type of the agent spec content.
      *     @type \Google\Protobuf\Struct $content
      *           Optional. The content of the Agent spec in the JSON format.
      *           This payload is validated against the schema for the specified type.
@@ -50,9 +50,9 @@ class AgentSpec extends \Google\Protobuf\Internal\Message
     }
 
     /**
-     * Required. The type of the agent spec content.
+     * Required. Immutable. The type of the agent spec content.
      *
-     * Generated from protobuf field <code>.google.cloud.agentregistry.v1.Service.AgentSpec.Type type = 1 [(.google.api.field_behavior) = REQUIRED];</code>
+     * Generated from protobuf field <code>.google.cloud.agentregistry.v1.Service.AgentSpec.Type type = 1 [(.google.api.field_behavior) = REQUIRED, (.google.api.field_behavior) = IMMUTABLE];</code>
      * @return int
      */
     public function getType()
@@ -61,9 +61,9 @@ class AgentSpec extends \Google\Protobuf\Internal\Message
     }
 
     /**
-     * Required. The type of the agent spec content.
+     * Required. Immutable. The type of the agent spec content.
      *
-     * Generated from protobuf field <code>.google.cloud.agentregistry.v1.Service.AgentSpec.Type type = 1 [(.google.api.field_behavior) = REQUIRED];</code>
+     * Generated from protobuf field <code>.google.cloud.agentregistry.v1.Service.AgentSpec.Type type = 1 [(.google.api.field_behavior) = REQUIRED, (.google.api.field_behavior) = IMMUTABLE];</code>
      * @param int $var
      * @return $this
      */

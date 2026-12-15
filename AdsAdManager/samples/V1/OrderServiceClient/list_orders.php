@@ -32,7 +32,6 @@ use Google\ApiCore\PagedListResponse;
  * Lists `Order` objects.
  *
  * Fields used for literal matching in filter string:
- * * `order_id`
  * * `display_name`
  * * `external_order_id`
  *

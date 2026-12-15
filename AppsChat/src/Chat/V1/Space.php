@@ -178,6 +178,19 @@ class Space extends \Google\Protobuf\Internal\Message
      */
     protected $space_uri = '';
     /**
+     * Output only. Session state of the space.
+     *
+     * Generated from protobuf field <code>.google.chat.v1.Space.SpaceSessionState session_state = 29 [(.google.api.field_behavior) = OUTPUT_ONLY];</code>
+     */
+    protected $session_state = 0;
+    /**
+     * Output only. Timestamp at which the space's session support status becomes
+     * supported. Unset if the space does not have session support enabled.
+     *
+     * Generated from protobuf field <code>.google.protobuf.Timestamp session_enable_time = 30 [(.google.api.field_behavior) = OUTPUT_ONLY];</code>
+     */
+    protected $session_enable_time = null;
+    /**
      * Output only. The time when the space will be automatically deleted by the
      * system if it remains in import mode.
      * Each space created in import mode must exit this mode before this expire
@@ -308,6 +321,11 @@ class Space extends \Google\Protobuf\Internal\Message
      *           created the space.
      *           - [User
      *           authentication](https://developers.google.com/workspace/chat/authenticate-authorize-chat-user)
+     *     @type int $session_state
+     *           Output only. Session state of the space.
+     *     @type \Google\Protobuf\Timestamp $session_enable_time
+     *           Output only. Timestamp at which the space's session support status becomes
+     *           supported. Unset if the space does not have session support enabled.
      *     @type \Google\Protobuf\Timestamp $import_mode_expire_time
      *           Output only. The time when the space will be automatically deleted by the
      *           system if it remains in import mode.
@@ -1065,6 +1083,70 @@ class Space extends \Google\Protobuf\Internal\Message
     {
         GPBUtil::checkMessage($var, \Google\Apps\Chat\V1\Space\PermissionSettings::class);
         $this->writeOneof(27, $var);
+
+        return $this;
+    }
+
+    /**
+     * Output only. Session state of the space.
+     *
+     * Generated from protobuf field <code>.google.chat.v1.Space.SpaceSessionState session_state = 29 [(.google.api.field_behavior) = OUTPUT_ONLY];</code>
+     * @return int
+     */
+    public function getSessionState()
+    {
+        return $this->session_state;
+    }
+
+    /**
+     * Output only. Session state of the space.
+     *
+     * Generated from protobuf field <code>.google.chat.v1.Space.SpaceSessionState session_state = 29 [(.google.api.field_behavior) = OUTPUT_ONLY];</code>
+     * @param int $var
+     * @return $this
+     */
+    public function setSessionState($var)
+    {
+        GPBUtil::checkEnum($var, \Google\Apps\Chat\V1\Space\SpaceSessionState::class);
+        $this->session_state = $var;
+
+        return $this;
+    }
+
+    /**
+     * Output only. Timestamp at which the space's session support status becomes
+     * supported. Unset if the space does not have session support enabled.
+     *
+     * Generated from protobuf field <code>.google.protobuf.Timestamp session_enable_time = 30 [(.google.api.field_behavior) = OUTPUT_ONLY];</code>
+     * @return \Google\Protobuf\Timestamp|null
+     */
+    public function getSessionEnableTime()
+    {
+        return $this->session_enable_time;
+    }
+
+    public function hasSessionEnableTime()
+    {
+        return isset($this->session_enable_time);
+    }
+
+    public function clearSessionEnableTime()
+    {
+        unset($this->session_enable_time);
+    }
+
+    /**
+     * Output only. Timestamp at which the space's session support status becomes
+     * supported. Unset if the space does not have session support enabled.
+     *
+     * Generated from protobuf field <code>.google.protobuf.Timestamp session_enable_time = 30 [(.google.api.field_behavior) = OUTPUT_ONLY];</code>
+     * @param \Google\Protobuf\Timestamp $var
+     * @return $this
+     */
+    public function setSessionEnableTime($var)
+    {
+        GPBUtil::checkMessage($var, \Google\Protobuf\Timestamp::class);
+        $this->session_enable_time = $var;
 
         return $this;
     }

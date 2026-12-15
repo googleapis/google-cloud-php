@@ -32,6 +32,29 @@ class RestoreTableRequest extends \Google\Protobuf\Internal\Message
      * Generated from protobuf field <code>string table_id = 2 [(.google.api.field_behavior) = REQUIRED];</code>
      */
     protected $table_id = '';
+    /**
+     * Optional. Properties of the table to be restored. Only the fields specified
+     * in update_mask will be used to set the restored table's properties.
+     *
+     * Generated from protobuf field <code>.google.bigtable.admin.v2.Table table = 5 [(.google.api.field_behavior) = OPTIONAL];</code>
+     */
+    protected $table = null;
+    /**
+     * Optional. The list of fields to set on the new table.
+     * A mask specifying which fields (e.g. `deletion_protection`) in the `table`
+     * field should be set. This mask is relative to the `table` field, not
+     * to the request message. The wildcard (*) path is currently not supported.
+     * Currently RestoreTable only supports the following fields for modification:
+     * * `deletion_protection`: Defaults to `false` if not set.
+     * * `automated_backup_policy`: Defaults to no automated backup policy if not
+     * set.
+     * Output-only fields in the mask will be ignored. If any other field not
+     * listed above is included in `update_mask`, it will result in an
+     * INVALID_ARGUMENT error.
+     *
+     * Generated from protobuf field <code>.google.protobuf.FieldMask update_mask = 6 [(.google.api.field_behavior) = OPTIONAL];</code>
+     */
+    protected $update_mask = null;
     protected $source;
 
     /**
@@ -51,6 +74,21 @@ class RestoreTableRequest extends \Google\Protobuf\Internal\Message
      *     @type string $backup
      *           Name of the backup from which to restore.  Values are of the form
      *           `projects/<project>/instances/<instance>/clusters/<cluster>/backups/<backup>`.
+     *     @type \Google\Cloud\Bigtable\Admin\V2\Table $table
+     *           Optional. Properties of the table to be restored. Only the fields specified
+     *           in update_mask will be used to set the restored table's properties.
+     *     @type \Google\Protobuf\FieldMask $update_mask
+     *           Optional. The list of fields to set on the new table.
+     *           A mask specifying which fields (e.g. `deletion_protection`) in the `table`
+     *           field should be set. This mask is relative to the `table` field, not
+     *           to the request message. The wildcard (*) path is currently not supported.
+     *           Currently RestoreTable only supports the following fields for modification:
+     *           * `deletion_protection`: Defaults to `false` if not set.
+     *           * `automated_backup_policy`: Defaults to no automated backup policy if not
+     *           set.
+     *           Output-only fields in the mask will be ignored. If any other field not
+     *           listed above is included in `update_mask`, it will result in an
+     *           INVALID_ARGUMENT error.
      * }
      */
     public function __construct($data = NULL) {
@@ -147,6 +185,100 @@ class RestoreTableRequest extends \Google\Protobuf\Internal\Message
     {
         GPBUtil::checkString($var, True);
         $this->writeOneof(3, $var);
+
+        return $this;
+    }
+
+    /**
+     * Optional. Properties of the table to be restored. Only the fields specified
+     * in update_mask will be used to set the restored table's properties.
+     *
+     * Generated from protobuf field <code>.google.bigtable.admin.v2.Table table = 5 [(.google.api.field_behavior) = OPTIONAL];</code>
+     * @return \Google\Cloud\Bigtable\Admin\V2\Table|null
+     */
+    public function getTable()
+    {
+        return $this->table;
+    }
+
+    public function hasTable()
+    {
+        return isset($this->table);
+    }
+
+    public function clearTable()
+    {
+        unset($this->table);
+    }
+
+    /**
+     * Optional. Properties of the table to be restored. Only the fields specified
+     * in update_mask will be used to set the restored table's properties.
+     *
+     * Generated from protobuf field <code>.google.bigtable.admin.v2.Table table = 5 [(.google.api.field_behavior) = OPTIONAL];</code>
+     * @param \Google\Cloud\Bigtable\Admin\V2\Table $var
+     * @return $this
+     */
+    public function setTable($var)
+    {
+        GPBUtil::checkMessage($var, \Google\Cloud\Bigtable\Admin\V2\Table::class);
+        $this->table = $var;
+
+        return $this;
+    }
+
+    /**
+     * Optional. The list of fields to set on the new table.
+     * A mask specifying which fields (e.g. `deletion_protection`) in the `table`
+     * field should be set. This mask is relative to the `table` field, not
+     * to the request message. The wildcard (*) path is currently not supported.
+     * Currently RestoreTable only supports the following fields for modification:
+     * * `deletion_protection`: Defaults to `false` if not set.
+     * * `automated_backup_policy`: Defaults to no automated backup policy if not
+     * set.
+     * Output-only fields in the mask will be ignored. If any other field not
+     * listed above is included in `update_mask`, it will result in an
+     * INVALID_ARGUMENT error.
+     *
+     * Generated from protobuf field <code>.google.protobuf.FieldMask update_mask = 6 [(.google.api.field_behavior) = OPTIONAL];</code>
+     * @return \Google\Protobuf\FieldMask|null
+     */
+    public function getUpdateMask()
+    {
+        return $this->update_mask;
+    }
+
+    public function hasUpdateMask()
+    {
+        return isset($this->update_mask);
+    }
+
+    public function clearUpdateMask()
+    {
+        unset($this->update_mask);
+    }
+
+    /**
+     * Optional. The list of fields to set on the new table.
+     * A mask specifying which fields (e.g. `deletion_protection`) in the `table`
+     * field should be set. This mask is relative to the `table` field, not
+     * to the request message. The wildcard (*) path is currently not supported.
+     * Currently RestoreTable only supports the following fields for modification:
+     * * `deletion_protection`: Defaults to `false` if not set.
+     * * `automated_backup_policy`: Defaults to no automated backup policy if not
+     * set.
+     * Output-only fields in the mask will be ignored. If any other field not
+     * listed above is included in `update_mask`, it will result in an
+     * INVALID_ARGUMENT error.
+     *
+     * Generated from protobuf field <code>.google.protobuf.FieldMask update_mask = 6 [(.google.api.field_behavior) = OPTIONAL];</code>
+     * @param \Google\Protobuf\FieldMask $var
+     * @return $this
+     */
+    public function setUpdateMask($var)
+    {
+        GPBUtil::checkMessage($var, \Google\Protobuf\FieldMask::class);
+        $this->update_mask = $var;
 
         return $this;
     }

@@ -690,6 +690,23 @@ final class ProposalServiceClient
     }
 
     /**
+     * Formats a string containing the fully-qualified path to represent a
+     * programmatic_buyer resource.
+     *
+     * @param string $networkCode
+     * @param string $programmaticBuyer
+     *
+     * @return string The formatted programmatic_buyer resource.
+     */
+    public static function programmaticBuyerName(string $networkCode, string $programmaticBuyer): string
+    {
+        return self::getPathTemplate('programmaticBuyer')->render([
+            'network_code' => $networkCode,
+            'programmatic_buyer' => $programmaticBuyer,
+        ]);
+    }
+
+    /**
      * Formats a string containing the fully-qualified path to represent a proposal
      * resource.
      *
@@ -792,6 +809,7 @@ final class ProposalServiceClient
      * - operatingSystemVersion: networks/{network_code}/operatingSystemVersions/{operating_system_version}
      * - order: networks/{network_code}/orders/{order}
      * - placement: networks/{network_code}/placements/{placement}
+     * - programmaticBuyer: networks/{network_code}/programmaticBuyers/{programmatic_buyer}
      * - proposal: networks/{network_code}/proposals/{proposal}
      * - taxonomyCategory: networks/{network_code}/taxonomyCategories/{taxonomy_category}
      * - team: networks/{network_code}/teams/{team}

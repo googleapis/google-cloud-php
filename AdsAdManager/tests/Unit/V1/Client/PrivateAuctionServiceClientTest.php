@@ -76,13 +76,11 @@ class PrivateAuctionServiceClientTest extends GeneratedTest
         $this->assertTrue($transport->isExhausted());
         // Mock response
         $name = 'name3373707';
-        $privateAuctionId = 20317997;
         $displayName = 'displayName1615086568';
         $description = 'description-1724546052';
         $archived = true;
         $expectedResponse = new PrivateAuction();
         $expectedResponse->setName($name);
-        $expectedResponse->setPrivateAuctionId($privateAuctionId);
         $expectedResponse->setDisplayName($displayName);
         $expectedResponse->setDescription($description);
         $expectedResponse->setArchived($archived);
@@ -157,13 +155,11 @@ class PrivateAuctionServiceClientTest extends GeneratedTest
         $this->assertTrue($transport->isExhausted());
         // Mock response
         $name2 = 'name2-1052831874';
-        $privateAuctionId = 20317997;
         $displayName = 'displayName1615086568';
         $description = 'description-1724546052';
         $archived = true;
         $expectedResponse = new PrivateAuction();
         $expectedResponse->setName($name2);
-        $expectedResponse->setPrivateAuctionId($privateAuctionId);
         $expectedResponse->setDisplayName($displayName);
         $expectedResponse->setDescription($description);
         $expectedResponse->setArchived($archived);
@@ -303,13 +299,11 @@ class PrivateAuctionServiceClientTest extends GeneratedTest
         $this->assertTrue($transport->isExhausted());
         // Mock response
         $name = 'name3373707';
-        $privateAuctionId = 20317997;
         $displayName = 'displayName1615086568';
         $description = 'description-1724546052';
         $archived = true;
         $expectedResponse = new PrivateAuction();
         $expectedResponse->setName($name);
-        $expectedResponse->setPrivateAuctionId($privateAuctionId);
         $expectedResponse->setDisplayName($displayName);
         $expectedResponse->setDescription($description);
         $expectedResponse->setArchived($archived);
@@ -380,13 +374,11 @@ class PrivateAuctionServiceClientTest extends GeneratedTest
         $this->assertTrue($transport->isExhausted());
         // Mock response
         $name = 'name3373707';
-        $privateAuctionId = 20317997;
         $displayName = 'displayName1615086568';
         $description = 'description-1724546052';
         $archived = true;
         $expectedResponse = new PrivateAuction();
         $expectedResponse->setName($name);
-        $expectedResponse->setPrivateAuctionId($privateAuctionId);
         $expectedResponse->setDisplayName($displayName);
         $expectedResponse->setDescription($description);
         $expectedResponse->setArchived($archived);

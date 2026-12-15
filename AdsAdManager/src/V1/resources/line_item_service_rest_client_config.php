@@ -95,33 +95,9 @@ return [
                     ],
                 ],
             ],
-            'BatchReserveAndOverbookLineItems' => [
-                'method' => 'post',
-                'uriTemplate' => '/v1/{parent=networks/*}/lineItems:batchReserveAndOverbook',
-                'body' => '*',
-                'placeholders' => [
-                    'parent' => [
-                        'getters' => [
-                            'getParent',
-                        ],
-                    ],
-                ],
-            ],
             'BatchReserveLineItems' => [
                 'method' => 'post',
                 'uriTemplate' => '/v1/{parent=networks/*}/lineItems:batchReserve',
-                'body' => '*',
-                'placeholders' => [
-                    'parent' => [
-                        'getters' => [
-                            'getParent',
-                        ],
-                    ],
-                ],
-            ],
-            'BatchResumeAndOverbookLineItems' => [
-                'method' => 'post',
-                'uriTemplate' => '/v1/{parent=networks/*}/lineItems:batchResumeAndOverbook',
                 'body' => '*',
                 'placeholders' => [
                     'parent' => [

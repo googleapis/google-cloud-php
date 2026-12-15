@@ -74,16 +74,16 @@ class TaxonomyCategoryServiceClientTest extends GeneratedTest
         $this->assertTrue($transport->isExhausted());
         // Mock response
         $name2 = 'name2-1052831874';
-        $taxonomyCategoryId = 28298254;
         $displayName = 'displayName1615086568';
         $groupingOnly = true;
         $parentTaxonomyCategoryId = 1790260093;
+        $parentTaxonomyCategory = 'parentTaxonomyCategory-1303068201';
         $expectedResponse = new TaxonomyCategory();
         $expectedResponse->setName($name2);
-        $expectedResponse->setTaxonomyCategoryId($taxonomyCategoryId);
         $expectedResponse->setDisplayName($displayName);
         $expectedResponse->setGroupingOnly($groupingOnly);
         $expectedResponse->setParentTaxonomyCategoryId($parentTaxonomyCategoryId);
+        $expectedResponse->setParentTaxonomyCategory($parentTaxonomyCategory);
         $transport->addResponse($expectedResponse);
         // Mock request
         $formattedName = $gapicClient->taxonomyCategoryName('[NETWORK_CODE]', '[TAXONOMY_CATEGORY]');
@@ -220,16 +220,16 @@ class TaxonomyCategoryServiceClientTest extends GeneratedTest
         $this->assertTrue($transport->isExhausted());
         // Mock response
         $name2 = 'name2-1052831874';
-        $taxonomyCategoryId = 28298254;
         $displayName = 'displayName1615086568';
         $groupingOnly = true;
         $parentTaxonomyCategoryId = 1790260093;
+        $parentTaxonomyCategory = 'parentTaxonomyCategory-1303068201';
         $expectedResponse = new TaxonomyCategory();
         $expectedResponse->setName($name2);
-        $expectedResponse->setTaxonomyCategoryId($taxonomyCategoryId);
         $expectedResponse->setDisplayName($displayName);
         $expectedResponse->setGroupingOnly($groupingOnly);
         $expectedResponse->setParentTaxonomyCategoryId($parentTaxonomyCategoryId);
+        $expectedResponse->setParentTaxonomyCategory($parentTaxonomyCategory);
         $transport->addResponse($expectedResponse);
         // Mock request
         $formattedName = $gapicClient->taxonomyCategoryName('[NETWORK_CODE]', '[TAXONOMY_CATEGORY]');

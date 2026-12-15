@@ -365,6 +365,17 @@ return [
                     ],
                 ],
             ],
+            'FetchCatalogTemplateRevisionAssessmentReport' => [
+                'method' => 'get',
+                'uriTemplate' => '/v1/{name=projects/*/locations/*/spaces/*/catalogs/*/templates/*/revisions/*}:fetchAssessmentReport',
+                'placeholders' => [
+                    'name' => [
+                        'getters' => [
+                            'getName',
+                        ],
+                    ],
+                ],
+            ],
             'FetchFrameworks' => [
                 'method' => 'get',
                 'uriTemplate' => '/v1/{parent=projects/*/locations/*}:fetchFrameworks',
@@ -372,6 +383,17 @@ return [
                     'parent' => [
                         'getters' => [
                             'getParent',
+                        ],
+                    ],
+                ],
+            ],
+            'FetchSharedTemplateRevisionAssessmentReport' => [
+                'method' => 'get',
+                'uriTemplate' => '/v1/{name=projects/*/locations/*/spaces/*/sharedTemplates/*/revisions/*}:fetchAssessmentReport',
+                'placeholders' => [
+                    'name' => [
+                        'getters' => [
+                            'getName',
                         ],
                     ],
                 ],

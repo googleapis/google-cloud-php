@@ -35,12 +35,8 @@ use Google\Ads\AdManager\V1\BatchPauseLineItemsRequest;
 use Google\Ads\AdManager\V1\BatchPauseLineItemsResponse;
 use Google\Ads\AdManager\V1\BatchReleaseLineItemsRequest;
 use Google\Ads\AdManager\V1\BatchReleaseLineItemsResponse;
-use Google\Ads\AdManager\V1\BatchReserveAndOverbookLineItemsRequest;
-use Google\Ads\AdManager\V1\BatchReserveAndOverbookLineItemsResponse;
 use Google\Ads\AdManager\V1\BatchReserveLineItemsRequest;
 use Google\Ads\AdManager\V1\BatchReserveLineItemsResponse;
-use Google\Ads\AdManager\V1\BatchResumeAndOverbookLineItemsRequest;
-use Google\Ads\AdManager\V1\BatchResumeAndOverbookLineItemsResponse;
 use Google\Ads\AdManager\V1\BatchResumeLineItemsRequest;
 use Google\Ads\AdManager\V1\BatchResumeLineItemsResponse;
 use Google\Ads\AdManager\V1\BatchUnarchiveLineItemsRequest;
@@ -82,9 +78,7 @@ use Psr\Log\LoggerInterface;
  * @method PromiseInterface<void> batchDeleteLineItemsAsync(BatchDeleteLineItemsRequest $request, array $optionalArgs = [])
  * @method PromiseInterface<BatchPauseLineItemsResponse> batchPauseLineItemsAsync(BatchPauseLineItemsRequest $request, array $optionalArgs = [])
  * @method PromiseInterface<BatchReleaseLineItemsResponse> batchReleaseLineItemsAsync(BatchReleaseLineItemsRequest $request, array $optionalArgs = [])
- * @method PromiseInterface<BatchReserveAndOverbookLineItemsResponse> batchReserveAndOverbookLineItemsAsync(BatchReserveAndOverbookLineItemsRequest $request, array $optionalArgs = [])
  * @method PromiseInterface<BatchReserveLineItemsResponse> batchReserveLineItemsAsync(BatchReserveLineItemsRequest $request, array $optionalArgs = [])
- * @method PromiseInterface<BatchResumeAndOverbookLineItemsResponse> batchResumeAndOverbookLineItemsAsync(BatchResumeAndOverbookLineItemsRequest $request, array $optionalArgs = [])
  * @method PromiseInterface<BatchResumeLineItemsResponse> batchResumeLineItemsAsync(BatchResumeLineItemsRequest $request, array $optionalArgs = [])
  * @method PromiseInterface<BatchUnarchiveLineItemsResponse> batchUnarchiveLineItemsAsync(BatchUnarchiveLineItemsRequest $request, array $optionalArgs = [])
  * @method PromiseInterface<BatchUpdateLineItemsResponse> batchUpdateLineItemsAsync(BatchUpdateLineItemsRequest $request, array $optionalArgs = [])
@@ -1023,35 +1017,6 @@ final class LineItemServiceClient
     }
 
     /**
-     * Batch reserves and overbooks `LineItem` objects.
-     *
-     * The async variant is
-     * {@see LineItemServiceClient::batchReserveAndOverbookLineItemsAsync()} .
-     *
-     * @example samples/V1/LineItemServiceClient/batch_reserve_and_overbook_line_items.php
-     *
-     * @param BatchReserveAndOverbookLineItemsRequest $request     A request to house fields associated with the call.
-     * @param array                                   $callOptions {
-     *     Optional.
-     *
-     *     @type RetrySettings|array $retrySettings
-     *           Retry settings to use for this call. Can be a {@see RetrySettings} object, or an
-     *           associative array of retry settings parameters. See the documentation on
-     *           {@see RetrySettings} for example usage.
-     * }
-     *
-     * @return BatchReserveAndOverbookLineItemsResponse
-     *
-     * @throws ApiException Thrown if the API call fails.
-     */
-    public function batchReserveAndOverbookLineItems(
-        BatchReserveAndOverbookLineItemsRequest $request,
-        array $callOptions = []
-    ): BatchReserveAndOverbookLineItemsResponse {
-        return $this->startApiCall('BatchReserveAndOverbookLineItems', $request, $callOptions)->wait();
-    }
-
-    /**
      * Batch reserves `LineItem` objects.
      *
      * The async variant is {@see LineItemServiceClient::batchReserveLineItemsAsync()}
@@ -1078,35 +1043,6 @@ final class LineItemServiceClient
         array $callOptions = []
     ): BatchReserveLineItemsResponse {
         return $this->startApiCall('BatchReserveLineItems', $request, $callOptions)->wait();
-    }
-
-    /**
-     * Batch resumes and overbooks `LineItem` objects.
-     *
-     * The async variant is
-     * {@see LineItemServiceClient::batchResumeAndOverbookLineItemsAsync()} .
-     *
-     * @example samples/V1/LineItemServiceClient/batch_resume_and_overbook_line_items.php
-     *
-     * @param BatchResumeAndOverbookLineItemsRequest $request     A request to house fields associated with the call.
-     * @param array                                  $callOptions {
-     *     Optional.
-     *
-     *     @type RetrySettings|array $retrySettings
-     *           Retry settings to use for this call. Can be a {@see RetrySettings} object, or an
-     *           associative array of retry settings parameters. See the documentation on
-     *           {@see RetrySettings} for example usage.
-     * }
-     *
-     * @return BatchResumeAndOverbookLineItemsResponse
-     *
-     * @throws ApiException Thrown if the API call fails.
-     */
-    public function batchResumeAndOverbookLineItems(
-        BatchResumeAndOverbookLineItemsRequest $request,
-        array $callOptions = []
-    ): BatchResumeAndOverbookLineItemsResponse {
-        return $this->startApiCall('BatchResumeAndOverbookLineItems', $request, $callOptions)->wait();
     }
 
     /**

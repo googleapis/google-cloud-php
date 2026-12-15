@@ -24,6 +24,10 @@ use Monolog\LogRecord;
  *
  * If you are using Monolog 1.x, use {@see \Google\Cloud\Core\Logger\AppEngineFlexFormatter} instead.
  * If you are using Monolog 2.x, use {@see \Google\Cloud\Core\Logger\AppEngineFlexFormatterV2} instead.
+ *
+ * @deprecated Legacy App Engine flexible log formatter; use
+ *     `\Google\Cloud\Logging\LoggingClient::psrBatchLogger()` or structured
+ *     stdout logging instead.
  */
 class AppEngineFlexFormatterV3 extends LineFormatter
 {

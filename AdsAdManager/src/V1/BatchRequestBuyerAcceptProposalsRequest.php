@@ -32,9 +32,9 @@ class BatchRequestBuyerAcceptProposalsRequest extends \Google\Protobuf\Internal\
     /**
      * Optional. Whether to allow overbooking when requesting buyer acceptance.
      *
-     * Generated from protobuf field <code>bool overbooking_allowed = 3 [(.google.api.field_behavior) = OPTIONAL];</code>
+     * Generated from protobuf field <code>bool allow_overbook = 3 [(.google.api.field_behavior) = OPTIONAL];</code>
      */
-    protected $overbooking_allowed = false;
+    protected $allow_overbook = false;
 
     /**
      * @param string   $parent Required. The parent resource where proposals will be accepted.
@@ -67,7 +67,7 @@ class BatchRequestBuyerAcceptProposalsRequest extends \Google\Protobuf\Internal\
      *     @type string[] $names
      *           Required. The resource names of the Proposals to request buyer accept.
      *           Format: `networks/{network_code}/proposals/{proposal_id}`
-     *     @type bool $overbooking_allowed
+     *     @type bool $allow_overbook
      *           Optional. Whether to allow overbooking when requesting buyer acceptance.
      * }
      */
@@ -135,25 +135,25 @@ class BatchRequestBuyerAcceptProposalsRequest extends \Google\Protobuf\Internal\
     /**
      * Optional. Whether to allow overbooking when requesting buyer acceptance.
      *
-     * Generated from protobuf field <code>bool overbooking_allowed = 3 [(.google.api.field_behavior) = OPTIONAL];</code>
+     * Generated from protobuf field <code>bool allow_overbook = 3 [(.google.api.field_behavior) = OPTIONAL];</code>
      * @return bool
      */
-    public function getOverbookingAllowed()
+    public function getAllowOverbook()
     {
-        return $this->overbooking_allowed;
+        return $this->allow_overbook;
     }
 
     /**
      * Optional. Whether to allow overbooking when requesting buyer acceptance.
      *
-     * Generated from protobuf field <code>bool overbooking_allowed = 3 [(.google.api.field_behavior) = OPTIONAL];</code>
+     * Generated from protobuf field <code>bool allow_overbook = 3 [(.google.api.field_behavior) = OPTIONAL];</code>
      * @param bool $var
      * @return $this
      */
-    public function setOverbookingAllowed($var)
+    public function setAllowOverbook($var)
     {
         GPBUtil::checkBool($var);
-        $this->overbooking_allowed = $var;
+        $this->allow_overbook = $var;
 
         return $this;
     }

@@ -77,6 +77,16 @@ class ApiOperation extends \Google\Protobuf\Internal\Message
      * Generated from protobuf field <code>repeated .google.cloud.apihub.v1.SourceMetadata source_metadata = 7 [(.google.api.field_behavior) = OUTPUT_ONLY];</code>
      */
     private $source_metadata;
+    /**
+     * Optional. The deployments linked directly to this API operation. For
+     * operations parsed from a spec, `UpdateApiOperation` returns
+     * `FAILED_PRECONDITION`; link the parent spec to the deployment via
+     * `Spec.deployments` instead. Format is
+     * `projects/{project}/locations/{location}/deployments/{deployment}`
+     *
+     * Generated from protobuf field <code>repeated string deployments = 8 [(.google.api.field_behavior) = OPTIONAL, (.google.api.resource_reference) = {</code>
+     */
+    private $deployments;
 
     /**
      * Constructor.
@@ -110,6 +120,12 @@ class ApiOperation extends \Google\Protobuf\Internal\Message
      *     @type \Google\Cloud\ApiHub\V1\SourceMetadata[] $source_metadata
      *           Output only. The list of sources and metadata from the sources of the API
      *           operation.
+     *     @type string[] $deployments
+     *           Optional. The deployments linked directly to this API operation. For
+     *           operations parsed from a spec, `UpdateApiOperation` returns
+     *           `FAILED_PRECONDITION`; link the parent spec to the deployment via
+     *           `Spec.deployments` instead. Format is
+     *           `projects/{project}/locations/{location}/deployments/{deployment}`
      * }
      */
     public function __construct($data = NULL) {
@@ -349,6 +365,40 @@ class ApiOperation extends \Google\Protobuf\Internal\Message
     {
         $arr = GPBUtil::checkRepeatedField($var, \Google\Protobuf\Internal\GPBType::MESSAGE, \Google\Cloud\ApiHub\V1\SourceMetadata::class);
         $this->source_metadata = $arr;
+
+        return $this;
+    }
+
+    /**
+     * Optional. The deployments linked directly to this API operation. For
+     * operations parsed from a spec, `UpdateApiOperation` returns
+     * `FAILED_PRECONDITION`; link the parent spec to the deployment via
+     * `Spec.deployments` instead. Format is
+     * `projects/{project}/locations/{location}/deployments/{deployment}`
+     *
+     * Generated from protobuf field <code>repeated string deployments = 8 [(.google.api.field_behavior) = OPTIONAL, (.google.api.resource_reference) = {</code>
+     * @return RepeatedField<string>
+     */
+    public function getDeployments()
+    {
+        return $this->deployments;
+    }
+
+    /**
+     * Optional. The deployments linked directly to this API operation. For
+     * operations parsed from a spec, `UpdateApiOperation` returns
+     * `FAILED_PRECONDITION`; link the parent spec to the deployment via
+     * `Spec.deployments` instead. Format is
+     * `projects/{project}/locations/{location}/deployments/{deployment}`
+     *
+     * Generated from protobuf field <code>repeated string deployments = 8 [(.google.api.field_behavior) = OPTIONAL, (.google.api.resource_reference) = {</code>
+     * @param string[] $var
+     * @return $this
+     */
+    public function setDeployments($var)
+    {
+        $arr = GPBUtil::checkRepeatedField($var, \Google\Protobuf\Internal\GPBType::STRING);
+        $this->deployments = $arr;
 
         return $this;
     }

@@ -59,6 +59,51 @@
                 "grpc": {
                     "libraryClient": "BatchControllerClient",
                     "rpcs": {
+                        "AccessSparkApplication": {
+                            "methods": [
+                                "accessSparkApplication"
+                            ]
+                        },
+                        "AccessSparkApplicationEnvironmentInfo": {
+                            "methods": [
+                                "accessSparkApplicationEnvironmentInfo"
+                            ]
+                        },
+                        "AccessSparkApplicationJob": {
+                            "methods": [
+                                "accessSparkApplicationJob"
+                            ]
+                        },
+                        "AccessSparkApplicationNativeBuildInfo": {
+                            "methods": [
+                                "accessSparkApplicationNativeBuildInfo"
+                            ]
+                        },
+                        "AccessSparkApplicationNativeSqlQuery": {
+                            "methods": [
+                                "accessSparkApplicationNativeSqlQuery"
+                            ]
+                        },
+                        "AccessSparkApplicationSqlQuery": {
+                            "methods": [
+                                "accessSparkApplicationSqlQuery"
+                            ]
+                        },
+                        "AccessSparkApplicationSqlSparkPlanGraph": {
+                            "methods": [
+                                "accessSparkApplicationSqlSparkPlanGraph"
+                            ]
+                        },
+                        "AccessSparkApplicationStageAttempt": {
+                            "methods": [
+                                "accessSparkApplicationStageAttempt"
+                            ]
+                        },
+                        "AccessSparkApplicationStageRddOperationGraph": {
+                            "methods": [
+                                "accessSparkApplicationStageRddOperationGraph"
+                            ]
+                        },
                         "CreateBatch": {
                             "methods": [
                                 "createBatch"
@@ -77,6 +122,71 @@
                         "ListBatches": {
                             "methods": [
                                 "listBatches"
+                            ]
+                        },
+                        "SearchSparkApplicationExecutorStageSummary": {
+                            "methods": [
+                                "searchSparkApplicationExecutorStageSummary"
+                            ]
+                        },
+                        "SearchSparkApplicationExecutors": {
+                            "methods": [
+                                "searchSparkApplicationExecutors"
+                            ]
+                        },
+                        "SearchSparkApplicationJobs": {
+                            "methods": [
+                                "searchSparkApplicationJobs"
+                            ]
+                        },
+                        "SearchSparkApplicationNativeSqlQueries": {
+                            "methods": [
+                                "searchSparkApplicationNativeSqlQueries"
+                            ]
+                        },
+                        "SearchSparkApplicationSqlQueries": {
+                            "methods": [
+                                "searchSparkApplicationSqlQueries"
+                            ]
+                        },
+                        "SearchSparkApplicationStageAttemptTasks": {
+                            "methods": [
+                                "searchSparkApplicationStageAttemptTasks"
+                            ]
+                        },
+                        "SearchSparkApplicationStageAttempts": {
+                            "methods": [
+                                "searchSparkApplicationStageAttempts"
+                            ]
+                        },
+                        "SearchSparkApplicationStages": {
+                            "methods": [
+                                "searchSparkApplicationStages"
+                            ]
+                        },
+                        "SearchSparkApplications": {
+                            "methods": [
+                                "searchSparkApplications"
+                            ]
+                        },
+                        "SummarizeSparkApplicationExecutors": {
+                            "methods": [
+                                "summarizeSparkApplicationExecutors"
+                            ]
+                        },
+                        "SummarizeSparkApplicationJobs": {
+                            "methods": [
+                                "summarizeSparkApplicationJobs"
+                            ]
+                        },
+                        "SummarizeSparkApplicationStageAttemptTasks": {
+                            "methods": [
+                                "summarizeSparkApplicationStageAttemptTasks"
+                            ]
+                        },
+                        "SummarizeSparkApplicationStages": {
+                            "methods": [
+                                "summarizeSparkApplicationStages"
                             ]
                         },
                         "GetIamPolicy": {
@@ -265,6 +375,51 @@
                 "grpc": {
                     "libraryClient": "SessionControllerClient",
                     "rpcs": {
+                        "AccessSessionSparkApplication": {
+                            "methods": [
+                                "accessSessionSparkApplication"
+                            ]
+                        },
+                        "AccessSessionSparkApplicationEnvironmentInfo": {
+                            "methods": [
+                                "accessSessionSparkApplicationEnvironmentInfo"
+                            ]
+                        },
+                        "AccessSessionSparkApplicationJob": {
+                            "methods": [
+                                "accessSessionSparkApplicationJob"
+                            ]
+                        },
+                        "AccessSessionSparkApplicationNativeBuildInfo": {
+                            "methods": [
+                                "accessSessionSparkApplicationNativeBuildInfo"
+                            ]
+                        },
+                        "AccessSessionSparkApplicationNativeSqlQuery": {
+                            "methods": [
+                                "accessSessionSparkApplicationNativeSqlQuery"
+                            ]
+                        },
+                        "AccessSessionSparkApplicationSqlQuery": {
+                            "methods": [
+                                "accessSessionSparkApplicationSqlQuery"
+                            ]
+                        },
+                        "AccessSessionSparkApplicationSqlSparkPlanGraph": {
+                            "methods": [
+                                "accessSessionSparkApplicationSqlSparkPlanGraph"
+                            ]
+                        },
+                        "AccessSessionSparkApplicationStageAttempt": {
+                            "methods": [
+                                "accessSessionSparkApplicationStageAttempt"
+                            ]
+                        },
+                        "AccessSessionSparkApplicationStageRddOperationGraph": {
+                            "methods": [
+                                "accessSessionSparkApplicationStageRddOperationGraph"
+                            ]
+                        },
                         "CreateSession": {
                             "methods": [
                                 "createSession"
@@ -283,6 +438,71 @@
                         "ListSessions": {
                             "methods": [
                                 "listSessions"
+                            ]
+                        },
+                        "SearchSessionSparkApplicationExecutorStageSummary": {
+                            "methods": [
+                                "searchSessionSparkApplicationExecutorStageSummary"
+                            ]
+                        },
+                        "SearchSessionSparkApplicationExecutors": {
+                            "methods": [
+                                "searchSessionSparkApplicationExecutors"
+                            ]
+                        },
+                        "SearchSessionSparkApplicationJobs": {
+                            "methods": [
+                                "searchSessionSparkApplicationJobs"
+                            ]
+                        },
+                        "SearchSessionSparkApplicationNativeSqlQueries": {
+                            "methods": [
+                                "searchSessionSparkApplicationNativeSqlQueries"
+                            ]
+                        },
+                        "SearchSessionSparkApplicationSqlQueries": {
+                            "methods": [
+                                "searchSessionSparkApplicationSqlQueries"
+                            ]
+                        },
+                        "SearchSessionSparkApplicationStageAttemptTasks": {
+                            "methods": [
+                                "searchSessionSparkApplicationStageAttemptTasks"
+                            ]
+                        },
+                        "SearchSessionSparkApplicationStageAttempts": {
+                            "methods": [
+                                "searchSessionSparkApplicationStageAttempts"
+                            ]
+                        },
+                        "SearchSessionSparkApplicationStages": {
+                            "methods": [
+                                "searchSessionSparkApplicationStages"
+                            ]
+                        },
+                        "SearchSessionSparkApplications": {
+                            "methods": [
+                                "searchSessionSparkApplications"
+                            ]
+                        },
+                        "SummarizeSessionSparkApplicationExecutors": {
+                            "methods": [
+                                "summarizeSessionSparkApplicationExecutors"
+                            ]
+                        },
+                        "SummarizeSessionSparkApplicationJobs": {
+                            "methods": [
+                                "summarizeSessionSparkApplicationJobs"
+                            ]
+                        },
+                        "SummarizeSessionSparkApplicationStageAttemptTasks": {
+                            "methods": [
+                                "summarizeSessionSparkApplicationStageAttemptTasks"
+                            ]
+                        },
+                        "SummarizeSessionSparkApplicationStages": {
+                            "methods": [
+                                "summarizeSessionSparkApplicationStages"
                             ]
                         },
                         "TerminateSession": {

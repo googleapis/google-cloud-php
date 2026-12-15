@@ -24,6 +24,21 @@ class FetchSharedTemplateRevisionAssessmentReportRequest extends \Google\Protobu
     protected $name = '';
 
     /**
+     * @param string $name Required. The shared template revision name in the following format:
+     *                     `projects/{project}/locations/{location}/spaces/{space}/sharedTemplates/{shared_template}/revisions/{revision}`
+     *                     Please see {@see DesignCenterClient::sharedTemplateRevisionName()} for help formatting this field.
+     *
+     * @return \Google\Cloud\DesignCenter\V1\FetchSharedTemplateRevisionAssessmentReportRequest
+     *
+     * @experimental
+     */
+    public static function build(string $name): self
+    {
+        return (new self())
+            ->setName($name);
+    }
+
+    /**
      * Constructor.
      *
      * @param array $data {

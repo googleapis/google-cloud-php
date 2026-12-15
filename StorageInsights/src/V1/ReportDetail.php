@@ -9,69 +9,69 @@ use Google\Protobuf\Internal\GPBUtil;
 use Google\Protobuf\RepeatedField;
 
 /**
- * Message describing ReportDetail object. ReportDetail represents metadata of
- * generated reports for a ReportConfig.
- * Next ID: 10
+ * Message describing the `ReportDetail` object. `ReportDetail` represents the
+ * metadata of the generated inventory report for a report configuration.
  *
  * Generated from protobuf message <code>google.cloud.storageinsights.v1.ReportDetail</code>
  */
 class ReportDetail extends \Google\Protobuf\Internal\Message
 {
     /**
-     * Name of resource. It will be of form
-     * projects/<project>/locations/<location>/reportConfigs/<report-config-id>/reportDetails/<report-detail-id>.
+     * Identifier. Name of resource.
+     * Format:
+     * `projects/{project_number}/locations/{location}/reportConfigs/{report-config-id}/reportDetails/{report-detail-id}`.
      *
-     * Generated from protobuf field <code>string name = 1;</code>
+     * Generated from protobuf field <code>string name = 1 [(.google.api.field_behavior) = IDENTIFIER];</code>
      */
     protected $name = '';
     /**
-     * The snapshot time.
-     * All the report data is referenced at this point of time.
+     * Output only. The snapshot time.
+     * All the inventory report data is referenced at this point of time.
      *
-     * Generated from protobuf field <code>.google.protobuf.Timestamp snapshot_time = 2;</code>
+     * Generated from protobuf field <code>.google.protobuf.Timestamp snapshot_time = 2 [(.google.api.field_behavior) = OUTPUT_ONLY];</code>
      */
     protected $snapshot_time = null;
     /**
-     * Prefix of the object name of each report's shard. This will have full
-     * prefix except the "extension" and "shard_id".
-     * For example, if the `destination_path` is
-     * `{{report-config-id}}/dt={{datetime}}`, the shard object name would be
+     * Output only. Prefix of the object name of each report's shard. This has the
+     * full prefix except the `extension` and `shard_id`. For example, if the
+     * `destination_path` is
+     * `{report-config-id}/dt={datetime}`, then the shard object name is
      * `gs://my-insights/1A34-F2E456-12B456-1C3D/dt=2022-05-20T06:35/1A34-F2E456-12B456-1C3D_2022-05-20T06:35_5.csv`
-     * and the value of `report_path_prefix` field would be
+     * and the value of `reportPathPrefix` field is
      * `gs://my-insights/1A34-F2E456-12B456-1C3D/dt=2022-05-20T06:35/1A34-F2E456-12B456-1C3D_2022-05-20T06:35_`.
      *
-     * Generated from protobuf field <code>string report_path_prefix = 8;</code>
+     * Generated from protobuf field <code>string report_path_prefix = 8 [(.google.api.field_behavior) = OUTPUT_ONLY];</code>
      */
     protected $report_path_prefix = '';
     /**
-     * Total shards generated for the report.
+     * Output only. Total shards generated for the inventory report.
      *
-     * Generated from protobuf field <code>int64 shards_count = 9;</code>
+     * Generated from protobuf field <code>int64 shards_count = 9 [(.google.api.field_behavior) = OUTPUT_ONLY];</code>
      */
     protected $shards_count = 0;
     /**
-     * Status of the ReportDetail.
+     * Output only. Status of the inventory report.
      *
-     * Generated from protobuf field <code>.google.rpc.Status status = 4;</code>
+     * Generated from protobuf field <code>.google.rpc.Status status = 4 [(.google.api.field_behavior) = OUTPUT_ONLY];</code>
      */
     protected $status = null;
     /**
-     * Labels as key value pairs
+     * Output only. Labels as key value pairs
      *
-     * Generated from protobuf field <code>map<string, string> labels = 5;</code>
+     * Generated from protobuf field <code>map<string, string> labels = 5 [(.google.api.field_behavior) = OUTPUT_ONLY];</code>
      */
     private $labels;
     /**
-     * The date for which report is generated. The time part of target_datetime
-     * will be zero till we support multiple reports per day.
+     * Output only. The date and time of the inventory report generation. This
+     * field is auto-populated. The time part of `target_datetime` is always `0`.
      *
-     * Generated from protobuf field <code>.google.type.DateTime target_datetime = 6;</code>
+     * Generated from protobuf field <code>.google.type.DateTime target_datetime = 6 [(.google.api.field_behavior) = OUTPUT_ONLY];</code>
      */
     protected $target_datetime = null;
     /**
-     * Metrics of the report.
+     * Output only. Metrics of the inventory report.
      *
-     * Generated from protobuf field <code>.google.cloud.storageinsights.v1.ReportDetail.Metrics report_metrics = 7;</code>
+     * Generated from protobuf field <code>.google.cloud.storageinsights.v1.ReportDetail.Metrics report_metrics = 7 [(.google.api.field_behavior) = OUTPUT_ONLY];</code>
      */
     protected $report_metrics = null;
 
@@ -82,30 +82,31 @@ class ReportDetail extends \Google\Protobuf\Internal\Message
      *     Optional. Data for populating the Message object.
      *
      *     @type string $name
-     *           Name of resource. It will be of form
-     *           projects/<project>/locations/<location>/reportConfigs/<report-config-id>/reportDetails/<report-detail-id>.
+     *           Identifier. Name of resource.
+     *           Format:
+     *           `projects/{project_number}/locations/{location}/reportConfigs/{report-config-id}/reportDetails/{report-detail-id}`.
      *     @type \Google\Protobuf\Timestamp $snapshot_time
-     *           The snapshot time.
-     *           All the report data is referenced at this point of time.
+     *           Output only. The snapshot time.
+     *           All the inventory report data is referenced at this point of time.
      *     @type string $report_path_prefix
-     *           Prefix of the object name of each report's shard. This will have full
-     *           prefix except the "extension" and "shard_id".
-     *           For example, if the `destination_path` is
-     *           `{{report-config-id}}/dt={{datetime}}`, the shard object name would be
+     *           Output only. Prefix of the object name of each report's shard. This has the
+     *           full prefix except the `extension` and `shard_id`. For example, if the
+     *           `destination_path` is
+     *           `{report-config-id}/dt={datetime}`, then the shard object name is
      *           `gs://my-insights/1A34-F2E456-12B456-1C3D/dt=2022-05-20T06:35/1A34-F2E456-12B456-1C3D_2022-05-20T06:35_5.csv`
-     *           and the value of `report_path_prefix` field would be
+     *           and the value of `reportPathPrefix` field is
      *           `gs://my-insights/1A34-F2E456-12B456-1C3D/dt=2022-05-20T06:35/1A34-F2E456-12B456-1C3D_2022-05-20T06:35_`.
      *     @type int|string $shards_count
-     *           Total shards generated for the report.
+     *           Output only. Total shards generated for the inventory report.
      *     @type \Google\Rpc\Status $status
-     *           Status of the ReportDetail.
+     *           Output only. Status of the inventory report.
      *     @type array|\Google\Protobuf\Internal\MapField $labels
-     *           Labels as key value pairs
+     *           Output only. Labels as key value pairs
      *     @type \Google\Type\DateTime $target_datetime
-     *           The date for which report is generated. The time part of target_datetime
-     *           will be zero till we support multiple reports per day.
+     *           Output only. The date and time of the inventory report generation. This
+     *           field is auto-populated. The time part of `target_datetime` is always `0`.
      *     @type \Google\Cloud\StorageInsights\V1\ReportDetail\Metrics $report_metrics
-     *           Metrics of the report.
+     *           Output only. Metrics of the inventory report.
      * }
      */
     public function __construct($data = NULL) {
@@ -114,10 +115,11 @@ class ReportDetail extends \Google\Protobuf\Internal\Message
     }
 
     /**
-     * Name of resource. It will be of form
-     * projects/<project>/locations/<location>/reportConfigs/<report-config-id>/reportDetails/<report-detail-id>.
+     * Identifier. Name of resource.
+     * Format:
+     * `projects/{project_number}/locations/{location}/reportConfigs/{report-config-id}/reportDetails/{report-detail-id}`.
      *
-     * Generated from protobuf field <code>string name = 1;</code>
+     * Generated from protobuf field <code>string name = 1 [(.google.api.field_behavior) = IDENTIFIER];</code>
      * @return string
      */
     public function getName()
@@ -126,10 +128,11 @@ class ReportDetail extends \Google\Protobuf\Internal\Message
     }
 
     /**
-     * Name of resource. It will be of form
-     * projects/<project>/locations/<location>/reportConfigs/<report-config-id>/reportDetails/<report-detail-id>.
+     * Identifier. Name of resource.
+     * Format:
+     * `projects/{project_number}/locations/{location}/reportConfigs/{report-config-id}/reportDetails/{report-detail-id}`.
      *
-     * Generated from protobuf field <code>string name = 1;</code>
+     * Generated from protobuf field <code>string name = 1 [(.google.api.field_behavior) = IDENTIFIER];</code>
      * @param string $var
      * @return $this
      */
@@ -142,10 +145,10 @@ class ReportDetail extends \Google\Protobuf\Internal\Message
     }
 
     /**
-     * The snapshot time.
-     * All the report data is referenced at this point of time.
+     * Output only. The snapshot time.
+     * All the inventory report data is referenced at this point of time.
      *
-     * Generated from protobuf field <code>.google.protobuf.Timestamp snapshot_time = 2;</code>
+     * Generated from protobuf field <code>.google.protobuf.Timestamp snapshot_time = 2 [(.google.api.field_behavior) = OUTPUT_ONLY];</code>
      * @return \Google\Protobuf\Timestamp|null
      */
     public function getSnapshotTime()
@@ -164,10 +167,10 @@ class ReportDetail extends \Google\Protobuf\Internal\Message
     }
 
     /**
-     * The snapshot time.
-     * All the report data is referenced at this point of time.
+     * Output only. The snapshot time.
+     * All the inventory report data is referenced at this point of time.
      *
-     * Generated from protobuf field <code>.google.protobuf.Timestamp snapshot_time = 2;</code>
+     * Generated from protobuf field <code>.google.protobuf.Timestamp snapshot_time = 2 [(.google.api.field_behavior) = OUTPUT_ONLY];</code>
      * @param \Google\Protobuf\Timestamp $var
      * @return $this
      */
@@ -180,15 +183,15 @@ class ReportDetail extends \Google\Protobuf\Internal\Message
     }
 
     /**
-     * Prefix of the object name of each report's shard. This will have full
-     * prefix except the "extension" and "shard_id".
-     * For example, if the `destination_path` is
-     * `{{report-config-id}}/dt={{datetime}}`, the shard object name would be
+     * Output only. Prefix of the object name of each report's shard. This has the
+     * full prefix except the `extension` and `shard_id`. For example, if the
+     * `destination_path` is
+     * `{report-config-id}/dt={datetime}`, then the shard object name is
      * `gs://my-insights/1A34-F2E456-12B456-1C3D/dt=2022-05-20T06:35/1A34-F2E456-12B456-1C3D_2022-05-20T06:35_5.csv`
-     * and the value of `report_path_prefix` field would be
+     * and the value of `reportPathPrefix` field is
      * `gs://my-insights/1A34-F2E456-12B456-1C3D/dt=2022-05-20T06:35/1A34-F2E456-12B456-1C3D_2022-05-20T06:35_`.
      *
-     * Generated from protobuf field <code>string report_path_prefix = 8;</code>
+     * Generated from protobuf field <code>string report_path_prefix = 8 [(.google.api.field_behavior) = OUTPUT_ONLY];</code>
      * @return string
      */
     public function getReportPathPrefix()
@@ -197,15 +200,15 @@ class ReportDetail extends \Google\Protobuf\Internal\Message
     }
 
     /**
-     * Prefix of the object name of each report's shard. This will have full
-     * prefix except the "extension" and "shard_id".
-     * For example, if the `destination_path` is
-     * `{{report-config-id}}/dt={{datetime}}`, the shard object name would be
+     * Output only. Prefix of the object name of each report's shard. This has the
+     * full prefix except the `extension` and `shard_id`. For example, if the
+     * `destination_path` is
+     * `{report-config-id}/dt={datetime}`, then the shard object name is
      * `gs://my-insights/1A34-F2E456-12B456-1C3D/dt=2022-05-20T06:35/1A34-F2E456-12B456-1C3D_2022-05-20T06:35_5.csv`
-     * and the value of `report_path_prefix` field would be
+     * and the value of `reportPathPrefix` field is
      * `gs://my-insights/1A34-F2E456-12B456-1C3D/dt=2022-05-20T06:35/1A34-F2E456-12B456-1C3D_2022-05-20T06:35_`.
      *
-     * Generated from protobuf field <code>string report_path_prefix = 8;</code>
+     * Generated from protobuf field <code>string report_path_prefix = 8 [(.google.api.field_behavior) = OUTPUT_ONLY];</code>
      * @param string $var
      * @return $this
      */
@@ -218,9 +221,9 @@ class ReportDetail extends \Google\Protobuf\Internal\Message
     }
 
     /**
-     * Total shards generated for the report.
+     * Output only. Total shards generated for the inventory report.
      *
-     * Generated from protobuf field <code>int64 shards_count = 9;</code>
+     * Generated from protobuf field <code>int64 shards_count = 9 [(.google.api.field_behavior) = OUTPUT_ONLY];</code>
      * @return int|string
      */
     public function getShardsCount()
@@ -229,9 +232,9 @@ class ReportDetail extends \Google\Protobuf\Internal\Message
     }
 
     /**
-     * Total shards generated for the report.
+     * Output only. Total shards generated for the inventory report.
      *
-     * Generated from protobuf field <code>int64 shards_count = 9;</code>
+     * Generated from protobuf field <code>int64 shards_count = 9 [(.google.api.field_behavior) = OUTPUT_ONLY];</code>
      * @param int|string $var
      * @return $this
      */
@@ -244,9 +247,9 @@ class ReportDetail extends \Google\Protobuf\Internal\Message
     }
 
     /**
-     * Status of the ReportDetail.
+     * Output only. Status of the inventory report.
      *
-     * Generated from protobuf field <code>.google.rpc.Status status = 4;</code>
+     * Generated from protobuf field <code>.google.rpc.Status status = 4 [(.google.api.field_behavior) = OUTPUT_ONLY];</code>
      * @return \Google\Rpc\Status|null
      */
     public function getStatus()
@@ -265,9 +268,9 @@ class ReportDetail extends \Google\Protobuf\Internal\Message
     }
 
     /**
-     * Status of the ReportDetail.
+     * Output only. Status of the inventory report.
      *
-     * Generated from protobuf field <code>.google.rpc.Status status = 4;</code>
+     * Generated from protobuf field <code>.google.rpc.Status status = 4 [(.google.api.field_behavior) = OUTPUT_ONLY];</code>
      * @param \Google\Rpc\Status $var
      * @return $this
      */
@@ -280,9 +283,9 @@ class ReportDetail extends \Google\Protobuf\Internal\Message
     }
 
     /**
-     * Labels as key value pairs
+     * Output only. Labels as key value pairs
      *
-     * Generated from protobuf field <code>map<string, string> labels = 5;</code>
+     * Generated from protobuf field <code>map<string, string> labels = 5 [(.google.api.field_behavior) = OUTPUT_ONLY];</code>
      * @return \Google\Protobuf\Internal\MapField
      */
     public function getLabels()
@@ -291,9 +294,9 @@ class ReportDetail extends \Google\Protobuf\Internal\Message
     }
 
     /**
-     * Labels as key value pairs
+     * Output only. Labels as key value pairs
      *
-     * Generated from protobuf field <code>map<string, string> labels = 5;</code>
+     * Generated from protobuf field <code>map<string, string> labels = 5 [(.google.api.field_behavior) = OUTPUT_ONLY];</code>
      * @param array|\Google\Protobuf\Internal\MapField $var
      * @return $this
      */
@@ -306,10 +309,10 @@ class ReportDetail extends \Google\Protobuf\Internal\Message
     }
 
     /**
-     * The date for which report is generated. The time part of target_datetime
-     * will be zero till we support multiple reports per day.
+     * Output only. The date and time of the inventory report generation. This
+     * field is auto-populated. The time part of `target_datetime` is always `0`.
      *
-     * Generated from protobuf field <code>.google.type.DateTime target_datetime = 6;</code>
+     * Generated from protobuf field <code>.google.type.DateTime target_datetime = 6 [(.google.api.field_behavior) = OUTPUT_ONLY];</code>
      * @return \Google\Type\DateTime|null
      */
     public function getTargetDatetime()
@@ -328,10 +331,10 @@ class ReportDetail extends \Google\Protobuf\Internal\Message
     }
 
     /**
-     * The date for which report is generated. The time part of target_datetime
-     * will be zero till we support multiple reports per day.
+     * Output only. The date and time of the inventory report generation. This
+     * field is auto-populated. The time part of `target_datetime` is always `0`.
      *
-     * Generated from protobuf field <code>.google.type.DateTime target_datetime = 6;</code>
+     * Generated from protobuf field <code>.google.type.DateTime target_datetime = 6 [(.google.api.field_behavior) = OUTPUT_ONLY];</code>
      * @param \Google\Type\DateTime $var
      * @return $this
      */
@@ -344,9 +347,9 @@ class ReportDetail extends \Google\Protobuf\Internal\Message
     }
 
     /**
-     * Metrics of the report.
+     * Output only. Metrics of the inventory report.
      *
-     * Generated from protobuf field <code>.google.cloud.storageinsights.v1.ReportDetail.Metrics report_metrics = 7;</code>
+     * Generated from protobuf field <code>.google.cloud.storageinsights.v1.ReportDetail.Metrics report_metrics = 7 [(.google.api.field_behavior) = OUTPUT_ONLY];</code>
      * @return \Google\Cloud\StorageInsights\V1\ReportDetail\Metrics|null
      */
     public function getReportMetrics()
@@ -365,9 +368,9 @@ class ReportDetail extends \Google\Protobuf\Internal\Message
     }
 
     /**
-     * Metrics of the report.
+     * Output only. Metrics of the inventory report.
      *
-     * Generated from protobuf field <code>.google.cloud.storageinsights.v1.ReportDetail.Metrics report_metrics = 7;</code>
+     * Generated from protobuf field <code>.google.cloud.storageinsights.v1.ReportDetail.Metrics report_metrics = 7 [(.google.api.field_behavior) = OUTPUT_ONLY];</code>
      * @param \Google\Cloud\StorageInsights\V1\ReportDetail\Metrics $var
      * @return $this
      */

@@ -53,6 +53,7 @@ class ListAdUnitsRequest extends \Google\Protobuf\Internal\Message
      * (...)`).
      * **Filterable fields:**
      * * `adUnitCode`
+     * * `ctvApplication`
      * * `displayName`
      * * `effectiveAdsenseEnabled`
      * * `explicitlyTargeted`
@@ -129,6 +130,7 @@ class ListAdUnitsRequest extends \Google\Protobuf\Internal\Message
      *           (...)`).
      *           **Filterable fields:**
      *           * `adUnitCode`
+     *           * `ctvApplication`
      *           * `displayName`
      *           * `effectiveAdsenseEnabled`
      *           * `explicitlyTargeted`
@@ -257,6 +259,7 @@ class ListAdUnitsRequest extends \Google\Protobuf\Internal\Message
      * (...)`).
      * **Filterable fields:**
      * * `adUnitCode`
+     * * `ctvApplication`
      * * `displayName`
      * * `effectiveAdsenseEnabled`
      * * `explicitlyTargeted`
@@ -289,6 +292,7 @@ class ListAdUnitsRequest extends \Google\Protobuf\Internal\Message
      * (...)`).
      * **Filterable fields:**
      * * `adUnitCode`
+     * * `ctvApplication`
      * * `displayName`
      * * `effectiveAdsenseEnabled`
      * * `explicitlyTargeted`
