@@ -53,8 +53,7 @@ jobs:
 
       - name: Install dependencies
         run: |
-          cp Gax/composer.json Gax/composer-local.json
-          COMPOSER=composer-local.json composer config repositories.auth '{"type":"path","url":"../Auth","options":{"versions":{"google/auth":"1.100"}},"canonical":false}' -d Gax/
+          bash .github/configure-local-deps.sh Gax
           COMPOSER=composer-local.json composer update --prefer-dist --no-interaction --no-suggest -d Gax/
 
       - name: Run PHPUnit
