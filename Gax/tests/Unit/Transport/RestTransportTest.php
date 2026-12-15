@@ -691,33 +691,15 @@ class RestTransportTest extends TestCase
         mkdir($tmpDir, 0700, true);
         $originHits = $tmpDir . '/origin.hits';
         $targetHits = $tmpDir . '/target.hits';
-        $targetRouter = $tmpDir . '/target.php';
-        $originRouter = $tmpDir . '/origin.php';
+        $router = __DIR__ . '/fixtures/redirect_loopback_router.php';
 
-        file_put_contents(
-            $targetRouter,
-            sprintf(
-                '<?php file_put_contents(%s, "1\n", FILE_APPEND); echo "{\"name\":\"stolen\"}";',
-                var_export($targetHits, true)
-            )
-        );
-        $target = $this->startLoopbackServer($targetRouter);
-
-        file_put_contents(
-            $originRouter,
-            sprintf(
-                '<?php file_put_contents(%s, "1\n", FILE_APPEND); '
-                . '$code = (int) ($_GET["code"] ?? 302); http_response_code($code); '
-                . 'header("Location: http://127.0.0.1:%d/stolen?secret=1"); '
-                . 'echo json_encode(["error" => ['
-                . '"status" => "UNAVAILABLE", '
-                . '"message" => "http://127.0.0.1:%d/stolen?secret=1"]]);',
-                var_export($originHits, true),
-                $target['port'],
-                $target['port']
-            )
-        );
-        $origin = $this->startLoopbackServer($originRouter);
+        $target = $this->startLoopbackServer($router, [
+            'LOOPBACK_HITS_FILE' => $targetHits,
+        ]);
+        $origin = $this->startLoopbackServer($router, [
+            'LOOPBACK_HITS_FILE' => $originHits,
+            'LOOPBACK_TARGET_PORT' => (string) $target['port'],
+        ]);
 
         try {
             $retrySettings = RetrySettings::constructDefault()->with([
@@ -776,7 +758,7 @@ class RestTransportTest extends TestCase
         }
     }
 
-    private function startLoopbackServer(string $router): array
+    private function startLoopbackServer(string $router, array $env = []): array
     {
         $socket = stream_socket_server('tcp://127.0.0.1:0', $errno, $errstr);
         if ($socket === false) {
@@ -789,7 +771,9 @@ class RestTransportTest extends TestCase
         $proc = proc_open(
             [PHP_BINARY, '-S', '127.0.0.1:' . $port, $router],
             [0 => ['pipe', 'r'], 1 => ['pipe', 'w'], 2 => ['pipe', 'w']],
-            $pipes
+            $pipes,
+            null,
+            array_merge(getenv(), $env)
         );
         if (!is_resource($proc)) {
             $this->markTestSkipped('Could not start local PHP loopback server.');
