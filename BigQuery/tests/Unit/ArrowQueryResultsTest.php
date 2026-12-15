@@ -135,16 +135,13 @@ class ArrowQueryResultsTest extends TestCase
         $this->transport->startUnaryCall(Argument::any(), Argument::any())->shouldNotBeCalled();
 
         $results = new ArrowQueryResults(
-            $schemaBytes,
-            $batchBytes,
-            false,
-            3,
-            self::QUERY_ID,
-            $jobRef,
-            $job,
-            null,
-            null,
-            $this->createReadClientFactory()
+            readClientFactory: $this->createReadClientFactory(),
+            arrowSchema: $schemaBytes,
+            inlineBatch: $batchBytes,
+            startingOffset: 3,
+            queryId: self::QUERY_ID,
+            jobReference: $jobRef,
+            job: $job
         );
 
         $this->assertSame(self::QUERY_ID, $results->queryId());
@@ -194,20 +191,18 @@ class ArrowQueryResultsTest extends TestCase
             ->shouldBeCalledTimes(1);
 
         $results = new ArrowQueryResults(
-            $schemaBytes,
-            $batch1,
-            true,
-            25,
-            self::QUERY_ID,
-            [
+            readClientFactory: $this->createReadClientFactory(),
+            arrowSchema: $schemaBytes,
+            inlineBatch: $batch1,
+            hasRemainingRows: true,
+            startingOffset: 25,
+            queryId: self::QUERY_ID,
+            jobReference: [
                 'projectId' => self::PROJECT_ID,
                 'location' => self::LOCATION,
                 'jobId' => self::JOB_ID,
             ],
-            null,
-            null,
-            $protoOpts,
-            $this->createReadClientFactory()
+            arrowSerializationOptions: $protoOpts
         );
 
         $this->assertSame($schemaBytes, $results->schemaBytes());
@@ -232,20 +227,15 @@ class ArrowQueryResultsTest extends TestCase
             ->shouldBeCalledTimes(1);
 
         $results = new ArrowQueryResults(
-            $schemaBytes,
-            null,
-            true,
-            0,
-            self::QUERY_ID,
-            [
+            readClientFactory: $this->createReadClientFactory(),
+            arrowSchema: $schemaBytes,
+            hasRemainingRows: true,
+            queryId: self::QUERY_ID,
+            jobReference: [
                 'projectId' => self::PROJECT_ID,
                 'location' => 'US',
                 'jobId' => self::JOB_ID,
-            ],
-            null,
-            null,
-            null,
-            $this->createReadClientFactory()
+            ]
         );
 
         $this->assertSame($schemaBytes, $results->schemaBytes());
@@ -266,20 +256,14 @@ class ArrowQueryResultsTest extends TestCase
             ->shouldBeCalledTimes(1);
 
         $results = new ArrowQueryResults(
-            null,
-            null,
-            true,
-            0,
-            self::QUERY_ID,
-            [
+            readClientFactory: $this->createReadClientFactory(),
+            hasRemainingRows: true,
+            queryId: self::QUERY_ID,
+            jobReference: [
                 'projectId' => self::PROJECT_ID,
                 'location' => 'US',
                 'jobId' => self::JOB_ID,
-            ],
-            null,
-            null,
-            null,
-            $this->createReadClientFactory()
+            ]
         );
 
         $this->assertSame($schemaBytes, $results->schemaBytes());
@@ -342,24 +326,19 @@ class ArrowQueryResultsTest extends TestCase
             ->shouldBeCalledTimes(1);
 
         $results = new ArrowQueryResults(
-            null,
-            null,
-            true,
-            0,
-            null,
-            [
+            readClientFactory: $this->createReadClientFactory(),
+            hasRemainingRows: true,
+            jobReference: [
                 'projectId' => self::PROJECT_ID,
                 'location' => self::LOCATION,
                 'jobId' => self::JOB_ID,
             ],
-            null,
-            [
+            destinationTable: [
                 'projectId' => self::PROJECT_ID,
                 'datasetId' => self::DATASET_ID,
                 'tableId' => self::TABLE_ID,
             ],
-            $protoOpts,
-            $this->createReadClientFactory()
+            arrowSerializationOptions: $protoOpts
         );
 
         $this->assertSame($schemaBytes, $results->schemaBytes());
@@ -400,20 +379,17 @@ class ArrowQueryResultsTest extends TestCase
             });
 
         $results = $this->createNoSleepResults(
-            $schemaBytes,
-            $batch1,
-            true,
-            10,
-            self::QUERY_ID,
-            [
+            readClientFactory: $this->createReadClientFactory(),
+            arrowSchema: $schemaBytes,
+            inlineBatch: $batch1,
+            hasRemainingRows: true,
+            startingOffset: 10,
+            queryId: self::QUERY_ID,
+            jobReference: [
                 'projectId' => self::PROJECT_ID,
                 'location' => 'US',
                 'jobId' => self::JOB_ID,
-            ],
-            null,
-            null,
-            null,
-            $this->createReadClientFactory()
+            ]
         );
 
         $this->assertSame([$batch1, $batch2, $batch3], iterator_to_array($results));
@@ -435,20 +411,15 @@ class ArrowQueryResultsTest extends TestCase
             });
 
         $results = $this->createNoSleepResults(
-            'SCHEMA',
-            null,
-            true,
-            0,
-            self::QUERY_ID,
-            [
+            readClientFactory: $this->createReadClientFactory(),
+            arrowSchema: 'SCHEMA',
+            hasRemainingRows: true,
+            queryId: self::QUERY_ID,
+            jobReference: [
                 'projectId' => self::PROJECT_ID,
                 'location' => 'US',
                 'jobId' => self::JOB_ID,
-            ],
-            null,
-            null,
-            null,
-            $this->createReadClientFactory()
+            ]
         );
 
         try {
@@ -474,20 +445,15 @@ class ArrowQueryResultsTest extends TestCase
             ->shouldBeCalledTimes(1);
 
         $results = new ArrowQueryResults(
-            'ERR_SCHEMA',
-            null,
-            true,
-            0,
-            self::QUERY_ID,
-            [
+            readClientFactory: $this->createReadClientFactory(),
+            arrowSchema: 'ERR_SCHEMA',
+            hasRemainingRows: true,
+            queryId: self::QUERY_ID,
+            jobReference: [
                 'projectId' => self::PROJECT_ID,
                 'location' => 'US',
                 'jobId' => self::JOB_ID,
-            ],
-            null,
-            null,
-            null,
-            $this->createReadClientFactory()
+            ]
         );
 
         $seen = [];
@@ -514,20 +480,15 @@ class ArrowQueryResultsTest extends TestCase
             ->shouldBeCalledTimes(1);
 
         $results = new ArrowQueryResults(
-            'CANCEL_SCHEMA',
-            null,
-            true,
-            0,
-            self::QUERY_ID,
-            [
+            readClientFactory: $this->createReadClientFactory(),
+            arrowSchema: 'CANCEL_SCHEMA',
+            hasRemainingRows: true,
+            queryId: self::QUERY_ID,
+            jobReference: [
                 'projectId' => self::PROJECT_ID,
                 'location' => 'US',
                 'jobId' => self::JOB_ID,
-            ],
-            null,
-            null,
-            null,
-            $this->createReadClientFactory()
+            ]
         );
 
         $seen = [];
@@ -551,20 +512,14 @@ class ArrowQueryResultsTest extends TestCase
             ->shouldBeCalledTimes(1);
 
         $results = new ArrowQueryResults(
-            null,
-            null,
-            true,
-            0,
-            self::QUERY_ID,
-            [
+            readClientFactory: $this->createReadClientFactory(),
+            hasRemainingRows: true,
+            queryId: self::QUERY_ID,
+            jobReference: [
                 'projectId' => self::PROJECT_ID,
                 'location' => 'US',
                 'jobId' => self::JOB_ID,
-            ],
-            null,
-            null,
-            null,
-            $this->createReadClientFactory()
+            ]
         );
 
         // Prime the stream via schemaBytes() first, then break immediately on the buffered first batch.
@@ -586,16 +541,9 @@ class ArrowQueryResultsTest extends TestCase
         $this->transport->startServerStreamingCall(Argument::any(), Argument::any())->shouldNotBeCalled();
 
         $results = new ArrowQueryResults(
-            $schemaBytes,
-            null,
-            false,
-            0,
-            self::QUERY_ID,
-            null,
-            null,
-            null,
-            null,
-            $this->createReadClientFactory()
+            readClientFactory: $this->createReadClientFactory(),
+            arrowSchema: $schemaBytes,
+            queryId: self::QUERY_ID
         );
 
         $this->assertSame($schemaBytes, $results->schemaBytes());
@@ -645,20 +593,15 @@ class ArrowQueryResultsTest extends TestCase
             ->shouldBeCalledTimes(1);
 
         $results = new ArrowQueryResults(
-            null,
-            null,
-            true,
-            0,
-            self::QUERY_ID,
-            [
+            readClientFactory: $this->createReadClientFactory(),
+            hasRemainingRows: true,
+            queryId: self::QUERY_ID,
+            jobReference: [
                 'projectId' => self::PROJECT_ID,
                 'location' => 'US',
                 'jobId' => self::JOB_ID,
             ],
-            $job->reveal(),
-            null,
-            null,
-            $this->createReadClientFactory()
+            job: $job->reveal()
         );
 
         $this->assertSame($schemaBytes, $results->schemaBytes());
@@ -668,16 +611,8 @@ class ArrowQueryResultsTest extends TestCase
     public function testEmptyDdlOrDryRunReturnsEmptySchema()
     {
         $results = new ArrowQueryResults(
-            null,
-            null,
-            false,
-            0,
-            self::QUERY_ID,
-            null,
-            null,
-            null,
-            null,
-            $this->createReadClientFactory()
+            readClientFactory: $this->createReadClientFactory(),
+            queryId: self::QUERY_ID
         );
 
         $this->assertSame('', $results->schemaBytes());
@@ -692,20 +627,14 @@ class ArrowQueryResultsTest extends TestCase
             ]));
 
         $results = new ArrowQueryResults(
-            null,
-            null,
-            true,
-            0,
-            self::QUERY_ID,
-            [
+            readClientFactory: $this->createReadClientFactory(),
+            hasRemainingRows: true,
+            queryId: self::QUERY_ID,
+            jobReference: [
                 'projectId' => self::PROJECT_ID,
                 'location' => 'US',
                 'jobId' => self::JOB_ID,
-            ],
-            null,
-            null,
-            null,
-            $this->createReadClientFactory()
+            ]
         );
 
         $this->expectException(GoogleException::class);
@@ -718,20 +647,17 @@ class ArrowQueryResultsTest extends TestCase
         $this->transport->startServerStreamingCall(Argument::any(), Argument::any())->shouldNotBeCalled();
 
         $results = new ArrowQueryResults(
-            'SCHEMA',
-            'INLINE_BATCH',
-            true,
-            5,
-            self::QUERY_ID,
-            [
+            readClientFactory: $this->createReadClientFactory(),
+            arrowSchema: 'SCHEMA',
+            inlineBatch: 'INLINE_BATCH',
+            hasRemainingRows: true,
+            startingOffset: 5,
+            queryId: self::QUERY_ID,
+            jobReference: [
                 'projectId' => self::PROJECT_ID,
                 'location' => 'US',
                 'jobId' => self::JOB_ID,
-            ],
-            null,
-            null,
-            null,
-            $this->createReadClientFactory()
+            ]
         );
 
         $firstPass = [];
@@ -765,20 +691,14 @@ class ArrowQueryResultsTest extends TestCase
             ->shouldBeCalledTimes(2);
 
         $results = new ArrowQueryResults(
-            null,
-            null,
-            true,
-            0,
-            self::QUERY_ID,
-            [
+            readClientFactory: $this->createReadClientFactory(),
+            hasRemainingRows: true,
+            queryId: self::QUERY_ID,
+            jobReference: [
                 'projectId' => self::PROJECT_ID,
                 'location' => 'US',
                 'jobId' => self::JOB_ID,
-            ],
-            null,
-            null,
-            null,
-            $this->createReadClientFactory()
+            ]
         );
 
         try {
@@ -819,24 +739,18 @@ class ArrowQueryResultsTest extends TestCase
             ->shouldBeCalledTimes(1);
 
         $results = new ArrowQueryResults(
-            null,
-            null,
-            true,
-            0,
-            null,
-            [
+            readClientFactory: $this->createReadClientFactory(),
+            hasRemainingRows: true,
+            jobReference: [
                 'projectId' => self::PROJECT_ID,
                 'location' => 'US',
                 'jobId' => self::JOB_ID,
             ],
-            null,
-            [
+            destinationTable: [
                 'projectId' => self::PROJECT_ID,
                 'datasetId' => self::DATASET_ID,
                 'tableId' => self::TABLE_ID,
-            ],
-            null,
-            $this->createReadClientFactory()
+            ]
         );
 
         try {
@@ -876,20 +790,15 @@ class ArrowQueryResultsTest extends TestCase
         $this->transport->startUnaryCall(Argument::any(), Argument::any())->shouldNotBeCalled();
 
         $results = new ArrowQueryResults(
-            null,
-            null,
-            true,
-            0,
-            self::QUERY_ID,
-            [
+            readClientFactory: $this->createReadClientFactory(),
+            hasRemainingRows: true,
+            queryId: self::QUERY_ID,
+            jobReference: [
                 'projectId' => self::PROJECT_ID,
                 'location' => 'US',
                 'jobId' => self::JOB_ID,
             ],
-            $job->reveal(),
-            null,
-            null,
-            $this->createReadClientFactory()
+            job: $job->reveal()
         );
 
         $this->assertSame('', $results->schemaBytes());
@@ -933,20 +842,15 @@ class ArrowQueryResultsTest extends TestCase
         $this->transport->startUnaryCall(Argument::any(), Argument::any())->shouldNotBeCalled();
 
         $results = new ArrowQueryResults(
-            null,
-            null,
-            true,
-            0,
-            self::QUERY_ID,
-            [
+            readClientFactory: $this->createReadClientFactory(),
+            hasRemainingRows: true,
+            queryId: self::QUERY_ID,
+            jobReference: [
                 'projectId' => self::PROJECT_ID,
                 'location' => 'US',
                 'jobId' => self::JOB_ID,
             ],
-            $job->reveal(),
-            null,
-            null,
-            $this->createReadClientFactory()
+            job: $job->reveal()
         );
 
         $this->assertSame('', $results->schemaBytes());
@@ -966,24 +870,18 @@ class ArrowQueryResultsTest extends TestCase
         $this->transport->startServerStreamingCall(Argument::any(), Argument::any())->shouldNotBeCalled();
 
         $results = new ArrowQueryResults(
-            null,
-            null,
-            true,
-            0,
-            null,
-            [
+            readClientFactory: $this->createReadClientFactory(),
+            hasRemainingRows: true,
+            jobReference: [
                 'projectId' => self::PROJECT_ID,
                 'location' => self::LOCATION,
                 'jobId' => self::JOB_ID,
             ],
-            null,
-            [
+            destinationTable: [
                 'projectId' => self::PROJECT_ID,
                 'datasetId' => self::DATASET_ID,
                 'tableId' => self::TABLE_ID,
-            ],
-            null,
-            $this->createReadClientFactory()
+            ]
         );
 
         $this->assertSame($schemaBytes, $results->schemaBytes());
@@ -1002,20 +900,14 @@ class ArrowQueryResultsTest extends TestCase
             ->shouldBeCalledTimes(1);
 
         $results = new ArrowQueryResults(
-            null,
-            null,
-            true,
-            0,
-            self::QUERY_ID,
-            [
+            readClientFactory: $this->createReadClientFactory(),
+            hasRemainingRows: true,
+            queryId: self::QUERY_ID,
+            jobReference: [
                 'projectId' => self::PROJECT_ID,
                 'location' => 'US',
                 'jobId' => self::JOB_ID,
-            ],
-            null,
-            null,
-            null,
-            $this->createReadClientFactory()
+            ]
         );
 
         $this->assertSame([$batch1], iterator_to_array($results->recordBatchBytes()));
@@ -1023,18 +915,19 @@ class ArrowQueryResultsTest extends TestCase
     }
 
     private function createNoSleepResults(
-        string|null $arrowSchema,
-        string|null $inlineBatch,
-        bool $hasRemainingRows,
-        int $startingOffset,
-        string|null $queryId,
-        array|null $jobReference,
-        Job|null $job,
-        array|null $destinationTable,
-        $arrowSerializationOptions,
-        \Closure $readClientFactory
+        \Closure $readClientFactory,
+        string|null $arrowSchema = null,
+        string|null $inlineBatch = null,
+        bool $hasRemainingRows = false,
+        int $startingOffset = 0,
+        string|null $queryId = null,
+        array|null $jobReference = null,
+        Job|null $job = null,
+        array|null $destinationTable = null,
+        ArrowSerializationOptions|null $arrowSerializationOptions = null
     ): ArrowQueryResults {
         return new class (
+            $readClientFactory,
             $arrowSchema,
             $inlineBatch,
             $hasRemainingRows,
@@ -1043,8 +936,7 @@ class ArrowQueryResultsTest extends TestCase
             $jobReference,
             $job,
             $destinationTable,
-            $arrowSerializationOptions,
-            $readClientFactory
+            $arrowSerializationOptions
         ) extends ArrowQueryResults {
             /** @var int[] */
             public array $sleepDelays = [];

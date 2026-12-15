@@ -68,20 +68,18 @@ class ArrowQueryResults implements \IteratorAggregate
 {
     private const MAX_STREAM_RETRIES = 3;
 
-    private bool $inlineBatchConsumed = false;
     private bool $streamExhausted = false;
     private string|null $sessionStreamName = null;
     private bool $sessionInitialized = false;
-    /**
-     * @var string[] Record batches buffered while priming the stream for schemaBytes().
-     */
-    private array $bufferedBatches = [];
+    private string|null $primedBatch = null;
     /**
      * @var \Generator|null Active stream generator when primed before recordBatchBytes().
      */
     private \Generator|null $primedGenerator = null;
+
     /**
      * @internal
+     * @param \Closure $readClientFactory Factory returning the shared BigQueryReadClient.
      * @param string|null $arrowSchema Serialized Arrow IPC schema bytes, if already received.
      * @param string|null $inlineBatch Serialized Arrow IPC record batch bytes from `jobs.query`.
      * @param bool $hasRemainingRows Whether additional rows must be streamed via BigQuery Storage.
@@ -91,19 +89,18 @@ class ArrowQueryResults implements \IteratorAggregate
      * @param Job|null $job The associated Job instance, if a job was created.
      * @param array|null $destinationTable Explicit destination table identity, if set on the query.
      * @param ArrowSerializationOptions|null $arrowSerializationOptions Protobuf serialization options.
-     * @param \Closure $readClientFactory Factory returning the shared BigQueryReadClient.
      */
     public function __construct(
-        private string|null $arrowSchema,
-        private string|null $inlineBatch,
-        private bool $hasRemainingRows,
-        private int $startingOffset,
-        private string|null $queryId,
-        private array|null $jobReference,
-        private Job|null $job,
-        private array|null $destinationTable,
-        private ArrowSerializationOptions|null $arrowSerializationOptions,
-        private \Closure $readClientFactory
+        private \Closure $readClientFactory,
+        private string|null $arrowSchema = null,
+        private string|null $inlineBatch = null,
+        private bool $hasRemainingRows = false,
+        private int $startingOffset = 0,
+        private string|null $queryId = null,
+        private array|null $jobReference = null,
+        private Job|null $job = null,
+        private array|null $destinationTable = null,
+        private ArrowSerializationOptions|null $arrowSerializationOptions = null
     ) {
     }
 
@@ -139,7 +136,7 @@ class ArrowQueryResults implements \IteratorAggregate
             $generator = $this->streamFromStorage();
             if ($generator->valid()) {
                 $this->primedGenerator = $generator;
-                $this->bufferedBatches[] = $generator->current();
+                $this->primedBatch = $generator->current();
             } else {
                 $this->streamExhausted = true;
             }
@@ -163,18 +160,19 @@ class ArrowQueryResults implements \IteratorAggregate
     {
         $generator = null;
         try {
-            if (!$this->inlineBatchConsumed && $this->inlineBatch !== null) {
-                $this->inlineBatchConsumed = true;
+            if ($this->inlineBatch !== null) {
                 $batch = $this->inlineBatch;
                 $this->inlineBatch = null;
                 yield $batch;
             }
 
-            if (!empty($this->bufferedBatches) || $this->primedGenerator !== null) {
+            if ($this->primedBatch !== null || $this->primedGenerator !== null) {
                 $generator = $this->primedGenerator;
                 $this->primedGenerator = null;
-                while (!empty($this->bufferedBatches)) {
-                    yield array_shift($this->bufferedBatches);
+                if ($this->primedBatch !== null) {
+                    $batch = $this->primedBatch;
+                    $this->primedBatch = null;
+                    yield $batch;
                 }
                 if ($generator !== null) {
                     $generator->next();
@@ -190,14 +188,14 @@ class ArrowQueryResults implements \IteratorAggregate
                 return;
             }
 
+            // Use foreach instead of `yield from` so keys stay sequential after an inline batch at key 0.
             foreach ($this->streamFromStorage() as $batch) {
                 yield $batch;
             }
         } finally {
             $this->streamExhausted = true;
-            $this->inlineBatchConsumed = true;
             $this->inlineBatch = null;
-            $this->bufferedBatches = [];
+            $this->primedBatch = null;
             $this->primedGenerator = null;
             // Closing the inner generator triggers its finally block to cancel ReadRows on early exit.
             unset($generator);

@@ -553,11 +553,6 @@ class BigQueryClient
         }
 
         $protoSerializationOptions = $this->buildArrowSerializationOptions($arrowSerializationInput);
-        $restSerializationOptions = $this->jsonDecode(
-            $protoSerializationOptions->serializeToJsonString(),
-            true
-        ) ?: null;
-
         $jobCreationMode = $this->pluck('jobCreationMode', $options, false);
         // Strip queryResultsFormat if caller passed it; runQueryArrow always uses ARROW on jobs.query
         // and omits it on jobs.insert.
@@ -569,128 +564,132 @@ class BigQueryClient
         ], $options);
         $waitOptions['initialTimeoutMs'] = 10000;
 
-        $readClientFactory = function () {
-            return $this->getSharedReadClient();
-        };
-
-        if ($query->isStateless()) {
-            $queryRequest = $query->toQueryRequest();
-            if ($jobCreationMode !== null) {
-                $queryRequest['jobCreationMode'] = $jobCreationMode;
-            }
-
-            $maxResults = $this->pluck('maxResults', $options, false);
-            $statelessArgs = $queryRequest + [
-                'projectId' => $this->projectId,
-                'queryResultsFormat' => 'ARROW',
-                'arrowSerializationOptions' => $restSerializationOptions,
-            ] + $options;
-
-            $statelessArgs['timeoutMs'] = $waitOptions['timeoutMs'] ?? $waitOptions['initialTimeoutMs'];
-
-            if ($maxResults !== null) {
-                $statelessArgs['maxResults'] = $maxResults;
-            }
-
-            $response = $this->connection->query($statelessArgs);
-
-            $queryId = $response['queryId'] ?? null;
-            $jobReference = !empty($response['jobReference']) ? $response['jobReference'] : null;
-            $jobId = $jobReference['jobId'] ?? '';
-            $job = null;
-
-            if ($jobReference !== null && $jobId !== '') {
-                $jobInfo = ['jobReference' => $jobReference];
-                if (isset($response['statistics'])) {
-                    $jobInfo['statistics'] = $response['statistics'];
-                }
-                $jobInfo['status']['state'] = ($response['jobComplete'] ?? false) ? Job::DONE : null;
-                $job = $this->createJob($jobInfo, $jobId);
-            }
-
-            if (!($response['jobComplete'] ?? false)) {
-                if ($job === null) {
-                    throw new GoogleException(
-                        'Incomplete query response is missing jobReference.'
-                    );
-                }
-
-                $queryResults = $job->queryResults(['maxResults' => 0] + $waitOptions + $options);
-                $queryResults->waitUntilComplete();
-                $resultsInfo = $queryResults->info();
-                $jobReference = $resultsInfo['jobReference'] ?? $jobReference;
-
-                if (empty($resultsInfo['schema']['fields'])) {
-                    return new ArrowQueryResults(
-                        '',
-                        null,
-                        false,
-                        0,
-                        $queryId,
-                        $jobReference,
-                        $job,
-                        null,
-                        $protoSerializationOptions,
-                        $readClientFactory
-                    );
-                }
-
-                return new ArrowQueryResults(
-                    null,
-                    null,
-                    true,
-                    0,
-                    $queryId,
-                    $jobReference,
-                    $job,
-                    null,
-                    $protoSerializationOptions,
-                    $readClientFactory
-                );
-            }
-
-            $arrowSchema = null;
-            if (isset($response['arrowSchema']['serializedSchema'])
-                && $response['arrowSchema']['serializedSchema'] !== ''
-            ) {
-                $arrowSchema = $this->decodeArrowBase64(
-                    $response['arrowSchema']['serializedSchema'],
-                    'arrowSchema.serializedSchema'
-                );
-            }
-
-            $inlineBatch = null;
-            if (isset($response['arrowRecordBatch']['serializedRecordBatch'])
-                && $response['arrowRecordBatch']['serializedRecordBatch'] !== ''
-            ) {
-                if ($arrowSchema === null) {
-                    throw new GoogleException('Received an Arrow record batch before its schema.');
-                }
-                $inlineBatch = $this->decodeArrowBase64(
-                    $response['arrowRecordBatch']['serializedRecordBatch'],
-                    'arrowRecordBatch.serializedRecordBatch'
-                );
-            }
-
-            $inlineRows = isset($response['pageRowCount']) ? (int) $response['pageRowCount'] : 0;
-            // Ignore totalRows (it is "0" for large cached results); decide streaming from pageToken.
-            $hasRemainingRows = !empty($response['pageToken']);
-
-            return new ArrowQueryResults(
-                $arrowSchema,
-                $inlineBatch,
-                $hasRemainingRows,
-                $inlineRows,
-                $queryId,
-                $jobReference,
-                $job,
-                null,
+        return $query->isStateless()
+            ? $this->runStatelessQueryArrow(
+                $query,
                 $protoSerializationOptions,
-                $readClientFactory
+                $waitOptions,
+                $jobCreationMode,
+                $options
+            )
+            : $this->runJobQueryArrow($query, $protoSerializationOptions, $waitOptions, $options);
+    }
+
+    /**
+     * Executes a stateless Arrow query via `jobs.query`.
+     */
+    private function runStatelessQueryArrow(
+        QueryJobConfiguration $query,
+        ArrowSerializationOptions $serializationOptions,
+        array $waitOptions,
+        string|null $jobCreationMode,
+        array $options
+    ): ArrowQueryResults {
+        $restSerializationOptions = $this->jsonDecode(
+            $serializationOptions->serializeToJsonString(),
+            true
+        ) ?: null;
+
+        $queryRequest = $query->toQueryRequest();
+        if ($jobCreationMode !== null) {
+            $queryRequest['jobCreationMode'] = $jobCreationMode;
+        }
+
+        $maxResults = $this->pluck('maxResults', $options, false);
+        $statelessArgs = $queryRequest + [
+            'projectId' => $this->projectId,
+            'queryResultsFormat' => 'ARROW',
+            'arrowSerializationOptions' => $restSerializationOptions,
+        ] + $options;
+
+        $statelessArgs['timeoutMs'] = $waitOptions['timeoutMs'] ?? $waitOptions['initialTimeoutMs'];
+
+        if ($maxResults !== null) {
+            $statelessArgs['maxResults'] = $maxResults;
+        }
+
+        $response = $this->connection->query($statelessArgs);
+
+        $queryId = $response['queryId'] ?? null;
+        $jobReference = !empty($response['jobReference']) ? $response['jobReference'] : null;
+        $jobId = $jobReference['jobId'] ?? '';
+        $job = null;
+
+        if ($jobReference !== null && $jobId !== '') {
+            $jobInfo = ['jobReference' => $jobReference];
+            if (isset($response['statistics'])) {
+                $jobInfo['statistics'] = $response['statistics'];
+            }
+            $jobInfo['status']['state'] = ($response['jobComplete'] ?? false) ? Job::DONE : null;
+            $job = $this->createJob($jobInfo, $jobId);
+        }
+
+        if (!($response['jobComplete'] ?? false)) {
+            if ($job === null) {
+                throw new GoogleException(
+                    'Incomplete query response is missing jobReference.'
+                );
+            }
+
+            return $this->waitForArrowJobResults(
+                $job,
+                $waitOptions,
+                $options,
+                $serializationOptions,
+                queryId: $queryId,
+                jobReference: $jobReference
             );
         }
 
-        // Non-stateless path: jobs.insert (never sends queryResultsFormat or arrowSerializationOptions).
+        $arrowSchema = null;
+        if (isset($response['arrowSchema']['serializedSchema'])
+            && $response['arrowSchema']['serializedSchema'] !== ''
+        ) {
+            $arrowSchema = $this->decodeArrowBase64(
+                $response['arrowSchema']['serializedSchema'],
+                'arrowSchema.serializedSchema'
+            );
+        }
+
+        $inlineBatch = null;
+        if (isset($response['arrowRecordBatch']['serializedRecordBatch'])
+            && $response['arrowRecordBatch']['serializedRecordBatch'] !== ''
+        ) {
+            if ($arrowSchema === null) {
+                throw new GoogleException('Received an Arrow record batch before its schema.');
+            }
+            $inlineBatch = $this->decodeArrowBase64(
+                $response['arrowRecordBatch']['serializedRecordBatch'],
+                'arrowRecordBatch.serializedRecordBatch'
+            );
+        }
+
+        $inlineRows = isset($response['pageRowCount']) ? (int) $response['pageRowCount'] : 0;
+        // Ignore totalRows (it is "0" for large cached results); decide streaming from pageToken.
+        $hasRemainingRows = !empty($response['pageToken']);
+
+        return new ArrowQueryResults(
+            readClientFactory: $this->getSharedReadClient(...),
+            arrowSchema: $arrowSchema,
+            inlineBatch: $inlineBatch,
+            hasRemainingRows: $hasRemainingRows,
+            startingOffset: $inlineRows,
+            queryId: $queryId,
+            jobReference: $jobReference,
+            job: $job,
+            arrowSerializationOptions: $serializationOptions
+        );
+    }
+
+    /**
+     * Executes a non-stateless Arrow query via `jobs.insert`.
+     */
+    private function runJobQueryArrow(
+        QueryJobConfiguration $query,
+        ArrowSerializationOptions $serializationOptions,
+        array $waitOptions,
+        array $options
+    ): ArrowQueryResults {
         $this->pluck('maxResults', $options, false);
         $job = $this->startQuery($query, $options);
         $jobInfo = $job->info();
@@ -699,52 +698,62 @@ class BigQueryClient
 
         if ($queryConfig['configuration']['dryRun'] ?? false) {
             return new ArrowQueryResults(
-                '',
-                null,
-                false,
-                0,
-                null,
-                $jobReference,
-                $job,
-                null,
-                $protoSerializationOptions,
-                $readClientFactory
+                readClientFactory: $this->getSharedReadClient(...),
+                arrowSchema: '',
+                jobReference: $jobReference,
+                job: $job,
+                arrowSerializationOptions: $serializationOptions
             );
         }
 
+        $destinationTable = $queryConfig['configuration']['query']['destinationTable'] ?? null;
+
+        return $this->waitForArrowJobResults(
+            $job,
+            $waitOptions,
+            $options,
+            $serializationOptions,
+            jobReference: $jobReference,
+            destinationTable: $destinationTable
+        );
+    }
+
+    /**
+     * Waits for an Arrow query job to complete and constructs its `ArrowQueryResults`.
+     */
+    private function waitForArrowJobResults(
+        Job $job,
+        array $waitOptions,
+        array $options,
+        ArrowSerializationOptions $serializationOptions,
+        string|null $queryId = null,
+        array|null $jobReference = null,
+        array|null $destinationTable = null
+    ): ArrowQueryResults {
         $queryResults = $job->queryResults(['maxResults' => 0] + $waitOptions + $options);
         $queryResults->waitUntilComplete();
         $resultsInfo = $queryResults->info();
         $jobReference = $resultsInfo['jobReference'] ?? $jobReference;
 
-        $destinationTable = $queryConfig['configuration']['query']['destinationTable'] ?? null;
-
         if ($destinationTable === null && empty($resultsInfo['schema']['fields'])) {
             return new ArrowQueryResults(
-                '',
-                null,
-                false,
-                0,
-                null,
-                $jobReference,
-                $job,
-                null,
-                $protoSerializationOptions,
-                $readClientFactory
+                readClientFactory: $this->getSharedReadClient(...),
+                arrowSchema: '',
+                queryId: $queryId,
+                jobReference: $jobReference,
+                job: $job,
+                arrowSerializationOptions: $serializationOptions
             );
         }
 
         return new ArrowQueryResults(
-            null,
-            null,
-            true,
-            0,
-            null,
-            $jobReference,
-            $job,
-            $destinationTable,
-            $protoSerializationOptions,
-            $readClientFactory
+            readClientFactory: $this->getSharedReadClient(...),
+            hasRemainingRows: true,
+            queryId: $queryId,
+            jobReference: $jobReference,
+            job: $job,
+            destinationTable: $destinationTable,
+            arrowSerializationOptions: $serializationOptions
         );
     }
 
