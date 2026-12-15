@@ -120,7 +120,12 @@ class Guzzle6HttpHandler
         ResponseInterface $response,
         array $options
     ): void {
-        if (($options['allow_redirects'] ?? false) !== false || ($options['http_errors'] ?? true) === false) {
+        $allowRedirects = $options['allow_redirects'] ?? false;
+        $redirectsDisabled = empty($allowRedirects)
+            || (is_array($allowRedirects)
+                && array_key_exists('max', $allowRedirects)
+                && empty($allowRedirects['max']));
+        if (!$redirectsDisabled || ($options['http_errors'] ?? true) === false) {
             return;
         }
 

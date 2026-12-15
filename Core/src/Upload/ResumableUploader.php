@@ -202,19 +202,11 @@ class ResumableUploader extends AbstractUploader
                 );
             }
 
-            if ($response->getStatusCode() === 308) {
-                $rangeStart = $this->getNextRangeStartFromIncompleteResponse(
-                    $response,
-                    $rangeStart,
-                    $size,
-                    $isFinalChunk,
-                    $currStreamLimitSize
-                );
-            }
-
             if (is_callable($this->uploadProgressCallback)) {
                 call_user_func($this->uploadProgressCallback, $currStreamLimitSize);
             }
+
+            $rangeStart = $this->getRangeStart($response->getHeaderLine('Range'));
         } while ($response->getStatusCode() === 308);
 
         return $this->decodeResponse($response);
@@ -272,7 +264,7 @@ class ResumableUploader extends AbstractUploader
 
         $response = $this->requestWrapper->send($request, $this->requestOptions);
 
-        return $this->resumeUri = $this->validateResponseLocation($response);
+        return $this->resumeUri = $response->getHeaderLine('Location');
     }
 
     /**
@@ -288,12 +280,7 @@ class ResumableUploader extends AbstractUploader
             ['Content-Range' => 'bytes */' . $this->data->getSize()]
         );
 
-        $response = $this->requestWrapper->send($request, $this->requestOptions);
-        if ($response->getStatusCode() === 308) {
-            $this->validateResponseLocation($response, false);
-        }
-
-        return $response;
+        return $this->requestWrapper->send($request, $this->requestOptions);
     }
 
     /**
@@ -310,90 +297,6 @@ class ResumableUploader extends AbstractUploader
         }
 
         return (int) explode('-', $rangeHeader)[1] + 1;
-    }
-
-    /**
-     * Validate a Location header returned by the upload endpoint without
-     * exposing raw URI values in exception messages.
-     *
-     * @param ResponseInterface $response
-     * @param bool $required Whether the Location header must be present.
-     * @return string|null
-     * @throws ServiceException
-     */
-    protected function validateResponseLocation(ResponseInterface $response, bool $required = true): ?string
-    {
-        $location = $response->getHeaderLine('Location');
-        if ($location === '' && !$required) {
-            return null;
-        }
-
-        try {
-            return $this->validateResumeUri($location);
-        } catch (\InvalidArgumentException $ex) {
-            throw new ServiceException($ex->getMessage(), (int) $response->getStatusCode());
-        }
-    }
-
-    /**
-     * Validate an HTTP 308 Resume Incomplete response and return the next byte
-     * offset to send.
-     *
-     * @param ResponseInterface $response
-     * @param int $currentRangeStart
-     * @param int|string $totalSize
-     * @param bool $isFinalChunk
-     * @param int|null $chunkLength
-     * @return int
-     * @throws ServiceException
-     */
-    protected function getNextRangeStartFromIncompleteResponse(
-        ResponseInterface $response,
-        int $currentRangeStart,
-        $totalSize,
-        bool $isFinalChunk,
-        ?int $chunkLength
-    ): int {
-        $this->validateResponseLocation($response, false);
-
-        if ($isFinalChunk || $chunkLength === 0) {
-            throw new ServiceException(
-                'Resumable upload returned HTTP 308 for a finalizing request.',
-                308
-            );
-        }
-
-        $rangeHeader = trim($response->getHeaderLine('Range'));
-        if ($rangeHeader === '') {
-            throw new ServiceException(
-                'Resumable upload returned HTTP 308 without a Range header.',
-                308
-            );
-        }
-
-        if (preg_match('/\Abytes[= ](\d+)-(\d+)(?:\/\d+)?\z/i', $rangeHeader, $matches) !== 1) {
-            throw new ServiceException(
-                'Resumable upload returned HTTP 308 with an invalid Range header.',
-                308
-            );
-        }
-
-        $nextRangeStart = (int) $matches[2] + 1;
-        if ($nextRangeStart <= $currentRangeStart) {
-            throw new ServiceException(
-                'Resumable upload returned HTTP 308 without advancing byte offset.',
-                308
-            );
-        }
-
-        if ($totalSize !== '*' && $nextRangeStart > (int) $totalSize) {
-            throw new ServiceException(
-                'Resumable upload returned HTTP 308 with an out-of-range byte offset.',
-                308
-            );
-        }
-
-        return $nextRangeStart;
     }
 
     /**

@@ -184,6 +184,55 @@ class Guzzle7HttpHandlerTest extends BaseTest
         $handler($request);
     }
 
+    /**
+     * @dataProvider disabledAllowRedirectsProvider
+     */
+    public function testRejectsRedirectsWhenAllowRedirectsDisablesThem(array $allowRedirects)
+    {
+        $request = new Request('GET', 'https://origin.example.test/resource');
+        $response = new Response(302, ['Location' => 'https://target.example.test/steal']);
+        $options = ['allow_redirects' => $allowRedirects];
+
+        $this->client->send($request, $options)->willReturn($response);
+        $this->client->sendAsync($request, $options)->willReturn(new FulfilledPromise($response));
+
+        $handler = $this->handler;
+        try {
+            $handler($request, $options);
+            $this->fail('Expected BadResponseException for sync redirect response.');
+        } catch (BadResponseException $e) {
+            $this->assertSame(302, $e->getCode());
+        }
+
+        try {
+            $handler->async($request, $options)->wait();
+            $this->fail('Expected BadResponseException for async redirect response.');
+        } catch (BadResponseException $e) {
+            $this->assertSame(302, $e->getCode());
+        }
+    }
+
+    public function disabledAllowRedirectsProvider(): array
+    {
+        return [
+            'empty array' => [[]],
+            'max zero' => [['max' => 0]],
+        ];
+    }
+
+    public function testAllowsRedirectsWhenExplicitlyEnabled()
+    {
+        $request = new Request('GET', 'https://origin.example.test/resource');
+        $response = new Response(302, ['Location' => 'https://target.example.test/next']);
+
+        $this->client->send($request, ['allow_redirects' => true])->willReturn($response);
+        $this->client->send($request, ['allow_redirects' => ['max' => 2]])->willReturn($response);
+
+        $handler = $this->handler;
+        $this->assertSame($response, $handler($request, ['allow_redirects' => true]));
+        $this->assertSame($response, $handler($request, ['allow_redirects' => ['max' => 2]]));
+    }
+
     public function testLoopbackDoesNotFollowRedirectsAcrossOrigins()
     {
         $tmpDir = sys_get_temp_dir() . '/auth-redirect-test-' . uniqid('', true);
