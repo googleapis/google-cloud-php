@@ -11,61 +11,51 @@ gRPC for PHP. This tutorial explains how to install and enable gRPC.
 
 ## Requirements
 
-* PHP 7.0 or later
-* [PECL](https://pecl.php.net/) (unless you build from source)
+* PHP 8.2 or later
+* [PIE][pie] (PHP Installer for Extensions, unless you build from source)
 * [Composer](https://getcomposer.org/)
 
-Note: Windows users can
-[download and enable DLLs][pecl_grpc]
-from PECL.
+Note: On Windows, download and enable pre-compiled DLLs from [PECL][pecl-grpc].
 
-[pecl_grpc]: https://pecl.php.net/package/gRPC
+[pie]: https://github.com/php/pie
 
-## Installing PECL
+## Installing PIE
 
-### Ubuntu / Debian
+Follow the [PIE usage guide][pie-usage] to install the `pie` PHAR or standalone
+executable. On Linux and macOS, you can install `pie` into `/usr/local/bin/pie`
+(requires the [GitHub CLI](https://cli.github.com/) to verify the attestation):
 
-```
-sudo apt-get install autoconf zlib1g-dev php-dev php-pear
-```
-If using PHP 7.4+, PHP must have been installed with the `--with-pear` flag.
-
-### CentOS / RHEL 7
-
-```
-sudo rpm -Uvh https://dl.fedoraproject.org/pub/epel/epel-release-latest-7.noarch.rpm
-sudo rpm -Uvh https://mirror.webtatic.com/yum/el7/webtatic-release.rpm
-sudo yum install php-devel php-pear gcc zlib-devel
+```sh
+curl -fL --output /tmp/pie.phar \
+  https://github.com/php/pie/releases/latest/download/pie.phar \
+  && gh attestation verify --owner php /tmp/pie.phar \
+  && sudo mv /tmp/pie.phar /usr/local/bin/pie \
+  && sudo chmod +x /usr/local/bin/pie
 ```
 
-### macOS
-
-```
-curl -O https://pear.php.net/go-pear.phar
-sudo php -d detect_unicode=0 go-pear.phar
-```
+When compiling extensions from source on Linux or macOS, ensure your system has
+a C/C++ compiler, `autoconf`, `zlib` development headers, and `phpize` (for
+example, `php-dev` on Ubuntu/Debian or `php-devel` on Fedora/RHEL).
 
 ### Windows
 
-Windows does not require PECL.
+Windows does not require PIE for gRPC or Protobuf while pre-compiled DLLs are
+distributed through [PECL][pecl-grpc].
 
+[pie-usage]: https://github.com/php/pie/blob/main/docs/usage.md
 [pecl-grpc]: https://pecl.php.net/package/grpc
 
 ## Installing the gRPC extension
 
-### Using PECL
+### Using PIE
 
+```sh
+pie install grpc/grpc-php-ext
 ```
-sudo pecl install grpc
-```
 
-This compiles and installs the gRPC PHP extension into the standard PHP
-extension directory.
-
-**Note**: For users on CentOS/RHEL 6, unfortunately this step won't work. Follow
-the instructions under the **Build from source** tab to compile the
-extension from source.
-
+This installs the gRPC PHP extension into the standard PHP extension directory
+and enables it in your `php.ini`. PIE may prompt for elevated privileges if
+needed.
 
 ### Build from source
 
@@ -104,31 +94,27 @@ from source.
 Windows users can download the pre-compiled gRPC directly from the
 [PECL website][pecl-grpc].
 
-Read the [PHP documentation for installing extensions](https://www.php.net/manual/en/install.pecl.windows.php) on Windows.
+Read the [PHP documentation for installing extensions][php-win-ext] on Windows.
 
-
-[pecl-grpc]: https://pecl.php.net/package/grpc
+[php-win-ext]: https://www.php.net/manual/en/install.pecl.windows.php
 
 ### Enable the gRPC extension in php.ini
 
+PIE enables the extension automatically during installation. If you built from
+source or are installing manually on Windows, add the extension to your
+`php.ini` file (you can find it by running `php --ini`).
+
 #### Linux / macOS
 
-Add this line anywhere in your `php.ini` file, for example, `/etc/php7/cli/php.ini`.
-You can find this file by running `php --ini`.
-
-```sh
+```ini
 extension=grpc.so
 ```
 
-
 #### Windows
 
-Add this line anywhere in your `php.ini` file, for example, `C:\Program Files\PHP\7.3\php.ini`.
-
-```sh
+```ini
 extension=php_grpc.dll
 ```
-
 
 ### Add gRPC as a Composer dependency
 
@@ -151,31 +137,27 @@ For better performance with gRPC, enable the protobuf C-extension.
 
 **Linux / macOS**
 
-Install the `protobuf.so` extension by using PECL.
+Install the `protobuf` extension using PIE:
 
-```
-sudo pecl install protobuf
+```sh
+pie install google/protobuf-ext
 ```
 
-Now add this line to your `php.ini` file, for example,
-`/etc/php5/cli/php.ini`.
+PIE enables the extension automatically. If you need to enable it manually, add
+this line to your `php.ini` file:
 
-```
+```ini
 extension=protobuf.so
 ```
 
 **Windows**
 
 Download the pre-compiled protobuf extension directly from the
-[PECL website][pecl-protobuf].
+[PECL website][pecl-protobuf], then add this line to your `php.ini` file:
 
-Now add this line to your `php.ini` file, for example,
-`C:\Program Files\PHP\7.3\php.ini`.
-
-```
+```ini
 extension=php_protobuf.dll
 ```
-
 
 [pecl-protobuf]: https://pecl.php.net/package/protobuf
 
@@ -184,10 +166,9 @@ extension=php_protobuf.dll
 For easier installation, require the `google/protobuf` package by using
 Composer.
 
-```
+```sh
 composer require "google/protobuf:^3.17"
 ```
-
 
 ## What's next
 
