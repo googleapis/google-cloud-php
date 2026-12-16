@@ -59,7 +59,8 @@ class RestTransportOptions implements ArrayAccess, OptionsInterface
      *    Config options used to construct the REST transport.
      *
      *    @type callable $httpHandler
-     *          A handler used to deliver PSR-7 requests.
+     *          A handler used to deliver PSR-7 requests. The default handler disables automatic
+     *          HTTP redirects (`allow_redirects => false`).
      *    @type callable $clientCertSource
      *          A callable which returns the client cert as a string.
      *    @type string $restClientConfigPath

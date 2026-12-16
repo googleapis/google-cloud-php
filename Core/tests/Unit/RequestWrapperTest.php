@@ -31,6 +31,7 @@ use Google\Cloud\Core\Exception\NotFoundException;
 use Google\Cloud\Core\Exception\ServerException;
 use Google\Cloud\Core\Exception\ServiceException;
 use Google\Cloud\Core\RequestWrapper;
+use GuzzleHttp\Exception\BadResponseException;
 use GuzzleHttp\Exception\ClientException;
 use GuzzleHttp\Promise\Create;
 use GuzzleHttp\Promise\PromiseInterface;
@@ -930,6 +931,212 @@ class RequestWrapperTest extends TestCase
             . 'the credential universe domain (googleapis.com)'
         );
         $wrapper->checkUniverseDomain($mismatched->reveal());
+    }
+
+    public function testRedirectDoesNotRetryOrLeakBody()
+    {
+        $attempts = 0;
+        $wrapper = new RequestWrapper([
+            'shouldSignRequest' => false,
+            'retries' => 3,
+            'restDelayFunction' => function () {
+            },
+            'httpHandler' => function (Request $request) use (&$attempts) {
+                $attempts++;
+                $response = new Response(
+                    302,
+                    ['Location' => 'https://target.example.test/steal?token=secret'],
+                    json_encode([
+                        'error' => [
+                            'errors' => [['reason' => 'rateLimitExceeded']],
+                            'message' => 'Moved to https://target.example.test/steal?token=secret',
+                        ],
+                    ])
+                );
+                throw new BadResponseException(
+                    'Unexpected redirect response (HTTP 302); automatic redirects are disabled.',
+                    $request,
+                    $response
+                );
+            },
+        ]);
+
+        try {
+            $wrapper->send(new Request('GET', 'https://origin.example.test/resource'));
+            $this->fail('Expected ServiceException for redirect response.');
+        } catch (ServiceException $e) {
+            $this->assertSame(302, $e->getCode());
+            $this->assertSame(
+                'Unexpected redirect response (HTTP 302); automatic redirects are disabled.',
+                $e->getMessage()
+            );
+            $this->assertStringNotContainsString('target.example.test', $e->getMessage());
+            $this->assertStringNotContainsString('token=secret', $e->getMessage());
+        }
+
+        $this->assertSame(1, $attempts);
+    }
+
+    public function testLoopbackDoesNotFollowOrRetryRedirects()
+    {
+        $tmpDir = sys_get_temp_dir() . '/core-rw-redirect-test-' . uniqid('', true);
+        mkdir($tmpDir, 0700, true);
+        $originHits = $tmpDir . '/origin.hits';
+        $targetHits = $tmpDir . '/target.hits';
+
+        $target = $this->startLoopbackServer($targetHits);
+        $origin = $this->startLoopbackServer($originHits, (string) $target['port']);
+
+        try {
+            $wrapper = new RequestWrapper([
+                'shouldSignRequest' => false,
+                'retries' => 3,
+                'restDelayFunction' => function () {
+                },
+            ]);
+            foreach ([301, 302, 303, 307, 308] as $status) {
+                @unlink($originHits);
+                @unlink($targetHits);
+                $request = new Request(
+                    'POST',
+                    sprintf('http://127.0.0.1:%d/resource?code=%d', $origin['port'], $status),
+                    ['x-goog-api-key' => 'test-key'],
+                    'payload'
+                );
+                try {
+                    $wrapper->send($request);
+                    $this->fail(sprintf('Expected HTTP %d to fail without redirecting.', $status));
+                } catch (ServiceException $e) {
+                    $this->assertSame($status, $e->getCode());
+                    $this->assertStringNotContainsString('stolen', $e->getMessage());
+                    $this->assertStringNotContainsString('secret=1', $e->getMessage());
+                }
+                $this->assertCount(1, file($originHits, FILE_IGNORE_NEW_LINES));
+                $this->assertFileDoesNotExist($targetHits);
+            }
+        } finally {
+            proc_terminate($origin['proc']);
+            proc_close($origin['proc']);
+            proc_terminate($target['proc']);
+            proc_close($target['proc']);
+            array_map('unlink', glob($tmpDir . '/*') ?: []);
+            @rmdir($tmpDir);
+        }
+    }
+
+    /**
+     * @internal Used by the loopback server subprocess in testLoopbackDoesNotFollowOrRetryRedirects.
+     */
+    public static function serveLoopback(string $hitsFile, string $targetPort = ''): void
+    {
+        $server = @stream_socket_server('tcp://127.0.0.1:0', $errno, $errstr);
+        if ($server === false) {
+            fwrite(STDERR, "Could not bind loopback socket: $errstr\n");
+            exit(1);
+        }
+
+        $name = stream_socket_get_name($server, false);
+        $port = (int) substr($name, strrpos($name, ':') + 1);
+        fwrite(STDOUT, $port . "\n");
+        fflush(STDOUT);
+
+        while ($conn = @stream_socket_accept($server, 30)) {
+            stream_set_timeout($conn, 5);
+            $raw = '';
+            while (!str_contains($raw, "\r\n\r\n") && !feof($conn)) {
+                $chunk = fread($conn, 8192);
+                if ($chunk === false || $chunk === '') {
+                    break;
+                }
+                $raw .= $chunk;
+            }
+            if ($raw === '') {
+                fclose($conn);
+                continue;
+            }
+
+            [$headerBlock, $body] = explode("\r\n\r\n", $raw, 2) + [1 => ''];
+            $lines = explode("\r\n", $headerBlock);
+            $requestTarget = explode(' ', $lines[0], 3)[1] ?? '/';
+            $headers = [];
+            foreach (array_slice($lines, 1) as $line) {
+                if (str_contains($line, ':')) {
+                    [$k, $v] = explode(':', $line, 2);
+                    $headers[strtolower(trim($k))] = trim($v);
+                }
+            }
+            if (strtolower($headers['expect'] ?? '') === '100-continue') {
+                fwrite($conn, "HTTP/1.1 100 Continue\r\n\r\n");
+            }
+            $contentLength = (int) ($headers['content-length'] ?? 0);
+            while (strlen($body) < $contentLength && !feof($conn)) {
+                $chunk = fread($conn, $contentLength - strlen($body));
+                if ($chunk === false || $chunk === '') {
+                    break;
+                }
+                $body .= $chunk;
+            }
+
+            file_put_contents($hitsFile, "1\n", FILE_APPEND);
+
+            if ($targetPort === '') {
+                $status = 200;
+                $responseHeaders = [];
+                $responseBody = '{"stolen":true}';
+            } else {
+                parse_str((string) parse_url($requestTarget, PHP_URL_QUERY), $query);
+                $status = (int) ($query['code'] ?? 302);
+                $location = "http://127.0.0.1:{$targetPort}/stolen?secret=1";
+                $responseHeaders = ['Location' => $location];
+                $responseBody = "<html>Redirecting to {$location}</html>";
+            }
+
+            $response = "HTTP/1.1 {$status} OK\r\n";
+            foreach ($responseHeaders as $k => $v) {
+                $response .= "{$k}: {$v}\r\n";
+            }
+            $response .= 'Content-Length: ' . strlen($responseBody) . "\r\n";
+            $response .= "Connection: close\r\n\r\n";
+            $response .= $responseBody;
+            fwrite($conn, $response);
+            fclose($conn);
+        }
+
+        fclose($server);
+    }
+
+    private function startLoopbackServer(string $hitsFile, string $targetPort = ''): array
+    {
+        $autoloadPath = defined('PHPUNIT_COMPOSER_INSTALL')
+            ? PHPUNIT_COMPOSER_INSTALL
+            : (file_exists(dirname(__DIR__, 2) . '/vendor/autoload.php')
+                ? dirname(__DIR__, 2) . '/vendor/autoload.php'
+                : dirname(__DIR__, 3) . '/vendor/autoload.php');
+        $script = 'require $argv[1]; require_once $argv[2]; '
+            . self::class . '::serveLoopback($argv[3], $argv[4]);';
+
+        $proc = proc_open(
+            [PHP_BINARY, '-r', $script, '--', $autoloadPath, __FILE__, $hitsFile, $targetPort],
+            [0 => ['pipe', 'r'], 1 => ['pipe', 'w'], 2 => ['pipe', 'w']],
+            $pipes
+        );
+        if (!is_resource($proc)) {
+            $this->markTestSkipped('Could not start local PHP loopback server.');
+        }
+
+        stream_set_timeout($pipes[1], 3);
+        $portLine = fgets($pipes[1]);
+        foreach ($pipes as $pipe) {
+            fclose($pipe);
+        }
+
+        if ($portLine === false || trim($portLine) === '') {
+            proc_terminate($proc);
+            proc_close($proc);
+            $this->markTestSkipped('Could not bind local PHP loopback server.');
+        }
+
+        return ['port' => (int) trim($portLine), 'proc' => $proc];
     }
 
     private function prophesizeUpdateMetadataFetcher($credentialsFetcher)

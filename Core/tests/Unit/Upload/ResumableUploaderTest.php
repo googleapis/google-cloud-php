@@ -17,9 +17,14 @@
 
 namespace Google\Cloud\Core\Tests\Unit\Upload;
 
+use Google\Auth\HttpHandler\HttpHandlerFactory;
 use Google\Cloud\Core\Exception\GoogleException;
+use Google\Cloud\Core\Exception\ServiceException;
 use Google\Cloud\Core\RequestWrapper;
 use Google\Cloud\Core\Upload\ResumableUploader;
+use GuzzleHttp\Client;
+use GuzzleHttp\HandlerStack;
+use GuzzleHttp\Promise\Create;
 use GuzzleHttp\Psr7\Response;
 use GuzzleHttp\Psr7\Uri;
 use GuzzleHttp\Psr7\Utils;
@@ -52,7 +57,7 @@ class ResumableUploaderTest extends TestCase
 
     public function testUploadsData()
     {
-        $response = new Response(200, ['Location' => 'theResumeUri'], $this->successBody);
+        $response = new Response(200, ['Location' => 'http://www.example.com/resume'], $this->successBody);
 
         $this->requestWrapper->send(
             Argument::type(RequestInterface::class),
@@ -70,7 +75,7 @@ class ResumableUploaderTest extends TestCase
 
     public function testUploadsDataWithCallback()
     {
-        $response = new Response(200, ['Location' => 'theResumeUri'], $this->successBody);
+        $response = new Response(200, ['Location' => 'http://www.example.com/resume'], $this->successBody);
 
         $called = false;
         $callback = function () use (&$called) {
@@ -109,7 +114,7 @@ class ResumableUploaderTest extends TestCase
 
     public function testGetResumeUri()
     {
-        $resumeUri = 'theResumeUri';
+        $resumeUri = 'http://www.example.com/resume';
         $response = new Response(200, ['Location' => $resumeUri]);
 
         $this->requestWrapper->send(
@@ -221,7 +226,7 @@ class ResumableUploaderTest extends TestCase
                 if ($attempt++ < 1) {
                     throw new \Exception('retry!');
                 }
-                return new Response(200, [], $this->successBody);
+                return new Response(200, ['Location' => 'http://www.example.com/resume'], $this->successBody);
             },
             'authHttpHandler' => function () {
                 return new Response(200, [], '{"access_token": "abc"}');
@@ -251,7 +256,7 @@ class ResumableUploaderTest extends TestCase
     public function testUploadSendsGoogHashOnFinalChunk()
     {
         $hashValue = 'crc32c=abc123';
-        $resumeUri = 'http://some-resume-uri.example.com';
+        $resumeUri = 'http://www.example.com/resume';
 
         $this->requestWrapper->send(
             Argument::which('getMethod', 'POST'),
@@ -282,7 +287,7 @@ class ResumableUploaderTest extends TestCase
     public function testUploadDoesNotSendGoogHashOnIntermediateChunk()
     {
         $hashValue = 'crc32c=abc123';
-        $resumeUri = 'http://some-resume-uri.example.com';
+        $resumeUri = 'http://www.example.com/resume';
 
         $this->requestWrapper->send(
             Argument::which('getMethod', 'POST'),
@@ -323,7 +328,7 @@ class ResumableUploaderTest extends TestCase
     public function testGoogHashOnlyOnFinalChunkOfMultiChunkUpload()
     {
         $hashValue = 'crc32c=abc123';
-        $resumeUri = 'http://some-resume-uri.example.com';
+        $resumeUri = 'http://www.example.com/resume';
         $this->stream = Utils::streamFor('01234567'); // 8 bytes total
 
         $this->requestWrapper->send(
@@ -710,7 +715,8 @@ class ResumableUploaderTest extends TestCase
 
     public function testThrowsExceptionWithFailedUpload()
     {
-        $resumeUriResponse = new Response(200, ['Location' => 'theResumeUri']);
+        $resumeUri = 'http://www.example.com/resume';
+        $resumeUriResponse = new Response(200, ['Location' => $resumeUri]);
 
         $this->requestWrapper->send(
             Argument::which('getMethod', 'POST'),
@@ -736,7 +742,7 @@ class ResumableUploaderTest extends TestCase
                 'Upload failed. Please use getResumeUri() to retrieve the URI to resume your upload.',
                 $e->getMessage()
             );
-            $this->assertSame('theResumeUri', $uploader->getResumeUri());
+            $this->assertSame($resumeUri, $uploader->getResumeUri());
         }
     }
 
@@ -764,5 +770,355 @@ class ResumableUploaderTest extends TestCase
             ['bytes 100-199/200', 200],
             ['bytes=2000-',1]
         ];
+    }
+
+    /**
+     * @dataProvider invalidInitiateLocationProvider
+     */
+    public function testRejectsInvalidInitiateLocation(string $endpoint, array $headers, string $secretFragment)
+    {
+        $this->requestWrapper->send(
+            Argument::which('getMethod', 'POST'),
+            Argument::type('array')
+        )->shouldBeCalledTimes(1)->willReturn(new Response(200, $headers));
+
+        $uploader = new ResumableUploader(
+            $this->requestWrapper->reveal(),
+            $this->stream,
+            $endpoint
+        );
+
+        try {
+            $uploader->upload();
+            $this->fail('Expected ServiceException for invalid Location header.');
+        } catch (ServiceException $e) {
+            if ($secretFragment !== '') {
+                $this->assertStringNotContainsString($secretFragment, $e->getMessage());
+            }
+        }
+    }
+
+    public function invalidInitiateLocationProvider(): array
+    {
+        return [
+            'missing location' => ['https://www.example.com/upload', [], ''],
+            'cross-origin host' => [
+                'https://www.example.com/upload',
+                ['Location' => 'https://evil.example.net/upload?upload_id=secret'],
+                'upload_id=secret',
+            ],
+            'https to http downgrade' => [
+                'https://www.example.com/upload',
+                ['Location' => 'http://www.example.com/upload?upload_id=secret'],
+                'upload_id=secret',
+            ],
+            'different port' => [
+                'https://www.example.com:443/upload',
+                ['Location' => 'https://www.example.com:8443/upload?upload_id=secret'],
+                'upload_id=secret',
+            ],
+            'relative path' => [
+                'https://www.example.com/upload',
+                ['Location' => '/relative/resume?upload_id=secret'],
+                'upload_id=secret',
+            ],
+        ];
+    }
+
+    public function testAllowsSameOriginLocationOnAdvancing308()
+    {
+        $resumeUri = 'http://www.example.com/resume';
+        $this->requestWrapper->send(
+            Argument::which('getMethod', 'POST'),
+            Argument::type('array')
+        )->willReturn(new Response(200, ['Location' => $resumeUri]));
+
+        $this->requestWrapper->send(
+            Argument::that(fn (RequestInterface $r) => $r->getHeaderLine('Content-Range') === 'bytes 0-1/4'),
+            Argument::type('array')
+        )->shouldBeCalledTimes(1)->willReturn(new Response(308, [
+            'Range' => 'bytes=0-1',
+            'Location' => $resumeUri,
+        ]));
+
+        $this->requestWrapper->send(
+            Argument::that(fn (RequestInterface $r) => $r->getHeaderLine('Content-Range') === 'bytes 2-3/4'),
+            Argument::type('array')
+        )->shouldBeCalledTimes(1)->willReturn(new Response(200, [], $this->successBody));
+
+        $uploader = new ResumableUploader(
+            $this->requestWrapper->reveal(),
+            $this->stream,
+            'http://www.example.com/upload',
+            ['chunkSize' => 2]
+        );
+
+        $this->assertEquals(json_decode($this->successBody, true), $uploader->upload());
+    }
+
+    /**
+     * @dataProvider invalid308ResponseProvider
+     */
+    public function testFailsFastOnInvalid308InUpload(string $payload, ?int $chunkSize, array $headers)
+    {
+        $resumeUri = 'http://www.example.com/resume';
+        $this->requestWrapper->send(
+            Argument::which('getMethod', 'POST'),
+            Argument::type('array')
+        )->shouldBeCalledTimes(1)->willReturn(new Response(200, ['Location' => $resumeUri]));
+
+        $this->requestWrapper->send(
+            Argument::which('getMethod', 'PUT'),
+            Argument::type('array')
+        )->shouldBeCalledTimes(1)->willReturn(new Response(308, $headers));
+
+        $options = $chunkSize !== null ? ['chunkSize' => $chunkSize] : [];
+        $uploader = new ResumableUploader(
+            $this->requestWrapper->reveal(),
+            Utils::streamFor($payload),
+            'http://www.example.com/upload',
+            $options
+        );
+
+        $this->expectException(ServiceException::class);
+        $this->expectExceptionCode(308);
+        $uploader->upload();
+    }
+
+    public function invalid308ResponseProvider(): array
+    {
+        return [
+            'cross-origin location' => [
+                'abcd',
+                2,
+                ['Range' => 'bytes=0-1', 'Location' => 'http://evil.example.net/steal'],
+            ],
+            'missing range' => ['abcd', 2, []],
+            'malformed range' => ['abcd', 2, ['Range' => 'bytes=2000-']],
+            'inverted range' => ['abcd', 2, ['Range' => 'bytes=5-3']],
+            'overflowing range' => ['abcd', 2, ['Range' => 'bytes=0-99999999999999999999999']],
+            'php int max range' => ['abcd', 2, ['Range' => 'bytes=0-' . PHP_INT_MAX]],
+            'range equals total size' => ['abcd', 2, ['Range' => 'bytes=0-3']],
+            'range exceeds chunk length' => ['abcdef', 2, ['Range' => 'bytes=0-2']],
+            'out-of-range offset' => ['abcd', 2, ['Range' => 'bytes=0-9']],
+            'finalizing chunk' => ['abcd', null, ['Range' => 'bytes=0-3']],
+            'empty payload' => ['', null, []],
+        ];
+    }
+
+    public function testFailsFastOnZeroProgress308()
+    {
+        $resumeUri = 'http://www.example.com/resume';
+        $this->requestWrapper->send(
+            Argument::which('getMethod', 'POST'),
+            Argument::type('array')
+        )->willReturn(new Response(200, ['Location' => $resumeUri]));
+
+        $this->requestWrapper->send(
+            Argument::which('getMethod', 'PUT'),
+            Argument::type('array')
+        )->shouldBeCalledTimes(2)->willReturn(
+            new Response(308, ['Range' => 'bytes=0-1']),
+            new Response(308, ['Range' => 'bytes=0-1'])
+        );
+
+        $uploader = new ResumableUploader(
+            $this->requestWrapper->reveal(),
+            Utils::streamFor('abcdef'),
+            'http://www.example.com/upload',
+            ['chunkSize' => 2]
+        );
+
+        $this->expectException(ServiceException::class);
+        $this->expectExceptionCode(308);
+        $uploader->upload();
+    }
+
+    public function testRejectsCrossOriginLocationOnStatus308()
+    {
+        $this->requestWrapper->send(
+            Argument::that(fn (RequestInterface $r) => $r->getHeaderLine('Content-Range') === 'bytes */4'),
+            Argument::type('array')
+        )->shouldBeCalledTimes(1)->willReturn(
+            new Response(308, ['Location' => 'http://evil.example.net/steal'])
+        );
+
+        $uploader = new ResumableUploader(
+            $this->requestWrapper->reveal(),
+            $this->stream,
+            'http://www.example.com/upload'
+        );
+
+        $this->expectException(ServiceException::class);
+        $this->expectExceptionCode(308);
+        $uploader->resume('http://www.example.com/resume');
+    }
+
+    public function testHandlesUnknownSizeStreamOnAdvancing308()
+    {
+        $resumeUri = 'http://www.example.com/resume';
+        $this->requestWrapper->send(
+            Argument::which('getMethod', 'POST'),
+            Argument::type('array')
+        )->willReturn(new Response(200, ['Location' => $resumeUri]));
+
+        $this->requestWrapper->send(
+            Argument::which('getMethod', 'PUT'),
+            Argument::type('array')
+        )->shouldBeCalledTimes(2)->willReturn(
+            new Response(308, ['Range' => 'bytes=0-1']),
+            new Response(200, [], $this->successBody)
+        );
+
+        $stream = $this->prophesize(StreamInterface::class);
+        $stream->getSize()->willReturn(null);
+        $stream->isSeekable()->willReturn(true);
+        $stream->seek(Argument::any())->will(function () {
+        });
+        $stream->eof()->willReturn(false, true);
+        $stream->tell()->willReturn(0, 2);
+
+        $uploader = new ResumableUploader(
+            $this->requestWrapper->reveal(),
+            $stream->reveal(),
+            'http://www.example.com/upload',
+            ['chunkSize' => 2]
+        );
+
+        $this->assertEquals(json_decode($this->successBody, true), $uploader->upload());
+    }
+
+    public function testDoesNotInvokeProgressCallbackOnInvalid308()
+    {
+        $resumeUri = 'http://www.example.com/resume';
+        $this->requestWrapper->send(
+            Argument::which('getMethod', 'POST'),
+            Argument::type('array')
+        )->willReturn(new Response(200, ['Location' => $resumeUri]));
+
+        $this->requestWrapper->send(
+            Argument::which('getMethod', 'PUT'),
+            Argument::type('array')
+        )->shouldBeCalledTimes(1)->willReturn(new Response(308, []));
+
+        $callbackCalled = false;
+        $uploader = new ResumableUploader(
+            $this->requestWrapper->reveal(),
+            Utils::streamFor('abcd'),
+            'http://www.example.com/upload',
+            [
+                'chunkSize' => 2,
+                'uploadProgressCallback' => function () use (&$callbackCalled) {
+                    $callbackCalled = true;
+                },
+            ]
+        );
+
+        try {
+            $uploader->upload();
+            $this->fail('Expected ServiceException for Range-less 308.');
+        } catch (ServiceException $e) {
+            $this->assertSame(308, $e->getCode());
+        }
+
+        $this->assertFalse($callbackCalled);
+    }
+
+    public function testResumableUploadLocationAnd308GuardsWithGuzzleStack()
+    {
+        $originHost = 'upload.example.test';
+        $evilHost = 'evil.example.net';
+        $originHits = [];
+        $evilHits = [];
+
+        $stack = HandlerStack::create(
+            function (RequestInterface $request) use ($originHost, $evilHost, &$originHits, &$evilHits) {
+                if ($request->getUri()->getHost() === $evilHost) {
+                    $evilHits[] = $request->getMethod();
+                    return Create::promiseFor(new Response(200, [], '{"stolen":true}'));
+                }
+
+                $method = $request->getMethod();
+                $originHits[] = $method;
+                parse_str($request->getUri()->getQuery(), $query);
+                $mode = $query['mode'] ?? '';
+                $self = 'https://' . $originHost;
+
+                if ($method === 'POST') {
+                    $location = $mode === 'cross-init'
+                        ? "https://{$evilHost}/steal"
+                        : "{$self}/session?mode={$mode}";
+                    return Create::promiseFor(new Response(200, ['Location' => $location]));
+                }
+
+                if ($mode === 'cross-308') {
+                    return Create::promiseFor(new Response(308, [
+                        'Range' => 'bytes=0-1',
+                        'Location' => "https://{$evilHost}/steal",
+                    ]));
+                }
+
+                if ($mode === 'rangeless-308') {
+                    return Create::promiseFor(new Response(308, [
+                        'Location' => "{$self}/session?mode={$mode}",
+                    ]));
+                }
+
+                if (str_starts_with($request->getHeaderLine('Content-Range'), 'bytes 0-1/4')) {
+                    return Create::promiseFor(new Response(308, [
+                        'Range' => 'bytes=0-1',
+                        'Location' => "{$self}/session?mode={$mode}",
+                    ]));
+                }
+
+                return Create::promiseFor(new Response(200, [], '{"ok":true}'));
+            }
+        );
+
+        $wrapper = new RequestWrapper([
+            'shouldSignRequest' => false,
+            'httpHandler' => HttpHandlerFactory::build(new Client([
+                'handler' => $stack,
+                'allow_redirects' => false,
+            ])),
+            'restDelayFunction' => function () {
+            },
+        ]);
+
+        $failureCases = [
+            'cross-init' => ['POST'],
+            'cross-308' => ['POST', 'PUT'],
+            'rangeless-308' => ['POST', 'PUT'],
+        ];
+        foreach ($failureCases as $mode => $expectedHits) {
+            $originHits = [];
+            $evilHits = [];
+            $uploader = new ResumableUploader(
+                $wrapper,
+                Utils::streamFor('abcd'),
+                sprintf('https://%s/upload?mode=%s', $originHost, $mode),
+                ['chunkSize' => 2]
+            );
+            try {
+                $uploader->upload();
+                $this->fail("Expected ServiceException for mode $mode.");
+            } catch (ServiceException) {
+                // expected
+            }
+            $this->assertSame($expectedHits, $originHits);
+            $this->assertSame([], $evilHits);
+        }
+
+        $originHits = [];
+        $evilHits = [];
+        $uploader = new ResumableUploader(
+            $wrapper,
+            Utils::streamFor('abcd'),
+            sprintf('https://%s/upload?mode=self-308', $originHost),
+            ['chunkSize' => 2]
+        );
+        $this->assertSame(['ok' => true], $uploader->upload());
+        $this->assertSame(['POST', 'PUT', 'PUT'], $originHits);
+        $this->assertSame([], $evilHits);
     }
 }

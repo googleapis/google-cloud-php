@@ -677,7 +677,7 @@ class StorageObjectTest extends SnippetTestCase
         $creds->getClientName()->willReturn($kf['client_email']);
         $rw->getCredentialsFetcher()->willReturn($creds->reveal());
 
-        $resumeUri = 'theResumeUri';
+        $resumeUri = 'https://storage.googleapis.com/upload/resume';
         $response = new Response(200, ['Location' => $resumeUri]);
 
         $rw->send(
