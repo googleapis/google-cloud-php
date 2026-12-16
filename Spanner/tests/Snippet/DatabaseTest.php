@@ -697,6 +697,90 @@ class DatabaseTest extends SnippetTestCase
         $snippet->invoke();
     }
 
+    public function testSend()
+    {
+        $this->spannerClient->commit(
+            Argument::that(function ($request) {
+                $message = $this->serializer->encodeMessage($request);
+                $send = $message['mutations'][0]['send'] ?? null;
+                return $send !== null
+                    && $send['queue'] === 'TestQueue'
+                    && $send['key'] === ['2']
+                    && $send['payload'] === 'Hello, Queues!';
+            }),
+            Argument::type('array')
+        )
+            ->shouldBeCalledOnce()
+            ->willReturn(new CommitResponse());
+
+        $snippet = $this->snippetFromMethod(Database::class, 'send');
+        $snippet->addLocal('database', $this->database);
+        $snippet->invoke();
+    }
+
+    public function testSendWithDeliverTime()
+    {
+        $this->spannerClient->commit(
+            Argument::that(function ($request) {
+                $message = $this->serializer->encodeMessage($request);
+                $send = $message['mutations'][0]['send'] ?? null;
+                return $send !== null
+                    && $send['queue'] === 'TestQueue'
+                    && $send['key'] === ['2']
+                    && $send['payload'] === 'Hello Again!'
+                    && isset($send['deliverTime']);
+            }),
+            Argument::type('array')
+        )
+            ->shouldBeCalledOnce()
+            ->willReturn(new CommitResponse());
+
+        $snippet = $this->snippetFromMethod(Database::class, 'send', 1);
+        $snippet->addLocal('database', $this->database);
+        $snippet->invoke();
+    }
+
+    public function testAck()
+    {
+        $this->spannerClient->commit(
+            Argument::that(function ($request) {
+                $message = $this->serializer->encodeMessage($request);
+                $ack = $message['mutations'][0]['ack'] ?? null;
+                return $ack !== null
+                    && $ack['queue'] === 'TestQueue'
+                    && $ack['key'] === ['2'];
+            }),
+            Argument::type('array')
+        )
+            ->shouldBeCalledOnce()
+            ->willReturn(new CommitResponse());
+
+        $snippet = $this->snippetFromMethod(Database::class, 'ack');
+        $snippet->addLocal('database', $this->database);
+        $snippet->invoke();
+    }
+
+    public function testAckWithIgnoreNotFound()
+    {
+        $this->spannerClient->commit(
+            Argument::that(function ($request) {
+                $message = $this->serializer->encodeMessage($request);
+                $ack = $message['mutations'][0]['ack'] ?? null;
+                return $ack !== null
+                    && $ack['queue'] === 'TestQueue'
+                    && $ack['key'] === ['2']
+                    && ($ack['ignoreNotFound'] ?? false) === true;
+            }),
+            Argument::type('array')
+        )
+            ->shouldBeCalledOnce()
+            ->willReturn(new CommitResponse());
+
+        $snippet = $this->snippetFromMethod(Database::class, 'ack', 1);
+        $snippet->addLocal('database', $this->database);
+        $snippet->invoke();
+    }
+
     public function testExecute()
     {
         $this->spannerClient->executeStreamingSql(

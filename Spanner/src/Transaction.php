@@ -75,6 +75,7 @@ use Google\Protobuf\Duration;
 class Transaction implements TransactionalReadInterface
 {
     use MutationTrait;
+    use QueueMutationTrait;
     use TransactionalReadTrait;
 
     private CommitStats|null $commitStats = null;
