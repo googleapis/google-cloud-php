@@ -567,7 +567,7 @@ class RestTest extends TestCase
         array $metadataKeysWhichShouldNotBeSet = []
     ) {
         $actualRequest = null;
-        $response = new Response(200, ['Location' => 'http://www.mordor.com'], $this->successBody);
+        $response = new Response(200, ['Location' => 'https://storage.googleapis.com/resume'], $this->successBody);
 
         $this->requestWrapper->send(
             Argument::type(RequestInterface::class),
@@ -730,7 +730,7 @@ class RestTest extends TestCase
         $expectedHashHeader = 'md5=' . $expectedMd5 . ',crc32c=' . $expectedCrc32c;
 
         $actualRequest = null;
-        $response = new Response(200, ['Location' => 'http://www.mordor.com'], $this->successBody);
+        $response = new Response(200, ['Location' => 'https://storage.googleapis.com/resume'], $this->successBody);
 
         $this->requestWrapper->send(
             Argument::type(RequestInterface::class),
@@ -779,7 +779,7 @@ class RestTest extends TestCase
         $expectedHashHeader = 'md5=' . $userMd5 . ',crc32c=' . $userCrc32c;
 
         $actualRequest = null;
-        $response = new Response(200, ['Location' => 'http://www.mordor.com'], $this->successBody);
+        $response = new Response(200, ['Location' => 'https://storage.googleapis.com/resume'], $this->successBody);
 
         $this->requestWrapper->send(
             Argument::type(RequestInterface::class),
@@ -824,7 +824,7 @@ class RestTest extends TestCase
         $expectedHashHeader = 'crc32c=' . $userCrc32c;
 
         $actualRequest = null;
-        $response = new Response(200, ['Location' => 'http://www.mordor.com'], $this->successBody);
+        $response = new Response(200, ['Location' => 'https://storage.googleapis.com/resume'], $this->successBody);
 
         $this->requestWrapper->send(
             Argument::type(RequestInterface::class),
@@ -868,7 +868,7 @@ class RestTest extends TestCase
         $expectedHashHeader = 'md5=' . $userMd5;
 
         $actualRequest = null;
-        $response = new Response(200, ['Location' => 'http://www.mordor.com'], $this->successBody);
+        $response = new Response(200, ['Location' => 'https://storage.googleapis.com/resume'], $this->successBody);
 
         $this->requestWrapper->send(
             Argument::type(RequestInterface::class),

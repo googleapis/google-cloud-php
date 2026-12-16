@@ -9,7 +9,7 @@ use Google\Protobuf\Internal\GPBUtil;
 use Google\Protobuf\RepeatedField;
 
 /**
- * The reason a spoke is inactive.
+ * The reason for the current state of the spoke.
  *
  * Generated from protobuf message <code>google.cloud.networkconnectivity.v1.Spoke.StateReason</code>
  */

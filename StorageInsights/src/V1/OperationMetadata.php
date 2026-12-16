@@ -16,13 +16,13 @@ use Google\Protobuf\RepeatedField;
 class OperationMetadata extends \Google\Protobuf\Internal\Message
 {
     /**
-     * Output only. The time the operation was created.
+     * Output only. Operation create time.
      *
      * Generated from protobuf field <code>.google.protobuf.Timestamp create_time = 1 [(.google.api.field_behavior) = OUTPUT_ONLY];</code>
      */
     protected $create_time = null;
     /**
-     * Output only. The time the operation finished running.
+     * Output only. Operation end time.
      *
      * Generated from protobuf field <code>.google.protobuf.Timestamp end_time = 2 [(.google.api.field_behavior) = OUTPUT_ONLY];</code>
      */
@@ -48,7 +48,7 @@ class OperationMetadata extends \Google\Protobuf\Internal\Message
     /**
      * Output only. Identifies whether the user has requested cancellation
      * of the operation. Operations that have been cancelled successfully
-     * have [Operation.error][] value with a
+     * have an [Operation.error][] value with a
      * [google.rpc.Status.code][google.rpc.Status.code] of 1, corresponding to
      * `Code.CANCELLED`.
      *
@@ -69,9 +69,9 @@ class OperationMetadata extends \Google\Protobuf\Internal\Message
      *     Optional. Data for populating the Message object.
      *
      *     @type \Google\Protobuf\Timestamp $create_time
-     *           Output only. The time the operation was created.
+     *           Output only. Operation create time.
      *     @type \Google\Protobuf\Timestamp $end_time
-     *           Output only. The time the operation finished running.
+     *           Output only. Operation end time.
      *     @type string $target
      *           Output only. Server-defined resource path for the target of the operation.
      *     @type string $verb
@@ -81,7 +81,7 @@ class OperationMetadata extends \Google\Protobuf\Internal\Message
      *     @type bool $requested_cancellation
      *           Output only. Identifies whether the user has requested cancellation
      *           of the operation. Operations that have been cancelled successfully
-     *           have [Operation.error][] value with a
+     *           have an [Operation.error][] value with a
      *           [google.rpc.Status.code][google.rpc.Status.code] of 1, corresponding to
      *           `Code.CANCELLED`.
      *     @type string $api_version
@@ -94,7 +94,7 @@ class OperationMetadata extends \Google\Protobuf\Internal\Message
     }
 
     /**
-     * Output only. The time the operation was created.
+     * Output only. Operation create time.
      *
      * Generated from protobuf field <code>.google.protobuf.Timestamp create_time = 1 [(.google.api.field_behavior) = OUTPUT_ONLY];</code>
      * @return \Google\Protobuf\Timestamp|null
@@ -115,7 +115,7 @@ class OperationMetadata extends \Google\Protobuf\Internal\Message
     }
 
     /**
-     * Output only. The time the operation was created.
+     * Output only. Operation create time.
      *
      * Generated from protobuf field <code>.google.protobuf.Timestamp create_time = 1 [(.google.api.field_behavior) = OUTPUT_ONLY];</code>
      * @param \Google\Protobuf\Timestamp $var
@@ -130,7 +130,7 @@ class OperationMetadata extends \Google\Protobuf\Internal\Message
     }
 
     /**
-     * Output only. The time the operation finished running.
+     * Output only. Operation end time.
      *
      * Generated from protobuf field <code>.google.protobuf.Timestamp end_time = 2 [(.google.api.field_behavior) = OUTPUT_ONLY];</code>
      * @return \Google\Protobuf\Timestamp|null
@@ -151,7 +151,7 @@ class OperationMetadata extends \Google\Protobuf\Internal\Message
     }
 
     /**
-     * Output only. The time the operation finished running.
+     * Output only. Operation end time.
      *
      * Generated from protobuf field <code>.google.protobuf.Timestamp end_time = 2 [(.google.api.field_behavior) = OUTPUT_ONLY];</code>
      * @param \Google\Protobuf\Timestamp $var
@@ -246,7 +246,7 @@ class OperationMetadata extends \Google\Protobuf\Internal\Message
     /**
      * Output only. Identifies whether the user has requested cancellation
      * of the operation. Operations that have been cancelled successfully
-     * have [Operation.error][] value with a
+     * have an [Operation.error][] value with a
      * [google.rpc.Status.code][google.rpc.Status.code] of 1, corresponding to
      * `Code.CANCELLED`.
      *
@@ -261,7 +261,7 @@ class OperationMetadata extends \Google\Protobuf\Internal\Message
     /**
      * Output only. Identifies whether the user has requested cancellation
      * of the operation. Operations that have been cancelled successfully
-     * have [Operation.error][] value with a
+     * have an [Operation.error][] value with a
      * [google.rpc.Status.code][google.rpc.Status.code] of 1, corresponding to
      * `Code.CANCELLED`.
      *

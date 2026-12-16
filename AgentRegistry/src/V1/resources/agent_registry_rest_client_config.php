@@ -53,6 +53,33 @@ return [
                     'service_id',
                 ],
             ],
+            'CreateSkill' => [
+                'method' => 'post',
+                'uriTemplate' => '/v1/{parent=projects/*/locations/*}/skills',
+                'body' => 'skill',
+                'placeholders' => [
+                    'parent' => [
+                        'getters' => [
+                            'getParent',
+                        ],
+                    ],
+                ],
+                'queryParams' => [
+                    'skill_id',
+                ],
+            ],
+            'CreateSkillRevision' => [
+                'method' => 'post',
+                'uriTemplate' => '/v1/{parent=projects/*/locations/*/skills/*}/revisions',
+                'body' => 'skill_revision',
+                'placeholders' => [
+                    'parent' => [
+                        'getters' => [
+                            'getParent',
+                        ],
+                    ],
+                ],
+            ],
             'DeleteBinding' => [
                 'method' => 'delete',
                 'uriTemplate' => '/v1/{name=projects/*/locations/*/bindings/*}',
@@ -67,6 +94,28 @@ return [
             'DeleteService' => [
                 'method' => 'delete',
                 'uriTemplate' => '/v1/{name=projects/*/locations/*/services/*}',
+                'placeholders' => [
+                    'name' => [
+                        'getters' => [
+                            'getName',
+                        ],
+                    ],
+                ],
+            ],
+            'DeleteSkill' => [
+                'method' => 'delete',
+                'uriTemplate' => '/v1/{name=projects/*/locations/*/skills/*}',
+                'placeholders' => [
+                    'name' => [
+                        'getters' => [
+                            'getName',
+                        ],
+                    ],
+                ],
+            ],
+            'DeleteSkillRevision' => [
+                'method' => 'delete',
+                'uriTemplate' => '/v1/{name=projects/*/locations/*/skills/*/revisions/*}',
                 'placeholders' => [
                     'name' => [
                         'getters' => [
@@ -97,6 +146,50 @@ return [
                     ],
                 ],
             ],
+            'GetAiApplication' => [
+                'method' => 'get',
+                'uriTemplate' => '/v1/{name=projects/*/locations/*/aiApplications/*}',
+                'placeholders' => [
+                    'name' => [
+                        'getters' => [
+                            'getName',
+                        ],
+                    ],
+                ],
+            ],
+            'GetAiApplicationAgent' => [
+                'method' => 'get',
+                'uriTemplate' => '/v1/{name=projects/*/locations/*/aiApplications/*/agents/*}',
+                'placeholders' => [
+                    'name' => [
+                        'getters' => [
+                            'getName',
+                        ],
+                    ],
+                ],
+            ],
+            'GetAiApplicationEndpoint' => [
+                'method' => 'get',
+                'uriTemplate' => '/v1/{name=projects/*/locations/*/aiApplications/*/endpoints/*}',
+                'placeholders' => [
+                    'name' => [
+                        'getters' => [
+                            'getName',
+                        ],
+                    ],
+                ],
+            ],
+            'GetAiApplicationMcpServer' => [
+                'method' => 'get',
+                'uriTemplate' => '/v1/{name=projects/*/locations/*/aiApplications/*/mcpServers/*}',
+                'placeholders' => [
+                    'name' => [
+                        'getters' => [
+                            'getName',
+                        ],
+                    ],
+                ],
+            ],
             'GetBinding' => [
                 'method' => 'get',
                 'uriTemplate' => '/v1/{name=projects/*/locations/*/bindings/*}',
@@ -119,9 +212,31 @@ return [
                     ],
                 ],
             ],
+            'GetFinding' => [
+                'method' => 'get',
+                'uriTemplate' => '/v1/{name=projects/*/locations/*/findings/*}',
+                'placeholders' => [
+                    'name' => [
+                        'getters' => [
+                            'getName',
+                        ],
+                    ],
+                ],
+            ],
             'GetMcpServer' => [
                 'method' => 'get',
                 'uriTemplate' => '/v1/{name=projects/*/locations/*/mcpServers/*}',
+                'placeholders' => [
+                    'name' => [
+                        'getters' => [
+                            'getName',
+                        ],
+                    ],
+                ],
+            ],
+            'GetPublisher' => [
+                'method' => 'get',
+                'uriTemplate' => '/v1/{name=projects/*/locations/*/publishers/*}',
                 'placeholders' => [
                     'name' => [
                         'getters' => [
@@ -141,9 +256,86 @@ return [
                     ],
                 ],
             ],
+            'GetSkill' => [
+                'method' => 'get',
+                'uriTemplate' => '/v1/{name=projects/*/locations/*/skills/*}',
+                'placeholders' => [
+                    'name' => [
+                        'getters' => [
+                            'getName',
+                        ],
+                    ],
+                ],
+            ],
+            'GetSkillEncryptionSpec' => [
+                'method' => 'get',
+                'uriTemplate' => '/v1/{name=projects/*/locations/*/skillEncryptionSpec}',
+                'placeholders' => [
+                    'name' => [
+                        'getters' => [
+                            'getName',
+                        ],
+                    ],
+                ],
+            ],
+            'GetSkillRevision' => [
+                'method' => 'get',
+                'uriTemplate' => '/v1/{name=projects/*/locations/*/skills/*/revisions/*}',
+                'placeholders' => [
+                    'name' => [
+                        'getters' => [
+                            'getName',
+                        ],
+                    ],
+                ],
+            ],
             'ListAgents' => [
                 'method' => 'get',
                 'uriTemplate' => '/v1/{parent=projects/*/locations/*}/agents',
+                'placeholders' => [
+                    'parent' => [
+                        'getters' => [
+                            'getParent',
+                        ],
+                    ],
+                ],
+            ],
+            'ListAiApplicationAgents' => [
+                'method' => 'get',
+                'uriTemplate' => '/v1/{parent=projects/*/locations/*/aiApplications/*}/agents',
+                'placeholders' => [
+                    'parent' => [
+                        'getters' => [
+                            'getParent',
+                        ],
+                    ],
+                ],
+            ],
+            'ListAiApplicationEndpoints' => [
+                'method' => 'get',
+                'uriTemplate' => '/v1/{parent=projects/*/locations/*/aiApplications/*}/endpoints',
+                'placeholders' => [
+                    'parent' => [
+                        'getters' => [
+                            'getParent',
+                        ],
+                    ],
+                ],
+            ],
+            'ListAiApplicationMcpServers' => [
+                'method' => 'get',
+                'uriTemplate' => '/v1/{parent=projects/*/locations/*/aiApplications/*}/mcpServers',
+                'placeholders' => [
+                    'parent' => [
+                        'getters' => [
+                            'getParent',
+                        ],
+                    ],
+                ],
+            ],
+            'ListAiApplications' => [
+                'method' => 'get',
+                'uriTemplate' => '/v1/{parent=projects/*/locations/*}/aiApplications',
                 'placeholders' => [
                     'parent' => [
                         'getters' => [
@@ -174,6 +366,17 @@ return [
                     ],
                 ],
             ],
+            'ListFindings' => [
+                'method' => 'get',
+                'uriTemplate' => '/v1/{parent=projects/*/locations/*}/findings',
+                'placeholders' => [
+                    'parent' => [
+                        'getters' => [
+                            'getParent',
+                        ],
+                    ],
+                ],
+            ],
             'ListMcpServers' => [
                 'method' => 'get',
                 'uriTemplate' => '/v1/{parent=projects/*/locations/*}/mcpServers',
@@ -185,9 +388,42 @@ return [
                     ],
                 ],
             ],
+            'ListPublishers' => [
+                'method' => 'get',
+                'uriTemplate' => '/v1/{parent=projects/*/locations/*}/publishers',
+                'placeholders' => [
+                    'parent' => [
+                        'getters' => [
+                            'getParent',
+                        ],
+                    ],
+                ],
+            ],
             'ListServices' => [
                 'method' => 'get',
                 'uriTemplate' => '/v1/{parent=projects/*/locations/*}/services',
+                'placeholders' => [
+                    'parent' => [
+                        'getters' => [
+                            'getParent',
+                        ],
+                    ],
+                ],
+            ],
+            'ListSkillRevisions' => [
+                'method' => 'get',
+                'uriTemplate' => '/v1/{parent=projects/*/locations/*/skills/*}/revisions',
+                'placeholders' => [
+                    'parent' => [
+                        'getters' => [
+                            'getParent',
+                        ],
+                    ],
+                ],
+            ],
+            'ListSkills' => [
+                'method' => 'get',
+                'uriTemplate' => '/v1/{parent=projects/*/locations/*}/skills',
                 'placeholders' => [
                     'parent' => [
                         'getters' => [
@@ -220,6 +456,25 @@ return [
                     ],
                 ],
             ],
+            'SearchSkills' => [
+                'method' => 'post',
+                'uriTemplate' => '/v1/{parent=projects/*/locations/*}/skills:search',
+                'body' => '*',
+                'additionalBindings' => [
+                    [
+                        'method' => 'get',
+                        'uriTemplate' => '/v1/{parent=projects/*/locations/*}/skills:search',
+                        'body' => '*',
+                    ],
+                ],
+                'placeholders' => [
+                    'parent' => [
+                        'getters' => [
+                            'getParent',
+                        ],
+                    ],
+                ],
+            ],
             'UpdateBinding' => [
                 'method' => 'patch',
                 'uriTemplate' => '/v1/{binding.name=projects/*/locations/*/bindings/*}',
@@ -241,6 +496,32 @@ return [
                     'service.name' => [
                         'getters' => [
                             'getService',
+                            'getName',
+                        ],
+                    ],
+                ],
+            ],
+            'UpdateSkill' => [
+                'method' => 'patch',
+                'uriTemplate' => '/v1/{skill.name=projects/*/locations/*/skills/*}',
+                'body' => 'skill',
+                'placeholders' => [
+                    'skill.name' => [
+                        'getters' => [
+                            'getSkill',
+                            'getName',
+                        ],
+                    ],
+                ],
+            ],
+            'UpdateSkillEncryptionSpec' => [
+                'method' => 'patch',
+                'uriTemplate' => '/v1/{skill_encryption_spec.name=projects/*/locations/*/skillEncryptionSpec}',
+                'body' => 'skill_encryption_spec',
+                'placeholders' => [
+                    'skill_encryption_spec.name' => [
+                        'getters' => [
+                            'getSkillEncryptionSpec',
                             'getName',
                         ],
                     ],

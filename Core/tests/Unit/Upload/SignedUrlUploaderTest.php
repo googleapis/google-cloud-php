@@ -20,7 +20,7 @@ namespace Google\Cloud\Core\Tests\Unit\Upload;
 use Google\Auth\FetchAuthTokenInterface;
 use Google\Auth\GetQuotaProjectInterface;
 use Google\Auth\HttpHandler\HttpHandlerFactory;
-use Google\Cloud\Core\Exception\GoogleException;
+use Google\Cloud\Core\Exception\ServiceException;
 use Google\Cloud\Core\RequestWrapper;
 use Google\Cloud\Core\Upload\SignedUrlUploader;
 use GuzzleHttp\Client;
@@ -57,7 +57,7 @@ class SignedUrlUploaderTest extends TestCase
 
     public function testGetResumeUri()
     {
-        $resumeUri = 'http://www.example.com/upload?upload_id=123';
+        $resumeUri = 'http://www.example.com/resume';
         $response = new Response(200, ['Location' => $resumeUri]);
 
         $this->requestWrapper->send(
@@ -262,15 +262,16 @@ class SignedUrlUploaderTest extends TestCase
 
         try {
             $uploader->upload();
-            $this->fail('Expected GoogleException was not thrown.');
-        } catch (GoogleException $e) {
+            $this->fail('Expected ServiceException was not thrown.');
+        } catch (ServiceException $e) {
             $this->assertSame(
                 sprintf(
-                    'Unexpected HTTP redirect status code %d received while starting signed upload session.',
+                    'Unexpected redirect response (HTTP %d); automatic redirects are disabled.',
                     $statusCode
                 ),
                 $e->getMessage()
             );
+            $this->assertSame($statusCode, $e->getCode());
         }
 
         $this->assertCount(1, $history);
@@ -314,12 +315,13 @@ class SignedUrlUploaderTest extends TestCase
 
         try {
             $uploader->upload();
-            $this->fail('Expected GoogleException was not thrown.');
-        } catch (GoogleException $e) {
+            $this->fail('Expected ServiceException was not thrown.');
+        } catch (ServiceException $e) {
             $this->assertSame(
-                'Unexpected HTTP redirect status code 307 received during signed upload.',
+                'Upload failed. Please use getResumeUri() to retrieve the URI to resume your upload.',
                 $e->getMessage()
             );
+            $this->assertSame(307, $e->getCode());
         }
 
         $this->assertCount(2, $history);
@@ -452,9 +454,9 @@ class SignedUrlUploaderTest extends TestCase
             $spoofedUri
         );
 
-        $this->expectException(GoogleException::class);
+        $this->expectException(ServiceException::class);
         $this->expectExceptionMessage(
-            'Resume Location URI origin does not match the configured upload endpoint origin '
+            'Resume URI origin does not match the configured upload endpoint origin '
             . '(https://evil.example).'
         );
         $spoofUploader->getResumeUri();
@@ -558,44 +560,9 @@ class SignedUrlUploaderTest extends TestCase
 
         try {
             $uploader->upload();
-            $this->fail('Expected GoogleException was not thrown.');
-        } catch (GoogleException $e) {
+            $this->fail('Expected ServiceException was not thrown.');
+        } catch (ServiceException $e) {
             $this->assertSame($expectedMessage, $e->getMessage());
-            $this->assertNull($e->getPrevious());
-        }
-    }
-
-    public function testUploadRejectsDuplicateLocationHeaders()
-    {
-        $response = new Response(200, [
-            'Location' => [
-                'https://storage.googleapis.com/my-bucket/obj.bin?upload_id=1',
-                'https://evil.example/steal',
-            ],
-        ]);
-
-        // Only the initial POST should execute; PUT must never be dispatched.
-        $this->requestWrapper->send(
-            Argument::that(function (RequestInterface $request) {
-                return $request->getMethod() === 'POST';
-            }),
-            Argument::withEntry('shouldSignRequest', false)
-        )->willReturn($response)->shouldBeCalledOnce();
-
-        $uploader = new SignedUrlUploader(
-            $this->requestWrapper->reveal(),
-            $this->stream,
-            'https://storage.googleapis.com/my-bucket/obj.bin?X-Goog-Signature=sig'
-        );
-
-        try {
-            $uploader->upload();
-            $this->fail('Expected GoogleException was not thrown.');
-        } catch (GoogleException $e) {
-            $this->assertSame(
-                'Resume Location URI must not contain control characters or spaces.',
-                $e->getMessage()
-            );
             $this->assertNull($e->getPrevious());
         }
     }
@@ -626,10 +593,10 @@ class SignedUrlUploaderTest extends TestCase
 
         try {
             $uploader->getResumeUri();
-            $this->fail('Expected GoogleException was not thrown.');
-        } catch (GoogleException $e) {
+            $this->fail('Expected ServiceException was not thrown.');
+        } catch (ServiceException $e) {
             $this->assertSame(
-                'Resume Location URI origin does not match the configured upload endpoint origin '
+                'Resume URI origin does not match the configured upload endpoint origin '
                 . '(https://storage.googleapis.com).',
                 $e->getMessage()
             );
@@ -642,19 +609,15 @@ class SignedUrlUploaderTest extends TestCase
     public function invalidLocationProvider()
     {
         $defaultSignedUri = 'https://storage.googleapis.com/my-bucket/obj.bin?X-Goog-Signature=secret-sig';
-        $defaultOriginMsg = 'Resume Location URI origin does not match the configured upload endpoint origin '
+        $defaultOriginMsg = 'Resume URI origin does not match the configured upload endpoint origin '
             . '(https://storage.googleapis.com).';
+        $invalidUriMsg = 'Resume URI must be a valid HTTP(S) URI.';
 
         return [
             'missing location header' => [
                 $defaultSignedUri,
                 '',
-                'Resume Location URI header is missing or empty.',
-            ],
-            'whitespace-only location header' => [
-                $defaultSignedUri,
-                '   ',
-                'Resume Location URI header is missing or empty.',
+                $invalidUriMsg,
             ],
             'different host' => [
                 $defaultSignedUri,
@@ -674,7 +637,7 @@ class SignedUrlUploaderTest extends TestCase
             'missing custom port' => [
                 'http://localhost:4443/my-bucket/obj.bin?X-Goog-Signature=secret-sig',
                 'http://localhost/my-bucket/obj.bin?upload_id=123',
-                'Resume Location URI origin does not match the configured upload endpoint origin '
+                'Resume URI origin does not match the configured upload endpoint origin '
                     . '(http://localhost:4443).',
             ],
             'subdomain suffix spoof' => [
@@ -695,55 +658,37 @@ class SignedUrlUploaderTest extends TestCase
             'unexpected userinfo' => [
                 $defaultSignedUri,
                 'https://user:secret@storage.googleapis.com/my-bucket/obj.bin?upload_id=123',
-                'Resume Location URI userinfo does not match the configured upload endpoint.',
+                $defaultOriginMsg,
             ],
             'missing configured userinfo' => [
                 'https://user:secret@storage.googleapis.com/my-bucket/obj.bin?X-Goog-Signature=secret-sig',
                 'https://storage.googleapis.com/my-bucket/obj.bin?upload_id=123',
-                'Resume Location URI userinfo does not match the configured upload endpoint.',
-            ],
-            'backslash userinfo parser differential' => [
-                $defaultSignedUri,
-                'https://example.invalid\\@storage.googleapis.com/my-bucket/obj.bin?upload_id=123',
-                'Resume Location URI userinfo does not match the configured upload endpoint.',
+                $defaultOriginMsg,
             ],
             'relative location' => [
                 $defaultSignedUri,
                 '/my-bucket/obj.bin?upload_id=123',
-                'Resume Location URI must include a valid HTTP(S) scheme and host.',
+                $invalidUriMsg,
             ],
             'protocol-relative location' => [
                 $defaultSignedUri,
                 '//storage.googleapis.com/my-bucket/obj.bin?upload_id=123',
-                'Resume Location URI must include a valid HTTP(S) scheme and host.',
+                $invalidUriMsg,
             ],
             'non-http scheme' => [
                 $defaultSignedUri,
                 'file://storage.googleapis.com/etc/passwd',
-                'Resume Location URI must include a valid HTTP(S) scheme and host.',
-            ],
-            'space in scheme' => [
-                $defaultSignedUri,
-                'http secret://storage.googleapis.com/upload',
-                'Resume Location URI must not contain control characters or spaces.',
-            ],
-            'space in host' => [
-                $defaultSignedUri,
-                'https://storage.googleapis.com evil.com/upload',
-                'Resume Location URI must not contain control characters or spaces.',
+                $invalidUriMsg,
             ],
             'malformed location redacts secrets' => [
                 $defaultSignedUri,
                 'https://user:secret@:443/upload?upload_id=secret-token&X-Goog-Signature=secret-sig',
-                'Resume Location URI is not a valid URI.',
+                $invalidUriMsg,
             ],
         ];
     }
 
-    /**
-     * @dataProvider invalidConfiguredUriProvider
-     */
-    public function testCreateResumeUriRejectsInvalidConfiguredUri($configuredUri, string $expectedMessage)
+    public function testResumeRejectsMismatchedOriginWithoutLeakingSignature()
     {
         $this->requestWrapper->send(
             Argument::any(),
@@ -753,49 +698,50 @@ class SignedUrlUploaderTest extends TestCase
         $uploader = new SignedUrlUploader(
             $this->requestWrapper->reveal(),
             $this->stream,
-            $configuredUri
+            'https://storage.googleapis.com/my-bucket/obj.bin?X-Goog-Signature=secret-signature'
         );
 
         try {
-            $uploader->getResumeUri();
+            $uploader->resume('https://example.invalid/upload-session?upload_id=secret-session');
             $this->fail('Expected InvalidArgumentException was not thrown.');
-        } catch (InvalidArgumentException $e) {
-            $this->assertSame($expectedMessage, $e->getMessage());
+        } catch (\InvalidArgumentException $e) {
+            $this->assertSame(
+                'Resume URI origin does not match the configured upload endpoint origin '
+                    . '(https://storage.googleapis.com).',
+                $e->getMessage()
+            );
             $this->assertNull($e->getPrevious());
         }
     }
 
-    public function invalidConfiguredUriProvider()
+    public function testGetResumeUriRejectsCrossOriginLocation()
     {
-        return [
-            'empty string' => [
-                '',
-                'Configured upload endpoint must be a non-empty string or UriInterface.',
-            ],
-            'null' => [
-                null,
-                'Configured upload endpoint must be a non-empty string or UriInterface.',
-            ],
-            'relative path' => [
-                '/my-bucket/obj.bin',
-                'Configured upload endpoint must include a valid HTTP(S) scheme and host.',
-            ],
-            'non-http scheme' => [
-                'file://storage.googleapis.com/my-bucket/obj.bin',
-                'Configured upload endpoint must include a valid HTTP(S) scheme and host.',
-            ],
-            'control characters' => [
-                "https://storage.googleapis.com/obj.bin\r\nX-Injected: 1",
-                'Configured upload endpoint must not contain control characters or spaces.',
-            ],
-            'space in host' => [
-                'https://storage.googleapis.com evil.com/obj.bin',
-                'Configured upload endpoint must not contain control characters or spaces.',
-            ],
-            'malformed uri redacts signature' => [
-                'https://:443/my-bucket/obj.bin?X-Goog-Signature=secret-sig',
-                'Configured upload endpoint is not a valid URI.',
-            ],
-        ];
+        $response = new Response(
+            200,
+            ['Location' => 'https://example.invalid/upload-session?upload_id=secret-session']
+        );
+
+        $this->requestWrapper->send(
+            Argument::which('getMethod', 'POST'),
+            Argument::type('array')
+        )->shouldBeCalledTimes(1)->willReturn($response);
+
+        $uploader = new SignedUrlUploader(
+            $this->requestWrapper->reveal(),
+            $this->stream,
+            'https://storage.googleapis.com/my-bucket/obj.bin?X-Goog-Signature=secret-signature'
+        );
+
+        try {
+            $uploader->getResumeUri();
+            $this->fail('Expected ServiceException was not thrown.');
+        } catch (ServiceException $e) {
+            $this->assertSame(
+                'Resume URI origin does not match the configured upload endpoint origin '
+                    . '(https://storage.googleapis.com).',
+                $e->getMessage()
+            );
+            $this->assertNull($e->getPrevious());
+        }
     }
 }

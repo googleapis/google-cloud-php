@@ -61,6 +61,25 @@ return [
                     ],
                 ],
             ],
+            'CreateGatewayAdvertisedRoute' => [
+                'longRunning' => [
+                    'operationReturnType' => '\Google\Cloud\NetworkConnectivity\V1\GatewayAdvertisedRoute',
+                    'metadataReturnType' => '\Google\Cloud\NetworkConnectivity\V1\OperationMetadata',
+                    'initialPollDelayMillis' => '500',
+                    'pollDelayMultiplier' => '1.5',
+                    'maxPollDelayMillis' => '5000',
+                    'totalPollTimeoutMillis' => '300000',
+                ],
+                'callType' => \Google\ApiCore\Call::LONGRUNNING_CALL,
+                'headerParams' => [
+                    [
+                        'keyName' => 'parent',
+                        'fieldAccessors' => [
+                            'getParent',
+                        ],
+                    ],
+                ],
+            ],
             'CreateHub' => [
                 'longRunning' => [
                     'operationReturnType' => '\Google\Cloud\NetworkConnectivity\V1\Hub',
@@ -95,6 +114,25 @@ return [
                         'keyName' => 'parent',
                         'fieldAccessors' => [
                             'getParent',
+                        ],
+                    ],
+                ],
+            ],
+            'DeleteGatewayAdvertisedRoute' => [
+                'longRunning' => [
+                    'operationReturnType' => '\Google\Protobuf\GPBEmpty',
+                    'metadataReturnType' => '\Google\Cloud\NetworkConnectivity\V1\OperationMetadata',
+                    'initialPollDelayMillis' => '500',
+                    'pollDelayMultiplier' => '1.5',
+                    'maxPollDelayMillis' => '5000',
+                    'totalPollTimeoutMillis' => '300000',
+                ],
+                'callType' => \Google\ApiCore\Call::LONGRUNNING_CALL,
+                'headerParams' => [
+                    [
+                        'keyName' => 'name',
+                        'fieldAccessors' => [
+                            'getName',
                         ],
                     ],
                 ],
@@ -175,6 +213,26 @@ return [
                     ],
                 ],
             ],
+            'UpdateGatewayAdvertisedRoute' => [
+                'longRunning' => [
+                    'operationReturnType' => '\Google\Cloud\NetworkConnectivity\V1\GatewayAdvertisedRoute',
+                    'metadataReturnType' => '\Google\Cloud\NetworkConnectivity\V1\OperationMetadata',
+                    'initialPollDelayMillis' => '500',
+                    'pollDelayMultiplier' => '1.5',
+                    'maxPollDelayMillis' => '5000',
+                    'totalPollTimeoutMillis' => '300000',
+                ],
+                'callType' => \Google\ApiCore\Call::LONGRUNNING_CALL,
+                'headerParams' => [
+                    [
+                        'keyName' => 'gateway_advertised_route.name',
+                        'fieldAccessors' => [
+                            'getGatewayAdvertisedRoute',
+                            'getName',
+                        ],
+                    ],
+                ],
+            ],
             'UpdateGroup' => [
                 'longRunning' => [
                     'operationReturnType' => '\Google\Cloud\NetworkConnectivity\V1\Group',
@@ -230,6 +288,18 @@ return [
                         'keyName' => 'spoke.name',
                         'fieldAccessors' => [
                             'getSpoke',
+                            'getName',
+                        ],
+                    ],
+                ],
+            ],
+            'GetGatewayAdvertisedRoute' => [
+                'callType' => \Google\ApiCore\Call::UNARY_CALL,
+                'responseType' => 'Google\Cloud\NetworkConnectivity\V1\GatewayAdvertisedRoute',
+                'headerParams' => [
+                    [
+                        'keyName' => 'name',
+                        'fieldAccessors' => [
                             'getName',
                         ],
                     ],
@@ -291,6 +361,26 @@ return [
                         'keyName' => 'name',
                         'fieldAccessors' => [
                             'getName',
+                        ],
+                    ],
+                ],
+            ],
+            'ListGatewayAdvertisedRoutes' => [
+                'pageStreaming' => [
+                    'requestPageTokenGetMethod' => 'getPageToken',
+                    'requestPageTokenSetMethod' => 'setPageToken',
+                    'requestPageSizeGetMethod' => 'getPageSize',
+                    'requestPageSizeSetMethod' => 'setPageSize',
+                    'responsePageTokenGetMethod' => 'getNextPageToken',
+                    'resourcesGetMethod' => 'getGatewayAdvertisedRoutes',
+                ],
+                'callType' => \Google\ApiCore\Call::PAGINATED_CALL,
+                'responseType' => 'Google\Cloud\NetworkConnectivity\V1\ListGatewayAdvertisedRoutesResponse',
+                'headerParams' => [
+                    [
+                        'keyName' => 'parent',
+                        'fieldAccessors' => [
+                            'getParent',
                         ],
                     ],
                 ],
@@ -509,6 +599,7 @@ return [
                 'interfaceOverride' => 'google.iam.v1.IAMPolicy',
             ],
             'templateMap' => [
+                'gatewayAdvertisedRoute' => 'projects/{project}/locations/{location}/spokes/{spoke}/gatewayAdvertisedRoutes/{gateway_advertised_route}',
                 'group' => 'projects/{project}/locations/global/hubs/{hub}/groups/{group}',
                 'hub' => 'projects/{project}/locations/global/hubs/{hub}',
                 'hubRoute' => 'projects/{project}/locations/global/hubs/{hub}/routeTables/{route_table}/routes/{route}',
@@ -517,6 +608,7 @@ return [
                 'location' => 'projects/{project}/locations/{location}',
                 'network' => 'projects/{project}/global/networks/{resource_id}',
                 'routeTable' => 'projects/{project}/locations/global/hubs/{hub}/routeTables/{route_table}',
+                'sACAttachment' => 'projects/{project}/locations/{location}/sacAttachments/{sac_attachment}',
                 'spoke' => 'projects/{project}/locations/{location}/spokes/{spoke}',
                 'vpnTunnel' => 'projects/{project}/regions/{region}/vpnTunnels/{resource_id}',
             ],

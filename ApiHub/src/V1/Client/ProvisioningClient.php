@@ -41,6 +41,7 @@ use Google\Cloud\ApiHub\V1\DeleteApiHubInstanceRequest;
 use Google\Cloud\ApiHub\V1\GetApiHubInstanceRequest;
 use Google\Cloud\ApiHub\V1\LookupApiHubInstanceRequest;
 use Google\Cloud\ApiHub\V1\LookupApiHubInstanceResponse;
+use Google\Cloud\ApiHub\V1\UpdateApiHubInstanceRequest;
 use Google\Cloud\Location\GetLocationRequest;
 use Google\Cloud\Location\ListLocationsRequest;
 use Google\Cloud\Location\Location;
@@ -64,6 +65,7 @@ use Psr\Log\LoggerInterface;
  * @method PromiseInterface<OperationResponse> deleteApiHubInstanceAsync(DeleteApiHubInstanceRequest $request, array $optionalArgs = [])
  * @method PromiseInterface<ApiHubInstance> getApiHubInstanceAsync(GetApiHubInstanceRequest $request, array $optionalArgs = [])
  * @method PromiseInterface<LookupApiHubInstanceResponse> lookupApiHubInstanceAsync(LookupApiHubInstanceRequest $request, array $optionalArgs = [])
+ * @method PromiseInterface<OperationResponse> updateApiHubInstanceAsync(UpdateApiHubInstanceRequest $request, array $optionalArgs = [])
  * @method PromiseInterface<Location> getLocationAsync(GetLocationRequest $request, array $optionalArgs = [])
  * @method PromiseInterface<PagedListResponse> listLocationsAsync(ListLocationsRequest $request, array $optionalArgs = [])
  */
@@ -96,7 +98,11 @@ final class ProvisioningClient
      *
      * @internal
      */
-    public static $serviceScopes = ['https://www.googleapis.com/auth/cloud-platform'];
+    public static $serviceScopes = [
+        'https://www.googleapis.com/auth/apihub.readonly',
+        'https://www.googleapis.com/auth/apihub.readwrite',
+        'https://www.googleapis.com/auth/cloud-platform',
+    ];
 
     private $operationsClient;
 
@@ -356,6 +362,8 @@ final class ProvisioningClient
 
     /**
      * Deletes the API hub instance.
+     * Deleting the API hub instance will also result in the removal of all
+     * associated runtime project attachments and the host project registration.
      *
      * The async variant is {@see ProvisioningClient::deleteApiHubInstanceAsync()} .
      *
@@ -409,8 +417,9 @@ final class ProvisioningClient
     }
 
     /**
-     * Looks up an Api Hub instance in a given GCP project. There will always be
-     * only one Api Hub instance for a GCP project across all locations.
+     * Looks up an Api Hub instance in a given Google Cloud project. There will
+     * always be only one Api Hub instance for a Google Cloud project across all
+     * locations.
      *
      * The async variant is {@see ProvisioningClient::lookupApiHubInstanceAsync()} .
      *
@@ -435,6 +444,43 @@ final class ProvisioningClient
         array $callOptions = []
     ): LookupApiHubInstanceResponse {
         return $this->startApiCall('LookupApiHubInstance', $request, $callOptions)->wait();
+    }
+
+    /**
+     * Update an Api Hub instance. The following fields in the
+     * [ApiHubInstance][google.cloud.apihub.v1.ApiHubInstance] can be updated:
+     *
+     * * [disable_search][ApiHubInstance.config.disable_search]
+     * * [vertex_location][ApiHubInstance.config.vertex_location]
+     * * [agent_registry_sync_config][ApiHubInstance.config.agent_registry_sync_config]
+     *
+     * The
+     * [update_mask][google.cloud.apihub.v1.UpdateApiHubInstanceRequest.update_mask]
+     * should be used to specify the fields being updated.
+     *
+     * The async variant is {@see ProvisioningClient::updateApiHubInstanceAsync()} .
+     *
+     * @example samples/V1/ProvisioningClient/update_api_hub_instance.php
+     *
+     * @param UpdateApiHubInstanceRequest $request     A request to house fields associated with the call.
+     * @param array                       $callOptions {
+     *     Optional.
+     *
+     *     @type RetrySettings|array $retrySettings
+     *           Retry settings to use for this call. Can be a {@see RetrySettings} object, or an
+     *           associative array of retry settings parameters. See the documentation on
+     *           {@see RetrySettings} for example usage.
+     * }
+     *
+     * @return OperationResponse<ApiHubInstance>
+     *
+     * @throws ApiException Thrown if the API call fails.
+     */
+    public function updateApiHubInstance(
+        UpdateApiHubInstanceRequest $request,
+        array $callOptions = []
+    ): OperationResponse {
+        return $this->startApiCall('UpdateApiHubInstance', $request, $callOptions)->wait();
     }
 
     /**
@@ -465,6 +511,21 @@ final class ProvisioningClient
 
     /**
      * Lists information about the supported locations for this service.
+     *
+     * This method lists locations based on the resource scope provided in
+     * the [ListLocationsRequest.name][google.cloud.location.ListLocationsRequest.name] field: *
+     * **Global locations**: If `name` is empty, the method lists the
+     * public locations available to all projects. * **Project-specific
+     * locations**: If `name` follows the format
+     * `projects/{project}`, the method lists locations visible to that
+     * specific project. This includes public, private, or other
+     * project-specific locations enabled for the project.
+     *
+     * For gRPC and client library implementations, the resource name is
+     * passed as the `name` field. For direct service calls, the resource
+     * name is
+     * incorporated into the request path based on the specific service
+     * implementation and version.
      *
      * The async variant is {@see ProvisioningClient::listLocationsAsync()} .
      *

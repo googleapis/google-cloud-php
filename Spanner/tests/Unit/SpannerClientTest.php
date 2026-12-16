@@ -17,6 +17,7 @@
 
 namespace Google\Cloud\Spanner\Tests\Unit;
 
+use Google\ApiCore\InsecureCredentialsWrapper;
 use Google\ApiCore\OperationResponse;
 use Google\ApiCore\Page;
 use Google\ApiCore\PagedListResponse;
@@ -969,6 +970,82 @@ class SpannerClientTest extends TestCase
         new SpannerClient([
             'projectId' => self::PROJECT,
             'credentials' => Fixtures::KEYFILE_STUB_FIXTURE(),
+            'gapicSpannerClient' => $gapicSpannerClient->reveal(),
+            'enableBuiltInMetrics' => true,
+        ]);
+    }
+
+    public function testBuiltInMetricsDisabledWithCustomApiEndpoint()
+    {
+        $gapicSpannerClient = $this->prophesize(GapicSpannerClient::class);
+        $gapicSpannerClient->prependMiddleware(Argument::any())
+            ->shouldBeCalledTimes(1);
+        $gapicSpannerClient->addMiddleware(Argument::any())
+            ->shouldBeCalledTimes(1);
+
+        new SpannerClient([
+            'projectId' => self::PROJECT,
+            'credentials' => Fixtures::KEYFILE_STUB_FIXTURE(),
+            'gapicSpannerClient' => $gapicSpannerClient->reveal(),
+            'apiEndpoint' => 'spanner.example.com:443',
+            'enableBuiltInMetrics' => true,
+        ]);
+    }
+
+    public function testBuiltInMetricsDisabledWithEmulatorEnvVar()
+    {
+        $previousEmulatorHost = getenv('SPANNER_EMULATOR_HOST');
+        putenv('SPANNER_EMULATOR_HOST=localhost:9010');
+
+        try {
+            $gapicSpannerClient = $this->prophesize(GapicSpannerClient::class);
+            $gapicSpannerClient->prependMiddleware(Argument::any())
+                ->shouldBeCalledTimes(1);
+            $gapicSpannerClient->addMiddleware(Argument::any())
+                ->shouldBeCalledTimes(1);
+
+            new SpannerClient([
+                'projectId' => self::PROJECT,
+                'gapicSpannerClient' => $gapicSpannerClient->reveal(),
+                'enableBuiltInMetrics' => true,
+            ]);
+        } finally {
+            if ($previousEmulatorHost === false) {
+                putenv('SPANNER_EMULATOR_HOST');
+            } else {
+                putenv('SPANNER_EMULATOR_HOST=' . $previousEmulatorHost);
+            }
+        }
+    }
+
+    public function testBuiltInMetricsDisabledWithHasEmulatorOption()
+    {
+        $gapicSpannerClient = $this->prophesize(GapicSpannerClient::class);
+        $gapicSpannerClient->prependMiddleware(Argument::any())
+            ->shouldBeCalledTimes(1);
+        $gapicSpannerClient->addMiddleware(Argument::any())
+            ->shouldBeCalledTimes(1);
+
+        new SpannerClient([
+            'projectId' => self::PROJECT,
+            'credentials' => Fixtures::KEYFILE_STUB_FIXTURE(),
+            'gapicSpannerClient' => $gapicSpannerClient->reveal(),
+            'hasEmulator' => true,
+            'enableBuiltInMetrics' => true,
+        ]);
+    }
+
+    public function testBuiltInMetricsDisabledWithInsecureCredentials()
+    {
+        $gapicSpannerClient = $this->prophesize(GapicSpannerClient::class);
+        $gapicSpannerClient->prependMiddleware(Argument::any())
+            ->shouldBeCalledTimes(1);
+        $gapicSpannerClient->addMiddleware(Argument::any())
+            ->shouldBeCalledTimes(1);
+
+        new SpannerClient([
+            'projectId' => self::PROJECT,
+            'credentials' => new InsecureCredentialsWrapper(),
             'gapicSpannerClient' => $gapicSpannerClient->reveal(),
             'enableBuiltInMetrics' => true,
         ]);

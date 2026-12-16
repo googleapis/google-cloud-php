@@ -17,11 +17,9 @@
 
 namespace Google\Cloud\Core\Upload;
 
-use Google\Cloud\Core\Exception\GoogleException;
 use Google\Cloud\Core\Exception\ServiceException;
 use Google\Cloud\Core\RequestWrapper;
 use GuzzleHttp\Psr7\Request;
-use GuzzleHttp\Psr7\Uri;
 use Psr\Http\Message\ResponseInterface;
 use Psr\Http\Message\StreamInterface;
 use Psr\Http\Message\UriInterface;
@@ -95,17 +93,12 @@ class SignedUrlUploader extends ResumableUploader
      * Creates the resume URI.
      *
      * @return string
-     * @throws \InvalidArgumentException When the configured signed upload URI is
-     *         invalid.
-     * @throws GoogleException When the response returns an unexpected redirect
-     *         status code or its Location header is missing, invalid, or does
-     *         not match the configured upload endpoint origin or userinfo.
-     * @throws ServiceException When the session-start HTTP request fails.
+     * @throws ServiceException When the session-start HTTP request fails, or
+     *         when the response Location header is missing, invalid, or does
+     *         not match the configured upload endpoint origin.
      */
     protected function createResumeUri()
     {
-        $expectedUri = $this->parseEndpointUri($this->uri, 'Configured upload endpoint');
-
         $headers = $this->headers + [
             'Content-Type' => $this->contentType,
             'Content-Length' => '0',
@@ -114,7 +107,7 @@ class SignedUrlUploader extends ResumableUploader
 
         $request = new Request(
             'POST',
-            $expectedUri,
+            $this->uri,
             $headers
         );
 
@@ -135,18 +128,8 @@ class SignedUrlUploader extends ResumableUploader
         }
 
         $response = $this->requestWrapper->send($request, $this->requestOptions);
-        $statusCode = $response->getStatusCode();
-        if ($statusCode >= 300 && $statusCode < 400) {
-            throw new GoogleException(sprintf(
-                'Unexpected HTTP redirect status code %d received while starting signed upload session.',
-                $statusCode
-            ));
-        }
 
-        return $this->resumeUri = $this->validateLocationUri(
-            $response->getHeaderLine('Location'),
-            $expectedUri
-        );
+        return $this->resumeUri = $this->validateResponseLocation($response);
     }
 
     /**
@@ -154,109 +137,9 @@ class SignedUrlUploader extends ResumableUploader
      *
      * @param ResponseInterface $response
      * @return StreamInterface
-     * @throws GoogleException
      */
     protected function decodeResponse(ResponseInterface $response)
     {
-        $statusCode = $response->getStatusCode();
-        if ($statusCode >= 300 && $statusCode < 400) {
-            throw new GoogleException(sprintf(
-                'Unexpected HTTP redirect status code %d received during signed upload.',
-                $statusCode
-            ));
-        }
-
         return $response->getBody();
-    }
-
-    /**
-     * Validates that the response Location header matches the configured signed
-     * upload URI's scheme, host, port, and userinfo, and returns its canonical
-     * string representation.
-     *
-     * @param string $location
-     * @param Uri $expectedUri
-     * @return string
-     * @throws GoogleException
-     */
-    private function validateLocationUri(string $location, Uri $expectedUri): string
-    {
-        if ($location === '') {
-            throw new GoogleException('Resume Location URI header is missing or empty.');
-        }
-
-        try {
-            $parsedLocation = $this->parseEndpointUri($location, 'Resume Location URI');
-        } catch (\InvalidArgumentException $e) {
-            throw new GoogleException($e->getMessage());
-        }
-
-        if ($parsedLocation->getScheme() !== $expectedUri->getScheme()
-            || $parsedLocation->getHost() !== $expectedUri->getHost()
-            || $parsedLocation->getPort() !== $expectedUri->getPort()
-        ) {
-            $expectedOrigin = $expectedUri->getScheme() . '://' . $expectedUri->getHost();
-            if ($expectedUri->getPort() !== null) {
-                $expectedOrigin .= ':' . $expectedUri->getPort();
-            }
-
-            throw new GoogleException(sprintf(
-                'Resume Location URI origin does not match the configured upload endpoint origin (%s).',
-                $expectedOrigin
-            ));
-        }
-
-        if ($parsedLocation->getUserInfo() !== $expectedUri->getUserInfo()) {
-            throw new GoogleException(
-                'Resume Location URI userinfo does not match the configured upload endpoint.'
-            );
-        }
-
-        return (string) $parsedLocation;
-    }
-
-    /**
-     * Parses and validates an HTTP(S) URI without leaking raw URI values in
-     * exception messages.
-     *
-     * @param mixed $uri
-     * @param string $label
-     * @return Uri
-     * @throws \InvalidArgumentException
-     */
-    private function parseEndpointUri($uri, string $label): Uri
-    {
-        $uriString = (is_string($uri) || $uri instanceof UriInterface) ? (string) $uri : '';
-        if ($uriString === '') {
-            throw new \InvalidArgumentException(sprintf('%s must be a non-empty string or UriInterface.', $label));
-        }
-
-        if (preg_match('/[\x00-\x20\x7F]/', $uriString) !== 0) {
-            throw new \InvalidArgumentException(sprintf(
-                '%s must not contain control characters or spaces.',
-                $label
-            ));
-        }
-
-        $invalidSchemeOrHostMsg = sprintf('%s must include a valid HTTP(S) scheme and host.', $label);
-        if (preg_match('/\Ahttps?:\/\//i', $uriString) !== 1) {
-            throw new \InvalidArgumentException($invalidSchemeOrHostMsg);
-        }
-
-        try {
-            $parsedUri = new Uri($uriString);
-        } catch (\InvalidArgumentException) {
-            // Intentionally drop Guzzle's MalformedUriException to avoid leaking raw URIs/tokens via $previous.
-            throw new \InvalidArgumentException(sprintf('%s is not a valid URI.', $label));
-        }
-
-        if (!in_array($parsedUri->getScheme(), ['http', 'https'], true)
-            || $parsedUri->getHost() === ''
-            || preg_match('/[\x00-\x20\x7F\/\?#@\\\\]/', $parsedUri->getHost()) !== 0
-        ) {
-            throw new \InvalidArgumentException($invalidSchemeOrHostMsg);
-        }
-
-        return $parsedUri;
     }
 }

@@ -499,6 +499,55 @@ class BucketTest extends TestCase
         $this->assertEquals($destinationObject, $object->name());
     }
 
+    public function testComposeWithEncryptionHeaders()
+    {
+        $key = base64_encode('example-32-byte-aes256-key-value');
+        $hash = base64_encode(hash('SHA256', base64_decode($key), true));
+        $destinationObject = 'combined-files.txt';
+        $expectedHeaders = [
+            'x-goog-encryption-algorithm' => 'AES256',
+            'x-goog-encryption-key' => $key,
+            'x-goog-encryption-key-sha256' => $hash,
+        ];
+        $this->connection->composeObject([
+                'destinationBucket' => self::BUCKET_NAME,
+                'destinationObject' => $destinationObject,
+                'destination' => ['contentType' => 'text/plain'],
+                'sourceObjects' => [['name' => 'file1.txt'], ['name' => 'file2.txt']],
+                'restOptions' => [
+                    'headers' => $expectedHeaders,
+                ],
+            ])
+            ->willReturn([
+                'name' => $destinationObject,
+                'generation' => 1
+            ])
+            ->shouldBeCalledTimes(1);
+        $this->connection->getObject([
+                'bucket' => self::BUCKET_NAME,
+                'object' => $destinationObject,
+                'generation' => 1,
+                'restOptions' => [
+                    'headers' => $expectedHeaders,
+                ],
+            ])
+            ->willReturn([
+                'name' => $destinationObject,
+                'generation' => 1
+            ])
+            ->shouldBeCalledTimes(1);
+
+        $bucket = $this->getBucket();
+
+        $object = $bucket->compose(['file1.txt', 'file2.txt'], $destinationObject, [
+            'encryptionKey' => $key,
+            'encryptionKeySHA256' => $hash,
+        ]);
+
+        $this->assertEquals($destinationObject, $object->name());
+        $this->assertEquals($destinationObject, $object->reload()['name']);
+    }
+
     public function composeProvider()
     {
         $object1 = $this->prophesize(StorageObject::class);

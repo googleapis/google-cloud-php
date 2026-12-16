@@ -35,18 +35,6 @@ return [
                     ],
                 ],
             ],
-            'BatchRejectChildPublishers' => [
-                'method' => 'post',
-                'uriTemplate' => '/v1/{parent=networks/*}/childPublishers:batchReject',
-                'body' => '*',
-                'placeholders' => [
-                    'parent' => [
-                        'getters' => [
-                            'getParent',
-                        ],
-                    ],
-                ],
-            ],
             'BatchRenegotiateChildPublisherAgreements' => [
                 'method' => 'post',
                 'uriTemplate' => '/v1/{parent=networks/*}/childPublishers:batchRenegotiateAgreements',

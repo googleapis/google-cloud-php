@@ -25,6 +25,9 @@ use Google\Protobuf\NullValue;
 
 /**
  * Provides shared functionality for gRPC service implementations.
+ *
+ * @deprecated No longer used; handwritten clients delegate gRPC calls to GAPIC
+ *     clients via `google/gax`.
  */
 trait GrpcTrait
 {

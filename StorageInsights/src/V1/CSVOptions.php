@@ -9,28 +9,28 @@ use Google\Protobuf\Internal\GPBUtil;
 use Google\Protobuf\RepeatedField;
 
 /**
- * Options to configure CSV formatted reports.
+ * Options to configure inventory reports in CSV format.
  *
  * Generated from protobuf message <code>google.cloud.storageinsights.v1.CSVOptions</code>
  */
 class CSVOptions extends \Google\Protobuf\Internal\Message
 {
     /**
-     * Record separator characters in CSV.
+     * Optional. Record separator characters in CSV.
      *
-     * Generated from protobuf field <code>string record_separator = 1;</code>
+     * Generated from protobuf field <code>string record_separator = 1 [(.google.api.field_behavior) = OPTIONAL];</code>
      */
     protected $record_separator = '';
     /**
-     * Delimiter characters in CSV.
+     * Optional. Delimiter characters in CSV.
      *
-     * Generated from protobuf field <code>string delimiter = 2;</code>
+     * Generated from protobuf field <code>string delimiter = 2 [(.google.api.field_behavior) = OPTIONAL];</code>
      */
     protected $delimiter = '';
     /**
-     * If set, will include a header row in the CSV report.
+     * Optional. If set, includes a header row in the CSV report.
      *
-     * Generated from protobuf field <code>bool header_required = 3;</code>
+     * Generated from protobuf field <code>bool header_required = 3 [(.google.api.field_behavior) = OPTIONAL];</code>
      */
     protected $header_required = false;
 
@@ -41,11 +41,11 @@ class CSVOptions extends \Google\Protobuf\Internal\Message
      *     Optional. Data for populating the Message object.
      *
      *     @type string $record_separator
-     *           Record separator characters in CSV.
+     *           Optional. Record separator characters in CSV.
      *     @type string $delimiter
-     *           Delimiter characters in CSV.
+     *           Optional. Delimiter characters in CSV.
      *     @type bool $header_required
-     *           If set, will include a header row in the CSV report.
+     *           Optional. If set, includes a header row in the CSV report.
      * }
      */
     public function __construct($data = NULL) {
@@ -54,9 +54,9 @@ class CSVOptions extends \Google\Protobuf\Internal\Message
     }
 
     /**
-     * Record separator characters in CSV.
+     * Optional. Record separator characters in CSV.
      *
-     * Generated from protobuf field <code>string record_separator = 1;</code>
+     * Generated from protobuf field <code>string record_separator = 1 [(.google.api.field_behavior) = OPTIONAL];</code>
      * @return string
      */
     public function getRecordSeparator()
@@ -65,9 +65,9 @@ class CSVOptions extends \Google\Protobuf\Internal\Message
     }
 
     /**
-     * Record separator characters in CSV.
+     * Optional. Record separator characters in CSV.
      *
-     * Generated from protobuf field <code>string record_separator = 1;</code>
+     * Generated from protobuf field <code>string record_separator = 1 [(.google.api.field_behavior) = OPTIONAL];</code>
      * @param string $var
      * @return $this
      */
@@ -80,9 +80,9 @@ class CSVOptions extends \Google\Protobuf\Internal\Message
     }
 
     /**
-     * Delimiter characters in CSV.
+     * Optional. Delimiter characters in CSV.
      *
-     * Generated from protobuf field <code>string delimiter = 2;</code>
+     * Generated from protobuf field <code>string delimiter = 2 [(.google.api.field_behavior) = OPTIONAL];</code>
      * @return string
      */
     public function getDelimiter()
@@ -91,9 +91,9 @@ class CSVOptions extends \Google\Protobuf\Internal\Message
     }
 
     /**
-     * Delimiter characters in CSV.
+     * Optional. Delimiter characters in CSV.
      *
-     * Generated from protobuf field <code>string delimiter = 2;</code>
+     * Generated from protobuf field <code>string delimiter = 2 [(.google.api.field_behavior) = OPTIONAL];</code>
      * @param string $var
      * @return $this
      */
@@ -106,9 +106,9 @@ class CSVOptions extends \Google\Protobuf\Internal\Message
     }
 
     /**
-     * If set, will include a header row in the CSV report.
+     * Optional. If set, includes a header row in the CSV report.
      *
-     * Generated from protobuf field <code>bool header_required = 3;</code>
+     * Generated from protobuf field <code>bool header_required = 3 [(.google.api.field_behavior) = OPTIONAL];</code>
      * @return bool
      */
     public function getHeaderRequired()
@@ -117,9 +117,9 @@ class CSVOptions extends \Google\Protobuf\Internal\Message
     }
 
     /**
-     * If set, will include a header row in the CSV report.
+     * Optional. If set, includes a header row in the CSV report.
      *
-     * Generated from protobuf field <code>bool header_required = 3;</code>
+     * Generated from protobuf field <code>bool header_required = 3 [(.google.api.field_behavior) = OPTIONAL];</code>
      * @param bool $var
      * @return $this
      */

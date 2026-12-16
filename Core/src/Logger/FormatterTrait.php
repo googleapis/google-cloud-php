@@ -21,6 +21,10 @@ use Monolog\LogRecord;
 /**
  * Shared trait to enrich and format a record with
  * App Engine Flex specific information.
+ *
+ * @deprecated Legacy App Engine flexible log formatter helper; use
+ *     `\Google\Cloud\Logging\LoggingClient::psrBatchLogger()` or structured
+ *     stdout logging instead.
  */
 trait FormatterTrait
 {

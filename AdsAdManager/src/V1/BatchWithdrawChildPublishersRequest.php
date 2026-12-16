@@ -24,7 +24,7 @@ class BatchWithdrawChildPublishersRequest extends \Google\Protobuf\Internal\Mess
     /**
      * Required. Resource names of the
      * [ChildPublishers][google.ads.admanager.v1.ChildPublisher] to withdraw.
-     * Format: `networks/{network_code}/childPublisher/{child_publisher_id}`
+     * Format: `networks/{network_code}/childPublishers/{child_publisher_id}`
      *
      * Generated from protobuf field <code>repeated string names = 2 [(.google.api.field_behavior) = REQUIRED, (.google.api.resource_reference) = {</code>
      */
@@ -35,7 +35,7 @@ class BatchWithdrawChildPublishersRequest extends \Google\Protobuf\Internal\Mess
      *                         Please see {@see ChildPublisherServiceClient::networkName()} for help formatting this field.
      * @param string[] $names  Required. Resource names of the
      *                         [ChildPublishers][google.ads.admanager.v1.ChildPublisher] to withdraw.
-     *                         Format: `networks/{network_code}/childPublisher/{child_publisher_id}`
+     *                         Format: `networks/{network_code}/childPublishers/{child_publisher_id}`
      *                         Please see {@see ChildPublisherServiceClient::childPublisherName()} for help formatting this field.
      *
      * @return \Google\Ads\AdManager\V1\BatchWithdrawChildPublishersRequest
@@ -60,7 +60,7 @@ class BatchWithdrawChildPublishersRequest extends \Google\Protobuf\Internal\Mess
      *     @type string[] $names
      *           Required. Resource names of the
      *           [ChildPublishers][google.ads.admanager.v1.ChildPublisher] to withdraw.
-     *           Format: `networks/{network_code}/childPublisher/{child_publisher_id}`
+     *           Format: `networks/{network_code}/childPublishers/{child_publisher_id}`
      * }
      */
     public function __construct($data = NULL) {
@@ -97,7 +97,7 @@ class BatchWithdrawChildPublishersRequest extends \Google\Protobuf\Internal\Mess
     /**
      * Required. Resource names of the
      * [ChildPublishers][google.ads.admanager.v1.ChildPublisher] to withdraw.
-     * Format: `networks/{network_code}/childPublisher/{child_publisher_id}`
+     * Format: `networks/{network_code}/childPublishers/{child_publisher_id}`
      *
      * Generated from protobuf field <code>repeated string names = 2 [(.google.api.field_behavior) = REQUIRED, (.google.api.resource_reference) = {</code>
      * @return RepeatedField<string>
@@ -110,7 +110,7 @@ class BatchWithdrawChildPublishersRequest extends \Google\Protobuf\Internal\Mess
     /**
      * Required. Resource names of the
      * [ChildPublishers][google.ads.admanager.v1.ChildPublisher] to withdraw.
-     * Format: `networks/{network_code}/childPublisher/{child_publisher_id}`
+     * Format: `networks/{network_code}/childPublishers/{child_publisher_id}`
      *
      * Generated from protobuf field <code>repeated string names = 2 [(.google.api.field_behavior) = REQUIRED, (.google.api.resource_reference) = {</code>
      * @param string[] $var

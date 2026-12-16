@@ -45,7 +45,11 @@ class SysvProcessorTest extends TestCase
             );
         }
         $this->processor = new SysvProcessor();
-        $this->queue = msg_get_queue($this->getSysvKey(1));
+        $key = $this->getSysvKey(1);
+        if (msg_queue_exists($key)) {
+            msg_remove_queue(msg_get_queue($key));
+        }
+        $this->queue = msg_get_queue($key, 0600);
         $this->clearQueue();
     }
 
@@ -53,6 +57,7 @@ class SysvProcessorTest extends TestCase
     {
         if ($this->isSysvIPCLoaded()) {
             $this->clearQueue();
+            msg_remove_queue($this->queue);
         }
         putenv('GOOGLE_CLOUD_SYSV_ID');
     }

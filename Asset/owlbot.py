@@ -30,6 +30,11 @@ dest = Path().resolve()
 # Added so that we can pass copy_excludes in the owlbot_main() call
 _tracked_paths.add(src)
 
+orgpolicy_src = src / "orgpolicy-v1/proto/src"
+if orgpolicy_src.exists():
+    s.move([orgpolicy_src / "Google/Cloud/OrgPolicy"], dest / "src/OrgPolicy", merge=php._merge)
+    s.move([orgpolicy_src / "GPBMetadata/Google/Cloud/Orgpolicy"], dest / "metadata/Orgpolicy", merge=php._merge)
+
 php.owlbot_main(src=src, dest=dest)
 
 # fix protobuf bug (b/418528083)

@@ -35,11 +35,46 @@ use Google\ApiCore\RetrySettings;
 use Google\ApiCore\Transport\TransportInterface;
 use Google\ApiCore\ValidationException;
 use Google\Auth\FetchAuthTokenInterface;
+use Google\Cloud\Dataproc\V1\AccessSessionSparkApplicationEnvironmentInfoRequest;
+use Google\Cloud\Dataproc\V1\AccessSessionSparkApplicationEnvironmentInfoResponse;
+use Google\Cloud\Dataproc\V1\AccessSessionSparkApplicationJobRequest;
+use Google\Cloud\Dataproc\V1\AccessSessionSparkApplicationJobResponse;
+use Google\Cloud\Dataproc\V1\AccessSessionSparkApplicationNativeBuildInfoRequest;
+use Google\Cloud\Dataproc\V1\AccessSessionSparkApplicationNativeBuildInfoResponse;
+use Google\Cloud\Dataproc\V1\AccessSessionSparkApplicationNativeSqlQueryRequest;
+use Google\Cloud\Dataproc\V1\AccessSessionSparkApplicationNativeSqlQueryResponse;
+use Google\Cloud\Dataproc\V1\AccessSessionSparkApplicationRequest;
+use Google\Cloud\Dataproc\V1\AccessSessionSparkApplicationResponse;
+use Google\Cloud\Dataproc\V1\AccessSessionSparkApplicationSqlQueryRequest;
+use Google\Cloud\Dataproc\V1\AccessSessionSparkApplicationSqlQueryResponse;
+use Google\Cloud\Dataproc\V1\AccessSessionSparkApplicationSqlSparkPlanGraphRequest;
+use Google\Cloud\Dataproc\V1\AccessSessionSparkApplicationSqlSparkPlanGraphResponse;
+use Google\Cloud\Dataproc\V1\AccessSessionSparkApplicationStageAttemptRequest;
+use Google\Cloud\Dataproc\V1\AccessSessionSparkApplicationStageAttemptResponse;
+use Google\Cloud\Dataproc\V1\AccessSessionSparkApplicationStageRddOperationGraphRequest;
+use Google\Cloud\Dataproc\V1\AccessSessionSparkApplicationStageRddOperationGraphResponse;
 use Google\Cloud\Dataproc\V1\CreateSessionRequest;
 use Google\Cloud\Dataproc\V1\DeleteSessionRequest;
 use Google\Cloud\Dataproc\V1\GetSessionRequest;
 use Google\Cloud\Dataproc\V1\ListSessionsRequest;
+use Google\Cloud\Dataproc\V1\SearchSessionSparkApplicationExecutorStageSummaryRequest;
+use Google\Cloud\Dataproc\V1\SearchSessionSparkApplicationExecutorsRequest;
+use Google\Cloud\Dataproc\V1\SearchSessionSparkApplicationJobsRequest;
+use Google\Cloud\Dataproc\V1\SearchSessionSparkApplicationNativeSqlQueriesRequest;
+use Google\Cloud\Dataproc\V1\SearchSessionSparkApplicationSqlQueriesRequest;
+use Google\Cloud\Dataproc\V1\SearchSessionSparkApplicationStageAttemptTasksRequest;
+use Google\Cloud\Dataproc\V1\SearchSessionSparkApplicationStageAttemptsRequest;
+use Google\Cloud\Dataproc\V1\SearchSessionSparkApplicationStagesRequest;
+use Google\Cloud\Dataproc\V1\SearchSessionSparkApplicationsRequest;
 use Google\Cloud\Dataproc\V1\Session;
+use Google\Cloud\Dataproc\V1\SummarizeSessionSparkApplicationExecutorsRequest;
+use Google\Cloud\Dataproc\V1\SummarizeSessionSparkApplicationExecutorsResponse;
+use Google\Cloud\Dataproc\V1\SummarizeSessionSparkApplicationJobsRequest;
+use Google\Cloud\Dataproc\V1\SummarizeSessionSparkApplicationJobsResponse;
+use Google\Cloud\Dataproc\V1\SummarizeSessionSparkApplicationStageAttemptTasksRequest;
+use Google\Cloud\Dataproc\V1\SummarizeSessionSparkApplicationStageAttemptTasksResponse;
+use Google\Cloud\Dataproc\V1\SummarizeSessionSparkApplicationStagesRequest;
+use Google\Cloud\Dataproc\V1\SummarizeSessionSparkApplicationStagesResponse;
 use Google\Cloud\Dataproc\V1\TerminateSessionRequest;
 use Google\Cloud\Iam\V1\GetIamPolicyRequest;
 use Google\Cloud\Iam\V1\Policy;
@@ -62,10 +97,32 @@ use Psr\Log\LoggerInterface;
  * name, and additionally a parseName method to extract the individual identifiers
  * contained within formatted names that are returned by the API.
  *
+ * @method PromiseInterface<AccessSessionSparkApplicationResponse> accessSessionSparkApplicationAsync(AccessSessionSparkApplicationRequest $request, array $optionalArgs = [])
+ * @method PromiseInterface<AccessSessionSparkApplicationEnvironmentInfoResponse> accessSessionSparkApplicationEnvironmentInfoAsync(AccessSessionSparkApplicationEnvironmentInfoRequest $request, array $optionalArgs = [])
+ * @method PromiseInterface<AccessSessionSparkApplicationJobResponse> accessSessionSparkApplicationJobAsync(AccessSessionSparkApplicationJobRequest $request, array $optionalArgs = [])
+ * @method PromiseInterface<AccessSessionSparkApplicationNativeBuildInfoResponse> accessSessionSparkApplicationNativeBuildInfoAsync(AccessSessionSparkApplicationNativeBuildInfoRequest $request, array $optionalArgs = [])
+ * @method PromiseInterface<AccessSessionSparkApplicationNativeSqlQueryResponse> accessSessionSparkApplicationNativeSqlQueryAsync(AccessSessionSparkApplicationNativeSqlQueryRequest $request, array $optionalArgs = [])
+ * @method PromiseInterface<AccessSessionSparkApplicationSqlQueryResponse> accessSessionSparkApplicationSqlQueryAsync(AccessSessionSparkApplicationSqlQueryRequest $request, array $optionalArgs = [])
+ * @method PromiseInterface<AccessSessionSparkApplicationSqlSparkPlanGraphResponse> accessSessionSparkApplicationSqlSparkPlanGraphAsync(AccessSessionSparkApplicationSqlSparkPlanGraphRequest $request, array $optionalArgs = [])
+ * @method PromiseInterface<AccessSessionSparkApplicationStageAttemptResponse> accessSessionSparkApplicationStageAttemptAsync(AccessSessionSparkApplicationStageAttemptRequest $request, array $optionalArgs = [])
+ * @method PromiseInterface<AccessSessionSparkApplicationStageRddOperationGraphResponse> accessSessionSparkApplicationStageRddOperationGraphAsync(AccessSessionSparkApplicationStageRddOperationGraphRequest $request, array $optionalArgs = [])
  * @method PromiseInterface<OperationResponse> createSessionAsync(CreateSessionRequest $request, array $optionalArgs = [])
  * @method PromiseInterface<OperationResponse> deleteSessionAsync(DeleteSessionRequest $request, array $optionalArgs = [])
  * @method PromiseInterface<Session> getSessionAsync(GetSessionRequest $request, array $optionalArgs = [])
  * @method PromiseInterface<PagedListResponse> listSessionsAsync(ListSessionsRequest $request, array $optionalArgs = [])
+ * @method PromiseInterface<PagedListResponse> searchSessionSparkApplicationExecutorStageSummaryAsync(SearchSessionSparkApplicationExecutorStageSummaryRequest $request, array $optionalArgs = [])
+ * @method PromiseInterface<PagedListResponse> searchSessionSparkApplicationExecutorsAsync(SearchSessionSparkApplicationExecutorsRequest $request, array $optionalArgs = [])
+ * @method PromiseInterface<PagedListResponse> searchSessionSparkApplicationJobsAsync(SearchSessionSparkApplicationJobsRequest $request, array $optionalArgs = [])
+ * @method PromiseInterface<PagedListResponse> searchSessionSparkApplicationNativeSqlQueriesAsync(SearchSessionSparkApplicationNativeSqlQueriesRequest $request, array $optionalArgs = [])
+ * @method PromiseInterface<PagedListResponse> searchSessionSparkApplicationSqlQueriesAsync(SearchSessionSparkApplicationSqlQueriesRequest $request, array $optionalArgs = [])
+ * @method PromiseInterface<PagedListResponse> searchSessionSparkApplicationStageAttemptTasksAsync(SearchSessionSparkApplicationStageAttemptTasksRequest $request, array $optionalArgs = [])
+ * @method PromiseInterface<PagedListResponse> searchSessionSparkApplicationStageAttemptsAsync(SearchSessionSparkApplicationStageAttemptsRequest $request, array $optionalArgs = [])
+ * @method PromiseInterface<PagedListResponse> searchSessionSparkApplicationStagesAsync(SearchSessionSparkApplicationStagesRequest $request, array $optionalArgs = [])
+ * @method PromiseInterface<PagedListResponse> searchSessionSparkApplicationsAsync(SearchSessionSparkApplicationsRequest $request, array $optionalArgs = [])
+ * @method PromiseInterface<SummarizeSessionSparkApplicationExecutorsResponse> summarizeSessionSparkApplicationExecutorsAsync(SummarizeSessionSparkApplicationExecutorsRequest $request, array $optionalArgs = [])
+ * @method PromiseInterface<SummarizeSessionSparkApplicationJobsResponse> summarizeSessionSparkApplicationJobsAsync(SummarizeSessionSparkApplicationJobsRequest $request, array $optionalArgs = [])
+ * @method PromiseInterface<SummarizeSessionSparkApplicationStageAttemptTasksResponse> summarizeSessionSparkApplicationStageAttemptTasksAsync(SummarizeSessionSparkApplicationStageAttemptTasksRequest $request, array $optionalArgs = [])
+ * @method PromiseInterface<SummarizeSessionSparkApplicationStagesResponse> summarizeSessionSparkApplicationStagesAsync(SummarizeSessionSparkApplicationStagesRequest $request, array $optionalArgs = [])
  * @method PromiseInterface<OperationResponse> terminateSessionAsync(TerminateSessionRequest $request, array $optionalArgs = [])
  * @method PromiseInterface<Policy> getIamPolicyAsync(GetIamPolicyRequest $request, array $optionalArgs = [])
  * @method PromiseInterface<Policy> setIamPolicyAsync(SetIamPolicyRequest $request, array $optionalArgs = [])
@@ -217,6 +274,56 @@ final class SessionControllerClient
     }
 
     /**
+     * Formats a string containing the fully-qualified path to represent a
+     * project_location_batch_application resource.
+     *
+     * @param string $project
+     * @param string $location
+     * @param string $batch
+     * @param string $application
+     *
+     * @return string The formatted project_location_batch_application resource.
+     */
+    public static function projectLocationBatchApplicationName(
+        string $project,
+        string $location,
+        string $batch,
+        string $application
+    ): string {
+        return self::getPathTemplate('projectLocationBatchApplication')->render([
+            'project' => $project,
+            'location' => $location,
+            'batch' => $batch,
+            'application' => $application,
+        ]);
+    }
+
+    /**
+     * Formats a string containing the fully-qualified path to represent a
+     * project_location_session_application resource.
+     *
+     * @param string $project
+     * @param string $location
+     * @param string $session
+     * @param string $application
+     *
+     * @return string The formatted project_location_session_application resource.
+     */
+    public static function projectLocationSessionApplicationName(
+        string $project,
+        string $location,
+        string $session,
+        string $application
+    ): string {
+        return self::getPathTemplate('projectLocationSessionApplication')->render([
+            'project' => $project,
+            'location' => $location,
+            'session' => $session,
+            'application' => $application,
+        ]);
+    }
+
+    /**
      * Formats a string containing the fully-qualified path to represent a service
      * resource.
      *
@@ -274,14 +381,42 @@ final class SessionControllerClient
     }
 
     /**
+     * Formats a string containing the fully-qualified path to represent a
+     * spark_application resource.
+     *
+     * @param string $project
+     * @param string $location
+     * @param string $batch
+     * @param string $application
+     *
+     * @return string The formatted spark_application resource.
+     */
+    public static function sparkApplicationName(
+        string $project,
+        string $location,
+        string $batch,
+        string $application
+    ): string {
+        return self::getPathTemplate('sparkApplication')->render([
+            'project' => $project,
+            'location' => $location,
+            'batch' => $batch,
+            'application' => $application,
+        ]);
+    }
+
+    /**
      * Parses a formatted name string and returns an associative array of the components in the name.
      * The following name formats are supported:
      * Template: Pattern
      * - cryptoKey: projects/{project}/locations/{location}/keyRings/{key_ring}/cryptoKeys/{crypto_key}
      * - location: projects/{project}/locations/{location}
+     * - projectLocationBatchApplication: projects/{project}/locations/{location}/batches/{batch}/sparkApplications/{application}
+     * - projectLocationSessionApplication: projects/{project}/locations/{location}/sessions/{session}/sparkApplications/{application}
      * - service: projects/{project}/locations/{location}/services/{service}
      * - session: projects/{project}/locations/{location}/sessions/{session}
      * - sessionTemplate: projects/{project}/locations/{location}/sessionTemplates/{template}
+     * - sparkApplication: projects/{project}/locations/{location}/batches/{batch}/sparkApplications/{application}
      *
      * The optional $template argument can be supplied to specify a particular pattern,
      * and must match one of the templates listed above. If no $template argument is
@@ -388,6 +523,282 @@ final class SessionControllerClient
     }
 
     /**
+     * Obtain high level information corresponding to a single Spark Application.
+     *
+     * The async variant is
+     * {@see SessionControllerClient::accessSessionSparkApplicationAsync()} .
+     *
+     * @example samples/V1/SessionControllerClient/access_session_spark_application.php
+     *
+     * @param AccessSessionSparkApplicationRequest $request     A request to house fields associated with the call.
+     * @param array                                $callOptions {
+     *     Optional.
+     *
+     *     @type RetrySettings|array $retrySettings
+     *           Retry settings to use for this call. Can be a {@see RetrySettings} object, or an
+     *           associative array of retry settings parameters. See the documentation on
+     *           {@see RetrySettings} for example usage.
+     * }
+     *
+     * @return AccessSessionSparkApplicationResponse
+     *
+     * @throws ApiException Thrown if the API call fails.
+     */
+    public function accessSessionSparkApplication(
+        AccessSessionSparkApplicationRequest $request,
+        array $callOptions = []
+    ): AccessSessionSparkApplicationResponse {
+        return $this->startApiCall('AccessSessionSparkApplication', $request, $callOptions)->wait();
+    }
+
+    /**
+     * Obtain environment details for a Spark Application
+     *
+     * The async variant is
+     * {@see SessionControllerClient::accessSessionSparkApplicationEnvironmentInfoAsync()}
+     * .
+     *
+     * @example samples/V1/SessionControllerClient/access_session_spark_application_environment_info.php
+     *
+     * @param AccessSessionSparkApplicationEnvironmentInfoRequest $request     A request to house fields associated with the call.
+     * @param array                                               $callOptions {
+     *     Optional.
+     *
+     *     @type RetrySettings|array $retrySettings
+     *           Retry settings to use for this call. Can be a {@see RetrySettings} object, or an
+     *           associative array of retry settings parameters. See the documentation on
+     *           {@see RetrySettings} for example usage.
+     * }
+     *
+     * @return AccessSessionSparkApplicationEnvironmentInfoResponse
+     *
+     * @throws ApiException Thrown if the API call fails.
+     */
+    public function accessSessionSparkApplicationEnvironmentInfo(
+        AccessSessionSparkApplicationEnvironmentInfoRequest $request,
+        array $callOptions = []
+    ): AccessSessionSparkApplicationEnvironmentInfoResponse {
+        return $this->startApiCall('AccessSessionSparkApplicationEnvironmentInfo', $request, $callOptions)->wait();
+    }
+
+    /**
+     * Obtain data corresponding to a spark job for a Spark Application.
+     *
+     * The async variant is
+     * {@see SessionControllerClient::accessSessionSparkApplicationJobAsync()} .
+     *
+     * @example samples/V1/SessionControllerClient/access_session_spark_application_job.php
+     *
+     * @param AccessSessionSparkApplicationJobRequest $request     A request to house fields associated with the call.
+     * @param array                                   $callOptions {
+     *     Optional.
+     *
+     *     @type RetrySettings|array $retrySettings
+     *           Retry settings to use for this call. Can be a {@see RetrySettings} object, or an
+     *           associative array of retry settings parameters. See the documentation on
+     *           {@see RetrySettings} for example usage.
+     * }
+     *
+     * @return AccessSessionSparkApplicationJobResponse
+     *
+     * @throws ApiException Thrown if the API call fails.
+     */
+    public function accessSessionSparkApplicationJob(
+        AccessSessionSparkApplicationJobRequest $request,
+        array $callOptions = []
+    ): AccessSessionSparkApplicationJobResponse {
+        return $this->startApiCall('AccessSessionSparkApplicationJob', $request, $callOptions)->wait();
+    }
+
+    /**
+     * Obtain data corresponding to Native Build Information for a Spark
+     * Application.
+     *
+     * The async variant is
+     * {@see SessionControllerClient::accessSessionSparkApplicationNativeBuildInfoAsync()}
+     * .
+     *
+     * @example samples/V1/SessionControllerClient/access_session_spark_application_native_build_info.php
+     *
+     * @param AccessSessionSparkApplicationNativeBuildInfoRequest $request     A request to house fields associated with the call.
+     * @param array                                               $callOptions {
+     *     Optional.
+     *
+     *     @type RetrySettings|array $retrySettings
+     *           Retry settings to use for this call. Can be a {@see RetrySettings} object, or an
+     *           associative array of retry settings parameters. See the documentation on
+     *           {@see RetrySettings} for example usage.
+     * }
+     *
+     * @return AccessSessionSparkApplicationNativeBuildInfoResponse
+     *
+     * @throws ApiException Thrown if the API call fails.
+     */
+    public function accessSessionSparkApplicationNativeBuildInfo(
+        AccessSessionSparkApplicationNativeBuildInfoRequest $request,
+        array $callOptions = []
+    ): AccessSessionSparkApplicationNativeBuildInfoResponse {
+        return $this->startApiCall('AccessSessionSparkApplicationNativeBuildInfo', $request, $callOptions)->wait();
+    }
+
+    /**
+     * Obtain data corresponding to a particular Native SQL Query for a Spark
+     * Application.
+     *
+     * The async variant is
+     * {@see SessionControllerClient::accessSessionSparkApplicationNativeSqlQueryAsync()}
+     * .
+     *
+     * @example samples/V1/SessionControllerClient/access_session_spark_application_native_sql_query.php
+     *
+     * @param AccessSessionSparkApplicationNativeSqlQueryRequest $request     A request to house fields associated with the call.
+     * @param array                                              $callOptions {
+     *     Optional.
+     *
+     *     @type RetrySettings|array $retrySettings
+     *           Retry settings to use for this call. Can be a {@see RetrySettings} object, or an
+     *           associative array of retry settings parameters. See the documentation on
+     *           {@see RetrySettings} for example usage.
+     * }
+     *
+     * @return AccessSessionSparkApplicationNativeSqlQueryResponse
+     *
+     * @throws ApiException Thrown if the API call fails.
+     */
+    public function accessSessionSparkApplicationNativeSqlQuery(
+        AccessSessionSparkApplicationNativeSqlQueryRequest $request,
+        array $callOptions = []
+    ): AccessSessionSparkApplicationNativeSqlQueryResponse {
+        return $this->startApiCall('AccessSessionSparkApplicationNativeSqlQuery', $request, $callOptions)->wait();
+    }
+
+    /**
+     * Obtain data corresponding to a particular SQL Query for a Spark
+     * Application.
+     *
+     * The async variant is
+     * {@see SessionControllerClient::accessSessionSparkApplicationSqlQueryAsync()} .
+     *
+     * @example samples/V1/SessionControllerClient/access_session_spark_application_sql_query.php
+     *
+     * @param AccessSessionSparkApplicationSqlQueryRequest $request     A request to house fields associated with the call.
+     * @param array                                        $callOptions {
+     *     Optional.
+     *
+     *     @type RetrySettings|array $retrySettings
+     *           Retry settings to use for this call. Can be a {@see RetrySettings} object, or an
+     *           associative array of retry settings parameters. See the documentation on
+     *           {@see RetrySettings} for example usage.
+     * }
+     *
+     * @return AccessSessionSparkApplicationSqlQueryResponse
+     *
+     * @throws ApiException Thrown if the API call fails.
+     */
+    public function accessSessionSparkApplicationSqlQuery(
+        AccessSessionSparkApplicationSqlQueryRequest $request,
+        array $callOptions = []
+    ): AccessSessionSparkApplicationSqlQueryResponse {
+        return $this->startApiCall('AccessSessionSparkApplicationSqlQuery', $request, $callOptions)->wait();
+    }
+
+    /**
+     * Obtain Spark Plan Graph for a Spark Application SQL execution. Limits
+     * the number of clusters returned as part of the graph to 10000.
+     *
+     * The async variant is
+     * {@see SessionControllerClient::accessSessionSparkApplicationSqlSparkPlanGraphAsync()}
+     * .
+     *
+     * @example samples/V1/SessionControllerClient/access_session_spark_application_sql_spark_plan_graph.php
+     *
+     * @param AccessSessionSparkApplicationSqlSparkPlanGraphRequest $request     A request to house fields associated with the call.
+     * @param array                                                 $callOptions {
+     *     Optional.
+     *
+     *     @type RetrySettings|array $retrySettings
+     *           Retry settings to use for this call. Can be a {@see RetrySettings} object, or an
+     *           associative array of retry settings parameters. See the documentation on
+     *           {@see RetrySettings} for example usage.
+     * }
+     *
+     * @return AccessSessionSparkApplicationSqlSparkPlanGraphResponse
+     *
+     * @throws ApiException Thrown if the API call fails.
+     */
+    public function accessSessionSparkApplicationSqlSparkPlanGraph(
+        AccessSessionSparkApplicationSqlSparkPlanGraphRequest $request,
+        array $callOptions = []
+    ): AccessSessionSparkApplicationSqlSparkPlanGraphResponse {
+        return $this->startApiCall('AccessSessionSparkApplicationSqlSparkPlanGraph', $request, $callOptions)->wait();
+    }
+
+    /**
+     * Obtain data corresponding to a spark stage attempt for a Spark Application.
+     *
+     * The async variant is
+     * {@see SessionControllerClient::accessSessionSparkApplicationStageAttemptAsync()}
+     * .
+     *
+     * @example samples/V1/SessionControllerClient/access_session_spark_application_stage_attempt.php
+     *
+     * @param AccessSessionSparkApplicationStageAttemptRequest $request     A request to house fields associated with the call.
+     * @param array                                            $callOptions {
+     *     Optional.
+     *
+     *     @type RetrySettings|array $retrySettings
+     *           Retry settings to use for this call. Can be a {@see RetrySettings} object, or an
+     *           associative array of retry settings parameters. See the documentation on
+     *           {@see RetrySettings} for example usage.
+     * }
+     *
+     * @return AccessSessionSparkApplicationStageAttemptResponse
+     *
+     * @throws ApiException Thrown if the API call fails.
+     */
+    public function accessSessionSparkApplicationStageAttempt(
+        AccessSessionSparkApplicationStageAttemptRequest $request,
+        array $callOptions = []
+    ): AccessSessionSparkApplicationStageAttemptResponse {
+        return $this->startApiCall('AccessSessionSparkApplicationStageAttempt', $request, $callOptions)->wait();
+    }
+
+    /**
+     * Obtain RDD operation graph for a Spark Application Stage. Limits
+     * the number of clusters returned as part of the graph to 10000.
+     *
+     * The async variant is
+     * {@see SessionControllerClient::accessSessionSparkApplicationStageRddOperationGraphAsync()}
+     * .
+     *
+     * @example samples/V1/SessionControllerClient/access_session_spark_application_stage_rdd_operation_graph.php
+     *
+     * @param AccessSessionSparkApplicationStageRddOperationGraphRequest $request     A request to house fields associated with the call.
+     * @param array                                                      $callOptions {
+     *     Optional.
+     *
+     *     @type RetrySettings|array $retrySettings
+     *           Retry settings to use for this call. Can be a {@see RetrySettings} object, or an
+     *           associative array of retry settings parameters. See the documentation on
+     *           {@see RetrySettings} for example usage.
+     * }
+     *
+     * @return AccessSessionSparkApplicationStageRddOperationGraphResponse
+     *
+     * @throws ApiException Thrown if the API call fails.
+     */
+    public function accessSessionSparkApplicationStageRddOperationGraph(
+        AccessSessionSparkApplicationStageRddOperationGraphRequest $request,
+        array $callOptions = []
+    ): AccessSessionSparkApplicationStageRddOperationGraphResponse {
+        return $this->startApiCall(
+            'AccessSessionSparkApplicationStageRddOperationGraph',
+            $request,
+            $callOptions
+        )->wait();
+    }
+
+    /**
      * Create an interactive session asynchronously.
      *
      * The async variant is {@see SessionControllerClient::createSessionAsync()} .
@@ -490,6 +901,392 @@ final class SessionControllerClient
     public function listSessions(ListSessionsRequest $request, array $callOptions = []): PagedListResponse
     {
         return $this->startApiCall('ListSessions', $request, $callOptions);
+    }
+
+    /**
+     * Obtain executor summary with respect to a spark stage attempt.
+     *
+     * The async variant is
+     * {@see SessionControllerClient::searchSessionSparkApplicationExecutorStageSummaryAsync()}
+     * .
+     *
+     * @example samples/V1/SessionControllerClient/search_session_spark_application_executor_stage_summary.php
+     *
+     * @param SearchSessionSparkApplicationExecutorStageSummaryRequest $request     A request to house fields associated with the call.
+     * @param array                                                    $callOptions {
+     *     Optional.
+     *
+     *     @type RetrySettings|array $retrySettings
+     *           Retry settings to use for this call. Can be a {@see RetrySettings} object, or an
+     *           associative array of retry settings parameters. See the documentation on
+     *           {@see RetrySettings} for example usage.
+     * }
+     *
+     * @return PagedListResponse
+     *
+     * @throws ApiException Thrown if the API call fails.
+     */
+    public function searchSessionSparkApplicationExecutorStageSummary(
+        SearchSessionSparkApplicationExecutorStageSummaryRequest $request,
+        array $callOptions = []
+    ): PagedListResponse {
+        return $this->startApiCall('SearchSessionSparkApplicationExecutorStageSummary', $request, $callOptions);
+    }
+
+    /**
+     * Obtain data corresponding to executors for a Spark Application.
+     *
+     * The async variant is
+     * {@see SessionControllerClient::searchSessionSparkApplicationExecutorsAsync()} .
+     *
+     * @example samples/V1/SessionControllerClient/search_session_spark_application_executors.php
+     *
+     * @param SearchSessionSparkApplicationExecutorsRequest $request     A request to house fields associated with the call.
+     * @param array                                         $callOptions {
+     *     Optional.
+     *
+     *     @type RetrySettings|array $retrySettings
+     *           Retry settings to use for this call. Can be a {@see RetrySettings} object, or an
+     *           associative array of retry settings parameters. See the documentation on
+     *           {@see RetrySettings} for example usage.
+     * }
+     *
+     * @return PagedListResponse
+     *
+     * @throws ApiException Thrown if the API call fails.
+     */
+    public function searchSessionSparkApplicationExecutors(
+        SearchSessionSparkApplicationExecutorsRequest $request,
+        array $callOptions = []
+    ): PagedListResponse {
+        return $this->startApiCall('SearchSessionSparkApplicationExecutors', $request, $callOptions);
+    }
+
+    /**
+     * Obtain list of spark jobs corresponding to a Spark Application.
+     *
+     * The async variant is
+     * {@see SessionControllerClient::searchSessionSparkApplicationJobsAsync()} .
+     *
+     * @example samples/V1/SessionControllerClient/search_session_spark_application_jobs.php
+     *
+     * @param SearchSessionSparkApplicationJobsRequest $request     A request to house fields associated with the call.
+     * @param array                                    $callOptions {
+     *     Optional.
+     *
+     *     @type RetrySettings|array $retrySettings
+     *           Retry settings to use for this call. Can be a {@see RetrySettings} object, or an
+     *           associative array of retry settings parameters. See the documentation on
+     *           {@see RetrySettings} for example usage.
+     * }
+     *
+     * @return PagedListResponse
+     *
+     * @throws ApiException Thrown if the API call fails.
+     */
+    public function searchSessionSparkApplicationJobs(
+        SearchSessionSparkApplicationJobsRequest $request,
+        array $callOptions = []
+    ): PagedListResponse {
+        return $this->startApiCall('SearchSessionSparkApplicationJobs', $request, $callOptions);
+    }
+
+    /**
+     * Obtain data corresponding to Native SQL Queries for a Spark Application.
+     *
+     * The async variant is
+     * {@see SessionControllerClient::searchSessionSparkApplicationNativeSqlQueriesAsync()}
+     * .
+     *
+     * @example samples/V1/SessionControllerClient/search_session_spark_application_native_sql_queries.php
+     *
+     * @param SearchSessionSparkApplicationNativeSqlQueriesRequest $request     A request to house fields associated with the call.
+     * @param array                                                $callOptions {
+     *     Optional.
+     *
+     *     @type RetrySettings|array $retrySettings
+     *           Retry settings to use for this call. Can be a {@see RetrySettings} object, or an
+     *           associative array of retry settings parameters. See the documentation on
+     *           {@see RetrySettings} for example usage.
+     * }
+     *
+     * @return PagedListResponse
+     *
+     * @throws ApiException Thrown if the API call fails.
+     */
+    public function searchSessionSparkApplicationNativeSqlQueries(
+        SearchSessionSparkApplicationNativeSqlQueriesRequest $request,
+        array $callOptions = []
+    ): PagedListResponse {
+        return $this->startApiCall('SearchSessionSparkApplicationNativeSqlQueries', $request, $callOptions);
+    }
+
+    /**
+     * Obtain data corresponding to SQL Queries for a Spark Application.
+     *
+     * The async variant is
+     * {@see SessionControllerClient::searchSessionSparkApplicationSqlQueriesAsync()} .
+     *
+     * @example samples/V1/SessionControllerClient/search_session_spark_application_sql_queries.php
+     *
+     * @param SearchSessionSparkApplicationSqlQueriesRequest $request     A request to house fields associated with the call.
+     * @param array                                          $callOptions {
+     *     Optional.
+     *
+     *     @type RetrySettings|array $retrySettings
+     *           Retry settings to use for this call. Can be a {@see RetrySettings} object, or an
+     *           associative array of retry settings parameters. See the documentation on
+     *           {@see RetrySettings} for example usage.
+     * }
+     *
+     * @return PagedListResponse
+     *
+     * @throws ApiException Thrown if the API call fails.
+     */
+    public function searchSessionSparkApplicationSqlQueries(
+        SearchSessionSparkApplicationSqlQueriesRequest $request,
+        array $callOptions = []
+    ): PagedListResponse {
+        return $this->startApiCall('SearchSessionSparkApplicationSqlQueries', $request, $callOptions);
+    }
+
+    /**
+     * Obtain data corresponding to tasks for a spark stage attempt for a Spark
+     * Application.
+     *
+     * The async variant is
+     * {@see SessionControllerClient::searchSessionSparkApplicationStageAttemptTasksAsync()}
+     * .
+     *
+     * @example samples/V1/SessionControllerClient/search_session_spark_application_stage_attempt_tasks.php
+     *
+     * @param SearchSessionSparkApplicationStageAttemptTasksRequest $request     A request to house fields associated with the call.
+     * @param array                                                 $callOptions {
+     *     Optional.
+     *
+     *     @type RetrySettings|array $retrySettings
+     *           Retry settings to use for this call. Can be a {@see RetrySettings} object, or an
+     *           associative array of retry settings parameters. See the documentation on
+     *           {@see RetrySettings} for example usage.
+     * }
+     *
+     * @return PagedListResponse
+     *
+     * @throws ApiException Thrown if the API call fails.
+     */
+    public function searchSessionSparkApplicationStageAttemptTasks(
+        SearchSessionSparkApplicationStageAttemptTasksRequest $request,
+        array $callOptions = []
+    ): PagedListResponse {
+        return $this->startApiCall('SearchSessionSparkApplicationStageAttemptTasks', $request, $callOptions);
+    }
+
+    /**
+     * Obtain data corresponding to a spark stage attempts for a Spark
+     * Application.
+     *
+     * The async variant is
+     * {@see SessionControllerClient::searchSessionSparkApplicationStageAttemptsAsync()}
+     * .
+     *
+     * @example samples/V1/SessionControllerClient/search_session_spark_application_stage_attempts.php
+     *
+     * @param SearchSessionSparkApplicationStageAttemptsRequest $request     A request to house fields associated with the call.
+     * @param array                                             $callOptions {
+     *     Optional.
+     *
+     *     @type RetrySettings|array $retrySettings
+     *           Retry settings to use for this call. Can be a {@see RetrySettings} object, or an
+     *           associative array of retry settings parameters. See the documentation on
+     *           {@see RetrySettings} for example usage.
+     * }
+     *
+     * @return PagedListResponse
+     *
+     * @throws ApiException Thrown if the API call fails.
+     */
+    public function searchSessionSparkApplicationStageAttempts(
+        SearchSessionSparkApplicationStageAttemptsRequest $request,
+        array $callOptions = []
+    ): PagedListResponse {
+        return $this->startApiCall('SearchSessionSparkApplicationStageAttempts', $request, $callOptions);
+    }
+
+    /**
+     * Obtain data corresponding to stages for a Spark Application.
+     *
+     * The async variant is
+     * {@see SessionControllerClient::searchSessionSparkApplicationStagesAsync()} .
+     *
+     * @example samples/V1/SessionControllerClient/search_session_spark_application_stages.php
+     *
+     * @param SearchSessionSparkApplicationStagesRequest $request     A request to house fields associated with the call.
+     * @param array                                      $callOptions {
+     *     Optional.
+     *
+     *     @type RetrySettings|array $retrySettings
+     *           Retry settings to use for this call. Can be a {@see RetrySettings} object, or an
+     *           associative array of retry settings parameters. See the documentation on
+     *           {@see RetrySettings} for example usage.
+     * }
+     *
+     * @return PagedListResponse
+     *
+     * @throws ApiException Thrown if the API call fails.
+     */
+    public function searchSessionSparkApplicationStages(
+        SearchSessionSparkApplicationStagesRequest $request,
+        array $callOptions = []
+    ): PagedListResponse {
+        return $this->startApiCall('SearchSessionSparkApplicationStages', $request, $callOptions);
+    }
+
+    /**
+     * Obtain high level information and list of Spark Applications corresponding
+     * to a session
+     *
+     * The async variant is
+     * {@see SessionControllerClient::searchSessionSparkApplicationsAsync()} .
+     *
+     * @example samples/V1/SessionControllerClient/search_session_spark_applications.php
+     *
+     * @param SearchSessionSparkApplicationsRequest $request     A request to house fields associated with the call.
+     * @param array                                 $callOptions {
+     *     Optional.
+     *
+     *     @type RetrySettings|array $retrySettings
+     *           Retry settings to use for this call. Can be a {@see RetrySettings} object, or an
+     *           associative array of retry settings parameters. See the documentation on
+     *           {@see RetrySettings} for example usage.
+     * }
+     *
+     * @return PagedListResponse
+     *
+     * @throws ApiException Thrown if the API call fails.
+     */
+    public function searchSessionSparkApplications(
+        SearchSessionSparkApplicationsRequest $request,
+        array $callOptions = []
+    ): PagedListResponse {
+        return $this->startApiCall('SearchSessionSparkApplications', $request, $callOptions);
+    }
+
+    /**
+     * Obtain summary of Executor Summary for a Spark Application
+     *
+     * The async variant is
+     * {@see SessionControllerClient::summarizeSessionSparkApplicationExecutorsAsync()}
+     * .
+     *
+     * @example samples/V1/SessionControllerClient/summarize_session_spark_application_executors.php
+     *
+     * @param SummarizeSessionSparkApplicationExecutorsRequest $request     A request to house fields associated with the call.
+     * @param array                                            $callOptions {
+     *     Optional.
+     *
+     *     @type RetrySettings|array $retrySettings
+     *           Retry settings to use for this call. Can be a {@see RetrySettings} object, or an
+     *           associative array of retry settings parameters. See the documentation on
+     *           {@see RetrySettings} for example usage.
+     * }
+     *
+     * @return SummarizeSessionSparkApplicationExecutorsResponse
+     *
+     * @throws ApiException Thrown if the API call fails.
+     */
+    public function summarizeSessionSparkApplicationExecutors(
+        SummarizeSessionSparkApplicationExecutorsRequest $request,
+        array $callOptions = []
+    ): SummarizeSessionSparkApplicationExecutorsResponse {
+        return $this->startApiCall('SummarizeSessionSparkApplicationExecutors', $request, $callOptions)->wait();
+    }
+
+    /**
+     * Obtain summary of Jobs for a Spark Application
+     *
+     * The async variant is
+     * {@see SessionControllerClient::summarizeSessionSparkApplicationJobsAsync()} .
+     *
+     * @example samples/V1/SessionControllerClient/summarize_session_spark_application_jobs.php
+     *
+     * @param SummarizeSessionSparkApplicationJobsRequest $request     A request to house fields associated with the call.
+     * @param array                                       $callOptions {
+     *     Optional.
+     *
+     *     @type RetrySettings|array $retrySettings
+     *           Retry settings to use for this call. Can be a {@see RetrySettings} object, or an
+     *           associative array of retry settings parameters. See the documentation on
+     *           {@see RetrySettings} for example usage.
+     * }
+     *
+     * @return SummarizeSessionSparkApplicationJobsResponse
+     *
+     * @throws ApiException Thrown if the API call fails.
+     */
+    public function summarizeSessionSparkApplicationJobs(
+        SummarizeSessionSparkApplicationJobsRequest $request,
+        array $callOptions = []
+    ): SummarizeSessionSparkApplicationJobsResponse {
+        return $this->startApiCall('SummarizeSessionSparkApplicationJobs', $request, $callOptions)->wait();
+    }
+
+    /**
+     * Obtain summary of Tasks for a Spark Application Stage Attempt
+     *
+     * The async variant is
+     * {@see SessionControllerClient::summarizeSessionSparkApplicationStageAttemptTasksAsync()}
+     * .
+     *
+     * @example samples/V1/SessionControllerClient/summarize_session_spark_application_stage_attempt_tasks.php
+     *
+     * @param SummarizeSessionSparkApplicationStageAttemptTasksRequest $request     A request to house fields associated with the call.
+     * @param array                                                    $callOptions {
+     *     Optional.
+     *
+     *     @type RetrySettings|array $retrySettings
+     *           Retry settings to use for this call. Can be a {@see RetrySettings} object, or an
+     *           associative array of retry settings parameters. See the documentation on
+     *           {@see RetrySettings} for example usage.
+     * }
+     *
+     * @return SummarizeSessionSparkApplicationStageAttemptTasksResponse
+     *
+     * @throws ApiException Thrown if the API call fails.
+     */
+    public function summarizeSessionSparkApplicationStageAttemptTasks(
+        SummarizeSessionSparkApplicationStageAttemptTasksRequest $request,
+        array $callOptions = []
+    ): SummarizeSessionSparkApplicationStageAttemptTasksResponse {
+        return $this->startApiCall('SummarizeSessionSparkApplicationStageAttemptTasks', $request, $callOptions)->wait();
+    }
+
+    /**
+     * Obtain summary of Stages for a Spark Application
+     *
+     * The async variant is
+     * {@see SessionControllerClient::summarizeSessionSparkApplicationStagesAsync()} .
+     *
+     * @example samples/V1/SessionControllerClient/summarize_session_spark_application_stages.php
+     *
+     * @param SummarizeSessionSparkApplicationStagesRequest $request     A request to house fields associated with the call.
+     * @param array                                         $callOptions {
+     *     Optional.
+     *
+     *     @type RetrySettings|array $retrySettings
+     *           Retry settings to use for this call. Can be a {@see RetrySettings} object, or an
+     *           associative array of retry settings parameters. See the documentation on
+     *           {@see RetrySettings} for example usage.
+     * }
+     *
+     * @return SummarizeSessionSparkApplicationStagesResponse
+     *
+     * @throws ApiException Thrown if the API call fails.
+     */
+    public function summarizeSessionSparkApplicationStages(
+        SummarizeSessionSparkApplicationStagesRequest $request,
+        array $callOptions = []
+    ): SummarizeSessionSparkApplicationStagesResponse {
+        return $this->startApiCall('SummarizeSessionSparkApplicationStages', $request, $callOptions)->wait();
     }
 
     /**

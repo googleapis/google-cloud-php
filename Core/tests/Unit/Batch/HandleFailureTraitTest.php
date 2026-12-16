@@ -35,7 +35,11 @@ class HandleFailureTraitTest extends TestCase
         $files = array_diff(scandir($dir), array('.', '..'));
         foreach ($files as $file) {
             $target = "$dir/$file";
-            (is_dir($target)) ? $this->delTree($target) : unlink($target);
+            if (is_link($target) || !is_dir($target)) {
+                unlink($target);
+            } else {
+                $this->delTree($target);
+            }
         }
         return rmdir($dir);
     }
@@ -48,7 +52,8 @@ class HandleFailureTraitTest extends TestCase
             sys_get_temp_dir(),
             getmypid()
         );
-        @mkdir($this->testDir);
+        @mkdir($this->testDir, 0700);
+        @chmod($this->testDir, 0700);
         putenv('GOOGLE_CLOUD_BATCH_DAEMON_FAILURE_DIR');
     }
 
@@ -87,9 +92,9 @@ class HandleFailureTraitTest extends TestCase
             ),
             $this->impl->___getProperty('failureFile')
         );
-        putenv('GOOGLE_CLOUD_BATCH_DAEMON_FAILURE_DIR=/tmp');
+        putenv('GOOGLE_CLOUD_BATCH_DAEMON_FAILURE_DIR=' . $this->testDir);
         $this->impl->call('initFailureFile');
-        $this->assertEquals('/tmp', $this->impl->___getProperty('baseDir'));
+        $this->assertEquals($this->testDir, $this->impl->___getProperty('baseDir'));
         $this->assertEquals(
             sprintf(
                 '%s/failed-items-%d',
@@ -98,6 +103,57 @@ class HandleFailureTraitTest extends TestCase
             ),
             $this->impl->___getProperty('failureFile')
         );
+    }
+
+    public function testInitFailureFileRejectsSymlinkDirectory()
+    {
+        if (PHP_OS_FAMILY === 'Windows') {
+            $this->markTestSkipped('Cannot test symlinks on Windows');
+        }
+
+        $targetDir = $this->testDir . '/target';
+        mkdir($targetDir, 0700);
+        $symlinkDir = $this->testDir . '/symlink-failure-dir';
+        symlink($targetDir, $symlinkDir);
+
+        $this->expectException(\RuntimeException::class);
+        $this->expectExceptionMessage('Failure directory cannot be a symlink');
+
+        putenv('GOOGLE_CLOUD_BATCH_DAEMON_FAILURE_DIR=' . $symlinkDir);
+        $this->impl->call('initFailureFile');
+    }
+
+    public function testInitFailureFileRejectsInsecurePermissions()
+    {
+        if (!function_exists('posix_geteuid')) {
+            $this->markTestSkipped('Cannot test POSIX permissions on Windows');
+        }
+
+        $insecureDir = $this->testDir . '/world-writable';
+        mkdir($insecureDir, 0777);
+        chmod($insecureDir, 0777);
+
+        $this->expectException(\RuntimeException::class);
+        $this->expectExceptionMessage('Failure directory has insecure permissions');
+
+        putenv('GOOGLE_CLOUD_BATCH_DAEMON_FAILURE_DIR=' . $insecureDir);
+        $this->impl->call('initFailureFile');
+    }
+
+    public function testGetFailedFilesSkipsSymlinks()
+    {
+        if (PHP_OS_FAMILY === 'Windows') {
+            $this->markTestSkipped('Cannot test symlinks on Windows');
+        }
+
+        putenv('GOOGLE_CLOUD_BATCH_DAEMON_FAILURE_DIR=' . $this->testDir);
+        $this->impl->call('initFailureFile');
+
+        $externalFile = $this->testDir . '/external-payload';
+        file_put_contents($externalFile, 'payload');
+        symlink($externalFile, $this->testDir . '/failed-items-symlink');
+
+        $this->assertSame([], $this->impl->call('getFailedFiles'));
     }
 
     /**

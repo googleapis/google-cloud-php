@@ -18,6 +18,7 @@
 namespace Google\Cloud\Storage;
 
 use Google\Cloud\Core\ArrayTrait;
+use Google\Cloud\Core\Exception\GoogleException;
 use Google\Cloud\Core\Exception\NotFoundException;
 use Google\Cloud\Core\Timestamp;
 use Google\Cloud\Core\Upload\SignedUrlUploader;
@@ -986,10 +987,13 @@ class StorageObject
      *     @type string $saveAsName The filename to prompt the user to save the
      *           file as when the signed url is accessed. This is ignored if
      *           `$options.responseDisposition` is set.
-     *     @type string $scheme Either `http` or `https`. Only used if a custom
-     *           hostname is provided via `$options.bucketBoundHostname`. If a
-     *           custom bucketBoundHostname is provided, **defaults to** `http`.
-     *           In all other cases, **defaults to** `https`.
+     *     @type string $scheme Either `http` or `https`. Only applies to
+     *           `'version' => 'v4'` URLs with a custom hostname provided via
+     *           `$options.bucketBoundHostname`; `v2` signed URLs always use
+     *           `https`. When omitted, an `http://` or `https://` prefix on the
+     *           custom bucketBoundHostname is preserved; otherwise,
+     *           **defaults to** `http`. In all other cases, **defaults to**
+     *           `https`.
      *     @type string|array $scopes One or more authentication scopes to be
      *           used with a key file. This option is ignored unless
      *           `$options.keyFile` or `$options.keyFilePath` is set.
@@ -997,13 +1001,22 @@ class StorageObject
      *           as part of the signed URL query string. For allowed values,
      *           see [Reference Headers](https://cloud.google.com/storage/docs/xml-api/reference-headers#query).
      *     @type string $version One of "v2" or "v4". **Defaults to** `"v2"`.
+     *           **Warning:** The legacy V2 signing process isn't considered
+     *           secure and lacks the security protections of V4 signing. For
+     *           stronger security, use the
+     *           [V4 signing process](https://cloud.google.com/storage/docs/access-control/signed-urls)
+     *           (`'version' => 'v4'`) instead and migrate any existing V2
+     *           signed URL workflows to V4.
      *     @type bool $virtualHostedStyle If `true`, URL will be of form
      *           `mybucket.storage.googleapis.com`. If `false`,
      *           `storage.googleapis.com/mybucket`. **Defaults to** `false`.
      * }
      * @return string
+     * @throws GoogleException If the configured universe domain does not match
+     *         the credentials universe domain.
      * @throws \InvalidArgumentException If the given expiration is invalid or in the past.
      * @throws \InvalidArgumentException If the given `$options.method` is not valid.
+     * @throws \InvalidArgumentException If the given `$options.scheme` is not valid.
      * @throws \InvalidArgumentException If the given `$options.keyFilePath` is not valid.
      * @throws \InvalidArgumentException If the given custom headers are invalid.
      * @throws \InvalidArgumentException If the keyfile does not contain the required information.
@@ -1141,10 +1154,6 @@ class StorageObject
      *     @type string $saveAsName The filename to prompt the user to save the
      *           file as when the signed url is accessed. This is ignored if
      *           `$options.responseDisposition` is set.
-     *     @type string $scheme Either `http` or `https`. Only used if a custom
-     *           hostname is provided via `$options.bucketBoundHostname`. In all
-     *           other cases, `https` is used. When a custom bucketBoundHostname
-     *           is provided, **defaults to** `http`.
      *     @type string|array $scopes One or more authentication scopes to be
      *           used with a key file. This option is ignored unless
      *           `$options.keyFile` or `$options.keyFilePath` is set.
@@ -1152,8 +1161,16 @@ class StorageObject
      *           as part of the signed URL query string. For allowed values,
      *           see [Reference Headers](https://cloud.google.com/storage/docs/xml-api/reference-headers#query).
      *     @type string $version One of "v2" or "v4". **Defaults to** `"v2"`.
+     *           **Warning:** The legacy V2 signing process isn't considered
+     *           secure and lacks the security protections of V4 signing. For
+     *           stronger security, use the
+     *           [V4 signing process](https://cloud.google.com/storage/docs/access-control/signed-urls)
+     *           (`'version' => 'v4'`) instead and migrate any existing V2
+     *           signed URL workflows to V4.
      * }
      * @return string
+     * @throws GoogleException If the configured universe domain does not match
+     *         the credentials universe domain.
      */
     public function signedUploadUrl($expires, array $options = [])
     {
@@ -1278,8 +1295,16 @@ class StorageObject
      *           as part of the signed URL query string. For allowed values,
      *           see [Reference Headers](https://cloud.google.com/storage/docs/xml-api/reference-headers#query).
      *     @type string $version One of "v2" or "v4". **Defaults to** `"v2"`.
+     *           **Warning:** The legacy V2 signing process isn't considered
+     *           secure and lacks the security protections of V4 signing. For
+     *           stronger security, use the
+     *           [V4 signing process](https://cloud.google.com/storage/docs/access-control/signed-urls)
+     *           (`'version' => 'v4'`) instead and migrate any existing V2
+     *           signed URL workflows to V4.
      * }
      * @return string
+     * @throws GoogleException If the configured universe domain does not match
+     *         the credentials universe domain.
      */
     public function beginSignedUploadSession(array $options = [])
     {

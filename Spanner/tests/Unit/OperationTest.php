@@ -20,6 +20,7 @@ namespace Google\Cloud\Spanner\Tests\Unit;
 use Google\ApiCore\ApiException;
 use Google\ApiCore\ServerStream;
 use Google\Cloud\Core\ApiHelperTrait;
+use Google\Cloud\Core\Int64;
 use Google\Cloud\Core\Testing\GrpcTestTrait;
 use Google\Cloud\Spanner\Batch\QueryPartition;
 use Google\Cloud\Spanner\Batch\ReadPartition;
@@ -46,6 +47,7 @@ use Google\Cloud\Spanner\V1\PartitionResponse;
 use Google\Cloud\Spanner\V1\ResultSet;
 use Google\Cloud\Spanner\V1\ResultSetMetadata;
 use Google\Cloud\Spanner\V1\ResultSetStats;
+use Google\Cloud\Spanner\V1\RollbackRequest;
 use Google\Cloud\Spanner\V1\StructType;
 use Google\Cloud\Spanner\V1\StructType\Field;
 use Google\Cloud\Spanner\V1\Transaction as TransactionProto;
@@ -285,6 +287,51 @@ class OperationTest extends TestCase
         $this->assertInstanceOf(Result::class, $res);
         $rows = iterator_to_array($res->rows());
         $this->assertEquals(10, $rows[0]['ID']);
+    }
+
+    public function testExecuteWithClientLevelOptions()
+    {
+        $operation = new Operation(
+            $this->spannerClient->reveal(),
+            $this->serializer,
+            [
+                'returnInt64AsObject' => true,
+                'defaultQueryOptions' => ['optimizerVersion' => '8'],
+            ]
+        );
+
+        $this->spannerClient->executeStreamingSql(
+            Argument::that(function (ExecuteSqlRequest $request) {
+                $this->assertEquals('8', $request->getQueryOptions()?->getOptimizerVersion());
+                return true;
+            }),
+            Argument::type('array')
+        )
+            ->shouldBeCalledOnce()
+            ->willReturn($this->executeAndReadResponseStream());
+
+        $res = $operation->execute($this->session, 'SELECT * FROM Posts');
+
+        $rows = iterator_to_array($res->rows());
+        $this->assertInstanceOf(Int64::class, $rows[0]['ID']);
+        $this->assertEquals('10', $rows[0]['ID']->get());
+    }
+
+    public function testRollbackWithRouteToLeaderDisabled()
+    {
+        $operation = new Operation(
+            $this->spannerClient->reveal(),
+            $this->serializer,
+            ['routeToLeader' => false]
+        );
+
+        $this->spannerClient->rollback(
+            Argument::type(RollbackRequest::class),
+            Argument::withEntry('route-to-leader', false)
+        )
+            ->shouldBeCalledOnce();
+
+        $operation->rollback($this->session, self::TRANSACTION);
     }
 
     public function testRead()

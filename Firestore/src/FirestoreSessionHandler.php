@@ -22,6 +22,7 @@ use Google\Cloud\Core\Exception\ServiceException;
 use Google\Cloud\Core\OptionsValidator;
 use Google\Cloud\Firestore\V1\BeginTransactionRequest;
 use Google\Cloud\Firestore\V1\Client\FirestoreClient;
+use RuntimeException;
 use SessionHandlerInterface;
 
 /**
@@ -265,6 +266,10 @@ class FirestoreSessionHandler implements SessionHandlerInterface
     #[\ReturnTypeWillChange]
     public function read($id)
     {
+        if (!$this->isValidDocumentId((string) $id)) {
+            return '';
+        }
+
         $this->id = $id;
         try {
             $docRef = $this->getDocumentReference(
@@ -300,6 +305,10 @@ class FirestoreSessionHandler implements SessionHandlerInterface
     #[\ReturnTypeWillChange]
     public function write($id, $data)
     {
+        if (!$this->isValidDocumentId((string) $id)) {
+            return false;
+        }
+
         $docRef = $this->getDocumentReference(
             $this->gapicClient,
             $this->valueMapper,
@@ -323,6 +332,10 @@ class FirestoreSessionHandler implements SessionHandlerInterface
     #[\ReturnTypeWillChange]
     public function destroy($id)
     {
+        if (!$this->isValidDocumentId((string) $id)) {
+            return false;
+        }
+
         $docRef = $this->getDocumentReference(
             $this->gapicClient,
             $this->valueMapper,
@@ -407,6 +420,55 @@ class FirestoreSessionHandler implements SessionHandlerInterface
     }
 
     /**
+     * Create a new session ID.
+     *
+     * @return string
+     */
+    // phpcs:ignore PSR1.Methods.CamelCapsMethodName.NotCamelCaps
+    public function create_sid(): string
+    {
+        $id = session_create_id();
+        if ($id === false) {
+            throw new RuntimeException('Failed to create session ID.');
+        }
+        return $id;
+    }
+
+    /**
+     * Validate a session ID.
+     *
+     * @param string $id Identifier used for the session.
+     * @return bool
+     */
+    public function validateId(string $id): bool
+    {
+        if (!$this->isValidDocumentId($id)) {
+            return false;
+        }
+
+        try {
+            $docRef = $this->getDocumentReference(
+                $this->gapicClient,
+                $this->valueMapper,
+                $this->projectId,
+                $this->database,
+                $this->docId($id)
+            );
+            $snapshot = $this->transaction->snapshot(
+                $docRef,
+                $this->options['read']
+            );
+            return $snapshot->exists();
+        } catch (ServiceException $e) {
+            trigger_error(
+                sprintf('Firestore lookup failed: %s', $e->getMessage()),
+                E_USER_WARNING
+            );
+        }
+        return false;
+    }
+
+    /**
      * Commit a transaction if changes exist, otherwise rollback the
      * transaction. Also rollback if an exception is thrown.
      *
@@ -456,5 +518,16 @@ class FirestoreSessionHandler implements SessionHandlerInterface
     private function docId($id)
     {
         return sprintf('%s/%s', $this->collectionId(), $id);
+    }
+
+    /**
+     * Check whether a session ID is valid for use as a Firestore document ID.
+     *
+     * @param string $id Identifier used for the session.
+     * @return bool
+     */
+    private function isValidDocumentId(string $id): bool
+    {
+        return $id !== '' && $id !== '.' && $id !== '..' && !str_contains($id, '/');
     }
 }
