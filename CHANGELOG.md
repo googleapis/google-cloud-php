@@ -1,5 +1,279 @@
 # Changelog
 
+## 0.357.0
+
+<details><summary>googleads/ad-manager 1.0.0</summary>
+
+
+
+### ⚠ BREAKING CHANGES
+
+* Removed deprecated `auctionPriorityEnabled` field from `PrivateAuctionDeal` in favor of `dealPriority` ([#9943](https://github.com/googleapis/google-cloud-php/issues/9943))
+* Remove deprecated `*AndOverbook*` methods from `OrderService` and `LineItemService` ([#9943](https://github.com/googleapis/google-cloud-php/issues/9943))
+* Removed deprecated `thirdPartyCompanies` field from `ThirdPartyDataDeclaration` ([#9943](https://github.com/googleapis/google-cloud-php/issues/9943))
+* Removed deprecated resource ID fields `AdUnit.adUnitId`, `Company.companyId`, `CustomField.customFieldId`, `CustomTargetingKey.customTargetingKeyId`, `EntitySignalsMapping.entitySignalsMappingId`, `Order.orderId`, `Placement.placementId`, `PrivateAuction.privateAuctionId`, `PrivateAuctionDeal.privateAuctionDealId`, `Role.roleId`, `TaxonomyCategory.taxonomyCategoryId`, and `User.userId` ([#9943](https://github.com/googleapis/google-cloud-php/issues/9943))
+* Removed deprecated ID fields `audienceSegmentId`, `contentBundleId`, `customTargetingValueId`, and `taxonomyCategoryIds` from `EntitySignalsMapping` in favor of `audienceSegment`, `contentBundle`, `customTargetingValue`, and `taxonomyCategories` ([#9943](https://github.com/googleapis/google-cloud-php/issues/9943))
+* Removed deprecated `Order.unlimitedEndTime` field in favor of `Order.endTimeUnlimited` ([#9943](https://github.com/googleapis/google-cloud-php/issues/9943))
+* Removed deprecated `ReportDefinition` metric `AD_SERVER_UNFILTERED_IMPRESSIONS` and dimensions `ADVERTISER_DOMAIN_NAME`, `TOPICS_STATUS`, and `TOPICS_STATUS_NAME` ([#9943](https://github.com/googleapis/google-cloud-php/issues/9943))
+* Renamed sponsored product metrics in enum `Metric` ([#9943](https://github.com/googleapis/google-cloud-php/issues/9943))
+* Renamed `overbookingAllowed` to `allowOverbook` on `BatchRequestBuyerAcceptProposalsRequest`, `BatchReserveProposalsRequest`, and `BatchReserveProposalLineItemsRequest` ([#9943](https://github.com/googleapis/google-cloud-php/issues/9943))
+* Remove deprecated `AdBreakService` and `LiveStreamEvent` ([#9943](https://github.com/googleapis/google-cloud-php/issues/9943))
+* **child_publisher:** Removed unsupported `BatchRejectChildPublishers` method ([#9943](https://github.com/googleapis/google-cloud-php/issues/9943))
+* New required field `creative_template` in `TemplateCreativeDetails` ([#9943](https://github.com/googleapis/google-cloud-php/issues/9943))
+
+### Features
+
+* **AdsAdManager:** promote to GA ([#9931](https://github.com/googleapis/google-cloud-php/issues/9931)) ([aa8f7b4](https://github.com/googleapis/google-cloud-php/commit/aa8f7b413156e92ebcc5e58e0ae5e51ba82cd544))
+* Deprecated `IMPRESSION_COUNTING_METHOD` and `IMPRESSION_COUNTING_METHOD_NAME` report dimensions ([#9943](https://github.com/googleapis/google-cloud-php/issues/9943)) ([949f33a](https://github.com/googleapis/google-cloud-php/commit/949f33a90d6da5325cee5a7c644bf2be9b1e8c94))
+* Add `ProposalMarketplaceInfo.programmatic_buyer` resource reference field. ([#9943](https://github.com/googleapis/google-cloud-php/issues/9943)) ([949f33a](https://github.com/googleapis/google-cloud-php/commit/949f33a90d6da5325cee5a7c644bf2be9b1e8c94))
+* Added `ctvApplication` to `AdUnit` ([#9943](https://github.com/googleapis/google-cloud-php/issues/9943)) ([949f33a](https://github.com/googleapis/google-cloud-php/commit/949f33a90d6da5325cee5a7c644bf2be9b1e8c94))
+* **reports:** Deprecated tracked ads metrics in enum `Metric` ([#9943](https://github.com/googleapis/google-cloud-php/issues/9943)) ([949f33a](https://github.com/googleapis/google-cloud-php/commit/949f33a90d6da5325cee5a7c644bf2be9b1e8c94))
+* Added `allowOverbook` field to `BatchApproveOrdersRequest`, `BatchSubmitOrdersForApprovalRequest`, `BatchResumeOrdersRequest`, `BatchReserveLineItemsRequest`, and `BatchResumeLineItemsRequest` ([#9943](https://github.com/googleapis/google-cloud-php/issues/9943)) ([949f33a](https://github.com/googleapis/google-cloud-php/commit/949f33a90d6da5325cee5a7c644bf2be9b1e8c94))
+* Added `ad_review_center_ads` and `programmatic_buyers` resource-reference fields to `SearchAdReviewCenterAdsRequest` in `v1`, and deprecated `ad_review_center_ad_id` and `buyer_account_id`. ([#9943](https://github.com/googleapis/google-cloud-php/issues/9943)) ([949f33a](https://github.com/googleapis/google-cloud-php/commit/949f33a90d6da5325cee5a7c644bf2be9b1e8c94))
+* Add `parent_taxonomy_category` and `ancestor_taxonomy_categories` resource reference fields to `TaxonomyCategory`, and deprecate `parent_taxonomy_category_id` and `ancestor_taxonomy_category_ids`. ([#9943](https://github.com/googleapis/google-cloud-php/issues/9943)) ([949f33a](https://github.com/googleapis/google-cloud-php/commit/949f33a90d6da5325cee5a7c644bf2be9b1e8c94))
+* Add `PrivateAuctionDeal.private_auction` and `PrivateAuctionDeal.programmatic_buyer` resource reference fields and deprecate `PrivateAuctionDeal.private_auction_id` and `PrivateAuctionDeal.buyer_account_id`. ([#9943](https://github.com/googleapis/google-cloud-php/issues/9943)) ([949f33a](https://github.com/googleapis/google-cloud-php/commit/949f33a90d6da5325cee5a7c644bf2be9b1e8c94))
+* Added `audience_segment_categories` resource reference field to `AudienceSegment` ([#9943](https://github.com/googleapis/google-cloud-php/issues/9943)) ([949f33a](https://github.com/googleapis/google-cloud-php/commit/949f33a90d6da5325cee5a7c644bf2be9b1e8c94))
+* Add `google.api.resource_reference` annotations to `BatchActivateUsersRequest.names`, `BatchDeactivateUsersRequest.names`, `BatchDeactivateSitesRequest.names`, `BatchSubmitSitesForApprovalRequest.names`, `BatchActivateForecastAdjustmentsRequest.names`, and `BatchDeactivateForecastAdjustmentsRequest.names` ([#9943](https://github.com/googleapis/google-cloud-php/issues/9943)) ([949f33a](https://github.com/googleapis/google-cloud-php/commit/949f33a90d6da5325cee5a7c644bf2be9b1e8c94))
+* Added PricingRuleService ([#9943](https://github.com/googleapis/google-cloud-php/issues/9943)) ([949f33a](https://github.com/googleapis/google-cloud-php/commit/949f33a90d6da5325cee5a7c644bf2be9b1e8c94))
+* Added `sourceUrl` to `AudioCreativeDetails` and `VideoCreativeDetails` ([#9943](https://github.com/googleapis/google-cloud-php/issues/9943)) ([949f33a](https://github.com/googleapis/google-cloud-php/commit/949f33a90d6da5325cee5a7c644bf2be9b1e8c94))
+* Added `creativeTemplate`, `sslScanResult`, `sslManualOverride`, `nativeEligible`, `safeFrameCompatible`, and `creativeTemplateVariableValues` to `TemplateCreativeDetails` ([#9943](https://github.com/googleapis/google-cloud-php/issues/9943)) ([949f33a](https://github.com/googleapis/google-cloud-php/commit/949f33a90d6da5325cee5a7c644bf2be9b1e8c94))
+* Added `CreativeTemplateVariableValue` message ([#9943](https://github.com/googleapis/google-cloud-php/issues/9943)) ([949f33a](https://github.com/googleapis/google-cloud-php/commit/949f33a90d6da5325cee5a7c644bf2be9b1e8c94))
+* Added `richMediaAdsCompanies` to `ThirdPartyDataDeclaration` to `Creative`, and deprecated `ThirdPartyDataDeclaration.thirdPartyCompanies` ([#9943](https://github.com/googleapis/google-cloud-php/issues/9943)) ([949f33a](https://github.com/googleapis/google-cloud-php/commit/949f33a90d6da5325cee5a7c644bf2be9b1e8c94))
+* Added `ProposalLineItems` on `RunDeliveryForecast` and `RunAvailabilityForecast` in `ForecastService` ([#9943](https://github.com/googleapis/google-cloud-php/issues/9943)) ([949f33a](https://github.com/googleapis/google-cloud-php/commit/949f33a90d6da5325cee5a7c644bf2be9b1e8c94))
+* Added the `RESPONSIVE` value to `SmartSizeModeEnum.SmartSizeMode` for ad units that automatically adjust their size to fit the space available ([#9943](https://github.com/googleapis/google-cloud-php/issues/9943)) ([949f33a](https://github.com/googleapis/google-cloud-php/commit/949f33a90d6da5325cee5a7c644bf2be9b1e8c94))
+* **Report:** Added new reporting dimensions to YT Consolidated Reports ([#9943](https://github.com/googleapis/google-cloud-php/issues/9943)) ([949f33a](https://github.com/googleapis/google-cloud-php/commit/949f33a90d6da5325cee5a7c644bf2be9b1e8c94))
+* Added ExchangeAdvertiserService and ExchangeBrandService ([#9943](https://github.com/googleapis/google-cloud-php/issues/9943)) ([949f33a](https://github.com/googleapis/google-cloud-php/commit/949f33a90d6da5325cee5a7c644bf2be9b1e8c94))
+* Added `ProposalLineItemService` ([#9943](https://github.com/googleapis/google-cloud-php/issues/9943)) ([949f33a](https://github.com/googleapis/google-cloud-php/commit/949f33a90d6da5325cee5a7c644bf2be9b1e8c94))
+* **reports:** Added several new fields to ReportDefinition for supporting more details on the performance of Ad Pod durations ([#9943](https://github.com/googleapis/google-cloud-php/issues/9943)) ([949f33a](https://github.com/googleapis/google-cloud-php/commit/949f33a90d6da5325cee5a7c644bf2be9b1e8c94))
+* Added `BidderService` ([#9943](https://github.com/googleapis/google-cloud-php/issues/9943)) ([949f33a](https://github.com/googleapis/google-cloud-php/commit/949f33a90d6da5325cee5a7c644bf2be9b1e8c94))
+* Added `AdCategoryService` ([#9943](https://github.com/googleapis/google-cloud-php/issues/9943)) ([949f33a](https://github.com/googleapis/google-cloud-php/commit/949f33a90d6da5325cee5a7c644bf2be9b1e8c94))
+* New required field `creative_template` in `TemplateCreativeDetails` ([#9943](https://github.com/googleapis/google-cloud-php/issues/9943)) ([949f33a](https://github.com/googleapis/google-cloud-php/commit/949f33a90d6da5325cee5a7c644bf2be9b1e8c94))
+
+
+### Bug Fixes
+
+* Removed deprecated `auctionPriorityEnabled` field from `PrivateAuctionDeal` in favor of `dealPriority` ([#9943](https://github.com/googleapis/google-cloud-php/issues/9943)) ([949f33a](https://github.com/googleapis/google-cloud-php/commit/949f33a90d6da5325cee5a7c644bf2be9b1e8c94))
+* Remove deprecated `*AndOverbook*` methods from `OrderService` and `LineItemService` ([#9943](https://github.com/googleapis/google-cloud-php/issues/9943)) ([949f33a](https://github.com/googleapis/google-cloud-php/commit/949f33a90d6da5325cee5a7c644bf2be9b1e8c94))
+* Removed deprecated `thirdPartyCompanies` field from `ThirdPartyDataDeclaration` ([#9943](https://github.com/googleapis/google-cloud-php/issues/9943)) ([949f33a](https://github.com/googleapis/google-cloud-php/commit/949f33a90d6da5325cee5a7c644bf2be9b1e8c94))
+* Removed deprecated resource ID fields `AdUnit.adUnitId`, `Company.companyId`, `CustomField.customFieldId`, `CustomTargetingKey.customTargetingKeyId`, `EntitySignalsMapping.entitySignalsMappingId`, `Order.orderId`, `Placement.placementId`, `PrivateAuction.privateAuctionId`, `PrivateAuctionDeal.privateAuctionDealId`, `Role.roleId`, `TaxonomyCategory.taxonomyCategoryId`, and `User.userId` ([#9943](https://github.com/googleapis/google-cloud-php/issues/9943)) ([949f33a](https://github.com/googleapis/google-cloud-php/commit/949f33a90d6da5325cee5a7c644bf2be9b1e8c94))
+* Removed deprecated ID fields `audienceSegmentId`, `contentBundleId`, `customTargetingValueId`, and `taxonomyCategoryIds` from `EntitySignalsMapping` in favor of `audienceSegment`, `contentBundle`, `customTargetingValue`, and `taxonomyCategories` ([#9943](https://github.com/googleapis/google-cloud-php/issues/9943)) ([949f33a](https://github.com/googleapis/google-cloud-php/commit/949f33a90d6da5325cee5a7c644bf2be9b1e8c94))
+* Removed deprecated `Order.unlimitedEndTime` field in favor of `Order.endTimeUnlimited` ([#9943](https://github.com/googleapis/google-cloud-php/issues/9943)) ([949f33a](https://github.com/googleapis/google-cloud-php/commit/949f33a90d6da5325cee5a7c644bf2be9b1e8c94))
+* Removed deprecated `ReportDefinition` metric `AD_SERVER_UNFILTERED_IMPRESSIONS` and dimensions `ADVERTISER_DOMAIN_NAME`, `TOPICS_STATUS`, and `TOPICS_STATUS_NAME` ([#9943](https://github.com/googleapis/google-cloud-php/issues/9943)) ([949f33a](https://github.com/googleapis/google-cloud-php/commit/949f33a90d6da5325cee5a7c644bf2be9b1e8c94))
+* Renamed sponsored product metrics in enum `Metric` ([#9943](https://github.com/googleapis/google-cloud-php/issues/9943)) ([949f33a](https://github.com/googleapis/google-cloud-php/commit/949f33a90d6da5325cee5a7c644bf2be9b1e8c94))
+* Renamed `overbookingAllowed` to `allowOverbook` on `BatchRequestBuyerAcceptProposalsRequest`, `BatchReserveProposalsRequest`, and `BatchReserveProposalLineItemsRequest` ([#9943](https://github.com/googleapis/google-cloud-php/issues/9943)) ([949f33a](https://github.com/googleapis/google-cloud-php/commit/949f33a90d6da5325cee5a7c644bf2be9b1e8c94))
+* Remove deprecated `AdBreakService` and `LiveStreamEvent` ([#9943](https://github.com/googleapis/google-cloud-php/issues/9943)) ([949f33a](https://github.com/googleapis/google-cloud-php/commit/949f33a90d6da5325cee5a7c644bf2be9b1e8c94))
+* **child_publisher:** Removed unsupported `BatchRejectChildPublishers` method ([#9943](https://github.com/googleapis/google-cloud-php/issues/9943)) ([949f33a](https://github.com/googleapis/google-cloud-php/commit/949f33a90d6da5325cee5a7c644bf2be9b1e8c94))
+
+
+### Documentation
+
+* Removed ID fields from filterable fields ([#9943](https://github.com/googleapis/google-cloud-php/issues/9943)) ([949f33a](https://github.com/googleapis/google-cloud-php/commit/949f33a90d6da5325cee5a7c644bf2be9b1e8c94))
+* Deprecate `ProposalMarketplaceInfo.buyer_account_id` in favor of `programmatic_buyer`. ([#9943](https://github.com/googleapis/google-cloud-php/issues/9943)) ([949f33a](https://github.com/googleapis/google-cloud-php/commit/949f33a90d6da5325cee5a7c644bf2be9b1e8c94))
+* Updated documentation URLs ([#9943](https://github.com/googleapis/google-cloud-php/issues/9943)) ([949f33a](https://github.com/googleapis/google-cloud-php/commit/949f33a90d6da5325cee5a7c644bf2be9b1e8c94))
+* Added `ctvApplication` to filterable fields in `ListAdUnitsRequest` ([#9943](https://github.com/googleapis/google-cloud-php/issues/9943)) ([949f33a](https://github.com/googleapis/google-cloud-php/commit/949f33a90d6da5325cee5a7c644bf2be9b1e8c94))
+* Fixed resource name format for ChildPublisher request messages ([#9943](https://github.com/googleapis/google-cloud-php/issues/9943)) ([949f33a](https://github.com/googleapis/google-cloud-php/commit/949f33a90d6da5325cee5a7c644bf2be9b1e8c94))
+* Clarify `ProposalMarketplaceInfo.draft_proposal` discard-drafts comment ([#9943](https://github.com/googleapis/google-cloud-php/issues/9943)) ([949f33a](https://github.com/googleapis/google-cloud-php/commit/949f33a90d6da5325cee5a7c644bf2be9b1e8c94))
+* Deprecated `AudienceSegment.category_ids` (use `audience_segment_categories` instead) and updated filterable field documentation on `ListAudienceSegmentsRequest.filter` ([#9943](https://github.com/googleapis/google-cloud-php/issues/9943)) ([949f33a](https://github.com/googleapis/google-cloud-php/commit/949f33a90d6da5325cee5a7c644bf2be9b1e8c94))
+* Document the resource name format for `User`, `Site`, and `ForecastAdjustment` batch action `names` fields ([#9943](https://github.com/googleapis/google-cloud-php/issues/9943)) ([949f33a](https://github.com/googleapis/google-cloud-php/commit/949f33a90d6da5325cee5a7c644bf2be9b1e8c94))
+* Replace legacy DFP and DART branding in `Creative` comments ([#9943](https://github.com/googleapis/google-cloud-php/issues/9943)) ([949f33a](https://github.com/googleapis/google-cloud-php/commit/949f33a90d6da5325cee5a7c644bf2be9b1e8c94))
+* Documented `displayName` and `status` as filterable fields in `ListPricingRules` ([#9943](https://github.com/googleapis/google-cloud-php/issues/9943)) ([949f33a](https://github.com/googleapis/google-cloud-php/commit/949f33a90d6da5325cee5a7c644bf2be9b1e8c94))
+* A comment for field `filter` in message `.google.ads.admanager.v1.ListCreativesRequest` is changed ([#9943](https://github.com/googleapis/google-cloud-php/issues/9943)) ([949f33a](https://github.com/googleapis/google-cloud-php/commit/949f33a90d6da5325cee5a7c644bf2be9b1e8c94))
+* A comment for field `third_party_companies` in message `.google.ads.admanager.v1.ThirdPartyDataDeclaration` is changed ([#9943](https://github.com/googleapis/google-cloud-php/issues/9943)) ([949f33a](https://github.com/googleapis/google-cloud-php/commit/949f33a90d6da5325cee5a7c644bf2be9b1e8c94))
+* Documented format of report dimension `MONTH_YEAR` ([#9943](https://github.com/googleapis/google-cloud-php/issues/9943)) ([949f33a](https://github.com/googleapis/google-cloud-php/commit/949f33a90d6da5325cee5a7c644bf2be9b1e8c94))
+
+</details>
+
+<details><summary>google/apps-chat 0.33.0</summary>
+
+
+
+### Features
+
+* Add Chat API streaming methods and messages (`spaces.streamMessages`) ([#9943](https://github.com/googleapis/google-cloud-php/issues/9943)) ([949f33a](https://github.com/googleapis/google-cloud-php/commit/949f33a90d6da5325cee5a7c644bf2be9b1e8c94))
+* Add `Steps` and `Step` messages to `Elements` ([#9943](https://github.com/googleapis/google-cloud-php/issues/9943)) ([949f33a](https://github.com/googleapis/google-cloud-php/commit/949f33a90d6da5325cee5a7c644bf2be9b1e8c94))
+* Add `SystemCommandMetadata` message for stream cancellation events ([#9943](https://github.com/googleapis/google-cloud-php/issues/9943)) ([949f33a](https://github.com/googleapis/google-cloud-php/commit/949f33a90d6da5325cee5a7c644bf2be9b1e8c94))
+* Add thread and session APIs (GetThread, UpdateThread, ListThreads, ThreadMetadata, Space.session_state, Space.session_enable_time) ([#9943](https://github.com/googleapis/google-cloud-php/issues/9943)) ([949f33a](https://github.com/googleapis/google-cloud-php/commit/949f33a90d6da5325cee5a7c644bf2be9b1e8c94))
+
+
+### Documentation
+
+* Update reference documentation for `UploadAttachment` to describe app authentication support with the `chat.bot` scope ([#9943](https://github.com/googleapis/google-cloud-php/issues/9943)) ([949f33a](https://github.com/googleapis/google-cloud-php/commit/949f33a90d6da5325cee5a7c644bf2be9b1e8c94))
+
+</details>
+
+<details><summary>google/auth 1.56.1</summary>
+
+
+
+### Bug Fixes
+
+* **Auth:** lock reads and writes in FileSystemCacheItemPool ([#9906](https://github.com/googleapis/google-cloud-php/issues/9906)) ([8220277](https://github.com/googleapis/google-cloud-php/commit/82202773aa39ee02977ac5bb19cc19fc56c0dbc7))
+* disable automatic HTTP 3xx redirects by default ([#9922](https://github.com/googleapis/google-cloud-php/issues/9922)) ([d068ea2](https://github.com/googleapis/google-cloud-php/commit/d068ea2986baad12bf012c1cd3005d0ffde45e6e))
+
+</details>
+
+<details><summary>google/cloud-bigquery 1.40.0</summary>
+
+
+
+### Features
+
+* **BigQuery:** add apache arrow support ([#9881](https://github.com/googleapis/google-cloud-php/issues/9881)) ([cccd6ad](https://github.com/googleapis/google-cloud-php/commit/cccd6adf66af7dac4c2b7b3a1bfd8e0b6adbb2fa))
+* **BigQuery:** Upgrade Discovery JSON file to latest revision 20261117 ([#9937](https://github.com/googleapis/google-cloud-php/issues/9937)) ([5440720](https://github.com/googleapis/google-cloud-php/commit/54407209ec50c9a85ca24a1a2ec988f28d451c34))
+
+</details>
+
+<details><summary>google/cloud-bigtable 2.35.0</summary>
+
+
+
+### Bug Fixes
+
+* Changed field behavior for an existing field `retention_period` in message `.google.bigtable.admin.v2.Table.AutomatedBackupPolicy` ([#9943](https://github.com/googleapis/google-cloud-php/issues/9943)) ([949f33a](https://github.com/googleapis/google-cloud-php/commit/949f33a90d6da5325cee5a7c644bf2be9b1e8c94))
+
+
+### Documentation
+
+* A comment for field `retention_period` in message `.google.bigtable.admin.v2.Table.AutomatedBackupPolicy` is changed ([#9943](https://github.com/googleapis/google-cloud-php/issues/9943)) ([949f33a](https://github.com/googleapis/google-cloud-php/commit/949f33a90d6da5325cee5a7c644bf2be9b1e8c94))
+
+</details>
+
+<details><summary>google/cloud-core 1.75.1</summary>
+
+
+
+### Bug Fixes
+
+* **Core:** use random multipart boundary in MultipartUploader ([#9911](https://github.com/googleapis/google-cloud-php/issues/9911)) ([3692efe](https://github.com/googleapis/google-cloud-php/commit/3692efec52fadee96f5bd7d4b0e660a96d08482a))
+* **Core:** validate resume URI origin in ResumableUploader::resume() ([#9876](https://github.com/googleapis/google-cloud-php/issues/9876)) ([359bf8e](https://github.com/googleapis/google-cloud-php/commit/359bf8e008fd09878db51c012fd8849e2442e6b4))
+* disable automatic HTTP 3xx redirects by default ([#9922](https://github.com/googleapis/google-cloud-php/issues/9922)) ([d068ea2](https://github.com/googleapis/google-cloud-php/commit/d068ea2986baad12bf012c1cd3005d0ffde45e6e))
+* validate resumable upload URLs and 308 responses ([#9948](https://github.com/googleapis/google-cloud-php/issues/9948)) ([2b7de0c](https://github.com/googleapis/google-cloud-php/commit/2b7de0c888623f0e21138cf6874bd6f4f3791cc5))
+
+
+### Documentation
+
+* **Core:** use getResumeUri guidance in failed upload exceptions ([#9874](https://github.com/googleapis/google-cloud-php/issues/9874)) ([4fcbebb](https://github.com/googleapis/google-cloud-php/commit/4fcbebbebfa5284cd5c0e059fae31267585cc5d2))
+
+</details>
+
+<details><summary>google/cloud-dataform 0.21.0</summary>
+
+
+
+### Features
+
+* Expose `CompilationResultAction.PropertyGraph` (`property_graph`) and `InvocationConfig.LineageEmissionMode` (`lineage_emission_mode`, `effective_lineage_emission_mode`) in the public API ([#9943](https://github.com/googleapis/google-cloud-php/issues/9943)) ([949f33a](https://github.com/googleapis/google-cloud-php/commit/949f33a90d6da5325cee5a7c644bf2be9b1e8c94))
+
+</details>
+
+<details><summary>google/developer-knowledge 0.8.0</summary>
+
+
+
+### Documentation
+
+* document 2,000-character query limit on AnswerQueryRequest.query ([#9943](https://github.com/googleapis/google-cloud-php/issues/9943)) ([949f33a](https://github.com/googleapis/google-cloud-php/commit/949f33a90d6da5325cee5a7c644bf2be9b1e8c94))
+* document wildcard URI filtering on filter fields ([#9943](https://github.com/googleapis/google-cloud-php/issues/9943)) ([949f33a](https://github.com/googleapis/google-cloud-php/commit/949f33a90d6da5325cee5a7c644bf2be9b1e8c94))
+
+</details>
+
+<details><summary>google/cloud-firestore 2.4.2</summary>
+
+
+
+### Bug Fixes
+
+* **Firestore:** prevent multi-segment injection in FieldPath::escapePathPart ([#9909](https://github.com/googleapis/google-cloud-php/issues/9909)) ([30541d2](https://github.com/googleapis/google-cloud-php/commit/30541d24e001b5c907c993f2238d177ad19a25d7))
+* **Firestore:** reject empty or slash-containing session IDs in FirestoreSessionHandler ([#9901](https://github.com/googleapis/google-cloud-php/issues/9901)) ([3991d1e](https://github.com/googleapis/google-cloud-php/commit/3991d1e40311de224ea98ad3e823c6215cd4d34f))
+
+</details>
+
+<details><summary>google/cloud-gsuite-addons 1.5.0</summary>
+
+
+
+### Features
+
+* Add AgenticConfig to InteractiveFeatureConfig ([#9943](https://github.com/googleapis/google-cloud-php/issues/9943)) ([949f33a](https://github.com/googleapis/google-cloud-php/commit/949f33a90d6da5325cee5a7c644bf2be9b1e8c94))
+
+</details>
+
+<details><summary>google/gax 1.52.2</summary>
+
+
+
+### Bug Fixes
+
+* disable automatic HTTP 3xx redirects by default ([#9922](https://github.com/googleapis/google-cloud-php/issues/9922)) ([d068ea2](https://github.com/googleapis/google-cloud-php/commit/d068ea2986baad12bf012c1cd3005d0ffde45e6e))
+* validate resumable upload URLs and 308 responses ([#9948](https://github.com/googleapis/google-cloud-php/issues/9948)) ([2b7de0c](https://github.com/googleapis/google-cloud-php/commit/2b7de0c888623f0e21138cf6874bd6f4f3791cc5))
+
+</details>
+
+<details><summary>firebase/php-jwt 7.3.1</summary>
+
+
+
+### Bug Fixes
+
+* **Jwt:** skip unknown key types before checking alg ([#9916](https://github.com/googleapis/google-cloud-php/issues/9916)) ([a146dca](https://github.com/googleapis/google-cloud-php/commit/a146dcab7e2920c1c09ad25e7550bd2657dc8934))
+
+</details>
+
+<details><summary>google/cloud-spanner 2.12.2</summary>
+
+
+
+### Bug Fixes
+
+* **Spanner:** apply client-level options passed to Operation ([#9950](https://github.com/googleapis/google-cloud-php/issues/9950)) ([6d2c06d](https://github.com/googleapis/google-cloud-php/commit/6d2c06dfa052f018caef56b82f79b2005ad3699a))
+
+</details>
+
+<details><summary>google/cloud-storage 2.8.1</summary>
+
+
+
+### Bug Fixes
+
+* validate resumable upload URLs and 308 responses ([#9948](https://github.com/googleapis/google-cloud-php/issues/9948)) ([2b7de0c](https://github.com/googleapis/google-cloud-php/commit/2b7de0c888623f0e21138cf6874bd6f4f3791cc5))
+
+
+### Documentation
+
+* **storage:** warn to migrate from legacy V2 to V4 signed URLs ([#9939](https://github.com/googleapis/google-cloud-php/issues/9939)) ([8719aad](https://github.com/googleapis/google-cloud-php/commit/8719aadb8c7c198cbf4a1d06ea74aa20af507a58))
+
+</details>
+
+<details><summary>google/cloud-storageinsights 1.6.0</summary>
+
+
+
+### Features
+
+* add optional activity_data_retention_period_days field to DatasetConfig ([#9943](https://github.com/googleapis/google-cloud-php/issues/9943)) ([949f33a](https://github.com/googleapis/google-cloud-php/commit/949f33a90d6da5325cee5a7c644bf2be9b1e8c94))
+
+
+### Documentation
+
+* add trailing period to documentation.summary and update API comments ([#9943](https://github.com/googleapis/google-cloud-php/issues/9943)) ([949f33a](https://github.com/googleapis/google-cloud-php/commit/949f33a90d6da5325cee5a7c644bf2be9b1e8c94))
+
+
+### Miscellaneous Chores
+
+* add AIP-203 field_behavior annotations and refresh Storage Insights v1 service config ([#9943](https://github.com/googleapis/google-cloud-php/issues/9943)) ([949f33a](https://github.com/googleapis/google-cloud-php/commit/949f33a90d6da5325cee5a7c644bf2be9b1e8c94))
+
+</details>
+
+<details><summary>google/cloud-universalledger 0.3.0</summary>
+
+
+
+### Features
+
+* add support for post-quantum cryptography public keys ([#9943](https://github.com/googleapis/google-cloud-php/issues/9943)) ([949f33a](https://github.com/googleapis/google-cloud-php/commit/949f33a90d6da5325cee5a7c644bf2be9b1e8c94))
+
+</details>
+
 ## 0.356.0
 
 <details><summary>google/cloud-agentregistry 0.4.1</summary>
