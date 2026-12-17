@@ -25,6 +25,9 @@ use Google\GAX\OperationResponse as GaxOperationResponse;
  * Serializes and deserializes ApiCore LRO Response objects.
  *
  * This trait should be used in a gRPC Connection class to normalize responses.
+ *
+ * @deprecated No longer used; legacy helper for converting
+ *     `\Google\ApiCore\OperationResponse` objects in pre-GAPIC gRPC connections.
  */
 trait OperationResponseTrait
 {

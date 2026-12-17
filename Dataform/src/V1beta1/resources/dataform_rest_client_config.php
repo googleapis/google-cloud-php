@@ -202,6 +202,18 @@ return [
                     'workspace_id',
                 ],
             ],
+            'CreateWorkspaceLongRunning' => [
+                'method' => 'post',
+                'uriTemplate' => '/v1beta1/{parent=projects/*/locations/*/repositories/*}/workspaces:createLongRunning',
+                'body' => 'workspace',
+                'placeholders' => [
+                    'parent' => [
+                        'getters' => [
+                            'getParent',
+                        ],
+                    ],
+                ],
+            ],
             'DeleteBranch' => [
                 'method' => 'post',
                 'uriTemplate' => '/v1beta1/{name=projects/*/locations/*/repositories/*/workspaces/*}:deleteBranch',

@@ -25,12 +25,14 @@ class ThirdPartyDataDeclaration extends \Google\Protobuf\Internal\Message
      */
     protected $declaration_type = 0;
     /**
-     * Optional. A list of ThirdPartyCompanies associated with this entity.
-     * Format: "networks/{network_code}/thirdPartyCompanies/{third_party_company}"
+     * Optional. A list of
+     * [RichMediaAdsCompany][google.ads.admanager.v1.RichMediaAdsCompany]
+     * resources associated with this entity. Format:
+     * `networks/{network_code}/richMediaAdsCompanies/{rich_media_ads_company}`
      *
-     * Generated from protobuf field <code>repeated string third_party_companies = 2 [(.google.api.field_behavior) = OPTIONAL, (.google.api.resource_reference) = {</code>
+     * Generated from protobuf field <code>repeated string rich_media_ads_companies = 4 [(.google.api.field_behavior) = OPTIONAL, (.google.api.resource_reference) = {</code>
      */
-    private $third_party_companies;
+    private $rich_media_ads_companies;
 
     /**
      * Constructor.
@@ -41,9 +43,11 @@ class ThirdPartyDataDeclaration extends \Google\Protobuf\Internal\Message
      *     @type int $declaration_type
      *           Optional. The declaration about third party data usage on the associated
      *           entity.
-     *     @type string[] $third_party_companies
-     *           Optional. A list of ThirdPartyCompanies associated with this entity.
-     *           Format: "networks/{network_code}/thirdPartyCompanies/{third_party_company}"
+     *     @type string[] $rich_media_ads_companies
+     *           Optional. A list of
+     *           [RichMediaAdsCompany][google.ads.admanager.v1.RichMediaAdsCompany]
+     *           resources associated with this entity. Format:
+     *           `networks/{network_code}/richMediaAdsCompanies/{rich_media_ads_company}`
      * }
      */
     public function __construct($data = NULL) {
@@ -80,29 +84,33 @@ class ThirdPartyDataDeclaration extends \Google\Protobuf\Internal\Message
     }
 
     /**
-     * Optional. A list of ThirdPartyCompanies associated with this entity.
-     * Format: "networks/{network_code}/thirdPartyCompanies/{third_party_company}"
+     * Optional. A list of
+     * [RichMediaAdsCompany][google.ads.admanager.v1.RichMediaAdsCompany]
+     * resources associated with this entity. Format:
+     * `networks/{network_code}/richMediaAdsCompanies/{rich_media_ads_company}`
      *
-     * Generated from protobuf field <code>repeated string third_party_companies = 2 [(.google.api.field_behavior) = OPTIONAL, (.google.api.resource_reference) = {</code>
+     * Generated from protobuf field <code>repeated string rich_media_ads_companies = 4 [(.google.api.field_behavior) = OPTIONAL, (.google.api.resource_reference) = {</code>
      * @return RepeatedField<string>
      */
-    public function getThirdPartyCompanies()
+    public function getRichMediaAdsCompanies()
     {
-        return $this->third_party_companies;
+        return $this->rich_media_ads_companies;
     }
 
     /**
-     * Optional. A list of ThirdPartyCompanies associated with this entity.
-     * Format: "networks/{network_code}/thirdPartyCompanies/{third_party_company}"
+     * Optional. A list of
+     * [RichMediaAdsCompany][google.ads.admanager.v1.RichMediaAdsCompany]
+     * resources associated with this entity. Format:
+     * `networks/{network_code}/richMediaAdsCompanies/{rich_media_ads_company}`
      *
-     * Generated from protobuf field <code>repeated string third_party_companies = 2 [(.google.api.field_behavior) = OPTIONAL, (.google.api.resource_reference) = {</code>
+     * Generated from protobuf field <code>repeated string rich_media_ads_companies = 4 [(.google.api.field_behavior) = OPTIONAL, (.google.api.resource_reference) = {</code>
      * @param string[] $var
      * @return $this
      */
-    public function setThirdPartyCompanies($var)
+    public function setRichMediaAdsCompanies($var)
     {
         $arr = GPBUtil::checkRepeatedField($var, \Google\Protobuf\Internal\GPBType::STRING);
-        $this->third_party_companies = $arr;
+        $this->rich_media_ads_companies = $arr;
 
         return $this;
     }

@@ -21,7 +21,7 @@ class RenegotiateChildPublisherAgreementRequest extends \Google\Protobuf\Interna
      * Required. Resource name of the
      * [ChildPublisher][google.ads.admanager.v1.ChildPublisher] whose agreement is
      * being renegotiated. Format:
-     * `networks/{network_code}/childPublisher/{child_publisher_id}`
+     * `networks/{network_code}/childPublishers/{child_publisher_id}`
      *
      * Generated from protobuf field <code>string name = 1 [(.google.api.field_behavior) = REQUIRED, (.google.api.resource_reference) = {</code>
      */
@@ -95,7 +95,7 @@ class RenegotiateChildPublisherAgreementRequest extends \Google\Protobuf\Interna
      *           Required. Resource name of the
      *           [ChildPublisher][google.ads.admanager.v1.ChildPublisher] whose agreement is
      *           being renegotiated. Format:
-     *           `networks/{network_code}/childPublisher/{child_publisher_id}`
+     *           `networks/{network_code}/childPublishers/{child_publisher_id}`
      *     @type string $display_name
      *           Optional. The display name to set for the
      *           [ChildPublisher][google.ads.admanager.v1.ChildPublisher] whose agreement is
@@ -141,7 +141,7 @@ class RenegotiateChildPublisherAgreementRequest extends \Google\Protobuf\Interna
      * Required. Resource name of the
      * [ChildPublisher][google.ads.admanager.v1.ChildPublisher] whose agreement is
      * being renegotiated. Format:
-     * `networks/{network_code}/childPublisher/{child_publisher_id}`
+     * `networks/{network_code}/childPublishers/{child_publisher_id}`
      *
      * Generated from protobuf field <code>string name = 1 [(.google.api.field_behavior) = REQUIRED, (.google.api.resource_reference) = {</code>
      * @return string
@@ -155,7 +155,7 @@ class RenegotiateChildPublisherAgreementRequest extends \Google\Protobuf\Interna
      * Required. Resource name of the
      * [ChildPublisher][google.ads.admanager.v1.ChildPublisher] whose agreement is
      * being renegotiated. Format:
-     * `networks/{network_code}/childPublisher/{child_publisher_id}`
+     * `networks/{network_code}/childPublishers/{child_publisher_id}`
      *
      * Generated from protobuf field <code>string name = 1 [(.google.api.field_behavior) = REQUIRED, (.google.api.resource_reference) = {</code>
      * @param string $var

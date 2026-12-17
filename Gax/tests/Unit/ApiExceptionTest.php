@@ -722,6 +722,36 @@ class ApiExceptionTest extends TestCase
         $this->assertSame($expectedCode, $ae->getCode());
     }
 
+    public function testCreateFromRequestExceptionForRedirectDoesNotLeakBodyOrMapToRetryable()
+    {
+        $request = new Request('POST', 'https://origin.example.test/v1/resource');
+        $response = new Response(
+            302,
+            ['Location' => 'https://target.example.test/steal?token=secret'],
+            json_encode([
+                'error' => [
+                    'status' => 'UNAVAILABLE',
+                    'message' => 'Moved to https://target.example.test/steal?token=secret',
+                ],
+            ])
+        );
+        $re = new \GuzzleHttp\Exception\BadResponseException(
+            'Unexpected redirect response (HTTP 302); automatic redirects are disabled.',
+            $request,
+            $response
+        );
+
+        $ae = ApiException::createFromRequestException($re);
+        $this->assertSame(ApiStatus::UNRECOGNIZED_CODE, $ae->getCode());
+        $this->assertSame(ApiStatus::UNRECOGNIZED_STATUS, $ae->getStatus());
+        $this->assertSame(
+            'Unexpected redirect response (HTTP 302); automatic redirects are disabled.',
+            $ae->getBasicMessage()
+        );
+        $this->assertStringNotContainsString('target.example.test', $ae->getMessage());
+        $this->assertStringNotContainsString('token=secret', $ae->getMessage());
+    }
+
     public function buildRequestExceptions()
     {
         $error = [

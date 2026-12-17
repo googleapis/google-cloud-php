@@ -15,12 +15,6 @@ use Google\Protobuf\RepeatedField;
  */
 class MemoryConfig extends \Google\Protobuf\Internal\Message
 {
-    /**
-     * Output only. Reporting the current size of the memory layer in GiB.
-     *
-     * Generated from protobuf field <code>int32 storage_size_gib = 2 [(.google.api.field_behavior) = OUTPUT_ONLY];</code>
-     */
-    protected $storage_size_gib = 0;
 
     /**
      * Constructor.
@@ -28,39 +22,11 @@ class MemoryConfig extends \Google\Protobuf\Internal\Message
      * @param array $data {
      *     Optional. Data for populating the Message object.
      *
-     *     @type int $storage_size_gib
-     *           Output only. Reporting the current size of the memory layer in GiB.
      * }
      */
     public function __construct($data = NULL) {
         \GPBMetadata\Google\Bigtable\Admin\V2\Instance::initOnce();
         parent::__construct($data);
-    }
-
-    /**
-     * Output only. Reporting the current size of the memory layer in GiB.
-     *
-     * Generated from protobuf field <code>int32 storage_size_gib = 2 [(.google.api.field_behavior) = OUTPUT_ONLY];</code>
-     * @return int
-     */
-    public function getStorageSizeGib()
-    {
-        return $this->storage_size_gib;
-    }
-
-    /**
-     * Output only. Reporting the current size of the memory layer in GiB.
-     *
-     * Generated from protobuf field <code>int32 storage_size_gib = 2 [(.google.api.field_behavior) = OUTPUT_ONLY];</code>
-     * @param int $var
-     * @return $this
-     */
-    public function setStorageSizeGib($var)
-    {
-        GPBUtil::checkInt32($var);
-        $this->storage_size_gib = $var;
-
-        return $this;
     }
 
 }

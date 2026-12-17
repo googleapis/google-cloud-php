@@ -31,20 +31,24 @@ use Google\ApiCore\ApiException;
 /**
  * Deactivates a list of `Site` objects.
  *
- * @param string $formattedParent Format: `networks/{network_code}`
- *                                Please see {@see SiteServiceClient::networkName()} for help formatting this field.
- * @param string $namesElement    The resource names of the `Site` objects to deactivate.
+ * @param string $formattedParent       Format: `networks/{network_code}`
+ *                                      Please see {@see SiteServiceClient::networkName()} for help formatting this field.
+ * @param string $formattedNamesElement The resource names of the `Site` objects to deactivate.
+ *                                      Format: `networks/{network_code}/sites/{site_id}`
+ *                                      Please see {@see SiteServiceClient::siteName()} for help formatting this field.
  */
-function batch_deactivate_sites_sample(string $formattedParent, string $namesElement): void
-{
+function batch_deactivate_sites_sample(
+    string $formattedParent,
+    string $formattedNamesElement
+): void {
     // Create a client.
     $siteServiceClient = new SiteServiceClient();
 
     // Prepare the request message.
-    $names = [$namesElement];
+    $formattedNames = [$formattedNamesElement];
     $request = (new BatchDeactivateSitesRequest())
         ->setParent($formattedParent)
-        ->setNames($names);
+        ->setNames($formattedNames);
 
     // Call the API and handle any network failures.
     try {
@@ -68,8 +72,8 @@ function batch_deactivate_sites_sample(string $formattedParent, string $namesEle
 function callSample(): void
 {
     $formattedParent = SiteServiceClient::networkName('[NETWORK_CODE]');
-    $namesElement = '[NAMES]';
+    $formattedNamesElement = SiteServiceClient::siteName('[NETWORK_CODE]', '[SITE]');
 
-    batch_deactivate_sites_sample($formattedParent, $namesElement);
+    batch_deactivate_sites_sample($formattedParent, $formattedNamesElement);
 }
 // [END admanager_v1_generated_SiteService_BatchDeactivateSites_sync]

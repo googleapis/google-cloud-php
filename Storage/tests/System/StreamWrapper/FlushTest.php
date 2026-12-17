@@ -54,7 +54,7 @@ class FlushTest extends StreamWrapperTestCase
     {
         $f = fopen($this->fileUrl, 'w');
         fwrite($f, 'hello');
-        $this->assertFalse(fflush($f));
+        $this->assertTrue(fflush($f));
         fwrite($f, ' world');
         fclose($f);
 

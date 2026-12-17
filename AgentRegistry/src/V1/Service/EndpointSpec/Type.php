@@ -7,7 +7,8 @@ namespace Google\Cloud\AgentRegistry\V1\Service\EndpointSpec;
 use UnexpectedValueException;
 
 /**
- * The type of the endpoint spec.
+ * The type of the endpoint spec. Additional values may be added in the
+ * future.
  *
  * Protobuf type <code>google.cloud.agentregistry.v1.Service.EndpointSpec.Type</code>
  */

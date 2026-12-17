@@ -29,6 +29,12 @@ class BatchResumeLineItemsRequest extends \Google\Protobuf\Internal\Message
      * Generated from protobuf field <code>repeated string names = 2 [(.google.api.field_behavior) = REQUIRED, (.google.api.resource_reference) = {</code>
      */
     private $names;
+    /**
+     * Optional. Whether to allow overbooking when resuming line items.
+     *
+     * Generated from protobuf field <code>bool allow_overbook = 3 [(.google.api.field_behavior) = OPTIONAL];</code>
+     */
+    protected $allow_overbook = false;
 
     /**
      * @param string   $parent Required. The parent resource where `LineItems` will be updated.
@@ -61,6 +67,8 @@ class BatchResumeLineItemsRequest extends \Google\Protobuf\Internal\Message
      *     @type string[] $names
      *           Required. The names of the `LineItem` objects to resume.
      *           Format: `networks/{network_code}/lineItems/{line_item}`
+     *     @type bool $allow_overbook
+     *           Optional. Whether to allow overbooking when resuming line items.
      * }
      */
     public function __construct($data = NULL) {
@@ -120,6 +128,32 @@ class BatchResumeLineItemsRequest extends \Google\Protobuf\Internal\Message
     {
         $arr = GPBUtil::checkRepeatedField($var, \Google\Protobuf\Internal\GPBType::STRING);
         $this->names = $arr;
+
+        return $this;
+    }
+
+    /**
+     * Optional. Whether to allow overbooking when resuming line items.
+     *
+     * Generated from protobuf field <code>bool allow_overbook = 3 [(.google.api.field_behavior) = OPTIONAL];</code>
+     * @return bool
+     */
+    public function getAllowOverbook()
+    {
+        return $this->allow_overbook;
+    }
+
+    /**
+     * Optional. Whether to allow overbooking when resuming line items.
+     *
+     * Generated from protobuf field <code>bool allow_overbook = 3 [(.google.api.field_behavior) = OPTIONAL];</code>
+     * @param bool $var
+     * @return $this
+     */
+    public function setAllowOverbook($var)
+    {
+        GPBUtil::checkBool($var);
+        $this->allow_overbook = $var;
 
         return $this;
     }

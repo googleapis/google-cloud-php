@@ -5,6 +5,7 @@ on:
     paths:
       - 'Datastore/**'
       - '.github/workflows/emulator-system-tests-datastore.yaml'
+      - '.github/configure-local-deps.sh'
       - '.github/emulator/**'
 name: Emulator System Tests
 permissions:
@@ -29,9 +30,8 @@ jobs:
 
       - name: Install dependencies
         run: |
-          composer config minimum-stability dev -d Datastore/
-          composer config repositories.local path "../Core" -d Datastore
-          composer require "google/cloud-core:*" -d Datastore/
+          bash .github/configure-local-deps.sh Datastore
+          COMPOSER=composer-local.json composer update --prefer-dist --no-interaction --no-suggest -d Datastore/
 
       - name: Run system tests
         run: |

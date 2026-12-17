@@ -7,7 +7,8 @@ namespace Google\Cloud\AgentRegistry\V1\Service\McpServerSpec;
 use UnexpectedValueException;
 
 /**
- * The type of the MCP Server spec.
+ * The type of the MCP Server spec. Additional values may be added in the
+ * future.
  *
  * Protobuf type <code>google.cloud.agentregistry.v1.Service.McpServerSpec.Type</code>
  */

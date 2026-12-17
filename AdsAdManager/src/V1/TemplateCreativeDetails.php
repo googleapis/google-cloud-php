@@ -29,6 +29,35 @@ class TemplateCreativeDetails extends \Google\Protobuf\Internal\Message
      */
     protected $locked_orientation = null;
     /**
+     * Output only. The SSL compatibility scan result of this creative.
+     *
+     * Generated from protobuf field <code>optional .google.ads.admanager.v1.CreativeSslScanResultEnum.CreativeSslScanResult ssl_scan_result = 4 [(.google.api.field_behavior) = OUTPUT_ONLY];</code>
+     */
+    protected $ssl_scan_result = null;
+    /**
+     * Optional. The manual override for the SSL compatibility of this creative.
+     *
+     * Generated from protobuf field <code>optional .google.ads.admanager.v1.CreativeSslOverrideEnum.CreativeSslOverride ssl_manual_override = 5 [(.google.api.field_behavior) = OPTIONAL];</code>
+     */
+    protected $ssl_manual_override = null;
+    /**
+     * Required. Immutable. The resource name of the
+     * [CreativeTemplate][google.ads.admanager.v1.CreativeTemplate] that this
+     * creative is created from. Format:
+     * `networks/{network_code}/creativeTemplates/{creative_template_id}`
+     *
+     * Generated from protobuf field <code>optional string creative_template = 6 [(.google.api.field_behavior) = REQUIRED, (.google.api.field_behavior) = IMMUTABLE, (.google.api.resource_reference) = {</code>
+     */
+    protected $creative_template = null;
+    /**
+     * Output only. Whether this template creative is eligible for native
+     * adserving. This value is based on the
+     * [CreativeTemplate][google.ads.admanager.v1.CreativeTemplate].
+     *
+     * Generated from protobuf field <code>optional bool native_eligible = 7 [(.google.api.field_behavior) = OUTPUT_ONLY];</code>
+     */
+    protected $native_eligible = null;
+    /**
      * Optional. The URL that the user is directed to if they click on the
      * creative. This attribute is required unless the `destinationUrlType` is
      * `NONE`, and has a maximum length of 1024 characters.
@@ -43,6 +72,21 @@ class TemplateCreativeDetails extends \Google\Protobuf\Internal\Message
      * Generated from protobuf field <code>optional .google.ads.admanager.v1.CreativeDestinationUrlTypeEnum.CreativeDestinationUrlType destination_url_type = 19 [(.google.api.field_behavior) = OPTIONAL];</code>
      */
     protected $destination_url_type = null;
+    /**
+     * Output only. Whether the [Creative][google.ads.admanager.v1.Creative] is
+     * compatible for SafeFrame rendering. This value is based on the
+     * [CreativeTemplate][google.ads.admanager.v1.CreativeTemplate].
+     *
+     * Generated from protobuf field <code>optional bool safe_frame_compatible = 9 [(.google.api.field_behavior) = OUTPUT_ONLY];</code>
+     */
+    protected $safe_frame_compatible = null;
+    /**
+     * Optional. The values of the variables in the
+     * [CreativeTemplate][google.ads.admanager.v1.CreativeTemplate].
+     *
+     * Generated from protobuf field <code>repeated .google.ads.admanager.v1.CreativeTemplateVariableValue creative_template_variable_values = 17 [(.google.api.field_behavior) = OPTIONAL];</code>
+     */
+    private $creative_template_variable_values;
 
     /**
      * Constructor.
@@ -55,6 +99,19 @@ class TemplateCreativeDetails extends \Google\Protobuf\Internal\Message
      *           URL, including the `http://` or `https://` scheme.
      *     @type int $locked_orientation
      *           Optional. A locked orientation for this creative to be displayed in.
+     *     @type int $ssl_scan_result
+     *           Output only. The SSL compatibility scan result of this creative.
+     *     @type int $ssl_manual_override
+     *           Optional. The manual override for the SSL compatibility of this creative.
+     *     @type string $creative_template
+     *           Required. Immutable. The resource name of the
+     *           [CreativeTemplate][google.ads.admanager.v1.CreativeTemplate] that this
+     *           creative is created from. Format:
+     *           `networks/{network_code}/creativeTemplates/{creative_template_id}`
+     *     @type bool $native_eligible
+     *           Output only. Whether this template creative is eligible for native
+     *           adserving. This value is based on the
+     *           [CreativeTemplate][google.ads.admanager.v1.CreativeTemplate].
      *     @type string $destination_url
      *           Optional. The URL that the user is directed to if they click on the
      *           creative. This attribute is required unless the `destinationUrlType` is
@@ -62,6 +119,13 @@ class TemplateCreativeDetails extends \Google\Protobuf\Internal\Message
      *     @type int $destination_url_type
      *           Optional. The action that should be performed if the user clicks on the
      *           creative. This attribute defaults to `CLICK_TO_WEB`.
+     *     @type bool $safe_frame_compatible
+     *           Output only. Whether the [Creative][google.ads.admanager.v1.Creative] is
+     *           compatible for SafeFrame rendering. This value is based on the
+     *           [CreativeTemplate][google.ads.admanager.v1.CreativeTemplate].
+     *     @type \Google\Ads\AdManager\V1\CreativeTemplateVariableValue[] $creative_template_variable_values
+     *           Optional. The values of the variables in the
+     *           [CreativeTemplate][google.ads.admanager.v1.CreativeTemplate].
      * }
      */
     public function __construct($data = NULL) {
@@ -144,6 +208,160 @@ class TemplateCreativeDetails extends \Google\Protobuf\Internal\Message
     }
 
     /**
+     * Output only. The SSL compatibility scan result of this creative.
+     *
+     * Generated from protobuf field <code>optional .google.ads.admanager.v1.CreativeSslScanResultEnum.CreativeSslScanResult ssl_scan_result = 4 [(.google.api.field_behavior) = OUTPUT_ONLY];</code>
+     * @return int
+     */
+    public function getSslScanResult()
+    {
+        return isset($this->ssl_scan_result) ? $this->ssl_scan_result : 0;
+    }
+
+    public function hasSslScanResult()
+    {
+        return isset($this->ssl_scan_result);
+    }
+
+    public function clearSslScanResult()
+    {
+        unset($this->ssl_scan_result);
+    }
+
+    /**
+     * Output only. The SSL compatibility scan result of this creative.
+     *
+     * Generated from protobuf field <code>optional .google.ads.admanager.v1.CreativeSslScanResultEnum.CreativeSslScanResult ssl_scan_result = 4 [(.google.api.field_behavior) = OUTPUT_ONLY];</code>
+     * @param int $var
+     * @return $this
+     */
+    public function setSslScanResult($var)
+    {
+        GPBUtil::checkEnum($var, \Google\Ads\AdManager\V1\CreativeSslScanResultEnum\CreativeSslScanResult::class);
+        $this->ssl_scan_result = $var;
+
+        return $this;
+    }
+
+    /**
+     * Optional. The manual override for the SSL compatibility of this creative.
+     *
+     * Generated from protobuf field <code>optional .google.ads.admanager.v1.CreativeSslOverrideEnum.CreativeSslOverride ssl_manual_override = 5 [(.google.api.field_behavior) = OPTIONAL];</code>
+     * @return int
+     */
+    public function getSslManualOverride()
+    {
+        return isset($this->ssl_manual_override) ? $this->ssl_manual_override : 0;
+    }
+
+    public function hasSslManualOverride()
+    {
+        return isset($this->ssl_manual_override);
+    }
+
+    public function clearSslManualOverride()
+    {
+        unset($this->ssl_manual_override);
+    }
+
+    /**
+     * Optional. The manual override for the SSL compatibility of this creative.
+     *
+     * Generated from protobuf field <code>optional .google.ads.admanager.v1.CreativeSslOverrideEnum.CreativeSslOverride ssl_manual_override = 5 [(.google.api.field_behavior) = OPTIONAL];</code>
+     * @param int $var
+     * @return $this
+     */
+    public function setSslManualOverride($var)
+    {
+        GPBUtil::checkEnum($var, \Google\Ads\AdManager\V1\CreativeSslOverrideEnum\CreativeSslOverride::class);
+        $this->ssl_manual_override = $var;
+
+        return $this;
+    }
+
+    /**
+     * Required. Immutable. The resource name of the
+     * [CreativeTemplate][google.ads.admanager.v1.CreativeTemplate] that this
+     * creative is created from. Format:
+     * `networks/{network_code}/creativeTemplates/{creative_template_id}`
+     *
+     * Generated from protobuf field <code>optional string creative_template = 6 [(.google.api.field_behavior) = REQUIRED, (.google.api.field_behavior) = IMMUTABLE, (.google.api.resource_reference) = {</code>
+     * @return string
+     */
+    public function getCreativeTemplate()
+    {
+        return isset($this->creative_template) ? $this->creative_template : '';
+    }
+
+    public function hasCreativeTemplate()
+    {
+        return isset($this->creative_template);
+    }
+
+    public function clearCreativeTemplate()
+    {
+        unset($this->creative_template);
+    }
+
+    /**
+     * Required. Immutable. The resource name of the
+     * [CreativeTemplate][google.ads.admanager.v1.CreativeTemplate] that this
+     * creative is created from. Format:
+     * `networks/{network_code}/creativeTemplates/{creative_template_id}`
+     *
+     * Generated from protobuf field <code>optional string creative_template = 6 [(.google.api.field_behavior) = REQUIRED, (.google.api.field_behavior) = IMMUTABLE, (.google.api.resource_reference) = {</code>
+     * @param string $var
+     * @return $this
+     */
+    public function setCreativeTemplate($var)
+    {
+        GPBUtil::checkString($var, True);
+        $this->creative_template = $var;
+
+        return $this;
+    }
+
+    /**
+     * Output only. Whether this template creative is eligible for native
+     * adserving. This value is based on the
+     * [CreativeTemplate][google.ads.admanager.v1.CreativeTemplate].
+     *
+     * Generated from protobuf field <code>optional bool native_eligible = 7 [(.google.api.field_behavior) = OUTPUT_ONLY];</code>
+     * @return bool
+     */
+    public function getNativeEligible()
+    {
+        return isset($this->native_eligible) ? $this->native_eligible : false;
+    }
+
+    public function hasNativeEligible()
+    {
+        return isset($this->native_eligible);
+    }
+
+    public function clearNativeEligible()
+    {
+        unset($this->native_eligible);
+    }
+
+    /**
+     * Output only. Whether this template creative is eligible for native
+     * adserving. This value is based on the
+     * [CreativeTemplate][google.ads.admanager.v1.CreativeTemplate].
+     *
+     * Generated from protobuf field <code>optional bool native_eligible = 7 [(.google.api.field_behavior) = OUTPUT_ONLY];</code>
+     * @param bool $var
+     * @return $this
+     */
+    public function setNativeEligible($var)
+    {
+        GPBUtil::checkBool($var);
+        $this->native_eligible = $var;
+
+        return $this;
+    }
+
+    /**
      * Optional. The URL that the user is directed to if they click on the
      * creative. This attribute is required unless the `destinationUrlType` is
      * `NONE`, and has a maximum length of 1024 characters.
@@ -217,6 +435,74 @@ class TemplateCreativeDetails extends \Google\Protobuf\Internal\Message
     {
         GPBUtil::checkEnum($var, \Google\Ads\AdManager\V1\CreativeDestinationUrlTypeEnum\CreativeDestinationUrlType::class);
         $this->destination_url_type = $var;
+
+        return $this;
+    }
+
+    /**
+     * Output only. Whether the [Creative][google.ads.admanager.v1.Creative] is
+     * compatible for SafeFrame rendering. This value is based on the
+     * [CreativeTemplate][google.ads.admanager.v1.CreativeTemplate].
+     *
+     * Generated from protobuf field <code>optional bool safe_frame_compatible = 9 [(.google.api.field_behavior) = OUTPUT_ONLY];</code>
+     * @return bool
+     */
+    public function getSafeFrameCompatible()
+    {
+        return isset($this->safe_frame_compatible) ? $this->safe_frame_compatible : false;
+    }
+
+    public function hasSafeFrameCompatible()
+    {
+        return isset($this->safe_frame_compatible);
+    }
+
+    public function clearSafeFrameCompatible()
+    {
+        unset($this->safe_frame_compatible);
+    }
+
+    /**
+     * Output only. Whether the [Creative][google.ads.admanager.v1.Creative] is
+     * compatible for SafeFrame rendering. This value is based on the
+     * [CreativeTemplate][google.ads.admanager.v1.CreativeTemplate].
+     *
+     * Generated from protobuf field <code>optional bool safe_frame_compatible = 9 [(.google.api.field_behavior) = OUTPUT_ONLY];</code>
+     * @param bool $var
+     * @return $this
+     */
+    public function setSafeFrameCompatible($var)
+    {
+        GPBUtil::checkBool($var);
+        $this->safe_frame_compatible = $var;
+
+        return $this;
+    }
+
+    /**
+     * Optional. The values of the variables in the
+     * [CreativeTemplate][google.ads.admanager.v1.CreativeTemplate].
+     *
+     * Generated from protobuf field <code>repeated .google.ads.admanager.v1.CreativeTemplateVariableValue creative_template_variable_values = 17 [(.google.api.field_behavior) = OPTIONAL];</code>
+     * @return RepeatedField<\Google\Ads\AdManager\V1\CreativeTemplateVariableValue>
+     */
+    public function getCreativeTemplateVariableValues()
+    {
+        return $this->creative_template_variable_values;
+    }
+
+    /**
+     * Optional. The values of the variables in the
+     * [CreativeTemplate][google.ads.admanager.v1.CreativeTemplate].
+     *
+     * Generated from protobuf field <code>repeated .google.ads.admanager.v1.CreativeTemplateVariableValue creative_template_variable_values = 17 [(.google.api.field_behavior) = OPTIONAL];</code>
+     * @param \Google\Ads\AdManager\V1\CreativeTemplateVariableValue[] $var
+     * @return $this
+     */
+    public function setCreativeTemplateVariableValues($var)
+    {
+        $arr = GPBUtil::checkRepeatedField($var, \Google\Protobuf\Internal\GPBType::MESSAGE, \Google\Ads\AdManager\V1\CreativeTemplateVariableValue::class);
+        $this->creative_template_variable_values = $arr;
 
         return $this;
     }

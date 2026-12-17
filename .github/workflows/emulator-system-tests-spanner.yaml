@@ -5,6 +5,7 @@ on:
     paths:
       - 'Spanner/**'
       - '.github/workflows/emulator-system-tests-spanner.yaml'
+      - '.github/configure-local-deps.sh'
 name: Emulator System Tests
 permissions:
   contents: read
@@ -14,7 +15,7 @@ jobs:
     runs-on: 'ubuntu-26.04'
     services:
       emulator:
-        image: gcr.io/cloud-spanner-emulator/emulator:1.5.59@sha256:f9212d99a52ee9bf39b6e4b397eab09b90d87327dca7a985110801456b40dc9d
+        image: gcr.io/cloud-spanner-emulator/emulator:1.5.60@sha256:2d74efc8c481ea7d8144aca5e3bbd3f6651b82036c2a52e181da9acca9c5d275
         ports:
           - 9010:9010
           - 9020:9020
@@ -46,9 +47,8 @@ jobs:
 
       - name: Install dependencies
         run: |
-          # ensure composer uses local Core instead of pulling from packagist
-          composer config repositories.local  --json '{"type":"path", "url": "../Core", "options": {"versions": {"google/cloud-core": "1.100"}},"canonical":false}' -d Spanner
-          composer update --prefer-dist --no-interaction --no-suggest -d Spanner/
+          bash .github/configure-local-deps.sh Spanner
+          COMPOSER=composer-local.json composer update --prefer-dist --no-interaction --no-suggest -d Spanner/
 
       - name: Run system tests
         run: |

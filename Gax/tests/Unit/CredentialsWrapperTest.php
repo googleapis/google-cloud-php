@@ -307,6 +307,37 @@ class CredentialsWrapperTest extends TestCase
         $credentialsWrapper->getBearerString();
     }
 
+    /**
+     * @dataProvider provideCheckUniverseDomainFails
+     */
+    public function testCheckUniverseDomainOnGetProjectIdFails(
+        ?string $universeDomain,
+        ?string $credentialsUniverse,
+        ?string $message = null
+    ) {
+        $this->expectException(ValidationException::class);
+        $this->expectExceptionMessage($message ?: sprintf(
+            'The configured universe domain (%s) does not match the credential universe domain (%s)',
+            is_null($universeDomain) ? GetUniverseDomainInterface::DEFAULT_UNIVERSE_DOMAIN : $universeDomain,
+            is_null($credentialsUniverse) ? GetUniverseDomainInterface::DEFAULT_UNIVERSE_DOMAIN : $credentialsUniverse,
+        ));
+        $fetcher = $this->prophesize(FetchAuthTokenInterface::class)
+            ->willImplement(ProjectIdProviderInterface::class);
+        // When the $credentialsUniverse is null, the fetcher doesn't implement GetUniverseDomainInterface
+        if (!is_null($credentialsUniverse)) {
+            $fetcher->willImplement(GetUniverseDomainInterface::class);
+            $fetcher->getUniverseDomain()->willReturn($credentialsUniverse);
+        }
+        $fetcher->getProjectId(Argument::any())->shouldNotBeCalled();
+        // When $universeDomain is null, it means no $universeDomain argument was provided
+        if (is_null($universeDomain)) {
+            $credentialsWrapper = new CredentialsWrapper($fetcher->reveal());
+        } else {
+            $credentialsWrapper = new CredentialsWrapper($fetcher->reveal(), null, $universeDomain);
+        }
+        $credentialsWrapper->getProjectId();
+    }
+
     public function provideCheckUniverseDomainFails()
     {
         return [
@@ -347,6 +378,27 @@ class CredentialsWrapperTest extends TestCase
             'Bearer abc',
             $credentialsWrapper->getBearerString()
         );
+    }
+
+    /**
+     * @dataProvider provideCheckUniverseDomainPasses
+     */
+    public function testCheckUniverseDomainOnGetProjectIdPasses(?string $universeDomain, ?string $credentialsUniverse)
+    {
+        $fetcher = $this->prophesize(FetchAuthTokenInterface::class)
+            ->willImplement(ProjectIdProviderInterface::class);
+        // When the $credentialsUniverse is null, the fetcher doesn't implement GetUniverseDomainInterface
+        if (!is_null($credentialsUniverse)) {
+            $fetcher->willImplement(GetUniverseDomainInterface::class);
+            $fetcher->getUniverseDomain()->shouldBeCalledOnce()->willReturn($credentialsUniverse);
+        }
+        $fetcher->getProjectId(null)->shouldBeCalledOnce()->willReturn('my-project-id');
+        if (is_null($universeDomain)) {
+            $credentialsWrapper = new CredentialsWrapper($fetcher->reveal());
+        } else {
+            $credentialsWrapper = new CredentialsWrapper($fetcher->reveal(), null, $universeDomain);
+        }
+        $this->assertEquals('my-project-id', $credentialsWrapper->getProjectId());
     }
 
     public function provideCheckUniverseDomainPasses()

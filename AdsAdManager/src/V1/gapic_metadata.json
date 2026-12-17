@@ -5,34 +5,19 @@
     "protoPackage": "google.ads.admanager.v1",
     "libraryPackage": "Google\\Ads\\AdManager\\V1",
     "services": {
-        "AdBreakService": {
+        "AdCategoryService": {
             "clients": {
                 "grpc": {
-                    "libraryClient": "AdBreakServiceClient",
+                    "libraryClient": "AdCategoryServiceClient",
                     "rpcs": {
-                        "CreateAdBreak": {
+                        "GetAdCategory": {
                             "methods": [
-                                "createAdBreak"
+                                "getAdCategory"
                             ]
                         },
-                        "DeleteAdBreak": {
+                        "ListAdCategories": {
                             "methods": [
-                                "deleteAdBreak"
-                            ]
-                        },
-                        "GetAdBreak": {
-                            "methods": [
-                                "getAdBreak"
-                            ]
-                        },
-                        "ListAdBreaks": {
-                            "methods": [
-                                "listAdBreaks"
-                            ]
-                        },
-                        "UpdateAdBreak": {
-                            "methods": [
-                                "updateAdBreak"
+                                "listAdCategories"
                             ]
                         }
                     }
@@ -274,6 +259,25 @@
                 }
             }
         },
+        "AudienceSegmentCategoryService": {
+            "clients": {
+                "grpc": {
+                    "libraryClient": "AudienceSegmentCategoryServiceClient",
+                    "rpcs": {
+                        "GetAudienceSegmentCategory": {
+                            "methods": [
+                                "getAudienceSegmentCategory"
+                            ]
+                        },
+                        "ListAudienceSegmentCategories": {
+                            "methods": [
+                                "listAudienceSegmentCategories"
+                            ]
+                        }
+                    }
+                }
+            }
+        },
         "AudienceSegmentService": {
             "clients": {
                 "grpc": {
@@ -351,6 +355,25 @@
                         "ListBandwidthGroups": {
                             "methods": [
                                 "listBandwidthGroups"
+                            ]
+                        }
+                    }
+                }
+            }
+        },
+        "BidderService": {
+            "clients": {
+                "grpc": {
+                    "libraryClient": "BidderServiceClient",
+                    "rpcs": {
+                        "GetBidder": {
+                            "methods": [
+                                "getBidder"
+                            ]
+                        },
+                        "ListBidders": {
+                            "methods": [
+                                "listBidders"
                             ]
                         }
                     }
@@ -483,6 +506,25 @@
                 }
             }
         },
+        "ChangeEventService": {
+            "clients": {
+                "grpc": {
+                    "libraryClient": "ChangeEventServiceClient",
+                    "rpcs": {
+                        "GetChangeEvent": {
+                            "methods": [
+                                "getChangeEvent"
+                            ]
+                        },
+                        "ListChangeEvents": {
+                            "methods": [
+                                "listChangeEvents"
+                            ]
+                        }
+                    }
+                }
+            }
+        },
         "ChildPublisherService": {
             "clients": {
                 "grpc": {
@@ -491,11 +533,6 @@
                         "BatchCreateChildPublishers": {
                             "methods": [
                                 "batchCreateChildPublishers"
-                            ]
-                        },
-                        "BatchRejectChildPublishers": {
-                            "methods": [
-                                "batchRejectChildPublishers"
                             ]
                         },
                         "BatchRenegotiateChildPublisherAgreements": {
@@ -755,9 +792,24 @@
                                 "batchActivateCreatives"
                             ]
                         },
+                        "BatchCreateCreatives": {
+                            "methods": [
+                                "batchCreateCreatives"
+                            ]
+                        },
                         "BatchDeactivateCreatives": {
                             "methods": [
                                 "batchDeactivateCreatives"
+                            ]
+                        },
+                        "BatchUpdateCreatives": {
+                            "methods": [
+                                "batchUpdateCreatives"
+                            ]
+                        },
+                        "CreateCreative": {
+                            "methods": [
+                                "createCreative"
                             ]
                         },
                         "GetCreative": {
@@ -768,6 +820,11 @@
                         "ListCreatives": {
                             "methods": [
                                 "listCreatives"
+                            ]
+                        },
+                        "UpdateCreative": {
+                            "methods": [
+                                "updateCreative"
                             ]
                         }
                     }
@@ -1226,6 +1283,98 @@
                 }
             }
         },
+        "ExchangeAdvertiserService": {
+            "clients": {
+                "grpc": {
+                    "libraryClient": "ExchangeAdvertiserServiceClient",
+                    "rpcs": {
+                        "GetExchangeAdvertiser": {
+                            "methods": [
+                                "getExchangeAdvertiser"
+                            ]
+                        },
+                        "ListExchangeAdvertisers": {
+                            "methods": [
+                                "listExchangeAdvertisers"
+                            ]
+                        }
+                    }
+                }
+            }
+        },
+        "ExchangeBrandService": {
+            "clients": {
+                "grpc": {
+                    "libraryClient": "ExchangeBrandServiceClient",
+                    "rpcs": {
+                        "GetExchangeBrand": {
+                            "methods": [
+                                "getExchangeBrand"
+                            ]
+                        },
+                        "ListExchangeBrands": {
+                            "methods": [
+                                "listExchangeBrands"
+                            ]
+                        }
+                    }
+                }
+            }
+        },
+        "ForecastAdjustmentService": {
+            "clients": {
+                "grpc": {
+                    "libraryClient": "ForecastAdjustmentServiceClient",
+                    "rpcs": {
+                        "BatchActivateForecastAdjustments": {
+                            "methods": [
+                                "batchActivateForecastAdjustments"
+                            ]
+                        },
+                        "BatchCreateForecastAdjustments": {
+                            "methods": [
+                                "batchCreateForecastAdjustments"
+                            ]
+                        },
+                        "BatchDeactivateForecastAdjustments": {
+                            "methods": [
+                                "batchDeactivateForecastAdjustments"
+                            ]
+                        },
+                        "BatchUpdateForecastAdjustments": {
+                            "methods": [
+                                "batchUpdateForecastAdjustments"
+                            ]
+                        },
+                        "CalculateDailyAdOpportunityCounts": {
+                            "methods": [
+                                "calculateDailyAdOpportunityCounts"
+                            ]
+                        },
+                        "CreateForecastAdjustment": {
+                            "methods": [
+                                "createForecastAdjustment"
+                            ]
+                        },
+                        "GetForecastAdjustment": {
+                            "methods": [
+                                "getForecastAdjustment"
+                            ]
+                        },
+                        "ListForecastAdjustments": {
+                            "methods": [
+                                "listForecastAdjustments"
+                            ]
+                        },
+                        "UpdateForecastAdjustment": {
+                            "methods": [
+                                "updateForecastAdjustment"
+                            ]
+                        }
+                    }
+                }
+            }
+        },
         "ForecastService": {
             "clients": {
                 "grpc": {
@@ -1323,6 +1472,36 @@
                 "grpc": {
                     "libraryClient": "LineItemCreativeAssociationServiceClient",
                     "rpcs": {
+                        "BatchActivateLineItemCreativeAssociations": {
+                            "methods": [
+                                "batchActivateLineItemCreativeAssociations"
+                            ]
+                        },
+                        "BatchCreateLineItemCreativeAssociations": {
+                            "methods": [
+                                "batchCreateLineItemCreativeAssociations"
+                            ]
+                        },
+                        "BatchDeactivateLineItemCreativeAssociations": {
+                            "methods": [
+                                "batchDeactivateLineItemCreativeAssociations"
+                            ]
+                        },
+                        "BatchDeleteLineItemCreativeAssociations": {
+                            "methods": [
+                                "batchDeleteLineItemCreativeAssociations"
+                            ]
+                        },
+                        "BatchUpdateLineItemCreativeAssociations": {
+                            "methods": [
+                                "batchUpdateLineItemCreativeAssociations"
+                            ]
+                        },
+                        "CreateLineItemCreativeAssociation": {
+                            "methods": [
+                                "createLineItemCreativeAssociation"
+                            ]
+                        },
                         "GetLineItemCreativeAssociation": {
                             "methods": [
                                 "getLineItemCreativeAssociation"
@@ -1331,6 +1510,16 @@
                         "ListLineItemCreativeAssociations": {
                             "methods": [
                                 "listLineItemCreativeAssociations"
+                            ]
+                        },
+                        "PreviewLineItemCreativeAssociation": {
+                            "methods": [
+                                "previewLineItemCreativeAssociation"
+                            ]
+                        },
+                        "UpdateLineItemCreativeAssociation": {
+                            "methods": [
+                                "updateLineItemCreativeAssociation"
                             ]
                         }
                     }
@@ -1372,19 +1561,9 @@
                                 "batchReleaseLineItems"
                             ]
                         },
-                        "BatchReserveAndOverbookLineItems": {
-                            "methods": [
-                                "batchReserveAndOverbookLineItems"
-                            ]
-                        },
                         "BatchReserveLineItems": {
                             "methods": [
                                 "batchReserveLineItems"
-                            ]
-                        },
-                        "BatchResumeAndOverbookLineItems": {
-                            "methods": [
-                                "batchResumeAndOverbookLineItems"
                             ]
                         },
                         "BatchResumeLineItems": {
@@ -1730,11 +1909,6 @@
                 "grpc": {
                     "libraryClient": "OrderServiceClient",
                     "rpcs": {
-                        "BatchApproveAndOverbookOrders": {
-                            "methods": [
-                                "batchApproveAndOverbookOrders"
-                            ]
-                        },
                         "BatchApproveOrders": {
                             "methods": [
                                 "batchApproveOrders"
@@ -1775,11 +1949,6 @@
                                 "batchPauseOrders"
                             ]
                         },
-                        "BatchResumeAndOverbookOrders": {
-                            "methods": [
-                                "batchResumeAndOverbookOrders"
-                            ]
-                        },
                         "BatchResumeOrders": {
                             "methods": [
                                 "batchResumeOrders"
@@ -1798,11 +1967,6 @@
                         "BatchSubmitOrdersForApproval": {
                             "methods": [
                                 "batchSubmitOrdersForApproval"
-                            ]
-                        },
-                        "BatchSubmitOrdersForApprovalAndOverbook": {
-                            "methods": [
-                                "batchSubmitOrdersForApprovalAndOverbook"
                             ]
                         },
                         "BatchSubmitOrdersForApprovalWithoutReservationChanges": {
@@ -1917,6 +2081,50 @@
                 }
             }
         },
+        "PricingRuleService": {
+            "clients": {
+                "grpc": {
+                    "libraryClient": "PricingRuleServiceClient",
+                    "rpcs": {
+                        "BatchActivatePricingRules": {
+                            "methods": [
+                                "batchActivatePricingRules"
+                            ]
+                        },
+                        "BatchDeactivatePricingRules": {
+                            "methods": [
+                                "batchDeactivatePricingRules"
+                            ]
+                        },
+                        "BatchEnableTargetCpmPricingRules": {
+                            "methods": [
+                                "batchEnableTargetCpmPricingRules"
+                            ]
+                        },
+                        "CreatePricingRule": {
+                            "methods": [
+                                "createPricingRule"
+                            ]
+                        },
+                        "GetPricingRule": {
+                            "methods": [
+                                "getPricingRule"
+                            ]
+                        },
+                        "ListPricingRules": {
+                            "methods": [
+                                "listPricingRules"
+                            ]
+                        },
+                        "UpdatePricingRule": {
+                            "methods": [
+                                "updatePricingRule"
+                            ]
+                        }
+                    }
+                }
+            }
+        },
         "PrivateAuctionDealService": {
             "clients": {
                 "grpc": {
@@ -1988,6 +2196,174 @@
                         "ListProgrammaticBuyers": {
                             "methods": [
                                 "listProgrammaticBuyers"
+                            ]
+                        }
+                    }
+                }
+            }
+        },
+        "ProposalLineItemService": {
+            "clients": {
+                "grpc": {
+                    "libraryClient": "ProposalLineItemServiceClient",
+                    "rpcs": {
+                        "BatchArchiveProposalLineItems": {
+                            "methods": [
+                                "batchArchiveProposalLineItems"
+                            ]
+                        },
+                        "BatchCreateProposalLineItems": {
+                            "methods": [
+                                "batchCreateProposalLineItems"
+                            ]
+                        },
+                        "BatchPauseProposalLineItems": {
+                            "methods": [
+                                "batchPauseProposalLineItems"
+                            ]
+                        },
+                        "BatchReleaseProposalLineItems": {
+                            "methods": [
+                                "batchReleaseProposalLineItems"
+                            ]
+                        },
+                        "BatchReserveProposalLineItems": {
+                            "methods": [
+                                "batchReserveProposalLineItems"
+                            ]
+                        },
+                        "BatchResumeProposalLineItems": {
+                            "methods": [
+                                "batchResumeProposalLineItems"
+                            ]
+                        },
+                        "BatchUnarchiveProposalLineItems": {
+                            "methods": [
+                                "batchUnarchiveProposalLineItems"
+                            ]
+                        },
+                        "BatchUpdateProposalLineItems": {
+                            "methods": [
+                                "batchUpdateProposalLineItems"
+                            ]
+                        },
+                        "CreateProposalLineItem": {
+                            "methods": [
+                                "createProposalLineItem"
+                            ]
+                        },
+                        "GetProposalLineItem": {
+                            "methods": [
+                                "getProposalLineItem"
+                            ]
+                        },
+                        "ListProposalLineItems": {
+                            "methods": [
+                                "listProposalLineItems"
+                            ]
+                        },
+                        "UpdateProposalLineItem": {
+                            "methods": [
+                                "updateProposalLineItem"
+                            ]
+                        }
+                    }
+                }
+            }
+        },
+        "ProposalService": {
+            "clients": {
+                "grpc": {
+                    "libraryClient": "ProposalServiceClient",
+                    "rpcs": {
+                        "BatchArchiveProposals": {
+                            "methods": [
+                                "batchArchiveProposals"
+                            ]
+                        },
+                        "BatchCreateProposals": {
+                            "methods": [
+                                "batchCreateProposals"
+                            ]
+                        },
+                        "BatchDiscardDraftProposals": {
+                            "methods": [
+                                "batchDiscardDraftProposals"
+                            ]
+                        },
+                        "BatchPauseProposals": {
+                            "methods": [
+                                "batchPauseProposals"
+                            ]
+                        },
+                        "BatchPushToOrderProposals": {
+                            "methods": [
+                                "batchPushToOrderProposals"
+                            ]
+                        },
+                        "BatchRedraftProposals": {
+                            "methods": [
+                                "batchRedraftProposals"
+                            ]
+                        },
+                        "BatchRequestBuyerAcceptProposals": {
+                            "methods": [
+                                "batchRequestBuyerAcceptProposals"
+                            ]
+                        },
+                        "BatchRequestBuyerReviewProposals": {
+                            "methods": [
+                                "batchRequestBuyerReviewProposals"
+                            ]
+                        },
+                        "BatchReserveProposals": {
+                            "methods": [
+                                "batchReserveProposals"
+                            ]
+                        },
+                        "BatchResumeProposals": {
+                            "methods": [
+                                "batchResumeProposals"
+                            ]
+                        },
+                        "BatchTerminateProposals": {
+                            "methods": [
+                                "batchTerminateProposals"
+                            ]
+                        },
+                        "BatchUnarchiveProposals": {
+                            "methods": [
+                                "batchUnarchiveProposals"
+                            ]
+                        },
+                        "BatchUpdateProposals": {
+                            "methods": [
+                                "batchUpdateProposals"
+                            ]
+                        },
+                        "CreateProposal": {
+                            "methods": [
+                                "createProposal"
+                            ]
+                        },
+                        "FetchMarketplaceComments": {
+                            "methods": [
+                                "fetchMarketplaceComments"
+                            ]
+                        },
+                        "GetProposal": {
+                            "methods": [
+                                "getProposal"
+                            ]
+                        },
+                        "ListProposals": {
+                            "methods": [
+                                "listProposals"
+                            ]
+                        },
+                        "UpdateProposal": {
+                            "methods": [
+                                "updateProposal"
                             ]
                         }
                     }
@@ -2324,6 +2700,45 @@
                 }
             }
         },
+        "TrafficForecastSegmentService": {
+            "clients": {
+                "grpc": {
+                    "libraryClient": "TrafficForecastSegmentServiceClient",
+                    "rpcs": {
+                        "BatchCreateTrafficForecastSegments": {
+                            "methods": [
+                                "batchCreateTrafficForecastSegments"
+                            ]
+                        },
+                        "BatchUpdateTrafficForecastSegments": {
+                            "methods": [
+                                "batchUpdateTrafficForecastSegments"
+                            ]
+                        },
+                        "CreateTrafficForecastSegment": {
+                            "methods": [
+                                "createTrafficForecastSegment"
+                            ]
+                        },
+                        "GetTrafficForecastSegment": {
+                            "methods": [
+                                "getTrafficForecastSegment"
+                            ]
+                        },
+                        "ListTrafficForecastSegments": {
+                            "methods": [
+                                "listTrafficForecastSegments"
+                            ]
+                        },
+                        "UpdateTrafficForecastSegment": {
+                            "methods": [
+                                "updateTrafficForecastSegment"
+                            ]
+                        }
+                    }
+                }
+            }
+        },
         "UserService": {
             "clients": {
                 "grpc": {
@@ -2406,6 +2821,79 @@
                         "UpdateViewabilityProvider": {
                             "methods": [
                                 "updateViewabilityProvider"
+                            ]
+                        }
+                    }
+                }
+            }
+        },
+        "YieldGroupService": {
+            "clients": {
+                "grpc": {
+                    "libraryClient": "YieldGroupServiceClient",
+                    "rpcs": {
+                        "BatchActivateYieldGroups": {
+                            "methods": [
+                                "batchActivateYieldGroups"
+                            ]
+                        },
+                        "BatchArchiveYieldGroups": {
+                            "methods": [
+                                "batchArchiveYieldGroups"
+                            ]
+                        },
+                        "BatchCreateYieldGroups": {
+                            "methods": [
+                                "batchCreateYieldGroups"
+                            ]
+                        },
+                        "BatchDeactivateYieldGroups": {
+                            "methods": [
+                                "batchDeactivateYieldGroups"
+                            ]
+                        },
+                        "BatchUpdateYieldGroups": {
+                            "methods": [
+                                "batchUpdateYieldGroups"
+                            ]
+                        },
+                        "CreateYieldGroup": {
+                            "methods": [
+                                "createYieldGroup"
+                            ]
+                        },
+                        "GetYieldGroup": {
+                            "methods": [
+                                "getYieldGroup"
+                            ]
+                        },
+                        "ListYieldGroups": {
+                            "methods": [
+                                "listYieldGroups"
+                            ]
+                        },
+                        "UpdateYieldGroup": {
+                            "methods": [
+                                "updateYieldGroup"
+                            ]
+                        }
+                    }
+                }
+            }
+        },
+        "YieldPartnerService": {
+            "clients": {
+                "grpc": {
+                    "libraryClient": "YieldPartnerServiceClient",
+                    "rpcs": {
+                        "GetYieldPartner": {
+                            "methods": [
+                                "getYieldPartner"
+                            ]
+                        },
+                        "ListYieldPartners": {
+                            "methods": [
+                                "listYieldPartners"
                             ]
                         }
                     }
