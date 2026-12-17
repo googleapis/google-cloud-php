@@ -24,10 +24,12 @@ use Google\Cloud\Core\RequestWrapper;
 use Google\Cloud\Core\Retry;
 use Google\Cloud\Core\Testing\KeyPairGenerateTrait;
 use Google\Cloud\Core\Testing\TestHelpers;
+use Google\Cloud\Core\Upload\SignedUrlUploader;
 use Google\Cloud\Storage\Acl;
 use Google\Cloud\Storage\Bucket;
 use Google\Cloud\Storage\Connection\ConnectionInterface;
 use Google\Cloud\Storage\Connection\Rest;
+use Google\Cloud\Storage\Connection\StorageRequestWrapper;
 use Google\Cloud\Storage\SigningHelper;
 use Google\Cloud\Storage\StorageObject;
 use GuzzleHttp\Promise\Create;
@@ -41,7 +43,6 @@ use Prophecy\Argument;
 use Prophecy\PhpUnit\ProphecyTrait;
 use Prophecy\Prophecy\ObjectProphecy;
 use Psr\Http\Message\RequestInterface;
-use Psr\Http\Message\ResponseInterface;
 use Psr\Http\Message\StreamInterface;
 
 /**
@@ -992,8 +993,7 @@ class StorageObjectTest extends TestCase
         $signedUri = 'http://example.com/a';
         $sessionUri = 'http://example.com/b';
 
-        $res = $this->prophesize(ResponseInterface::class);
-        $res->getHeaderLine('Location')->willReturn($sessionUri);
+        $res = new Response(200, ['Location' => $sessionUri]);
 
         $creds = $this->prophesize(SignBlobInterface::class);
         $rw = $this->prophesize(RequestWrapper::class);
@@ -1007,7 +1007,7 @@ class StorageObjectTest extends TestCase
                 throw new \Exception('Incorrect Signed URI.');
             }
 
-            return $res->reveal();
+            return $res;
         });
 
         $this->connection->requestWrapper()->willReturn($rw->reveal());
@@ -1032,6 +1032,456 @@ class StorageObjectTest extends TestCase
 
         $res = $object->beginSignedUploadSession($opts);
         $this->assertEquals($sessionUri, $res);
+    }
+
+    /**
+     * @group storage-signed-url
+     */
+    public function testBeginSignedUploadSessionDefaultsContentTypeAndForwardsHeaders()
+    {
+        $signedUri = 'https://storage.googleapis.com/bucket/object.txt?X-Goog-Signature=sig';
+        $sessionUri = 'https://storage.googleapis.com/bucket/object.txt?upload_id=session-123';
+        $contentMd5 = '1B2M2Y8AsgTpgAmY7PhCfg==';
+
+        $object = $this->getStorageObjectForSigning();
+        $sentRequest = null;
+
+        $rw = $this->prophesize(RequestWrapper::class);
+        $rw->send(
+            Argument::type(RequestInterface::class),
+            Argument::allOf(
+                Argument::withEntry('shouldSignRequest', false),
+                Argument::withEntry('disableRedirects', true)
+            )
+        )->will(function ($args) use (&$sentRequest, $sessionUri) {
+            $sentRequest = $args[0];
+            return new Response(200, ['Location' => $sessionUri]);
+        })->shouldBeCalledOnce();
+
+        $this->connection->requestWrapper()->willReturn($rw->reveal());
+
+        // The signer receives the same normalized values that are sent on the
+        // session-start request (headers, contentMd5), plus the default
+        // contentType.
+        $signingHelper = $this->prophesize(SigningHelper::class);
+        $signingHelper->sign(
+            Argument::any(),
+            Argument::any(),
+            Argument::any(),
+            Argument::any(),
+            Argument::allOf(
+                Argument::withEntry('contentType', 'application/octet-stream'),
+                Argument::withEntry('contentMd5', $contentMd5),
+                Argument::withEntry('headers', [
+                    'x-goog-test' => 'hi',
+                    'x-goog-meta-note' => 'line1 line2',
+                    'x-goog-resumable' => 'start',
+                ])
+            )
+        )->willReturn($signedUri)->shouldBeCalledOnce();
+
+        $object->___setProperty('connection', $this->connection->reveal());
+
+        $this->assertSame($sessionUri, $object->beginSignedUploadSession([
+            'helper' => $signingHelper->reveal(),
+            'contentMd5' => "  $contentMd5\n",
+            'origin' => 'https://google.com',
+            'headers' => [
+                'X-Goog-Test' => ' hi ',
+                'x-goog-meta-note' => "line1\n  line2",
+            ],
+        ]));
+        $this->assertNotNull($sentRequest);
+        $this->assertSame('application/octet-stream', $sentRequest->getHeaderLine('Content-Type'));
+        $this->assertSame('https://google.com', $sentRequest->getHeaderLine('Origin'));
+        $this->assertSame('hi', $sentRequest->getHeaderLine('x-goog-test'));
+        $this->assertSame('line1 line2', $sentRequest->getHeaderLine('x-goog-meta-note'));
+        $this->assertSame($contentMd5, $sentRequest->getHeaderLine('Content-MD5'));
+    }
+
+    /**
+     * @group storage-signed-url
+     * @dataProvider signedUploadSessionHeaderCases
+     */
+    public function testBeginSignedUploadSessionSignsWhatItSends(
+        array $options,
+        array $expectedSigning,
+        array $expectedSent,
+        array $expectedAbsent
+    ) {
+        $signedUri = 'https://storage.googleapis.com/bucket/object.txt?X-Goog-Signature=sig';
+        $sessionUri = 'https://storage.googleapis.com/bucket/object.txt?upload_id=session-123';
+
+        $object = $this->getStorageObjectForSigning();
+        $sentRequest = null;
+        $rw = $this->prophesize(RequestWrapper::class);
+        $rw->send(Argument::type(RequestInterface::class), Argument::type('array'))
+            ->will(function ($args) use (&$sentRequest, $sessionUri) {
+                $sentRequest = $args[0];
+                return new Response(200, ['Location' => $sessionUri]);
+            })->shouldBeCalledOnce();
+        $this->connection->requestWrapper()->willReturn($rw->reveal());
+
+        $signingOptions = null;
+        $signingHelper = $this->prophesize(SigningHelper::class);
+        $signingHelper->sign(
+            Argument::any(),
+            Argument::any(),
+            Argument::any(),
+            Argument::any(),
+            Argument::type('array')
+        )
+            ->will(function ($args) use (&$signingOptions, $signedUri) {
+                $signingOptions = $args[4];
+                return $signedUri;
+            })->shouldBeCalledOnce();
+
+        $object->___setProperty('connection', $this->connection->reveal());
+        $object->beginSignedUploadSession(['helper' => $signingHelper->reveal()] + $options);
+
+        foreach ($expectedSigning as $key => $value) {
+            $this->assertSame($value, $signingOptions[$key] ?? null, "signing option $key");
+        }
+        foreach ($expectedSent as $name => $value) {
+            $this->assertSame($value, $sentRequest->getHeaderLine($name), "sent header $name");
+        }
+        foreach ($expectedAbsent as $name) {
+            $this->assertFalse($sentRequest->hasHeader($name), "header $name must not be sent");
+        }
+    }
+
+    public function signedUploadSessionHeaderCases()
+    {
+        return [
+            'v2 signs only x-goog headers but sends Origin' => [
+                ['headers' => ['Origin' => 'https://app.example', 'x-goog-meta-a' => 'b']],
+                [
+                    'headers' => ['x-goog-meta-a' => 'b', 'x-goog-resumable' => 'start'],
+                    'contentType' => 'application/octet-stream',
+                ],
+                ['Origin' => 'https://app.example', 'x-goog-meta-a' => 'b'],
+                [],
+            ],
+            'v2 sends Cache-Control without signing it' => [
+                ['headers' => ['Cache-Control' => 'no-cache']],
+                ['headers' => ['x-goog-resumable' => 'start']],
+                ['Cache-Control' => 'no-cache'],
+                [],
+            ],
+            'v4 signs and sends Origin' => [
+                ['version' => 'v4', 'headers' => ['Origin' => 'https://app.example']],
+                ['headers' => ['origin' => 'https://app.example', 'x-goog-resumable' => 'start']],
+                ['Origin' => 'https://app.example'],
+                [],
+            ],
+            'Content-MD5 header becomes the contentMd5 option' => [
+                ['headers' => ['Content-MD5' => '1B2M2Y8AsgTpgAmY7PhCfg==']],
+                ['contentMd5' => '1B2M2Y8AsgTpgAmY7PhCfg==', 'headers' => ['x-goog-resumable' => 'start']],
+                ['Content-MD5' => '1B2M2Y8AsgTpgAmY7PhCfg=='],
+                [],
+            ],
+            'contentMd5 option wins over a Content-MD5 header' => [
+                ['contentMd5' => 'BBBB', 'headers' => ['Content-MD5' => 'AAAA']],
+                ['contentMd5' => 'BBBB', 'headers' => ['x-goog-resumable' => 'start']],
+                ['Content-MD5' => 'BBBB'],
+                [],
+            ],
+            'Content-Length header is neither signed nor sent' => [
+                ['version' => 'v4', 'headers' => ['Content-Length' => '999']],
+                ['headers' => ['x-goog-resumable' => 'start']],
+                ['Content-Length' => '0'],
+                [],
+            ],
+            'contentType option is normalized before signing and sending' => [
+                ['contentType' => " text/plain\n"],
+                ['contentType' => 'text/plain'],
+                ['Content-Type' => 'text/plain'],
+                [],
+            ],
+            'form feed around contentType is removed before signing and sending' => [
+                ['contentType' => "\ftext/plain\f"],
+                ['contentType' => 'text/plain'],
+                ['Content-Type' => 'text/plain'],
+                [],
+            ],
+            'Content-Type header is used when the option is omitted; host is dropped' => [
+                ['headers' => ['Content-Type' => 'image/png', 'host' => 'spoofed.example']],
+                ['contentType' => 'image/png', 'headers' => ['x-goog-resumable' => 'start']],
+                ['Content-Type' => 'image/png', 'Host' => 'storage.googleapis.com'],
+                [],
+            ],
+            'contentType option wins over a Content-Type header' => [
+                ['contentType' => 'text/plain', 'headers' => ['Content-Type' => 'image/png']],
+                ['contentType' => 'text/plain', 'headers' => ['x-goog-resumable' => 'start']],
+                ['Content-Type' => 'text/plain'],
+                [],
+            ],
+            'blank contentMd5 option and header are neither signed nor sent' => [
+                ['contentMd5' => '   ', 'headers' => ['Content-MD5' => '   ']],
+                ['contentMd5' => null, 'headers' => ['x-goog-resumable' => 'start']],
+                [],
+                ['Content-MD5'],
+            ],
+            'version is matched case-insensitively' => [
+                ['version' => 'V2', 'headers' => ['Origin' => 'https://app.example']],
+                ['headers' => ['x-goog-resumable' => 'start']],
+                ['Origin' => 'https://app.example'],
+                [],
+            ],
+        ];
+    }
+
+    /**
+     * A V2 URL from signedUploadUrl() with default options signs no content
+     * type, so the Signed URL Uploader must not send one by default. Checked
+     * against the Cloud Storage string-to-sign format, not the SDK's signer.
+     *
+     * @group storage-signed-url
+     */
+    public function testSignedUploadUrlV2DefaultsMatchSignedUrlUploaderDefaults()
+    {
+        $captured = null;
+        $storageRw = new StorageRequestWrapper([
+            'accessToken' => 'secret-token',
+            'httpHandler' => function (RequestInterface $request) use (&$captured) {
+                $captured = $request;
+                return new Response(201, [
+                    'Location' => 'https://storage.googleapis.com/bucket/object.txt?upload_id=session-123',
+                ]);
+            },
+        ]);
+        $this->connection->requestWrapper()->willReturn($storageRw);
+        $object = new StorageObject($this->connection->reveal(), self::OBJECT, self::BUCKET);
+
+        $stringToSign = null;
+        $credentials = $this->prophesize(SignBlobInterface::class);
+        $credentials->getClientName()->willReturn('test@example.com');
+        $credentials->signBlob(Argument::type('string'), Argument::any())
+            ->will(function ($args) use (&$stringToSign) {
+                $stringToSign = $args[0];
+                return base64_encode('signature');
+            });
+
+        $expires = time() + 60;
+        $uri = $object->signedUploadUrl($expires, ['credentialsFetcher' => $credentials->reveal()]);
+        (new SignedUrlUploader($storageRw, 'data', $uri))->getResumeUri();
+
+        $this->assertSame(
+            implode("\n", ['POST', '', '', $expires, 'x-goog-resumable:start', '/bucket/object.txt']),
+            $stringToSign
+        );
+        $this->assertFalse($captured->hasHeader('Content-Type'));
+        $this->assertFalse($captured->hasHeader('Authorization'));
+        $this->assertSame('start', $captured->getHeaderLine('x-goog-resumable'));
+    }
+
+    /**
+     * Checks the V2 string-to-sign against the Cloud Storage specification
+     * (not against the SDK's own signer): only x-goog-* headers are
+     * canonical extension headers.
+     *
+     * @group storage-signed-url
+     */
+    public function testBeginSignedUploadSessionV2StringToSignMatchesSpec()
+    {
+        $sessionUri = 'https://storage.googleapis.com/bucket/object.txt?upload_id=session-123';
+        $captured = null;
+        $storageRw = new StorageRequestWrapper([
+            'accessToken' => 'secret-token',
+            'httpHandler' => function (RequestInterface $request) use (&$captured, $sessionUri) {
+                $captured = $request;
+                return new Response(201, ['Location' => $sessionUri]);
+            },
+        ]);
+        $this->connection->requestWrapper()->willReturn($storageRw);
+        $object = new StorageObject($this->connection->reveal(), self::OBJECT, self::BUCKET);
+
+        $stringToSign = null;
+        $credentials = $this->prophesize(SignBlobInterface::class);
+        $credentials->getClientName()->willReturn('test@example.com');
+        $credentials->signBlob(Argument::type('string'), Argument::any())
+            ->will(function ($args) use (&$stringToSign) {
+                $stringToSign = $args[0];
+                return base64_encode('signature');
+            });
+
+        $object->beginSignedUploadSession([
+            'credentialsFetcher' => $credentials->reveal(),
+            'headers' => [
+                'Origin' => 'https://app.example',
+                'Cache-Control' => 'no-cache',
+                'x-goog-meta-a' => 'b',
+            ],
+        ]);
+
+        parse_str($captured->getUri()->getQuery(), $query);
+        $this->assertSame(
+            implode("\n", [
+                'POST',
+                '',
+                'application/octet-stream',
+                $query['Expires'],
+                'x-goog-meta-a:b',
+                'x-goog-resumable:start',
+                '/bucket/object.txt',
+            ]),
+            $stringToSign
+        );
+        $this->assertSame('https://app.example', $captured->getHeaderLine('Origin'));
+        $this->assertSame('no-cache', $captured->getHeaderLine('Cache-Control'));
+    }
+
+    /**
+     * @group storage-signed-url
+     */
+    public function testBeginSignedUploadSessionRejectsNonArrayHeaders()
+    {
+        $object = $this->getStorageObjectForSigning();
+        $this->connection->requestWrapper()->shouldNotBeCalled();
+        $object->___setProperty('connection', $this->connection->reveal());
+
+        $this->expectException(InvalidArgumentException::class);
+        $this->expectExceptionMessage('$options.headers must be an array.');
+
+        $object->beginSignedUploadSession(['headers' => 'x-goog-test: hi']);
+    }
+
+    /**
+     * @group storage-signed-url
+     */
+    public function testBeginSignedUploadSessionWithRealStorageRequestWrapper()
+    {
+        $sessionUri = 'https://storage.googleapis.com/bucket/object.txt?upload_id=session-123';
+        $captured = [];
+
+        $creds = new ServiceAccountCredentials(
+            ['https://www.googleapis.com/auth/devstorage.read_write'],
+            $this->kf
+        );
+
+        $storageRw = new StorageRequestWrapper([
+            'credentialsFetcher' => $creds,
+            'quotaProject' => 'secret-quota-project',
+            'httpHandler' => function (RequestInterface $request, array $options = []) use (&$captured, $sessionUri) {
+                $captured[] = ['request' => $request, 'options' => $options];
+                return new Response(201, ['Location' => $sessionUri]);
+            },
+        ]);
+
+        $this->connection->requestWrapper()->willReturn($storageRw);
+        $object = new StorageObject($this->connection->reveal(), self::OBJECT, self::BUCKET);
+        $timestamp = gmdate('Y-m-d\TH:i:s\Z');
+
+        $this->assertSame($sessionUri, $object->beginSignedUploadSession([
+            'version' => 'v2',
+            'headers' => [
+                'x-goog-test' => 'hi',
+                'x-goog-meta-tags' => ['one', 'two'],
+            ],
+        ]));
+        $this->assertSame($sessionUri, $object->beginSignedUploadSession([
+            'version' => 'v4',
+            'timestamp' => $timestamp,
+            'origin' => 'https://ignored.example',
+            'headers' => [
+                'host' => 'spoofed.example',
+                'Origin' => 'https://app.example',
+                'User-Agent' => 'my-client/1.0',
+                'x-goog-meta-crlf' => "line1\r\nline2",
+                'x-goog-meta-lf' => "line1\nline2",
+            ],
+        ]));
+        $this->assertSame($sessionUri, $object->beginSignedUploadSession([
+            'version' => 'v4',
+            'timestamp' => $timestamp,
+            'contentMd5' => "1B2M2Y8AsgTpgAmY7PhCfg==\n",
+            'headers' => [
+                'Content-Type' => 'image/png',
+            ],
+        ]));
+
+        $this->assertCount(3, $captured);
+        foreach ($captured as $entry) {
+            $request = $entry['request'];
+            $this->assertFalse($request->hasHeader('Authorization'));
+            $this->assertFalse($request->hasHeader('X-Goog-User-Project'));
+            $this->assertFalse($request->hasHeader('x-goog-api-client'));
+            $this->assertFalse($request->hasHeader('x-goog-gcs-idempotency-token'));
+            $this->assertFalse($entry['options']['allow_redirects']);
+        }
+
+        $v2Request = $captured[0]['request'];
+        $this->assertSame('hi', $v2Request->getHeaderLine('x-goog-test'));
+        $this->assertSame('one, two', $v2Request->getHeaderLine('x-goog-meta-tags'));
+        $this->assertSame('*', $v2Request->getHeaderLine('Origin'));
+        $this->assertSame('application/octet-stream', $v2Request->getHeaderLine('Content-Type'));
+        $this->assertSignatureMatches($object, $v2Request, [
+            'version' => 'v2',
+            'contentType' => 'application/octet-stream',
+            'headers' => ['x-goog-test' => 'hi', 'x-goog-meta-tags' => 'one, two'],
+        ]);
+
+        // A lowercase `host` header must not be signed, otherwise the
+        // signature can never match the Host the request actually carries.
+        $v4Request = $captured[1]['request'];
+        $this->assertSame('storage.googleapis.com', $v4Request->getHeaderLine('Host'));
+        $this->assertSame('https://app.example', $v4Request->getHeaderLine('Origin'));
+        $this->assertSame('my-client/1.0', $v4Request->getHeaderLine('User-Agent'));
+        $expectedCrlf = PHP_EOL === "\r\n" ? 'line1line2' : 'line1 line2';
+        $expectedLf = PHP_EOL === "\n" ? 'line1line2' : 'line1 line2';
+        $this->assertSame($expectedCrlf, $v4Request->getHeaderLine('x-goog-meta-crlf'));
+        $this->assertSame($expectedLf, $v4Request->getHeaderLine('x-goog-meta-lf'));
+        $this->assertSignatureMatches($object, $v4Request, [
+            'version' => 'v4',
+            'timestamp' => $timestamp,
+            'contentType' => 'application/octet-stream',
+            'headers' => [
+                'origin' => 'https://app.example',
+                'user-agent' => 'my-client/1.0',
+                'x-goog-meta-crlf' => $expectedCrlf,
+                'x-goog-meta-lf' => $expectedLf,
+            ],
+        ]);
+
+        parse_str($v4Request->getUri()->getQuery(), $v4Query);
+        $signedHeaders = explode(';', $v4Query['X-Goog-SignedHeaders'] ?? '');
+        foreach ($signedHeaders as $signedHeader) {
+            $this->assertTrue(
+                $v4Request->hasHeader($signedHeader),
+                sprintf('Expected V4 signed header "%s" to be present on POST request.', $signedHeader)
+            );
+        }
+
+        // A `Content-Type` header without the contentType option is signed and
+        // sent as the content type, and contentMd5 is normalized before signing.
+        $contentTypeRequest = $captured[2]['request'];
+        $this->assertSame('image/png', $contentTypeRequest->getHeaderLine('Content-Type'));
+        $this->assertSame('1B2M2Y8AsgTpgAmY7PhCfg==', $contentTypeRequest->getHeaderLine('Content-MD5'));
+        $this->assertSignatureMatches($object, $contentTypeRequest, [
+            'version' => 'v4',
+            'timestamp' => $timestamp,
+            'contentType' => 'image/png',
+            'contentMd5' => '1B2M2Y8AsgTpgAmY7PhCfg==',
+        ]);
+    }
+
+    /**
+     * Asserts that the signature of a captured session-start request equals
+     * the signature produced for `$signingOptions`, i.e. that the SDK signed
+     * exactly the values it sent.
+     */
+    private function assertSignatureMatches(StorageObject $object, RequestInterface $request, array $signingOptions)
+    {
+        parse_str($request->getUri()->getQuery(), $query);
+        $expires = isset($query['Expires'])
+            ? (int) $query['Expires']
+            : (new \DateTimeImmutable($signingOptions['timestamp']))->getTimestamp() + (int) $query['X-Goog-Expires'];
+
+        parse_str((string) parse_url($object->signedUploadUrl($expires, $signingOptions), PHP_URL_QUERY), $reference);
+
+        $expected = $reference['X-Goog-Signature'] ?? $reference['Signature'] ?? '';
+        $this->assertNotSame('', $expected);
+        $this->assertSame($expected, $query['X-Goog-Signature'] ?? $query['Signature'] ?? '');
     }
 
     public function urlVersion()

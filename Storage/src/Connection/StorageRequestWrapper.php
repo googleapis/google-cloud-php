@@ -60,6 +60,10 @@ class StorageRequestWrapper extends RequestWrapper
      */
     private function addToken(RequestInterface $request, array $options)
     {
+        if (($options['shouldSignRequest'] ?? true) === false) {
+            return $request;
+        }
+
         $method = strtoupper($request->getMethod());
         if (in_array($method, ['GET', 'HEAD', 'OPTIONS'], true)) {
             return $request;
