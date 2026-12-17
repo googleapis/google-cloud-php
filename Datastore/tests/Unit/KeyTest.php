@@ -151,6 +151,36 @@ class KeyTest extends TestCase
         $this->assertEquals(['kind' => 'Robots', 'id' => '1000'], $key->keyObject()['path'][1]);
     }
 
+    /**
+     * @dataProvider inferredIdentifierTypeProvider
+     */
+    public function testInferredIdentifierType($identifier, string $expectedType)
+    {
+        $key = new Key('foo');
+        $key->pathElement('Robots', $identifier);
+
+        $this->assertEquals($expectedType, $key->pathEndIdentifierType());
+        $this->assertEquals(['kind' => 'Robots', $expectedType => $identifier], $key->pathEnd());
+    }
+
+    public function inferredIdentifierTypeProvider(): array
+    {
+        return [
+            'int' => [1000, Key::TYPE_ID],
+            'negative int' => [-42, Key::TYPE_ID],
+            'numeric string' => ['1000', Key::TYPE_ID],
+            'zero string' => ['0', Key::TYPE_ID],
+            'int64 max string' => ['9223372036854775807', Key::TYPE_ID],
+            'int64 min string' => ['-9223372036854775808', Key::TYPE_ID],
+            'int64 max plus one' => ['9223372036854775808', Key::TYPE_NAME],
+            'int64 min minus one' => ['-9223372036854775809', Key::TYPE_NAME],
+            '32-digit numeric md5' => ['13975337727204308302793171870910', Key::TYPE_NAME],
+            'scientific notation md5' => ['0e462097431906509019562988736854', Key::TYPE_NAME],
+            'float string' => ['12.34', Key::TYPE_NAME],
+            'alphanumeric string' => ['abc123', Key::TYPE_NAME],
+        ];
+    }
+
     public function testPathElementInvalidIdentifierType()
     {
         $this->expectException(InvalidArgumentException::class);
