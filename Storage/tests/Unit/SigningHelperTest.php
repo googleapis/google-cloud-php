@@ -709,6 +709,14 @@ class SigningHelperTest extends TestCase
                     'x-goog-foo' => 'testtest',
                     'x-goog-bar' => 'testtest, testtest'
                 ]
+            ], [
+                [
+                    'x-goog-foo' => "\ftest  value\f",
+                    'x-goog-bar' => [" a\f", "\fb "]
+                ], [
+                    'x-goog-foo' => 'test value',
+                    'x-goog-bar' => 'a, b'
+                ]
             ]
         ];
     }

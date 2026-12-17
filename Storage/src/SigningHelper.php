@@ -95,11 +95,11 @@ class SigningHelper
      */
     public function sign(ConnectionInterface $connection, $expires, $resource, $generation, array $options)
     {
-        $version = $options['version'] ?? self::DEFAULT_URL_SIGNING_VERSION;
+        $version = self::resolveVersion($options);
 
         unset($options['version']);
 
-        switch (strtolower($version)) {
+        switch ($version) {
             case 'v2':
                 $method = 'v2Sign';
                 break;
@@ -162,7 +162,7 @@ class SigningHelper
         $expires = $this->normalizeExpiration($expires);
         list($resource, $bucket) = $this->normalizeResource($resource);
         $options = $this->normalizeOptions($options, $defaultHost);
-        $headers = $this->normalizeHeaders($options['headers']);
+        $headers = self::normalizeHeaders($options['headers']);
 
         if ($options['virtualHostedStyle']) {
             $options['bucketBoundHostname'] = sprintf(
@@ -305,7 +305,7 @@ class SigningHelper
 
         $params = $this->addCommonParams($generation, $params, $options);
 
-        $headers = $this->normalizeHeaders($headers);
+        $headers = self::normalizeHeaders($headers);
 
         // sort headers by name
         ksort($headers, SORT_NATURAL | SORT_FLAG_CASE);
@@ -767,20 +767,54 @@ class SigningHelper
     }
 
     /**
+     * Returns the lower-cased signing version selected by `$options.version`.
+     *
+     * @internal
+     * @param array $options Signed URL options.
+     * @return string
+     */
+    public static function resolveVersion(array $options): string
+    {
+        return strtolower((string) ($options['version'] ?? self::DEFAULT_URL_SIGNING_VERSION));
+    }
+
+    /**
+     * Returns only the headers that Cloud Storage includes in a V2 signature
+     * (the `x-goog-*` extension headers). Expects normalized header names.
+     *
+     * @internal
+     * @param array $headers Normalized headers.
+     * @return array
+     */
+    public static function v2ExtensionHeaders(array $headers): array
+    {
+        return array_filter(
+            $headers,
+            static fn ($name): bool => str_starts_with((string) $name, 'x-goog-'),
+            ARRAY_FILTER_USE_KEY
+        );
+    }
+
+    /**
      * Cleans and normalizes header values.
      *
      * Arrays of values are collapsed into a comma-separated list, trailing and
      * leading spaces are removed, newlines are replaced by empty strings, and
      * multiple whitespace chars are replaced by a single space.
      *
+     * Callers that send signed headers on the wire (such as
+     * {@see StorageObject::beginSignedUploadSession()}) must use this exact
+     * normalization so the request matches the signature.
+     *
+     * @internal
      * @param array $headers Input headers
      * @return array
      */
-    private function normalizeHeaders(array $headers)
+    public static function normalizeHeaders(array $headers): array
     {
         $out = [];
         foreach ($headers as $name => $value) {
-            $name = strtolower(trim($name));
+            $name = strtolower(trim((string) $name));
             // collapse arrays of values into a comma-separated list.
             if (!is_array($value)) {
                 $value = [$value];
@@ -788,13 +822,15 @@ class SigningHelper
 
             foreach ($value as &$headerValue) {
                 // strip trailing and leading spaces.
-                $headerValue = trim($headerValue);
+                $headerValue = trim((string) $headerValue);
 
                 // replace newlines with empty strings.
                 $headerValue = str_replace(PHP_EOL, '', $headerValue);
 
-                // collapse multiple whitespace chars to a single space.
-                $headerValue = preg_replace('/[\s]+/', ' ', $headerValue);
+                // collapse multiple whitespace chars to a single space, and
+                // drop a space this leaves at either end (trim() above does
+                // not strip every whitespace char, e.g. a form feed).
+                $headerValue = trim(preg_replace('/[\s]+/', ' ', $headerValue));
             }
 
             $out[$name] = implode(', ', $value);

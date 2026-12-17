@@ -197,6 +197,50 @@ class SignedUrlTest extends StorageTestCase
     /**
      * @dataProvider signingVersion
      */
+    public function testSignedUploadSessionWithHeaders($version)
+    {
+        $obj = self::$bucket->object(uniqid(self::TESTING_PREFIX) . '.txt');
+        self::$deletionQueue->add($obj);
+
+        // Origin is a signed header for V4 (the session start fails unless it
+        // is sent as signed); V2 sends it without signing it.
+        $url = $obj->beginSignedUploadSession([
+            'version' => $version,
+            'headers' => [
+                'Origin' => 'https://google.com',
+                'Content-Type' => 'text/plain',
+                'x-goog-meta-pr' => 'signed-upload',
+            ],
+        ]);
+
+        $this->guzzle->request('PUT', $url, [
+            'body' => self::CONTENT,
+            'headers' => ['Content-Type' => 'text/plain'],
+        ]);
+
+        $info = $obj->info();
+        $this->assertEquals(self::CONTENT, $obj->downloadAsString());
+        $this->assertSame('text/plain', $info['contentType']);
+        $this->assertSame(['pr' => 'signed-upload'], $info['metadata']);
+    }
+
+    /**
+     * @dataProvider signingVersion
+     */
+    public function testSignedUploadUrlWithSignedUrlUploader($version)
+    {
+        $obj = self::$bucket->object(uniqid(self::TESTING_PREFIX) . '.txt');
+        self::$deletionQueue->add($obj);
+
+        $url = $obj->signedUploadUrl(time() + 60, ['version' => $version]);
+        self::$client->signedUrlUploader($url, self::CONTENT)->upload();
+
+        $this->assertEquals(self::CONTENT, $obj->downloadAsString());
+    }
+
+    /**
+     * @dataProvider signingVersion
+     */
     public function testSignedUrlContentType($version)
     {
         $contentType = 'image/jpeg';

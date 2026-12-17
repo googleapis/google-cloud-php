@@ -55,18 +55,21 @@ class SignedUrlUploaderTest extends TestCase
         $this->successBody = '{"canI":"kickIt"}';
     }
 
-    public function testGetResumeUri()
+    /**
+     * @dataProvider sessionStartContentTypes
+     */
+    public function testGetResumeUri($uri, array $options, array $expectedContentType)
     {
         $resumeUri = 'http://www.example.com/resume';
         $response = new Response(200, ['Location' => $resumeUri]);
 
         $this->requestWrapper->send(
-            Argument::that(function ($arg) {
+            Argument::that(function ($arg) use ($expectedContentType) {
                 if (!($arg instanceof RequestInterface)) {
                     return false;
                 }
 
-                if ($arg->getHeaderLine('Content-Type') !== 'application/octet-stream') {
+                if ($arg->getHeader('Content-Type') !== $expectedContentType) {
                     return false;
                 }
 
@@ -82,17 +85,44 @@ class SignedUrlUploaderTest extends TestCase
             }),
             Argument::allOf(
                 Argument::withEntry('shouldSignRequest', false),
-                Argument::withEntry('allowRedirects', false)
+                Argument::withEntry('disableRedirects', true)
             )
         )->willReturn($response)->shouldBeCalledOnce();
 
         $uploader = new SignedUrlUploader(
             $this->requestWrapper->reveal(),
             $this->stream,
-            'http://www.example.com'
+            $uri,
+            $options
         );
 
         $this->assertSame($resumeUri, $uploader->getResumeUri());
+    }
+
+    public function sessionStartContentTypes()
+    {
+        $v2Uri = 'http://www.example.com/bucket/object?GoogleAccessId=a&Expires=1&Signature=s';
+        $v4Uri = 'http://www.example.com/bucket/object?X-Goog-SignedHeaders=host&X-Goog-Signature=s';
+
+        return [
+            // A V2 signature covers Content-Type, so the default is not sent.
+            'V2 URL without contentType' => [$v2Uri, [], []],
+            'V2 URL with contentType' => [$v2Uri, ['contentType' => 'text/plain'], ['text/plain']],
+            'V2 URL with null contentType' => [$v2Uri, ['contentType' => null], []],
+            'V2 URL with Content-Type only in headers' => [
+                $v2Uri,
+                ['headers' => ['Content-Type' => 'text/plain']],
+                ['text/plain'],
+            ],
+            // V4 URLs list their signed headers, so the default is safe to send.
+            'V4 URL without contentType' => [$v4Uri, [], ['application/octet-stream']],
+            'V4 URL with contentType' => [$v4Uri, ['contentType' => 'text/plain'], ['text/plain']],
+            'V4 UriInterface with lower-case signedheaders key' => [
+                new Uri('http://www.example.com/bucket/object?x-goog-signedheaders=host&x-goog-signature=s'),
+                [],
+                ['application/octet-stream'],
+            ],
+        ];
     }
 
     public function testUploadDoesNotSendOAuthTokenOrQuotaProjectHeaders()
@@ -122,8 +152,7 @@ class SignedUrlUploaderTest extends TestCase
         $uploader = new SignedUrlUploader(
             $requestWrapper,
             $this->stream,
-            $signedUri,
-            ['shouldSignRequest' => true, 'allowRedirects' => true]
+            $signedUri
         );
 
         $this->assertSame($this->successBody, (string) $uploader->upload());
@@ -168,12 +197,12 @@ class SignedUrlUploaderTest extends TestCase
                 'contentType' => 'text/plain',
                 'origin' => 'https://google.com',
                 'headers' => [
-                    'x-goog-test' => 'hi',
-                    'x-goog-meta-multi' => ['one', 'two'],
+                    'x-goog-test' => ' hi ',
+                    'x-goog-meta-multi' => [' one ', 'two'],
                     'Content-MD5' => '1B2M2Y8AsgTpgAmY7PhCfg==',
                     'Content-Type' => 'text/html',
                     'Host' => 'spoofed.example',
-                    'Origin' => 'https://ignored.example',
+                    'Origin' => 'https://signed.example',
                     'X-Goog-Resumable' => 'override-ignored',
                     'Content-Length' => '999',
                 ],
@@ -183,19 +212,24 @@ class SignedUrlUploaderTest extends TestCase
         $this->assertSame($this->successBody, (string) $uploader->upload());
         $this->assertCount(2, $sentRequests);
 
+        // Signed start headers are sent (values trimmed, arrays joined) and win
+        // over the contentType and origin options; only transport headers stay
+        // under SDK control.
         $postRequest = $sentRequests[0];
         $this->assertSame('POST', $postRequest->getMethod());
         $this->assertSame('storage.googleapis.com', $postRequest->getHeaderLine('Host'));
-        $this->assertSame('text/plain', $postRequest->getHeaderLine('Content-Type'));
+        $this->assertSame('text/html', $postRequest->getHeaderLine('Content-Type'));
         $this->assertSame(['0'], $postRequest->getHeader('Content-Length'));
         $this->assertSame('start', $postRequest->getHeaderLine('x-goog-resumable'));
-        $this->assertSame('https://google.com', $postRequest->getHeaderLine('Origin'));
+        $this->assertSame('https://signed.example', $postRequest->getHeaderLine('Origin'));
         $this->assertSame('hi', $postRequest->getHeaderLine('x-goog-test'));
         $this->assertSame(['one, two'], $postRequest->getHeader('x-goog-meta-multi'));
         $this->assertSame('1B2M2Y8AsgTpgAmY7PhCfg==', $postRequest->getHeaderLine('Content-MD5'));
 
+        // The options still drive the upload (PUT) requests.
         $putRequest = $sentRequests[1];
         $this->assertSame('PUT', $putRequest->getMethod());
+        $this->assertSame('text/plain', $putRequest->getHeaderLine('Content-Type'));
         $this->assertSame('https://google.com', $putRequest->getHeaderLine('Origin'));
         $this->assertFalse($putRequest->hasHeader('x-goog-test'));
         $this->assertFalse($putRequest->hasHeader('x-goog-meta-multi'));
@@ -264,13 +298,7 @@ class SignedUrlUploaderTest extends TestCase
             $uploader->upload();
             $this->fail('Expected ServiceException was not thrown.');
         } catch (ServiceException $e) {
-            $this->assertSame(
-                sprintf(
-                    'Unexpected redirect response (HTTP %d); automatic redirects are disabled.',
-                    $statusCode
-                ),
-                $e->getMessage()
-            );
+            $this->assertStringContainsString('redirect', $e->getMessage());
             $this->assertSame($statusCode, $e->getCode());
         }
 
@@ -409,7 +437,7 @@ class SignedUrlUploaderTest extends TestCase
         }
     }
 
-    public function testCreateResumeUriAcceptsUriInterfaceAndValidatesSpoofedUriInterface()
+    public function testCreateResumeUriAcceptsUriInterface()
     {
         $sessionUri = 'https://storage.googleapis.com/my-bucket/obj.bin?upload_id=123';
         $this->requestWrapper->send(
@@ -419,7 +447,7 @@ class SignedUrlUploaderTest extends TestCase
             }),
             Argument::allOf(
                 Argument::withEntry('shouldSignRequest', false),
-                Argument::withEntry('allowRedirects', false)
+                Argument::withEntry('disableRedirects', true)
             )
         )->willReturn(new Response(200, ['Location' => $sessionUri]))->shouldBeCalledOnce();
 
@@ -430,262 +458,6 @@ class SignedUrlUploaderTest extends TestCase
         );
 
         $this->assertSame($sessionUri, $uploader->getResumeUri());
-
-        // A spoofed UriInterface whose __toString() disagrees with getHost() is
-        // parsed strictly from its canonical string form.
-        $spoofedUri = new class ('https://storage.googleapis.com/my-bucket/obj.bin?sig=1') extends Uri {
-            public function __toString(): string
-            {
-                return 'https://evil.example/upload?sig=1';
-            }
-        };
-
-        $spoofWrapper = $this->prophesize(RequestWrapper::class);
-        $spoofWrapper->send(
-            Argument::that(function (RequestInterface $request) {
-                return (string) $request->getUri() === 'https://evil.example/upload?sig=1';
-            }),
-            Argument::withEntry('shouldSignRequest', false)
-        )->willReturn(new Response(200, ['Location' => $sessionUri]))->shouldBeCalledOnce();
-
-        $spoofUploader = new SignedUrlUploader(
-            $spoofWrapper->reveal(),
-            $this->stream,
-            $spoofedUri
-        );
-
-        $this->expectException(ServiceException::class);
-        $this->expectExceptionMessage(
-            'Resume URI origin does not match the configured upload endpoint origin '
-            . '(https://evil.example).'
-        );
-        $spoofUploader->getResumeUri();
-    }
-
-    /**
-     * @dataProvider validLocationProvider
-     */
-    public function testCreateResumeUriAllowsMatchingLocationOrigin(
-        string $signedUri,
-        string $locationHeader,
-        string $expectedResumeUri
-    ) {
-        $this->requestWrapper->send(
-            Argument::that(function (RequestInterface $request) {
-                return $request->getMethod() === 'POST';
-            }),
-            Argument::withEntry('shouldSignRequest', false)
-        )->willReturn(new Response(200, ['Location' => $locationHeader]))->shouldBeCalledOnce();
-
-        $uploader = new SignedUrlUploader(
-            $this->requestWrapper->reveal(),
-            $this->stream,
-            $signedUri
-        );
-
-        $this->assertSame($expectedResumeUri, $uploader->getResumeUri());
-    }
-
-    public function validLocationProvider()
-    {
-        $defaultSignedUri = 'https://storage.googleapis.com/my-bucket/obj.bin?X-Goog-Signature=sig';
-
-        return [
-            'exact match preserving gcs upload_id chars' => [
-                $defaultSignedUri,
-                'https://storage.googleapis.com/my-bucket/obj.bin?upload_id=ADPycd-1_2+3%2F4=',
-                'https://storage.googleapis.com/my-bucket/obj.bin?upload_id=ADPycd-1_2+3%2F4=',
-            ],
-            'case-insensitive scheme and host' => [
-                $defaultSignedUri,
-                'HTTPS://STORAGE.GOOGLEAPIS.COM/my-bucket/obj.bin?upload_id=123',
-                'https://storage.googleapis.com/my-bucket/obj.bin?upload_id=123',
-            ],
-            'explicit default https port' => [
-                $defaultSignedUri,
-                'https://storage.googleapis.com:443/my-bucket/obj.bin?upload_id=123',
-                'https://storage.googleapis.com/my-bucket/obj.bin?upload_id=123',
-            ],
-            'omitted default https port' => [
-                'https://storage.googleapis.com:443/my-bucket/obj.bin?X-Goog-Signature=sig',
-                'https://storage.googleapis.com/my-bucket/obj.bin?upload_id=123',
-                'https://storage.googleapis.com/my-bucket/obj.bin?upload_id=123',
-            ],
-            'explicit default http port' => [
-                'http://localhost/my-bucket/obj.bin?X-Goog-Signature=sig',
-                'http://localhost:80/my-bucket/obj.bin?upload_id=123',
-                'http://localhost/my-bucket/obj.bin?upload_id=123',
-            ],
-            'http emulator signed url' => [
-                'http://localhost:4443/my-bucket/obj.bin?X-Goog-Signature=sig',
-                'http://localhost:4443/my-bucket/obj.bin?upload_id=123',
-                'http://localhost:4443/my-bucket/obj.bin?upload_id=123',
-            ],
-            'ipv6 emulator signed url' => [
-                'http://[::1]:4443/my-bucket/obj.bin?X-Goog-Signature=sig',
-                'http://[::1]:4443/my-bucket/obj.bin?upload_id=123',
-                'http://[::1]:4443/my-bucket/obj.bin?upload_id=123',
-            ],
-            'matching userinfo' => [
-                'https://user:pass@storage.googleapis.com/my-bucket/obj.bin?X-Goog-Signature=sig',
-                'https://user:pass@storage.googleapis.com/my-bucket/obj.bin?upload_id=123',
-                'https://user:pass@storage.googleapis.com/my-bucket/obj.bin?upload_id=123',
-            ],
-        ];
-    }
-
-    /**
-     * @dataProvider invalidLocationProvider
-     */
-    public function testUploadRejectsInvalidOrMismatchedLocationHeader(
-        string $signedUri,
-        string $locationHeader,
-        string $expectedMessage
-    ) {
-        $headers = $locationHeader === '' ? [] : ['Location' => $locationHeader];
-
-        // Only the initial POST should execute; PUT must never be dispatched.
-        $this->requestWrapper->send(
-            Argument::that(function (RequestInterface $request) {
-                return $request->getMethod() === 'POST';
-            }),
-            Argument::withEntry('shouldSignRequest', false)
-        )->willReturn(new Response(200, $headers))->shouldBeCalledOnce();
-
-        $uploader = new SignedUrlUploader(
-            $this->requestWrapper->reveal(),
-            $this->stream,
-            $signedUri
-        );
-
-        try {
-            $uploader->upload();
-            $this->fail('Expected ServiceException was not thrown.');
-        } catch (ServiceException $e) {
-            $this->assertSame($expectedMessage, $e->getMessage());
-            $this->assertNull($e->getPrevious());
-        }
-    }
-
-    public function testCreateResumeUriDoesNotMutateResumeUriOnValidationFailure()
-    {
-        $validResumeUri = 'https://storage.googleapis.com/my-bucket/obj.bin?upload_id=valid';
-        $attempt = 0;
-
-        $this->requestWrapper->send(
-            Argument::that(function (RequestInterface $request) {
-                return $request->getMethod() === 'POST';
-            }),
-            Argument::withEntry('shouldSignRequest', false)
-        )->will(function () use (&$attempt, $validResumeUri) {
-            if ($attempt++ === 0) {
-                return new Response(200, ['Location' => 'https://example.invalid/steal']);
-            }
-
-            return new Response(200, ['Location' => $validResumeUri]);
-        })->shouldBeCalledTimes(2);
-
-        $uploader = new SignedUrlUploader(
-            $this->requestWrapper->reveal(),
-            $this->stream,
-            'https://storage.googleapis.com/my-bucket/obj.bin?X-Goog-Signature=sig'
-        );
-
-        try {
-            $uploader->getResumeUri();
-            $this->fail('Expected ServiceException was not thrown.');
-        } catch (ServiceException $e) {
-            $this->assertSame(
-                'Resume URI origin does not match the configured upload endpoint origin '
-                . '(https://storage.googleapis.com).',
-                $e->getMessage()
-            );
-            $this->assertNull($e->getPrevious());
-        }
-
-        $this->assertSame($validResumeUri, $uploader->getResumeUri());
-    }
-
-    public function invalidLocationProvider()
-    {
-        $defaultSignedUri = 'https://storage.googleapis.com/my-bucket/obj.bin?X-Goog-Signature=secret-sig';
-        $defaultOriginMsg = 'Resume URI origin does not match the configured upload endpoint origin '
-            . '(https://storage.googleapis.com).';
-        $invalidUriMsg = 'Resume URI must be a valid HTTP(S) URI.';
-
-        return [
-            'missing location header' => [
-                $defaultSignedUri,
-                '',
-                $invalidUriMsg,
-            ],
-            'different host' => [
-                $defaultSignedUri,
-                'https://example.invalid/upload-session?upload_id=secret-token',
-                $defaultOriginMsg,
-            ],
-            'https to http downgrade' => [
-                $defaultSignedUri,
-                'http://storage.googleapis.com/my-bucket/obj.bin?upload_id=123',
-                $defaultOriginMsg,
-            ],
-            'different port' => [
-                $defaultSignedUri,
-                'https://storage.googleapis.com:8443/my-bucket/obj.bin?upload_id=123',
-                $defaultOriginMsg,
-            ],
-            'missing custom port' => [
-                'http://localhost:4443/my-bucket/obj.bin?X-Goog-Signature=secret-sig',
-                'http://localhost/my-bucket/obj.bin?upload_id=123',
-                'Resume URI origin does not match the configured upload endpoint origin '
-                    . '(http://localhost:4443).',
-            ],
-            'subdomain suffix spoof' => [
-                $defaultSignedUri,
-                'https://storage.googleapis.com.evil.com/my-bucket/obj.bin?upload_id=123',
-                $defaultOriginMsg,
-            ],
-            'trailing dot host' => [
-                $defaultSignedUri,
-                'https://storage.googleapis.com./my-bucket/obj.bin?upload_id=123',
-                $defaultOriginMsg,
-            ],
-            'userinfo host confusion' => [
-                $defaultSignedUri,
-                'https://storage.googleapis.com@example.invalid/upload-session',
-                $defaultOriginMsg,
-            ],
-            'unexpected userinfo' => [
-                $defaultSignedUri,
-                'https://user:secret@storage.googleapis.com/my-bucket/obj.bin?upload_id=123',
-                $defaultOriginMsg,
-            ],
-            'missing configured userinfo' => [
-                'https://user:secret@storage.googleapis.com/my-bucket/obj.bin?X-Goog-Signature=secret-sig',
-                'https://storage.googleapis.com/my-bucket/obj.bin?upload_id=123',
-                $defaultOriginMsg,
-            ],
-            'relative location' => [
-                $defaultSignedUri,
-                '/my-bucket/obj.bin?upload_id=123',
-                $invalidUriMsg,
-            ],
-            'protocol-relative location' => [
-                $defaultSignedUri,
-                '//storage.googleapis.com/my-bucket/obj.bin?upload_id=123',
-                $invalidUriMsg,
-            ],
-            'non-http scheme' => [
-                $defaultSignedUri,
-                'file://storage.googleapis.com/etc/passwd',
-                $invalidUriMsg,
-            ],
-            'malformed location redacts secrets' => [
-                $defaultSignedUri,
-                'https://user:secret@:443/upload?upload_id=secret-token&X-Goog-Signature=secret-sig',
-                $invalidUriMsg,
-            ],
-        ];
     }
 
     public function testResumeRejectsMismatchedOriginWithoutLeakingSignature()

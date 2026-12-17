@@ -860,16 +860,6 @@ class RequestWrapperTest extends TestCase
         $this->assertTrue($called);
     }
 
-    public function provideCheckUniverseDomainPasses()
-    {
-        return [
-            [null, 'googleapis.com'], // null will default to "googleapis.com"
-            ['foo.com', 'foo.com'],
-            ['googleapis.com', 'googleapis.com'],
-            ['googleapis.com', null],
-        ];
-    }
-
     public function testRetryListenerOnConstructor()
     {
         $listener = function ($_, int $__, array &$___) {
@@ -887,6 +877,16 @@ class RequestWrapperTest extends TestCase
             $property->getValue($wrapper),
             'The retryListener should be the same as the one passed via options.'
         );
+    }
+
+    public function provideCheckUniverseDomainPasses()
+    {
+        return [
+            [null, 'googleapis.com'], // null will default to "googleapis.com"
+            ['foo.com', 'foo.com'],
+            ['googleapis.com', 'googleapis.com'],
+            ['googleapis.com', null],
+        ];
     }
 
     public function testDisablesRequestSigningPerRequestWithCustomUniverseDomain()
@@ -992,7 +992,7 @@ class RequestWrapperTest extends TestCase
         }
     }
 
-    public function testPerRequestUnsignedCallPreservesExplicitRetryHeaders()
+    public function testPerRequestUnsignedCallOmitsApiClientHeaderEvenWithRetryHeaders()
     {
         $sentRequest = null;
         $requestWrapper = new RequestWrapper([
@@ -1003,20 +1003,19 @@ class RequestWrapperTest extends TestCase
             },
         ]);
 
+        // First-attempt retry telemetry (retryHeaders) must not introduce an
+        // x-goog-* header on a signed URL request.
         $requestWrapper->send(
             new Request('POST', 'https://example.invalid/signed-upload'),
             [
                 'shouldSignRequest' => false,
-                'retryHeaders' => ['gccl-invocation-id/123'],
+                'retryHeaders' => ['gccl-invocation-id/123', 'gccl-attempt-count/2'],
             ]
         );
 
         $this->assertNotNull($sentRequest);
         $this->assertFalse($sentRequest->hasHeader('Authorization'));
-        $this->assertStringContainsString(
-            'gccl-invocation-id/123',
-            $sentRequest->getHeaderLine('x-goog-api-client')
-        );
+        $this->assertFalse($sentRequest->hasHeader('x-goog-api-client'));
     }
 
     /**
@@ -1124,13 +1123,13 @@ class RequestWrapperTest extends TestCase
             'shouldSignRequest int one' => ['shouldSignRequest', 1],
             'shouldSignRequest empty string' => ['shouldSignRequest', ''],
             'shouldSignRequest array' => ['shouldSignRequest', []],
-            'allowRedirects string false' => ['allowRedirects', 'false'],
-            'allowRedirects int zero' => ['allowRedirects', 0],
-            'allowRedirects array config' => ['allowRedirects', ['max' => 3]],
+            'disableRedirects string true' => ['disableRedirects', 'true'],
+            'disableRedirects int one' => ['disableRedirects', 1],
+            'disableRedirects array config' => ['disableRedirects', ['max' => 0]],
         ];
     }
 
-    public function testAllowRedirectsFalseOverridesRestOptionsWithoutClobberingWrapperDefaults()
+    public function testDisableRedirectsOverridesRestOptionsWithoutClobberingWrapperDefaults()
     {
         $capturedOptions = [];
         $requestWrapper = new RequestWrapper([
@@ -1152,24 +1151,24 @@ class RequestWrapperTest extends TestCase
 
         $requestWrapper->send(
             new Request('POST', 'https://example.invalid/signed-upload'),
-            ['shouldSignRequest' => false, 'allowRedirects' => false]
+            ['shouldSignRequest' => false, 'disableRedirects' => true]
         );
         $requestWrapper->send(
             new Request('PUT', 'https://example.invalid/signed-upload'),
             [
                 'shouldSignRequest' => false,
-                'allowRedirects' => false,
+                'disableRedirects' => true,
                 'restOptions' => ['allow_redirects' => true, 'verify' => false],
             ]
         );
         $requestWrapper->sendAsync(
             new Request('POST', 'https://example.invalid/signed-upload'),
-            ['shouldSignRequest' => false, 'allowRedirects' => false]
+            ['shouldSignRequest' => false, 'disableRedirects' => true]
         )->wait();
         $requestWrapper->send(
             new Request('GET', 'https://storage.googleapis.com/storage/v1/b'),
             [
-                'allowRedirects' => true,
+                'disableRedirects' => false,
                 'restOptions' => ['allow_redirects' => false],
             ]
         );

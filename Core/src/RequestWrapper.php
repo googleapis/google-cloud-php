@@ -227,16 +227,19 @@ class RequestWrapper
      *           Automatic HTTP redirects are disabled by default (`allow_redirects => false`),
      *           throwing a {@see ServiceException} on unexpected 3xx responses; pass
      *           `'allow_redirects' => true` to enable redirects for this request.
-     *     @type bool $shouldSignRequest Whether to enable request signing for
-     *           this request. Setting to `false` disables signing (and omits
-     *           default `x-goog-api-client` and universe-domain checks) for
-     *           this request. Setting to `true` does not re-enable signing when
-     *           the wrapper was configured with `shouldSignRequest => false` or
+     *     @type bool $shouldSignRequest **Internal:** reserved for SDK use
+     *           (signed URL uploads) and may change without notice. Setting to
+     *           `false` sends the request without the Authorization,
+     *           `X-Goog-User-Project` and `x-goog-api-client` headers (also on
+     *           requests with retry headers), keeps a caller-supplied
+     *           `User-Agent` and skips the universe-domain check. Setting to
+     *           `true` does not re-enable signing when the wrapper was
+     *           configured with `shouldSignRequest => false` or
      *           `AnonymousCredentials`. **Defaults to** `true`.
-     *     @type bool $allowRedirects Whether to allow HTTP redirects for this
-     *           request. Setting to `false` forces `allow_redirects => false`
-     *           for this request even when `restOptions` enables redirects;
-     *           `true` defers to `restOptions`. **Defaults to** `true`.
+     *     @type bool $disableRedirects **Internal:** reserved for SDK use
+     *           (signed URL uploads) and may change without notice. Forces
+     *           `allow_redirects => false` for this request, even when
+     *           `restOptions` enables redirects. **Defaults to** `false`.
      * }
      * @return ResponseInterface
      * @throws \InvalidArgumentException
@@ -295,16 +298,19 @@ class RequestWrapper
      *           Automatic HTTP redirects are disabled by default (`allow_redirects => false`),
      *           throwing a {@see ServiceException} on unexpected 3xx responses; pass
      *           `'allow_redirects' => true` to enable redirects for this request.
-     *     @type bool $shouldSignRequest Whether to enable request signing for
-     *           this request. Setting to `false` disables signing (and omits
-     *           default `x-goog-api-client` and universe-domain checks) for
-     *           this request. Setting to `true` does not re-enable signing when
-     *           the wrapper was configured with `shouldSignRequest => false` or
+     *     @type bool $shouldSignRequest **Internal:** reserved for SDK use
+     *           (signed URL uploads) and may change without notice. Setting to
+     *           `false` sends the request without the Authorization,
+     *           `X-Goog-User-Project` and `x-goog-api-client` headers (also on
+     *           requests with retry headers), keeps a caller-supplied
+     *           `User-Agent` and skips the universe-domain check. Setting to
+     *           `true` does not re-enable signing when the wrapper was
+     *           configured with `shouldSignRequest => false` or
      *           `AnonymousCredentials`. **Defaults to** `true`.
-     *     @type bool $allowRedirects Whether to allow HTTP redirects for this
-     *           request. Setting to `false` forces `allow_redirects => false`
-     *           for this request even when `restOptions` enables redirects;
-     *           `true` defers to `restOptions`. **Defaults to** `true`.
+     *     @type bool $disableRedirects **Internal:** reserved for SDK use
+     *           (signed URL uploads) and may change without notice. Forces
+     *           `allow_redirects => false` for this request, even when
+     *           `restOptions` enables redirects. **Defaults to** `false`.
      * }
      * @return PromiseInterface<ResponseInterface>
      * @throws \InvalidArgumentException
@@ -362,8 +368,8 @@ class RequestWrapper
             throw new \InvalidArgumentException('$options.shouldSignRequest must be a boolean.');
         }
 
-        if (isset($options['allowRedirects']) && !is_bool($options['allowRedirects'])) {
-            throw new \InvalidArgumentException('$options.allowRedirects must be a boolean.');
+        if (isset($options['disableRedirects']) && !is_bool($options['disableRedirects'])) {
+            throw new \InvalidArgumentException('$options.disableRedirects must be a boolean.');
         }
     }
 
@@ -382,10 +388,11 @@ class RequestWrapper
             $headers['User-Agent'] = 'gcloud-php/' . $this->componentVersion;
         }
 
-        // Omit unsolicited x-goog-* headers on explicitly unsigned per-request
-        // calls (e.g. GCS V2 signed URLs include all x-goog-* headers in the
-        // canonical extension headers of StringToSign).
-        if ($signThisRequest || !empty($options['retryHeaders'])) {
+        // Never add x-goog-* headers (not even retry telemetry) to explicitly
+        // unsigned per-request calls: GCS V2 signed URLs include every x-goog-*
+        // header of the request in the canonical extension headers of
+        // StringToSign, so an unsolicited header breaks the signature.
+        if ($signThisRequest) {
             $headers[Retry::RETRY_HEADER_KEY] = sprintf(
                 'gl-php/%s gccl/%s',
                 PHP_VERSION,
@@ -398,7 +405,6 @@ class RequestWrapper
                     $headers[Retry::RETRY_HEADER_KEY],
                     implode(' ', $options['retryHeaders'])
                 );
-                unset($options['retryHeaders']);
             }
         }
 
@@ -562,7 +568,7 @@ class RequestWrapper
             $restOptions['timeout'] = $timeout;
         }
 
-        if (($options['allowRedirects'] ?? true) === false) {
+        if (($options['disableRedirects'] ?? false) === true) {
             $restOptions['allow_redirects'] = false;
         }
 
