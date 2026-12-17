@@ -588,17 +588,19 @@ class StreamWrapper
             self::OBJECT_PREDEFINED_ACLS
         );
 
+        $createdBucket = null;
+
         try {
             if ($options & STREAM_MKDIR_RECURSIVE || $this->file === '') {
                 if (!$this->bucket->exists()) {
-                    if ($this->file !== '') {
+                    if ($this->file !== '' && $hasExplicitPredefinedAcl) {
                         $this->assertAllowedAcl(
                             'predefinedAcl',
                             $predefinedAcl,
-                            array_values(array_intersect(self::BUCKET_PREDEFINED_ACLS, self::OBJECT_PREDEFINED_ACLS))
+                            array_intersect(self::BUCKET_PREDEFINED_ACLS, self::OBJECT_PREDEFINED_ACLS)
                         );
                     }
-                    $client->createBucket($this->bucket->name(), [
+                    $createdBucket = $client->createBucket($this->bucket->name(), [
                         'predefinedAcl' => $predefinedAcl,
                         'predefinedDefaultObjectAcl' => $predefinedDefaultObjectAcl
                     ]);
@@ -628,6 +630,13 @@ class StreamWrapper
                 ] + $acl);
             }
         } catch (ServiceException $e) {
+            if ($createdBucket instanceof Bucket) {
+                try {
+                    $createdBucket->delete();
+                } catch (ServiceException $cleanupException) {
+                    // Best-effort cleanup; still return false for the failed mkdir().
+                }
+            }
             return false;
         }
         return true;

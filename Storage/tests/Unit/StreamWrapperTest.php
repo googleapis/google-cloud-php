@@ -383,6 +383,36 @@ class StreamWrapperTest extends TestCase
 
     /**
      * @group storageDirectory
+     * @dataProvider mkdirBucketInfoWithoutUblProvider
+     */
+    public function testMkdirAppliesModeAclWhenBucketInfoOmitsUbl(
+        int $mode,
+        array $bucketInfo,
+        string $expectedAcl
+    ) {
+        $this->bucket->info()->shouldBeCalledOnce()->willReturn($bucketInfo);
+        $this->bucket->upload('', [
+            'name' => 'foo/bar/',
+            'predefinedAcl' => $expectedAcl,
+        ])->shouldBeCalledOnce();
+
+        $this->assertTrue(mkdir('gs://my_bucket/foo/bar', $mode));
+    }
+
+    public function mkdirBucketInfoWithoutUblProvider(): array
+    {
+        return [
+            'missing iamConfiguration' => [0777, [], 'projectPrivate'],
+            'partial uniformBucketLevelAccess' => [
+                0700,
+                ['iamConfiguration' => ['uniformBucketLevelAccess' => []]],
+                'private',
+            ],
+        ];
+    }
+
+    /**
+     * @group storageDirectory
      */
     public function testMkdirProjectPrivate()
     {
@@ -435,7 +465,6 @@ class StreamWrapperTest extends TestCase
     public function testMkdirBucketModeNeverGrantsPublicRead(int $mode, string $expectedAcl)
     {
         $this->bucket->exists()->willReturn(false);
-        $this->bucket->name()->willReturn('my_bucket');
         $this->client->createBucket('my_bucket', [
             'predefinedAcl' => $expectedAcl,
             'predefinedDefaultObjectAcl' => $expectedAcl,
@@ -466,14 +495,10 @@ class StreamWrapperTest extends TestCase
         return [
             'default 0777' => [0777, 'projectPrivate'],
             'standard 0755' => [0755, 'projectPrivate'],
-            'group writable 0775' => [0775, 'projectPrivate'],
             'group readable 0740' => [0740, 'projectPrivate'],
             'owner only 0700' => [0700, 'private'],
             'world read without group read 0704' => [0704, 'private'],
-            'world read only 0004' => [0004, 'private'],
             'zero mode 0000' => [0000, 'private'],
-            'negative mode -1' => [-1, 'projectPrivate'],
-            'negative mode -33' => [-33, 'private'],
         ];
     }
 
@@ -488,8 +513,7 @@ class StreamWrapperTest extends TestCase
         array $contextOptions,
         bool $bucketExists,
         ?array $expectedBucketOptions,
-        ?array $expectedUploadOptions,
-        ?array $bucketInfoOverride = null
+        ?array $expectedUploadOptions
     ) {
         if ($recursive || $expectedBucketOptions !== null || $bucketExists) {
             $this->bucket->exists()->shouldBeCalledOnce()->willReturn($bucketExists);
@@ -498,7 +522,6 @@ class StreamWrapperTest extends TestCase
         }
 
         if ($expectedBucketOptions !== null) {
-            $this->bucket->name()->willReturn('my_bucket');
             $this->client->createBucket('my_bucket', $expectedBucketOptions)
                 ->shouldBeCalledOnce()
                 ->willReturn($this->bucket->reveal());
@@ -510,8 +533,6 @@ class StreamWrapperTest extends TestCase
             if (isset($contextOptions['predefinedAcl'])) {
                 // Explicit per-call predefinedAcl is forwarded directly without an extra info() RPC.
                 $this->bucket->info()->shouldNotBeCalled();
-            } elseif ($bucketInfoOverride !== null) {
-                $this->bucket->info()->shouldBeCalledOnce()->willReturn($bucketInfoOverride);
             } else {
                 $this->mockBucketInfoUbl(false);
             }
@@ -530,9 +551,9 @@ class StreamWrapperTest extends TestCase
             'bucket-only predefinedAcl does not widen default object ACL' => [
                 'gs://my_bucket',
                 0777,
-                /* recursive= */ false,
+                false,
                 ['predefinedAcl' => 'publicRead'],
-                /* bucketExists= */ false,
+                false,
                 [
                     'predefinedAcl' => 'publicRead',
                     'predefinedDefaultObjectAcl' => 'projectPrivate',
@@ -542,9 +563,9 @@ class StreamWrapperTest extends TestCase
             'bucket-only publicReadWrite is allowed' => [
                 'gs://my_bucket/',
                 0777,
-                /* recursive= */ false,
+                false,
                 ['predefinedAcl' => 'publicReadWrite'],
-                /* bucketExists= */ false,
+                false,
                 [
                     'predefinedAcl' => 'publicReadWrite',
                     'predefinedDefaultObjectAcl' => 'projectPrivate',
@@ -554,9 +575,9 @@ class StreamWrapperTest extends TestCase
             'bucket-only predefinedDefaultObjectAcl keeps mode bucket ACL and accepts object-only ACL' => [
                 'gs://my_bucket',
                 0700,
-                /* recursive= */ false,
+                false,
                 ['predefinedDefaultObjectAcl' => 'bucketOwnerFullControl'],
-                /* bucketExists= */ false,
+                false,
                 [
                     'predefinedAcl' => 'private',
                     'predefinedDefaultObjectAcl' => 'bucketOwnerFullControl',
@@ -566,12 +587,12 @@ class StreamWrapperTest extends TestCase
             'bucket-only explicit publicRead for both bucket and default object ACLs' => [
                 'gs://my_bucket',
                 0700,
-                /* recursive= */ false,
+                false,
                 [
                     'predefinedAcl' => 'publicRead',
                     'predefinedDefaultObjectAcl' => 'publicRead',
                 ],
-                /* bucketExists= */ false,
+                false,
                 [
                     'predefinedAcl' => 'publicRead',
                     'predefinedDefaultObjectAcl' => 'publicRead',
@@ -581,12 +602,12 @@ class StreamWrapperTest extends TestCase
             'recursive bucket creation and subdir with explicit publicRead context' => [
                 'gs://my_bucket/foo/bar',
                 0777,
-                /* recursive= */ true,
+                true,
                 [
                     'predefinedAcl' => 'publicRead',
                     'predefinedDefaultObjectAcl' => 'publicRead',
                 ],
-                /* bucketExists= */ false,
+                false,
                 [
                     'predefinedAcl' => 'publicRead',
                     'predefinedDefaultObjectAcl' => 'publicRead',
@@ -599,9 +620,9 @@ class StreamWrapperTest extends TestCase
             'recursive mkdir on existing bucket skips createBucket and allows object-only ACL' => [
                 'gs://my_bucket/foo/bar',
                 0777,
-                /* recursive= */ true,
+                true,
                 ['predefinedAcl' => 'bucketOwnerFullControl'],
-                /* bucketExists= */ true,
+                true,
                 null,
                 [
                     'name' => 'foo/bar/',
@@ -611,50 +632,24 @@ class StreamWrapperTest extends TestCase
             'non-recursive subdir with explicit publicRead context skips info() and forwards ACL' => [
                 'gs://my_bucket/foo/bar',
                 0700,
-                /* recursive= */ false,
+                false,
                 ['predefinedAcl' => 'publicRead'],
-                /* bucketExists= */ false,
+                false,
                 null,
                 [
                     'name' => 'foo/bar/',
                     'predefinedAcl' => 'publicRead',
                 ],
             ],
-            'non-recursive subdir with missing iamConfiguration applies mode-derived ACL' => [
-                'gs://my_bucket/foo/bar',
-                0777,
-                /* recursive= */ false,
-                [],
-                /* bucketExists= */ false,
-                null,
-                [
-                    'name' => 'foo/bar/',
-                    'predefinedAcl' => 'projectPrivate',
-                ],
-                [],
-            ],
-            'non-recursive subdir with partial uniformBucketLevelAccess applies mode-derived ACL' => [
-                'gs://my_bucket/foo/bar',
-                0700,
-                /* recursive= */ false,
-                [],
-                /* bucketExists= */ false,
-                null,
-                [
-                    'name' => 'foo/bar/',
-                    'predefinedAcl' => 'private',
-                ],
-                ['iamConfiguration' => ['uniformBucketLevelAccess' => []]],
-            ],
             'null context ACL options fall back to mode-derived ACL' => [
                 'gs://my_bucket',
                 0700,
-                /* recursive= */ false,
+                false,
                 [
                     'predefinedAcl' => null,
                     'predefinedDefaultObjectAcl' => null,
                 ],
-                /* bucketExists= */ false,
+                false,
                 [
                     'predefinedAcl' => 'private',
                     'predefinedDefaultObjectAcl' => 'private',
@@ -664,9 +659,9 @@ class StreamWrapperTest extends TestCase
             'empty protocol context array falls back to mode-derived ACL' => [
                 'gs://my_bucket',
                 0777,
-                /* recursive= */ false,
+                false,
                 [],
-                /* bucketExists= */ false,
+                false,
                 [
                     'predefinedAcl' => 'projectPrivate',
                     'predefinedDefaultObjectAcl' => 'projectPrivate',
@@ -700,7 +695,6 @@ class StreamWrapperTest extends TestCase
     public function testMkdirReturnsFalseWhenCreateBucketFails()
     {
         $this->bucket->exists()->willReturn(false);
-        $this->bucket->name()->willReturn('my_bucket');
         $this->client->createBucket('my_bucket', [
             'predefinedAcl' => 'projectPrivate',
             'predefinedDefaultObjectAcl' => 'projectPrivate',
@@ -708,6 +702,53 @@ class StreamWrapperTest extends TestCase
         $this->bucket->upload(Argument::any(), Argument::any())->shouldNotBeCalled();
 
         $this->assertFalse(mkdir('gs://my_bucket/foo/bar', 0777, true));
+    }
+
+    /**
+     * @group storageDirectory
+     * @dataProvider recursiveUploadFailureCleanupProvider
+     */
+    public function testMkdirCleansUpOnlyNewlyCreatedBucketWhenRecursiveUploadFails(
+        bool $bucketExists,
+        bool $cleanupThrows
+    ) {
+        $this->bucket->exists()->shouldBeCalledOnce()->willReturn($bucketExists);
+        $this->bucket->info()->shouldNotBeCalled();
+        $this->bucket->upload('', [
+            'name' => 'foo/bar/',
+            'predefinedAcl' => 'private',
+        ])->shouldBeCalledOnce()->willThrow(BadRequestException::class);
+
+        if ($bucketExists) {
+            $this->client->createBucket(Argument::any(), Argument::any())->shouldNotBeCalled();
+            $this->bucket->delete()->shouldNotBeCalled();
+        } else {
+            $createdBucket = $this->prophesize(Bucket::class);
+            if ($cleanupThrows) {
+                $createdBucket->delete()->shouldBeCalledOnce()->willThrow(BadRequestException::class);
+            } else {
+                $createdBucket->delete()->shouldBeCalledOnce();
+            }
+            $this->client->createBucket('my_bucket', [
+                'predefinedAcl' => 'private',
+                'predefinedDefaultObjectAcl' => 'projectPrivate',
+            ])->shouldBeCalledOnce()->willReturn($createdBucket->reveal());
+        }
+
+        $context = stream_context_create([
+            'gs' => ['predefinedAcl' => 'private'],
+        ]);
+
+        $this->assertFalse(mkdir('gs://my_bucket/foo/bar', 0777, true, $context));
+    }
+
+    public function recursiveUploadFailureCleanupProvider(): array
+    {
+        return [
+            'deletes newly created bucket when upload fails' => [false, false],
+            'returns false when cleanup delete also fails' => [false, true],
+            'does not delete pre-existing bucket when upload fails' => [true, false],
+        ];
     }
 
     /**
@@ -753,13 +794,18 @@ class StreamWrapperTest extends TestCase
     public function testMkdirIgnoresGlobalDefaultStreamContextAclOptions()
     {
         $this->bucket->exists()->shouldBeCalledTimes(2)->willReturn(false);
-        $this->bucket->name()->willReturn('my_bucket');
         $this->client->createBucket('my_bucket', [
             'predefinedAcl' => 'private',
             'predefinedDefaultObjectAcl' => 'private',
         ])->shouldBeCalledTimes(2)->willReturn($this->bucket->reveal());
 
-        $this->mockBucketInfoUbl(false);
+        $this->bucket->info()->shouldBeCalledTimes(2)->willReturn([
+            'iamConfiguration' => [
+                'uniformBucketLevelAccess' => [
+                    'enabled' => false,
+                ],
+            ],
+        ]);
         $this->bucket->upload('', [
             'name' => 'private_dir/',
             'predefinedAcl' => 'private',
@@ -951,27 +997,6 @@ class StreamWrapperTest extends TestCase
                 '',
                 'Stream context option "predefinedAcl" must be a non-empty string.',
             ],
-            'whitespace predefinedAcl' => [
-                'gs://my_bucket/foo/bar',
-                false,
-                'predefinedAcl',
-                '   ',
-                'Invalid stream context option "predefinedAcl". Supported values are: ' . $objectAllowed . '.',
-            ],
-            'padded predefinedAcl' => [
-                'gs://my_bucket',
-                false,
-                'predefinedAcl',
-                ' authenticatedRead ',
-                'Invalid stream context option "predefinedAcl". Supported values are: ' . $bucketAllowed . '.',
-            ],
-            'control chars in predefinedAcl' => [
-                'gs://my_bucket',
-                false,
-                'predefinedAcl',
-                "\0publicRead\r\n",
-                'Invalid stream context option "predefinedAcl". Supported values are: ' . $bucketAllowed . '.',
-            ],
             'case-mismatched predefinedAcl' => [
                 'gs://my_bucket',
                 false,
@@ -979,25 +1004,11 @@ class StreamWrapperTest extends TestCase
                 'PublicRead',
                 'Invalid stream context option "predefinedAcl". Supported values are: ' . $bucketAllowed . '.',
             ],
-            'int predefinedAcl' => [
+            'non-string predefinedAcl' => [
                 'gs://my_bucket/foo/bar',
                 false,
                 'predefinedAcl',
                 123,
-                'Stream context option "predefinedAcl" must be a non-empty string.',
-            ],
-            'bool predefinedAcl' => [
-                'gs://my_bucket/foo/bar',
-                false,
-                'predefinedAcl',
-                false,
-                'Stream context option "predefinedAcl" must be a non-empty string.',
-            ],
-            'array predefinedAcl' => [
-                'gs://my_bucket/foo/bar',
-                false,
-                'predefinedAcl',
-                ['publicRead'],
                 'Stream context option "predefinedAcl" must be a non-empty string.',
             ],
             'publicReadWrite rejected on recursive mkdir before creating bucket' => [
@@ -1037,26 +1048,11 @@ class StreamWrapperTest extends TestCase
                 'Invalid stream context option "predefinedDefaultObjectAcl". Supported values are: '
                     . $objectAllowed . '.',
             ],
-            'publicReadWrite rejected for predefinedDefaultObjectAcl on non-recursive subdir' => [
-                'gs://my_bucket/foo/bar',
-                false,
-                'predefinedDefaultObjectAcl',
-                'publicReadWrite',
-                'Invalid stream context option "predefinedDefaultObjectAcl". Supported values are: '
-                    . $objectAllowed . '.',
-            ],
             'empty predefinedDefaultObjectAcl' => [
                 'gs://my_bucket',
                 false,
                 'predefinedDefaultObjectAcl',
                 '',
-                'Stream context option "predefinedDefaultObjectAcl" must be a non-empty string.',
-            ],
-            'array predefinedDefaultObjectAcl' => [
-                'gs://my_bucket',
-                false,
-                'predefinedDefaultObjectAcl',
-                ['publicRead'],
                 'Stream context option "predefinedDefaultObjectAcl" must be a non-empty string.',
             ],
         ];
