@@ -1,5 +1,7 @@
 # Changelog
 
+## 0.357.1
+
 ## 0.357.0
 
 <details><summary>googleads/ad-manager 1.0.0</summary>
