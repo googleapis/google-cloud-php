@@ -2,6 +2,7 @@
 
 namespace Firebase\JWT;
 
+use DateTime;
 use DomainException;
 use InvalidArgumentException;
 use PHPUnit\Framework\TestCase;
@@ -356,6 +357,58 @@ class JWTTest extends TestCase
         ];
         $encoded = JWT::encode($payload, $this->hmacKey->getKeyMaterial(), 'HS256');
         JWT::decode($encoded, $this->hmacKey);
+    }
+
+    /**
+     * @dataProvider provideLargeTimestampPayloads
+     */
+    public function testBeforeValidTokenWithLargeTimestampDoesNotWarn(
+        array $payload,
+        string $expectedMessage
+    ) {
+        $encoded = JWT::encode($payload, $this->hmacKey->getKeyMaterial(), 'HS256');
+        $warnings = [];
+        set_error_handler(static function (int $errno, string $errstr) use (&$warnings): bool {
+            $warnings[] = $errstr;
+            return true;
+        });
+
+        try {
+            $this->expectException(BeforeValidException::class);
+            $this->expectExceptionMessage($expectedMessage);
+            JWT::decode($encoded, $this->hmacKey);
+        } finally {
+            restore_error_handler();
+            $this->assertSame([], $warnings);
+        }
+    }
+
+    public function provideLargeTimestampPayloads(): array
+    {
+        $exp = time() + 900;
+
+        return [
+            'nbf 1e20' => [
+                ['nbf' => 1e20, 'exp' => $exp],
+                'Cannot handle token with nbf prior to timestamp ' . floor(1e20),
+            ],
+            'nbf 2^64' => [
+                ['nbf' => 18446744073709551616.0, 'exp' => $exp],
+                'Cannot handle token with nbf prior to timestamp ' . floor(18446744073709551616.0),
+            ],
+            'nbf 2^63 float boundary' => [
+                ['nbf' => 9223372036854775808.0, 'exp' => $exp],
+                'Cannot handle token with nbf prior to timestamp ' . floor(9223372036854775808.0),
+            ],
+            'nbf PHP_INT_MAX int' => [
+                ['nbf' => PHP_INT_MAX, 'exp' => $exp],
+                'Cannot handle token with nbf prior to ' . date(DateTime::ATOM, PHP_INT_MAX),
+            ],
+            'iat 1e20 without nbf' => [
+                ['iat' => 1e20, 'exp' => $exp],
+                'Cannot handle token with iat prior to timestamp ' . floor(1e20),
+            ],
+        ];
     }
 
     public function testInvalidToken()
