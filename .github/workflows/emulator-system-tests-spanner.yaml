@@ -15,7 +15,7 @@ jobs:
     runs-on: 'ubuntu-26.04'
     services:
       emulator:
-        image: gcr.io/cloud-spanner-emulator/emulator:1.5.60@sha256:2d74efc8c481ea7d8144aca5e3bbd3f6651b82036c2a52e181da9acca9c5d275
+        image: gcr.io/cloud-spanner-emulator/emulator:1.5.61@sha256:70ec012f4c286ba2e7d5f38b81d1e2ddc6aef215553cbbad9239c194068a1b55
         ports:
           - 9010:9010
           - 9020:9020
