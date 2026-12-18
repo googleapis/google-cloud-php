@@ -60,6 +60,23 @@ class StreamWrapper
         'metadata',
     ];
 
+    private const BUCKET_PREDEFINED_ACLS = [
+        'authenticatedRead',
+        'private',
+        'projectPrivate',
+        'publicRead',
+        'publicReadWrite',
+    ];
+
+    private const OBJECT_PREDEFINED_ACLS = [
+        'authenticatedRead',
+        'bucketOwnerFullControl',
+        'bucketOwnerRead',
+        'private',
+        'projectPrivate',
+        'publicRead',
+    ];
+
     /**
      * @var resource|null Must be public according to the PHP documentation.
      *
@@ -69,6 +86,14 @@ class StreamWrapper
      * flush (bool) `true`: fflush() will flush output buffer; `false`: fflush() will do nothing
      * stat_permission_check (bool) `true`: stat()/is_readable() checks bucket permissions;
      *     `false`: bypasses permission check
+     * predefinedAcl (string|null) Predefined ACL applied by mkdir() when passed via a
+     *     per-call `stream_context_create()` context, overriding the ACL derived from `$mode`
+     *     (global defaults from `stream_context_set_default()` are ignored by mkdir()). Also
+     *     forwarded to object uploads in stream_open() (`w`, `a`, `x` modes); pass `null` to
+     *     reset to the default behavior.
+     * predefinedDefaultObjectAcl (string|null) Predefined default object ACL applied by
+     *     mkdir() when creating a bucket via a per-call `stream_context_create()` context,
+     *     overriding the ACL derived from `$mode`; pass `null` to reset to the default behavior.
      */
     public $context;
 
@@ -250,18 +275,19 @@ class StreamWrapper
 
         $options = [];
         if ($this->context) {
-            $contextOptions = stream_context_get_options($this->context);
-            if (array_key_exists($this->protocol, $contextOptions)) {
-                $options = $contextOptions[$this->protocol] ?: [];
-            }
+            $options = $this->getProtocolContextOptions();
 
             if (isset($options['flush'])) {
                 $this->flushing = (bool) $options['flush'];
                 unset($options['flush']);
             }
 
-            if (array_key_exists('stat_permission_check', $options)) {
-                unset($options['stat_permission_check']);
+            unset($options['stat_permission_check'], $options['predefinedDefaultObjectAcl']);
+
+            if (array_key_exists('predefinedAcl', $options)
+                && ($options['predefinedAcl'] === null || $mode === 'r')
+            ) {
+                unset($options['predefinedAcl']);
             }
 
             $this->options = $options;
@@ -522,40 +548,80 @@ class StreamWrapper
      * Callback handler for trying to create a directory. If no file path is specified,
      * or STREAM_MKDIR_RECURSIVE option is set, then create the bucket if it does not exist.
      *
+     * POSIX `$mode` permissions with the group-read bit (`0040`, including PHP's default
+     * `0777` and `0755`) map to `'projectPrivate'`, and all other modes map to `'private'`.
+     * The world-read bit (`0004`) does not grant `'publicRead'`. To explicitly request
+     * public or custom ACLs (when Uniform Bucket-Level Access is not enabled), pass
+     * `predefinedAcl` (and optionally `predefinedDefaultObjectAcl` when creating a bucket)
+     * via a per-call `stream_context_create()` context keyed by the registered protocol;
+     * global defaults set via `stream_context_set_default()` are ignored by `mkdir()`.
+     *
      * @param string $path The url directory to create
      * @param int $mode The permissions on the directory
      * @param int $options Bitwise mask of options. STREAM_MKDIR_RECURSIVE
      * @return bool
+     * @throws \InvalidArgumentException When a stream context ACL option is invalid.
      */
     public function mkdir($path, $mode, $options)
     {
         $path = $this->makeDirectory($path);
         $client = $this->openPath($path);
-        $predefinedAcl = $this->determineAclFromMode($mode);
+        $defaultAcl = $this->determineAclFromMode((int) $mode);
+        $contextOptions = $this->getProtocolContextOptions(false);
+        $hasExplicitPredefinedAcl = isset($contextOptions['predefinedAcl']);
+        $allowedPredefinedAcls = $this->file === ''
+            ? self::BUCKET_PREDEFINED_ACLS
+            : self::OBJECT_PREDEFINED_ACLS;
+
+        // Validate target operation ACLs before any RPC so recursive mkdir never
+        // creates an orphaned bucket (e.g. with publicReadWrite) before upload() fails.
+        $predefinedAcl = $this->resolveContextAcl(
+            $contextOptions,
+            'predefinedAcl',
+            $defaultAcl,
+            $allowedPredefinedAcls
+        );
+        $predefinedDefaultObjectAcl = $this->resolveContextAcl(
+            $contextOptions,
+            'predefinedDefaultObjectAcl',
+            $defaultAcl,
+            self::OBJECT_PREDEFINED_ACLS
+        );
+
+        $createdBucket = null;
 
         try {
-            if ($options & STREAM_MKDIR_RECURSIVE || $this->file == '') {
+            if ($options & STREAM_MKDIR_RECURSIVE || $this->file === '') {
                 if (!$this->bucket->exists()) {
-                    $client->createBucket($this->bucket->name(), [
+                    if ($this->file !== '' && $hasExplicitPredefinedAcl) {
+                        $this->assertAllowedAcl(
+                            'predefinedAcl',
+                            $predefinedAcl,
+                            array_intersect(self::BUCKET_PREDEFINED_ACLS, self::OBJECT_PREDEFINED_ACLS)
+                        );
+                    }
+                    $createdBucket = $client->createBucket($this->bucket->name(), [
                         'predefinedAcl' => $predefinedAcl,
-                        'predefinedDefaultObjectAcl' => $predefinedAcl
+                        'predefinedDefaultObjectAcl' => $predefinedDefaultObjectAcl
                     ]);
                 }
             }
 
             // If the file name is empty, we were trying to create a bucket. In this case,
             // don't create the placeholder file.
-            if ($this->file != '') {
-                $bucketInfo = $this->bucket->info();
-                $ublEnabled = isset($bucketInfo['iamConfiguration']['uniformBucketLevelAccess']) &&
-                    $bucketInfo['iamConfiguration']['uniformBucketLevelAccess']['enabled'] === true;
-
-                // if bucket has uniform bucket level access enabled, don't set ACLs.
+            if ($this->file !== '') {
                 $acl = [];
-                if (!$ublEnabled) {
-                    $acl = [
-                        'predefinedAcl' => $predefinedAcl
-                    ];
+                if ($hasExplicitPredefinedAcl) {
+                    $acl = ['predefinedAcl' => $predefinedAcl];
+                } else {
+                    $bucketInfo = $this->bucket->info();
+                    $ublEnabled = ($bucketInfo['iamConfiguration']['uniformBucketLevelAccess']['enabled'] ?? false)
+                        === true;
+
+                    // If bucket has uniform bucket-level access enabled, don't set implicit mode-derived ACLs.
+                    if (!$ublEnabled) {
+                        $acl = ['predefinedAcl' => $predefinedAcl];
+                    }
                 }
 
                 // Fake a directory by creating an empty placeholder file whose name ends in '/'
@@ -564,6 +630,13 @@ class StreamWrapper
                 ] + $acl);
             }
         } catch (ServiceException $e) {
+            if ($createdBucket instanceof Bucket) {
+                try {
+                    $createdBucket->delete();
+                } catch (ServiceException $cleanupException) {
+                    // Best-effort cleanup; still return false for the failed mkdir().
+                }
+            }
             return false;
         }
         return true;
@@ -785,12 +858,12 @@ class StreamWrapper
      *
      * @return bool
      */
-    private function bypassPermissionsCheck()
+    private function bypassPermissionsCheck(): bool
     {
-        $contextOptions = stream_context_get_options($this->context ?: stream_context_get_default());
+        $options = $this->getProtocolContextOptions();
 
-        return isset($contextOptions[$this->protocol]['stat_permission_check'])
-            && $contextOptions[$this->protocol]['stat_permission_check'] === false;
+        return isset($options['stat_permission_check'])
+            && $options['stat_permission_check'] === false;
     }
 
     /**
@@ -927,22 +1000,97 @@ class StreamWrapper
     }
 
     /**
+     * Returns stream context options configured for the active protocol.
+     *
+     * @param bool $includeDefault Whether to read from PHP's global default
+     *        stream context when no explicit per-call context was provided.
+     * @return array
+     */
+    private function getProtocolContextOptions(bool $includeDefault = true): array
+    {
+        if (!$includeDefault && (!$this->context || $this->context === stream_context_get_default())) {
+            return [];
+        }
+
+        $contextOptions = stream_context_get_options($this->context ?: stream_context_get_default());
+
+        return isset($contextOptions[$this->protocol]) && is_array($contextOptions[$this->protocol])
+            ? $contextOptions[$this->protocol]
+            : [];
+    }
+
+    /**
+     * Resolves an explicit predefined ACL option from stream context, falling
+     * back to the mode-derived default ACL when unset or null.
+     *
+     * @param array $contextOptions Protocol-specific stream context options.
+     * @param string $option Context option key (`predefinedAcl` or
+     *        `predefinedDefaultObjectAcl`).
+     * @param string $defaultAcl Fallback ACL derived from the POSIX mode.
+     * @param string[] $allowedAcls Allowlist of valid GCS ACL values.
+     * @return string
+     * @throws \InvalidArgumentException When the option is not a valid string ACL.
+     */
+    private function resolveContextAcl(
+        array $contextOptions,
+        string $option,
+        string $defaultAcl,
+        array $allowedAcls
+    ): string {
+        if (!isset($contextOptions[$option])) {
+            return $defaultAcl;
+        }
+
+        if (!is_string($contextOptions[$option]) || $contextOptions[$option] === '') {
+            throw new \InvalidArgumentException(sprintf(
+                'Stream context option "%s" must be a non-empty string.',
+                $option
+            ));
+        }
+
+        $acl = $contextOptions[$option];
+        $this->assertAllowedAcl($option, $acl, $allowedAcls);
+
+        return $acl;
+    }
+
+    /**
+     * Ensures a predefined ACL value is supported by the target GCS operation.
+     *
+     * @param string $option Context option key.
+     * @param string $acl Predefined ACL value.
+     * @param string[] $allowedAcls Supported predefined ACL values.
+     * @throws \InvalidArgumentException When `$acl` is not in `$allowedAcls`.
+     */
+    private function assertAllowedAcl(string $option, string $acl, array $allowedAcls): void
+    {
+        if (!in_array($acl, $allowedAcls, true)) {
+            throw new \InvalidArgumentException(sprintf(
+                'Invalid stream context option "%s". Supported values are: %s.',
+                $option,
+                implode(', ', $allowedAcls)
+            ));
+        }
+    }
+
+    /**
      * Helper for determining which predefinedAcl to use given a mode.
+     *
+     * The world-read bit (`0004`, set in PHP's default `0777` and `0755` modes)
+     * is intentionally not mapped to `publicRead` to prevent accidentally exposing
+     * buckets or objects to the public internet.
      *
      * @param  int $mode Decimal representation of the file system permissions
      * @return string
      */
-    private function determineAclFromMode($mode)
+    private function determineAclFromMode(int $mode): string
     {
-        if ($mode & 0004) {
-            // If any user can read, assume it should be publicRead.
-            return 'publicRead';
-        } elseif ($mode & 0040) {
+        if ($mode & 0040) {
             // If any group user can read, assume it should be projectPrivate.
             return 'projectPrivate';
         }
 
-        // Otherwise, assume only the project/bucket owner can use the bucket.
+        // Otherwise, assume only the project/bucket owner can use the bucket or directory.
         return 'private';
     }
 
