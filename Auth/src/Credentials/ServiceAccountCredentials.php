@@ -376,7 +376,7 @@ class ServiceAccountCredentials extends CredentialsLoader implements
     /**
      * @return ServiceAccountJwtAccessCredentials
      */
-    private function createJwtAccessCredentials()
+    private function createJwtAccessCredentials(): ServiceAccountJwtAccessCredentials
     {
         if (!$this->jwtAccessCredentials) {
             // Create credentials for self-signing a JWT (JwtAccess)
@@ -456,7 +456,7 @@ class ServiceAccountCredentials extends CredentialsLoader implements
     /**
      * @return bool
      */
-    private function useSelfSignedJwt()
+    private function useSelfSignedJwt(): bool
     {
         // When a sub is supplied, the user is using domain-wide delegation, which not available
         // with self-signed JWTs

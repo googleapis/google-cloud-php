@@ -49,7 +49,7 @@ abstract class CredentialsLoader implements
      * @param string $cause
      * @return string
      */
-    private static function unableToReadEnv($cause)
+    private static function unableToReadEnv($cause): string
     {
         $msg = 'Unable to read the credential file specified by ';
         $msg .= ' GOOGLE_APPLICATION_CREDENTIALS: ';
@@ -61,7 +61,7 @@ abstract class CredentialsLoader implements
     /**
      * @return bool
      */
-    private static function isOnWindows()
+    private static function isOnWindows(): bool
     {
         return strtoupper(substr(PHP_OS, 0, 3)) === 'WIN';
     }
@@ -301,7 +301,7 @@ abstract class CredentialsLoader implements
     /**
      * @return array{cert_provider_command:string[]}|null
      */
-    private static function loadDefaultClientCertSourceFile()
+    private static function loadDefaultClientCertSourceFile(): ?array
     {
         $rootEnv = self::isOnWindows() ? 'APPDATA' : 'HOME';
         $path = sprintf('%s/%s', self::getEnv($rootEnv), self::MTLS_WELL_KNOWN_PATH);

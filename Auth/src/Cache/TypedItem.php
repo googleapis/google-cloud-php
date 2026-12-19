@@ -144,7 +144,7 @@ final class TypedItem implements CacheItemInterface
      * @param mixed $expiration
      * @return bool
      */
-    private function isValidExpiration($expiration)
+    private function isValidExpiration($expiration): bool
     {
         if ($expiration === null) {
             return true;
@@ -163,7 +163,7 @@ final class TypedItem implements CacheItemInterface
     /**
      * @return \DateTime
      */
-    protected function currentTime()
+    protected function currentTime(): \DateTime
     {
         return new \DateTime('now', new \DateTimeZone('UTC'));
     }

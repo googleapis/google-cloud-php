@@ -386,7 +386,7 @@ class ApplicationDefaultCredentials
     /**
      * @return string
      */
-    private static function notFound()
+    private static function notFound(): string
     {
         $msg = 'Your default credentials were not found. To set up ';
         $msg .= 'Application Default Credentials, see ';

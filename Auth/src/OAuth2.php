@@ -1723,7 +1723,7 @@ class OAuth2 implements FetchAuthTokenInterface
      * @param ?string $uri
      * @return null|UriInterface
      */
-    private function coerceUri($uri)
+    private function coerceUri($uri): ?UriInterface
     {
         if (is_null($uri)) {
             return null;
@@ -1738,7 +1738,7 @@ class OAuth2 implements FetchAuthTokenInterface
      * @param string|string[] $allowedAlgs
      * @return object
      */
-    private function jwtDecode($idToken, $publicKey, $allowedAlgs)
+    private function jwtDecode($idToken, $publicKey, $allowedAlgs): object
     {
         $keys = $this->getFirebaseJwtKeys($publicKey, $allowedAlgs);
 
@@ -1761,7 +1761,7 @@ class OAuth2 implements FetchAuthTokenInterface
      * @param string|string[] $allowedAlgs
      * @return Key[]
      */
-    private function getFirebaseJwtKeys($publicKey, $allowedAlgs)
+    private function getFirebaseJwtKeys($publicKey, $allowedAlgs): array
     {
         // If $publicKey is instance of Key, return it
         if ($publicKey instanceof Key) {
@@ -1824,7 +1824,7 @@ class OAuth2 implements FetchAuthTokenInterface
      * @param string $uri
      * @return bool
      */
-    private function isAbsoluteUri($uri)
+    private function isAbsoluteUri($uri): bool
     {
         $uri = $this->coerceUri($uri);
 
@@ -1835,7 +1835,7 @@ class OAuth2 implements FetchAuthTokenInterface
      * @param array<mixed> $params
      * @return array<mixed>
      */
-    private function addClientCredentials(&$params)
+    private function addClientCredentials(&$params): array
     {
         $clientId = $this->getClientId();
         $clientSecret = $this->getClientSecret();
