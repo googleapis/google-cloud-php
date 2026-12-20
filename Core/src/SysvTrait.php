@@ -46,7 +46,56 @@ trait SysvTrait
         if ($base == PHP_INT_MAX) {
             $base = 1;
         }
-        return $base + $idNum;
+        $sum = $base + $idNum;
+        if (PHP_INT_SIZE >= 8) {
+            // Truncate to a signed 32-bit integer to stay within the platform key_t range.
+            $sum = ($sum << 32) >> 32;
+        }
+        return $sum;
+    }
+
+    /**
+     * Open (creating with 0600 permissions if absent) and verify that the
+     * SystemV IPC message queue is owned by the current user with no group or
+     * world permissions.
+     *
+     * @param int $idNum An id number.
+     * @return \SysvMessageQueue
+     * @throws \RuntimeException If the queue cannot be opened or fails
+     *         ownership or permission checks.
+     */
+    private function getSysvQueue(int $idNum)
+    {
+        $sysvKey = $this->getSysvKey($idNum);
+        $queue = @msg_get_queue($sysvKey, 0600);
+        if ($queue === false) {
+            throw new \RuntimeException(
+                sprintf('Could not open SysV message queue for key: %d', $sysvKey)
+            );
+        }
+
+        if (function_exists('posix_geteuid')) {
+            $stat = @msg_stat_queue($queue);
+            if (!is_array($stat)) {
+                throw new \RuntimeException(
+                    sprintf('Could not inspect SysV message queue for key: %d', $sysvKey)
+                );
+            }
+            if ($stat['msg_perm.uid'] !== posix_geteuid()) {
+                throw new \RuntimeException(
+                    sprintf('SysV message queue is not owned by the current user: %d', $sysvKey)
+                );
+            }
+            if (($stat['msg_perm.mode'] & 0077) !== 0
+                && !@msg_set_queue($queue, ['msg_perm.mode' => 0600])
+            ) {
+                throw new \RuntimeException(
+                    sprintf('SysV message queue has insecure permissions (expected 0600): %d', $sysvKey)
+                );
+            }
+        }
+
+        return $queue;
     }
 
     /**

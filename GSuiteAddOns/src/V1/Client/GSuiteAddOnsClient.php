@@ -35,10 +35,12 @@ use Google\ApiCore\Transport\TransportInterface;
 use Google\ApiCore\ValidationException;
 use Google\Auth\FetchAuthTokenInterface;
 use Google\Cloud\GSuiteAddOns\V1\Authorization;
+use Google\Cloud\GSuiteAddOns\V1\ChatAppConfig;
 use Google\Cloud\GSuiteAddOns\V1\CreateDeploymentRequest;
 use Google\Cloud\GSuiteAddOns\V1\DeleteDeploymentRequest;
 use Google\Cloud\GSuiteAddOns\V1\Deployment;
 use Google\Cloud\GSuiteAddOns\V1\GetAuthorizationRequest;
+use Google\Cloud\GSuiteAddOns\V1\GetChatAppConfigRequest;
 use Google\Cloud\GSuiteAddOns\V1\GetDeploymentRequest;
 use Google\Cloud\GSuiteAddOns\V1\GetInstallStatusRequest;
 use Google\Cloud\GSuiteAddOns\V1\InstallDeploymentRequest;
@@ -46,38 +48,12 @@ use Google\Cloud\GSuiteAddOns\V1\InstallStatus;
 use Google\Cloud\GSuiteAddOns\V1\ListDeploymentsRequest;
 use Google\Cloud\GSuiteAddOns\V1\ReplaceDeploymentRequest;
 use Google\Cloud\GSuiteAddOns\V1\UninstallDeploymentRequest;
+use Google\Cloud\GSuiteAddOns\V1\UpdateChatAppConfigRequest;
 use GuzzleHttp\Promise\PromiseInterface;
 use Psr\Log\LoggerInterface;
 
 /**
- * Service Description: A service for managing Google Workspace add-ons deployments.
- *
- * A Google Workspace add-on is a third-party embedded component that can be
- * installed in Google Workspace Applications like Gmail, Calendar, Drive, and
- * the Google Docs, Sheets, and Slides editors. Google Workspace add-ons can
- * display UI cards, receive contextual information from the host application,
- * and perform actions in the host application (See:
- * https://developers.google.com/gsuite/add-ons/overview for more information).
- *
- * A Google Workspace add-on deployment resource specifies metadata about the
- * add-on, including a specification of the entry points in the host application
- * that trigger add-on executions (see:
- * https://developers.google.com/gsuite/add-ons/concepts/gsuite-manifests).
- * Add-on deployments defined via the Google Workspace add-ons API define their
- * entrypoints using HTTPS URLs (See:
- * https://developers.google.com/gsuite/add-ons/guides/alternate-runtimes),
- *
- * A Google Workspace add-on deployment can be installed in developer mode,
- * which allows an add-on developer to test the experience an end-user would see
- * when installing and running the add-on in their G Suite applications.  When
- * running in developer mode, more detailed error messages are exposed in the
- * add-on UI to aid in debugging.
- *
- * A Google Workspace add-on deployment can be published to Google Workspace
- * Marketplace, which allows other Google Workspace users to discover and
- * install the add-on.  See:
- * https://developers.google.com/gsuite/add-ons/how-tos/publish-add-on-overview
- * for details.
+ * Service Description: A service for managing Google Workspace add-ons.
  *
  * This class provides the ability to make remote calls to the backing service through method
  * calls that map to API methods.
@@ -90,12 +66,14 @@ use Psr\Log\LoggerInterface;
  * @method PromiseInterface<Deployment> createDeploymentAsync(CreateDeploymentRequest $request, array $optionalArgs = [])
  * @method PromiseInterface<void> deleteDeploymentAsync(DeleteDeploymentRequest $request, array $optionalArgs = [])
  * @method PromiseInterface<Authorization> getAuthorizationAsync(GetAuthorizationRequest $request, array $optionalArgs = [])
+ * @method PromiseInterface<ChatAppConfig> getChatAppConfigAsync(GetChatAppConfigRequest $request, array $optionalArgs = [])
  * @method PromiseInterface<Deployment> getDeploymentAsync(GetDeploymentRequest $request, array $optionalArgs = [])
  * @method PromiseInterface<InstallStatus> getInstallStatusAsync(GetInstallStatusRequest $request, array $optionalArgs = [])
  * @method PromiseInterface<void> installDeploymentAsync(InstallDeploymentRequest $request, array $optionalArgs = [])
  * @method PromiseInterface<PagedListResponse> listDeploymentsAsync(ListDeploymentsRequest $request, array $optionalArgs = [])
  * @method PromiseInterface<Deployment> replaceDeploymentAsync(ReplaceDeploymentRequest $request, array $optionalArgs = [])
  * @method PromiseInterface<void> uninstallDeploymentAsync(UninstallDeploymentRequest $request, array $optionalArgs = [])
+ * @method PromiseInterface<ChatAppConfig> updateChatAppConfigAsync(UpdateChatAppConfigRequest $request, array $optionalArgs = [])
  */
 final class GSuiteAddOnsClient
 {
@@ -126,7 +104,10 @@ final class GSuiteAddOnsClient
      *
      * @internal
      */
-    public static $serviceScopes = ['https://www.googleapis.com/auth/cloud-platform'];
+    public static $serviceScopes = [
+        'https://www.googleapis.com/auth/cloud-platform',
+        'https://www.googleapis.com/auth/cloud-platform.read-only',
+    ];
 
     private static function getClientDefaults()
     {
@@ -158,6 +139,21 @@ final class GSuiteAddOnsClient
     public static function authorizationName(string $project): string
     {
         return self::getPathTemplate('authorization')->render([
+            'project' => $project,
+        ]);
+    }
+
+    /**
+     * Formats a string containing the fully-qualified path to represent a
+     * chat_app_config resource.
+     *
+     * @param string $project
+     *
+     * @return string The formatted chat_app_config resource.
+     */
+    public static function chatAppConfigName(string $project): string
+    {
+        return self::getPathTemplate('chatAppConfig')->render([
             'project' => $project,
         ]);
     }
@@ -212,13 +208,32 @@ final class GSuiteAddOnsClient
     }
 
     /**
+     * Formats a string containing the fully-qualified path to represent a topic
+     * resource.
+     *
+     * @param string $project
+     * @param string $topic
+     *
+     * @return string The formatted topic resource.
+     */
+    public static function topicName(string $project, string $topic): string
+    {
+        return self::getPathTemplate('topic')->render([
+            'project' => $project,
+            'topic' => $topic,
+        ]);
+    }
+
+    /**
      * Parses a formatted name string and returns an associative array of the components in the name.
      * The following name formats are supported:
      * Template: Pattern
      * - authorization: projects/{project}/authorization
+     * - chatAppConfig: projects/{project}/chatAppConfig
      * - deployment: projects/{project}/deployments/{deployment}
      * - installStatus: projects/{project}/deployments/{deployment}/installStatus
      * - project: projects/{project}
+     * - topic: projects/{project}/topics/{topic}
      *
      * The optional $template argument can be supplied to specify a particular pattern,
      * and must match one of the templates listed above. If no $template argument is
@@ -400,6 +415,38 @@ final class GSuiteAddOnsClient
     }
 
     /**
+     * Gets the Chat app configuration of a project. Only Chat apps built as
+     * Google Workspace add-ons are supported. Each Google Cloud project has
+     * exactly one Chat app configuration.
+     *
+     * Requires authenticating and authorizing with user credentials and the
+     * `gsuiteaddons.chatAppConfigs.get` and `chat.bots.get` IAM permissions on
+     * the project.
+     *
+     * The async variant is {@see GSuiteAddOnsClient::getChatAppConfigAsync()} .
+     *
+     * @example samples/V1/GSuiteAddOnsClient/get_chat_app_config.php
+     *
+     * @param GetChatAppConfigRequest $request     A request to house fields associated with the call.
+     * @param array                   $callOptions {
+     *     Optional.
+     *
+     *     @type RetrySettings|array $retrySettings
+     *           Retry settings to use for this call. Can be a {@see RetrySettings} object, or an
+     *           associative array of retry settings parameters. See the documentation on
+     *           {@see RetrySettings} for example usage.
+     * }
+     *
+     * @return ChatAppConfig
+     *
+     * @throws ApiException Thrown if the API call fails.
+     */
+    public function getChatAppConfig(GetChatAppConfigRequest $request, array $callOptions = []): ChatAppConfig
+    {
+        return $this->startApiCall('GetChatAppConfig', $request, $callOptions)->wait();
+    }
+
+    /**
      * Gets the deployment with the specified name.
      *
      * The async variant is {@see GSuiteAddOnsClient::getDeploymentAsync()} .
@@ -553,5 +600,37 @@ final class GSuiteAddOnsClient
     public function uninstallDeployment(UninstallDeploymentRequest $request, array $callOptions = []): void
     {
         $this->startApiCall('UninstallDeployment', $request, $callOptions)->wait();
+    }
+
+    /**
+     * Updates the Chat app configuration of a project. Only Chat apps built as
+     * Google Workspace add-ons are supported. Each Google Cloud project has
+     * exactly one Chat app configuration.
+     *
+     * Requires authenticating and authorizing with user credentials and the
+     * `gsuiteaddons.chatAppConfigs.update`, `chat.bots.update` and
+     * `chat.bots.get` IAM permissions on the project.
+     *
+     * The async variant is {@see GSuiteAddOnsClient::updateChatAppConfigAsync()} .
+     *
+     * @example samples/V1/GSuiteAddOnsClient/update_chat_app_config.php
+     *
+     * @param UpdateChatAppConfigRequest $request     A request to house fields associated with the call.
+     * @param array                      $callOptions {
+     *     Optional.
+     *
+     *     @type RetrySettings|array $retrySettings
+     *           Retry settings to use for this call. Can be a {@see RetrySettings} object, or an
+     *           associative array of retry settings parameters. See the documentation on
+     *           {@see RetrySettings} for example usage.
+     * }
+     *
+     * @return ChatAppConfig
+     *
+     * @throws ApiException Thrown if the API call fails.
+     */
+    public function updateChatAppConfig(UpdateChatAppConfigRequest $request, array $callOptions = []): ChatAppConfig
+    {
+        return $this->startApiCall('UpdateChatAppConfig', $request, $callOptions)->wait();
     }
 }

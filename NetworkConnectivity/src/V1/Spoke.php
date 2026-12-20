@@ -93,6 +93,13 @@ class Spoke extends \Google\Protobuf\Internal\Message
      */
     protected $linked_vpc_network = null;
     /**
+     * Optional. This is a gateway that can apply specialized processing to
+     * traffic going through it.
+     *
+     * Generated from protobuf field <code>.google.cloud.networkconnectivity.v1.Gateway gateway = 24 [(.google.api.field_behavior) = OPTIONAL];</code>
+     */
+    protected $gateway = null;
+    /**
      * Optional. The linked producer VPC that is associated with the spoke.
      *
      * Generated from protobuf field <code>.google.cloud.networkconnectivity.v1.LinkedProducerVpcNetwork linked_producer_vpc_network = 26 [(.google.api.field_behavior) = OPTIONAL];</code>
@@ -133,9 +140,9 @@ class Spoke extends \Google\Protobuf\Internal\Message
      */
     protected $etag = '';
     /**
-     * Optional. The list of fields waiting for hub administration's approval.
+     * Output only. The list of fields waiting for hub administrator's approval.
      *
-     * Generated from protobuf field <code>repeated string field_paths_pending_update = 28 [(.google.api.field_behavior) = OPTIONAL];</code>
+     * Generated from protobuf field <code>repeated string field_paths_pending_update = 28 [(.google.api.field_behavior) = OUTPUT_ONLY];</code>
      */
     private $field_paths_pending_update;
 
@@ -171,6 +178,9 @@ class Spoke extends \Google\Protobuf\Internal\Message
      *           Optional. Router appliance instances that are associated with the spoke.
      *     @type \Google\Cloud\NetworkConnectivity\V1\LinkedVpcNetwork $linked_vpc_network
      *           Optional. VPC network that is associated with the spoke.
+     *     @type \Google\Cloud\NetworkConnectivity\V1\Gateway $gateway
+     *           Optional. This is a gateway that can apply specialized processing to
+     *           traffic going through it.
      *     @type \Google\Cloud\NetworkConnectivity\V1\LinkedProducerVpcNetwork $linked_producer_vpc_network
      *           Optional. The linked producer VPC that is associated with the spoke.
      *     @type string $unique_id
@@ -188,7 +198,7 @@ class Spoke extends \Google\Protobuf\Internal\Message
      *           other fields, and may be sent on update and delete requests to ensure the
      *           client has an up-to-date value before proceeding.
      *     @type string[] $field_paths_pending_update
-     *           Optional. The list of fields waiting for hub administration's approval.
+     *           Output only. The list of fields waiting for hub administrator's approval.
      * }
      */
     public function __construct($data = NULL) {
@@ -551,6 +561,44 @@ class Spoke extends \Google\Protobuf\Internal\Message
     }
 
     /**
+     * Optional. This is a gateway that can apply specialized processing to
+     * traffic going through it.
+     *
+     * Generated from protobuf field <code>.google.cloud.networkconnectivity.v1.Gateway gateway = 24 [(.google.api.field_behavior) = OPTIONAL];</code>
+     * @return \Google\Cloud\NetworkConnectivity\V1\Gateway|null
+     */
+    public function getGateway()
+    {
+        return $this->gateway;
+    }
+
+    public function hasGateway()
+    {
+        return isset($this->gateway);
+    }
+
+    public function clearGateway()
+    {
+        unset($this->gateway);
+    }
+
+    /**
+     * Optional. This is a gateway that can apply specialized processing to
+     * traffic going through it.
+     *
+     * Generated from protobuf field <code>.google.cloud.networkconnectivity.v1.Gateway gateway = 24 [(.google.api.field_behavior) = OPTIONAL];</code>
+     * @param \Google\Cloud\NetworkConnectivity\V1\Gateway $var
+     * @return $this
+     */
+    public function setGateway($var)
+    {
+        GPBUtil::checkMessage($var, \Google\Cloud\NetworkConnectivity\V1\Gateway::class);
+        $this->gateway = $var;
+
+        return $this;
+    }
+
+    /**
      * Optional. The linked producer VPC that is associated with the spoke.
      *
      * Generated from protobuf field <code>.google.cloud.networkconnectivity.v1.LinkedProducerVpcNetwork linked_producer_vpc_network = 26 [(.google.api.field_behavior) = OPTIONAL];</code>
@@ -725,9 +773,9 @@ class Spoke extends \Google\Protobuf\Internal\Message
     }
 
     /**
-     * Optional. The list of fields waiting for hub administration's approval.
+     * Output only. The list of fields waiting for hub administrator's approval.
      *
-     * Generated from protobuf field <code>repeated string field_paths_pending_update = 28 [(.google.api.field_behavior) = OPTIONAL];</code>
+     * Generated from protobuf field <code>repeated string field_paths_pending_update = 28 [(.google.api.field_behavior) = OUTPUT_ONLY];</code>
      * @return RepeatedField<string>
      */
     public function getFieldPathsPendingUpdate()
@@ -736,9 +784,9 @@ class Spoke extends \Google\Protobuf\Internal\Message
     }
 
     /**
-     * Optional. The list of fields waiting for hub administration's approval.
+     * Output only. The list of fields waiting for hub administrator's approval.
      *
-     * Generated from protobuf field <code>repeated string field_paths_pending_update = 28 [(.google.api.field_behavior) = OPTIONAL];</code>
+     * Generated from protobuf field <code>repeated string field_paths_pending_update = 28 [(.google.api.field_behavior) = OUTPUT_ONLY];</code>
      * @param string[] $var
      * @return $this
      */

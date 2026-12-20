@@ -9,53 +9,54 @@ use Google\Protobuf\Internal\GPBUtil;
 use Google\Protobuf\RepeatedField;
 
 /**
- * Message describing ReportConfig object. ReportConfig is the configuration to
- * generate reports.
- * See
- * https://cloud.google.com/storage/docs/insights/using-inventory-reports#create-config-rest
- * for more details on how to set various fields.
- * Next ID: 12
+ * Message describing the `ReportConfig` object. `ReportConfig` is the
+ * configuration used to generate inventory reports. For information about
+ * how to set various fields, see [Create an inventory report
+ * configuration](https://cloud.google.com/storage/docs/insights/using-inventory-reports#create-report-config).
  *
  * Generated from protobuf message <code>google.cloud.storageinsights.v1.ReportConfig</code>
  */
 class ReportConfig extends \Google\Protobuf\Internal\Message
 {
     /**
-     * name of resource. It will be of form
-     * projects/<project>/locations/<location>/reportConfigs/<report-config-id>.
+     * Identifier. Name of resource.
+     * Format:
+     * `projects/{project_id}/locations/{location}/reportConfigs/{report-config-id}`.
      *
-     * Generated from protobuf field <code>string name = 1;</code>
+     * Generated from protobuf field <code>string name = 1 [(.google.api.field_behavior) = IDENTIFIER];</code>
      */
     protected $name = '';
     /**
-     * Output only. [Output only] Create time stamp
+     * Output only. The UTC time at which the inventory report configuration was
+     * created. This is auto-populated.
      *
      * Generated from protobuf field <code>.google.protobuf.Timestamp create_time = 2 [(.google.api.field_behavior) = OUTPUT_ONLY];</code>
      */
     protected $create_time = null;
     /**
-     * Output only. [Output only] Update time stamp
+     * Output only. The UTC time at which the inventory report configuration was
+     * updated. This is auto-populated.
      *
      * Generated from protobuf field <code>.google.protobuf.Timestamp update_time = 3 [(.google.api.field_behavior) = OUTPUT_ONLY];</code>
      */
     protected $update_time = null;
     /**
-     * The frequency of report generation.
+     * Optional. The frequency of the inventory report generation.
      *
-     * Generated from protobuf field <code>.google.cloud.storageinsights.v1.FrequencyOptions frequency_options = 5;</code>
+     * Generated from protobuf field <code>.google.cloud.storageinsights.v1.FrequencyOptions frequency_options = 5 [(.google.api.field_behavior) = OPTIONAL];</code>
      */
     protected $frequency_options = null;
     /**
-     * Labels as key value pairs
+     * Optional. Labels as key value pairs
      *
-     * Generated from protobuf field <code>map<string, string> labels = 10;</code>
+     * Generated from protobuf field <code>map<string, string> labels = 10 [(.google.api.field_behavior) = OPTIONAL];</code>
      */
     private $labels;
     /**
-     * User provided display name which can be empty and limited to 256 characters
-     * that is editable.
+     * Optional. User provided display name that can be empty and limited to 256
+     * characters that is editable..
      *
-     * Generated from protobuf field <code>string display_name = 11;</code>
+     * Generated from protobuf field <code>string display_name = 11 [(.google.api.field_behavior) = OPTIONAL];</code>
      */
     protected $display_name = '';
     protected $report_format;
@@ -68,25 +69,28 @@ class ReportConfig extends \Google\Protobuf\Internal\Message
      *     Optional. Data for populating the Message object.
      *
      *     @type string $name
-     *           name of resource. It will be of form
-     *           projects/<project>/locations/<location>/reportConfigs/<report-config-id>.
+     *           Identifier. Name of resource.
+     *           Format:
+     *           `projects/{project_id}/locations/{location}/reportConfigs/{report-config-id}`.
      *     @type \Google\Protobuf\Timestamp $create_time
-     *           Output only. [Output only] Create time stamp
+     *           Output only. The UTC time at which the inventory report configuration was
+     *           created. This is auto-populated.
      *     @type \Google\Protobuf\Timestamp $update_time
-     *           Output only. [Output only] Update time stamp
+     *           Output only. The UTC time at which the inventory report configuration was
+     *           updated. This is auto-populated.
      *     @type \Google\Cloud\StorageInsights\V1\FrequencyOptions $frequency_options
-     *           The frequency of report generation.
+     *           Optional. The frequency of the inventory report generation.
      *     @type \Google\Cloud\StorageInsights\V1\CSVOptions $csv_options
      *           Options for CSV formatted reports.
      *     @type \Google\Cloud\StorageInsights\V1\ParquetOptions $parquet_options
      *           Options for Parquet formatted reports.
      *     @type \Google\Cloud\StorageInsights\V1\ObjectMetadataReportOptions $object_metadata_report_options
-     *           Report for exporting object metadata.
+     *           Options for including object metadata in an inventory report.
      *     @type array|\Google\Protobuf\Internal\MapField $labels
-     *           Labels as key value pairs
+     *           Optional. Labels as key value pairs
      *     @type string $display_name
-     *           User provided display name which can be empty and limited to 256 characters
-     *           that is editable.
+     *           Optional. User provided display name that can be empty and limited to 256
+     *           characters that is editable..
      * }
      */
     public function __construct($data = NULL) {
@@ -95,10 +99,11 @@ class ReportConfig extends \Google\Protobuf\Internal\Message
     }
 
     /**
-     * name of resource. It will be of form
-     * projects/<project>/locations/<location>/reportConfigs/<report-config-id>.
+     * Identifier. Name of resource.
+     * Format:
+     * `projects/{project_id}/locations/{location}/reportConfigs/{report-config-id}`.
      *
-     * Generated from protobuf field <code>string name = 1;</code>
+     * Generated from protobuf field <code>string name = 1 [(.google.api.field_behavior) = IDENTIFIER];</code>
      * @return string
      */
     public function getName()
@@ -107,10 +112,11 @@ class ReportConfig extends \Google\Protobuf\Internal\Message
     }
 
     /**
-     * name of resource. It will be of form
-     * projects/<project>/locations/<location>/reportConfigs/<report-config-id>.
+     * Identifier. Name of resource.
+     * Format:
+     * `projects/{project_id}/locations/{location}/reportConfigs/{report-config-id}`.
      *
-     * Generated from protobuf field <code>string name = 1;</code>
+     * Generated from protobuf field <code>string name = 1 [(.google.api.field_behavior) = IDENTIFIER];</code>
      * @param string $var
      * @return $this
      */
@@ -123,7 +129,8 @@ class ReportConfig extends \Google\Protobuf\Internal\Message
     }
 
     /**
-     * Output only. [Output only] Create time stamp
+     * Output only. The UTC time at which the inventory report configuration was
+     * created. This is auto-populated.
      *
      * Generated from protobuf field <code>.google.protobuf.Timestamp create_time = 2 [(.google.api.field_behavior) = OUTPUT_ONLY];</code>
      * @return \Google\Protobuf\Timestamp|null
@@ -144,7 +151,8 @@ class ReportConfig extends \Google\Protobuf\Internal\Message
     }
 
     /**
-     * Output only. [Output only] Create time stamp
+     * Output only. The UTC time at which the inventory report configuration was
+     * created. This is auto-populated.
      *
      * Generated from protobuf field <code>.google.protobuf.Timestamp create_time = 2 [(.google.api.field_behavior) = OUTPUT_ONLY];</code>
      * @param \Google\Protobuf\Timestamp $var
@@ -159,7 +167,8 @@ class ReportConfig extends \Google\Protobuf\Internal\Message
     }
 
     /**
-     * Output only. [Output only] Update time stamp
+     * Output only. The UTC time at which the inventory report configuration was
+     * updated. This is auto-populated.
      *
      * Generated from protobuf field <code>.google.protobuf.Timestamp update_time = 3 [(.google.api.field_behavior) = OUTPUT_ONLY];</code>
      * @return \Google\Protobuf\Timestamp|null
@@ -180,7 +189,8 @@ class ReportConfig extends \Google\Protobuf\Internal\Message
     }
 
     /**
-     * Output only. [Output only] Update time stamp
+     * Output only. The UTC time at which the inventory report configuration was
+     * updated. This is auto-populated.
      *
      * Generated from protobuf field <code>.google.protobuf.Timestamp update_time = 3 [(.google.api.field_behavior) = OUTPUT_ONLY];</code>
      * @param \Google\Protobuf\Timestamp $var
@@ -195,9 +205,9 @@ class ReportConfig extends \Google\Protobuf\Internal\Message
     }
 
     /**
-     * The frequency of report generation.
+     * Optional. The frequency of the inventory report generation.
      *
-     * Generated from protobuf field <code>.google.cloud.storageinsights.v1.FrequencyOptions frequency_options = 5;</code>
+     * Generated from protobuf field <code>.google.cloud.storageinsights.v1.FrequencyOptions frequency_options = 5 [(.google.api.field_behavior) = OPTIONAL];</code>
      * @return \Google\Cloud\StorageInsights\V1\FrequencyOptions|null
      */
     public function getFrequencyOptions()
@@ -216,9 +226,9 @@ class ReportConfig extends \Google\Protobuf\Internal\Message
     }
 
     /**
-     * The frequency of report generation.
+     * Optional. The frequency of the inventory report generation.
      *
-     * Generated from protobuf field <code>.google.cloud.storageinsights.v1.FrequencyOptions frequency_options = 5;</code>
+     * Generated from protobuf field <code>.google.cloud.storageinsights.v1.FrequencyOptions frequency_options = 5 [(.google.api.field_behavior) = OPTIONAL];</code>
      * @param \Google\Cloud\StorageInsights\V1\FrequencyOptions $var
      * @return $this
      */
@@ -293,7 +303,7 @@ class ReportConfig extends \Google\Protobuf\Internal\Message
     }
 
     /**
-     * Report for exporting object metadata.
+     * Options for including object metadata in an inventory report.
      *
      * Generated from protobuf field <code>.google.cloud.storageinsights.v1.ObjectMetadataReportOptions object_metadata_report_options = 8;</code>
      * @return \Google\Cloud\StorageInsights\V1\ObjectMetadataReportOptions|null
@@ -309,7 +319,7 @@ class ReportConfig extends \Google\Protobuf\Internal\Message
     }
 
     /**
-     * Report for exporting object metadata.
+     * Options for including object metadata in an inventory report.
      *
      * Generated from protobuf field <code>.google.cloud.storageinsights.v1.ObjectMetadataReportOptions object_metadata_report_options = 8;</code>
      * @param \Google\Cloud\StorageInsights\V1\ObjectMetadataReportOptions $var
@@ -324,9 +334,9 @@ class ReportConfig extends \Google\Protobuf\Internal\Message
     }
 
     /**
-     * Labels as key value pairs
+     * Optional. Labels as key value pairs
      *
-     * Generated from protobuf field <code>map<string, string> labels = 10;</code>
+     * Generated from protobuf field <code>map<string, string> labels = 10 [(.google.api.field_behavior) = OPTIONAL];</code>
      * @return \Google\Protobuf\Internal\MapField
      */
     public function getLabels()
@@ -335,9 +345,9 @@ class ReportConfig extends \Google\Protobuf\Internal\Message
     }
 
     /**
-     * Labels as key value pairs
+     * Optional. Labels as key value pairs
      *
-     * Generated from protobuf field <code>map<string, string> labels = 10;</code>
+     * Generated from protobuf field <code>map<string, string> labels = 10 [(.google.api.field_behavior) = OPTIONAL];</code>
      * @param array|\Google\Protobuf\Internal\MapField $var
      * @return $this
      */
@@ -350,10 +360,10 @@ class ReportConfig extends \Google\Protobuf\Internal\Message
     }
 
     /**
-     * User provided display name which can be empty and limited to 256 characters
-     * that is editable.
+     * Optional. User provided display name that can be empty and limited to 256
+     * characters that is editable..
      *
-     * Generated from protobuf field <code>string display_name = 11;</code>
+     * Generated from protobuf field <code>string display_name = 11 [(.google.api.field_behavior) = OPTIONAL];</code>
      * @return string
      */
     public function getDisplayName()
@@ -362,10 +372,10 @@ class ReportConfig extends \Google\Protobuf\Internal\Message
     }
 
     /**
-     * User provided display name which can be empty and limited to 256 characters
-     * that is editable.
+     * Optional. User provided display name that can be empty and limited to 256
+     * characters that is editable..
      *
-     * Generated from protobuf field <code>string display_name = 11;</code>
+     * Generated from protobuf field <code>string display_name = 11 [(.google.api.field_behavior) = OPTIONAL];</code>
      * @param string $var
      * @return $this
      */

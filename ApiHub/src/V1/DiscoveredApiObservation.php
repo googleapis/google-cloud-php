@@ -62,8 +62,8 @@ class DiscoveredApiObservation extends \Google\Protobuf\Internal\Message
      */
     protected $api_operation_count = 0;
     /**
-     * Optional. For an observation pushed from a gcp resource, this would be the
-     * gcp project id.
+     * Optional. For an observation pushed from a Google Cloud resource, this
+     * would be the Google Cloud project id.
      *
      * Generated from protobuf field <code>string origin = 8 [(.google.api.field_behavior) = OPTIONAL];</code>
      */
@@ -131,8 +131,8 @@ class DiscoveredApiObservation extends \Google\Protobuf\Internal\Message
      *     @type int|string $api_operation_count
      *           Optional. The number of observed API Operations.
      *     @type string $origin
-     *           Optional. For an observation pushed from a gcp resource, this would be the
-     *           gcp project id.
+     *           Optional. For an observation pushed from a Google Cloud resource, this
+     *           would be the Google Cloud project id.
      *     @type int[] $source_types
      *           Optional. The type of the source from which the observation was collected.
      *     @type int|string $known_operations_count
@@ -354,8 +354,8 @@ class DiscoveredApiObservation extends \Google\Protobuf\Internal\Message
     }
 
     /**
-     * Optional. For an observation pushed from a gcp resource, this would be the
-     * gcp project id.
+     * Optional. For an observation pushed from a Google Cloud resource, this
+     * would be the Google Cloud project id.
      *
      * Generated from protobuf field <code>string origin = 8 [(.google.api.field_behavior) = OPTIONAL];</code>
      * @return string
@@ -366,8 +366,8 @@ class DiscoveredApiObservation extends \Google\Protobuf\Internal\Message
     }
 
     /**
-     * Optional. For an observation pushed from a gcp resource, this would be the
-     * gcp project id.
+     * Optional. For an observation pushed from a Google Cloud resource, this
+     * would be the Google Cloud project id.
      *
      * Generated from protobuf field <code>string origin = 8 [(.google.api.field_behavior) = OPTIONAL];</code>
      * @param string $var

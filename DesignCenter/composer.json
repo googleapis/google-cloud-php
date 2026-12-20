@@ -19,7 +19,7 @@
     "require": {
         "php": "^8.2",
         "google/gax": "^1.51.0",
-        "google/cloud-apphub": "^0.7",
+        "google/cloud-apphub": "^0.8",
         "google/cloud-config": "^1.11"
     },
     "require-dev": {

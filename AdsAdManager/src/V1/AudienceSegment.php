@@ -41,13 +41,23 @@ class AudienceSegment extends \Google\Protobuf\Internal\Message
      */
     protected $display_name = null;
     /**
-     * Optional. Unordered list. IDs of the categories that this audience segment
-     * belongs to. See `segment_categories` for additional information about the
-     * categories.
+     * Optional. Unordered list. Deprecated: Use `audience_segment_categories`
+     * instead. IDs of the categories that this audience segment belongs to. See
+     * `segment_categories` for additional information about the categories.
      *
-     * Generated from protobuf field <code>repeated int64 category_ids = 3 [(.google.api.field_behavior) = OPTIONAL, (.google.api.field_behavior) = UNORDERED_LIST];</code>
+     * Generated from protobuf field <code>repeated int64 category_ids = 3 [deprecated = true, (.google.api.field_behavior) = OPTIONAL, (.google.api.field_behavior) = UNORDERED_LIST];</code>
+     * @deprecated
      */
     private $category_ids;
+    /**
+     * Optional. Unordered list. The resource names of the
+     * [AudienceSegmentCategory][google.ads.admanager.v1.AudienceSegmentCategory]
+     * resources that this audience segment belongs to. Format:
+     * `networks/{network_code}/audienceSegmentCategories/{audience_segment_category_id}`
+     *
+     * Generated from protobuf field <code>repeated string audience_segment_categories = 33 [(.google.api.field_behavior) = OPTIONAL, (.google.api.field_behavior) = UNORDERED_LIST, (.google.api.resource_reference) = {</code>
+     */
+    private $audience_segment_categories;
     /**
      * Optional. Description of the `AudienceSegment`. This has a maximum length
      * of 8192 characters.
@@ -144,9 +154,14 @@ class AudienceSegment extends \Google\Protobuf\Internal\Message
      *           Required. Display name of the `AudienceSegment`. The attribute has a
      *           maximum length of 255 characters.
      *     @type int[]|string[] $category_ids
-     *           Optional. Unordered list. IDs of the categories that this audience segment
-     *           belongs to. See `segment_categories` for additional information about the
-     *           categories.
+     *           Optional. Unordered list. Deprecated: Use `audience_segment_categories`
+     *           instead. IDs of the categories that this audience segment belongs to. See
+     *           `segment_categories` for additional information about the categories.
+     *     @type string[] $audience_segment_categories
+     *           Optional. Unordered list. The resource names of the
+     *           [AudienceSegmentCategory][google.ads.admanager.v1.AudienceSegmentCategory]
+     *           resources that this audience segment belongs to. Format:
+     *           `networks/{network_code}/audienceSegmentCategories/{audience_segment_category_id}`
      *     @type string $description
      *           Optional. Description of the `AudienceSegment`. This has a maximum length
      *           of 8192 characters.
@@ -386,31 +401,71 @@ class AudienceSegment extends \Google\Protobuf\Internal\Message
     }
 
     /**
-     * Optional. Unordered list. IDs of the categories that this audience segment
-     * belongs to. See `segment_categories` for additional information about the
-     * categories.
+     * Optional. Unordered list. Deprecated: Use `audience_segment_categories`
+     * instead. IDs of the categories that this audience segment belongs to. See
+     * `segment_categories` for additional information about the categories.
      *
-     * Generated from protobuf field <code>repeated int64 category_ids = 3 [(.google.api.field_behavior) = OPTIONAL, (.google.api.field_behavior) = UNORDERED_LIST];</code>
+     * Generated from protobuf field <code>repeated int64 category_ids = 3 [deprecated = true, (.google.api.field_behavior) = OPTIONAL, (.google.api.field_behavior) = UNORDERED_LIST];</code>
      * @return RepeatedField<int>|RepeatedField<string>
+     * @deprecated
      */
     public function getCategoryIds()
     {
+        if (count($this->category_ids) !== 0) {
+            @trigger_error('category_ids is deprecated.', E_USER_DEPRECATED);
+        }
         return $this->category_ids;
     }
 
     /**
-     * Optional. Unordered list. IDs of the categories that this audience segment
-     * belongs to. See `segment_categories` for additional information about the
-     * categories.
+     * Optional. Unordered list. Deprecated: Use `audience_segment_categories`
+     * instead. IDs of the categories that this audience segment belongs to. See
+     * `segment_categories` for additional information about the categories.
      *
-     * Generated from protobuf field <code>repeated int64 category_ids = 3 [(.google.api.field_behavior) = OPTIONAL, (.google.api.field_behavior) = UNORDERED_LIST];</code>
+     * Generated from protobuf field <code>repeated int64 category_ids = 3 [deprecated = true, (.google.api.field_behavior) = OPTIONAL, (.google.api.field_behavior) = UNORDERED_LIST];</code>
      * @param int[]|string[] $var
      * @return $this
+     * @deprecated
      */
     public function setCategoryIds($var)
     {
         $arr = GPBUtil::checkRepeatedField($var, \Google\Protobuf\Internal\GPBType::INT64);
+        if (count($arr) !== 0) {
+            @trigger_error('category_ids is deprecated.', E_USER_DEPRECATED);
+        }
         $this->category_ids = $arr;
+
+        return $this;
+    }
+
+    /**
+     * Optional. Unordered list. The resource names of the
+     * [AudienceSegmentCategory][google.ads.admanager.v1.AudienceSegmentCategory]
+     * resources that this audience segment belongs to. Format:
+     * `networks/{network_code}/audienceSegmentCategories/{audience_segment_category_id}`
+     *
+     * Generated from protobuf field <code>repeated string audience_segment_categories = 33 [(.google.api.field_behavior) = OPTIONAL, (.google.api.field_behavior) = UNORDERED_LIST, (.google.api.resource_reference) = {</code>
+     * @return RepeatedField<string>
+     */
+    public function getAudienceSegmentCategories()
+    {
+        return $this->audience_segment_categories;
+    }
+
+    /**
+     * Optional. Unordered list. The resource names of the
+     * [AudienceSegmentCategory][google.ads.admanager.v1.AudienceSegmentCategory]
+     * resources that this audience segment belongs to. Format:
+     * `networks/{network_code}/audienceSegmentCategories/{audience_segment_category_id}`
+     *
+     * Generated from protobuf field <code>repeated string audience_segment_categories = 33 [(.google.api.field_behavior) = OPTIONAL, (.google.api.field_behavior) = UNORDERED_LIST, (.google.api.resource_reference) = {</code>
+     * @param string[] $var
+     * @return $this
+     */
+    public function setAudienceSegmentCategories($var)
+    {
+        $arr = GPBUtil::checkRepeatedField($var, \Google\Protobuf\Internal\GPBType::STRING);
+        $this->audience_segment_categories = $arr;
 
         return $this;
     }

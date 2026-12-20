@@ -28,9 +28,8 @@ use Google\Auth\HttpHandler\HttpHandlerFactory;
 use GuzzleHttp\Psr7\Request;
 use GuzzleHttp\Psr7\Utils;
 use InvalidArgumentException;
-use phpseclib3\Crypt\PublicKeyLoader;
-use phpseclib3\Crypt\RSA;
-use phpseclib3\Math\BigInteger;
+use phpseclib3\Crypt\RSA as RSA3;
+use phpseclib4\Crypt\RSA as RSA4;
 use Psr\Cache\CacheItemPoolInterface;
 use RuntimeException;
 use SimpleJWT\InvalidTokenException;
@@ -83,13 +82,15 @@ class AccessToken
     /**
      * Verifies an id token and returns the authenticated apiLoginTicket.
      * Throws an exception if the id token is not valid.
-     * The audience parameter can be used to control which id tokens are
-     * accepted.  By default, the id token must have been issued to this OAuth2 client.
+     * The `audience` option should be set to the expected recipient (for
+     * example, your OAuth2 client ID or target endpoint URL) to verify the
+     * token's `aud` claim. When omitted, audience validation is skipped.
      *
      * @param string $token The JSON Web Token to be verified.
      * @param array<mixed> $options [optional] {
      *     Configuration options.
-     *     @type string $audience The indended recipient of the token.
+     *     @type string $audience The intended recipient of the token. When
+     *        omitted, the `aud` claim is not verified.
      *     @type string $issuer The intended issuer of the token.
      *     @type string $cacheKey The cache key of the cached certs. Defaults to
      *        the sha1 of $certsLocation if provided, otherwise is set to
@@ -400,8 +401,8 @@ class AccessToken
      */
     private function checkAndInitializePhpsec()
     {
-        if (!class_exists(RSA::class)) {
-            throw new RuntimeException('Please require phpseclib/phpseclib v3 to use this utility.');
+        if (!class_exists(RSA3::class) && !class_exists(RSA4::class)) {
+            throw new RuntimeException('Please require phpseclib/phpseclib v3 or v4 to use this utility.');
         }
     }
 
@@ -411,11 +412,16 @@ class AccessToken
      */
     private function loadPhpsecPublicKey(string $modulus, string $exponent): string
     {
-        $key = PublicKeyLoader::load([
-            'n' => new BigInteger($this->callJwtStatic('urlsafeB64Decode', [
+        /** @var string $phpseclib */
+        $phpseclib = class_exists(RSA4::class) ? 'phpseclib4' : 'phpseclib3';
+        $publicKeyLoader = $phpseclib . '\\Crypt\\PublicKeyLoader';
+        $bigInteger = $phpseclib . '\\Math\\BigInteger';
+
+        $key = $publicKeyLoader::load([
+            'n' => new $bigInteger($this->callJwtStatic('urlsafeB64Decode', [
                 $modulus,
             ]), 256),
-            'e' => new BigInteger($this->callJwtStatic('urlsafeB64Decode', [
+            'e' => new $bigInteger($this->callJwtStatic('urlsafeB64Decode', [
                 $exponent
             ]), 256),
         ]);

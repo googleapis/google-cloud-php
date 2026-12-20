@@ -24,6 +24,9 @@ use Google\Rpc\Code;
 
 /**
  * The GrpcRequestWrapper is responsible for delivering gRPC requests.
+ *
+ * @deprecated No longer used; handwritten clients delegate gRPC calls to GAPIC
+ *     clients via `google/gax`.
  */
 class GrpcRequestWrapper
 {

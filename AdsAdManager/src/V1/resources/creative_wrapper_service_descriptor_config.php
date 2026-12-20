@@ -133,7 +133,7 @@ return [
                 'creativeWrapper' => 'networks/{network_code}/creativeWrappers/{creative_wrapper}',
                 'label' => 'networks/{network_code}/labels/{label}',
                 'network' => 'networks/{network_code}',
-                'thirdPartyCompany' => 'networks/{network_code}/thirdPartyCompanies/{third_party_company}',
+                'richMediaAdsCompany' => 'networks/{network_code}/richMediaAdsCompanies/{rich_media_ads_company}',
             ],
         ],
     ],

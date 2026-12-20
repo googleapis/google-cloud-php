@@ -9,14 +9,15 @@ use Google\Protobuf\Internal\GPBUtil;
 use Google\Protobuf\RepeatedField;
 
 /**
- * Message for response to listing ReportConfigs
+ * Response message for
+ * [`ListReportConfigs`][google.cloud.storageinsights.v1.StorageInsights.ListReportConfigs]
  *
  * Generated from protobuf message <code>google.cloud.storageinsights.v1.ListReportConfigsResponse</code>
  */
 class ListReportConfigsResponse extends \Google\Protobuf\Internal\Message
 {
     /**
-     * The list of ReportConfig
+     * The list of `ReportConfig`
      *
      * Generated from protobuf field <code>repeated .google.cloud.storageinsights.v1.ReportConfig report_configs = 1;</code>
      */
@@ -41,7 +42,7 @@ class ListReportConfigsResponse extends \Google\Protobuf\Internal\Message
      *     Optional. Data for populating the Message object.
      *
      *     @type \Google\Cloud\StorageInsights\V1\ReportConfig[] $report_configs
-     *           The list of ReportConfig
+     *           The list of `ReportConfig`
      *     @type string $next_page_token
      *           A token identifying a page of results the server should return.
      *     @type string[] $unreachable
@@ -54,7 +55,7 @@ class ListReportConfigsResponse extends \Google\Protobuf\Internal\Message
     }
 
     /**
-     * The list of ReportConfig
+     * The list of `ReportConfig`
      *
      * Generated from protobuf field <code>repeated .google.cloud.storageinsights.v1.ReportConfig report_configs = 1;</code>
      * @return RepeatedField<\Google\Cloud\StorageInsights\V1\ReportConfig>
@@ -65,7 +66,7 @@ class ListReportConfigsResponse extends \Google\Protobuf\Internal\Message
     }
 
     /**
-     * The list of ReportConfig
+     * The list of `ReportConfig`
      *
      * Generated from protobuf field <code>repeated .google.cloud.storageinsights.v1.ReportConfig report_configs = 1;</code>
      * @param \Google\Cloud\StorageInsights\V1\ReportConfig[] $var

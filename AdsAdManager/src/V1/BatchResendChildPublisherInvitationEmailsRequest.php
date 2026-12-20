@@ -25,7 +25,7 @@ class BatchResendChildPublisherInvitationEmailsRequest extends \Google\Protobuf\
      * Required. Resource names of the
      * [ChildPublishers][google.ads.admanager.v1.ChildPublisher] that should be
      * resent invitation emails. Format:
-     * `networks/{network_code}/childPublisher/{child_publisher_id}`
+     * `networks/{network_code}/childPublishers/{child_publisher_id}`
      *
      * Generated from protobuf field <code>repeated string names = 2 [(.google.api.field_behavior) = REQUIRED, (.google.api.resource_reference) = {</code>
      */
@@ -37,7 +37,7 @@ class BatchResendChildPublisherInvitationEmailsRequest extends \Google\Protobuf\
      * @param string[] $names  Required. Resource names of the
      *                         [ChildPublishers][google.ads.admanager.v1.ChildPublisher] that should be
      *                         resent invitation emails. Format:
-     *                         `networks/{network_code}/childPublisher/{child_publisher_id}`
+     *                         `networks/{network_code}/childPublishers/{child_publisher_id}`
      *                         Please see {@see ChildPublisherServiceClient::childPublisherName()} for help formatting this field.
      *
      * @return \Google\Ads\AdManager\V1\BatchResendChildPublisherInvitationEmailsRequest
@@ -63,7 +63,7 @@ class BatchResendChildPublisherInvitationEmailsRequest extends \Google\Protobuf\
      *           Required. Resource names of the
      *           [ChildPublishers][google.ads.admanager.v1.ChildPublisher] that should be
      *           resent invitation emails. Format:
-     *           `networks/{network_code}/childPublisher/{child_publisher_id}`
+     *           `networks/{network_code}/childPublishers/{child_publisher_id}`
      * }
      */
     public function __construct($data = NULL) {
@@ -101,7 +101,7 @@ class BatchResendChildPublisherInvitationEmailsRequest extends \Google\Protobuf\
      * Required. Resource names of the
      * [ChildPublishers][google.ads.admanager.v1.ChildPublisher] that should be
      * resent invitation emails. Format:
-     * `networks/{network_code}/childPublisher/{child_publisher_id}`
+     * `networks/{network_code}/childPublishers/{child_publisher_id}`
      *
      * Generated from protobuf field <code>repeated string names = 2 [(.google.api.field_behavior) = REQUIRED, (.google.api.resource_reference) = {</code>
      * @return RepeatedField<string>
@@ -115,7 +115,7 @@ class BatchResendChildPublisherInvitationEmailsRequest extends \Google\Protobuf\
      * Required. Resource names of the
      * [ChildPublishers][google.ads.admanager.v1.ChildPublisher] that should be
      * resent invitation emails. Format:
-     * `networks/{network_code}/childPublisher/{child_publisher_id}`
+     * `networks/{network_code}/childPublishers/{child_publisher_id}`
      *
      * Generated from protobuf field <code>repeated string names = 2 [(.google.api.field_behavior) = REQUIRED, (.google.api.resource_reference) = {</code>
      * @param string[] $var

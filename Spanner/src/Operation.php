@@ -100,7 +100,7 @@ class Operation
         array $options = []
     ) {
         /** @var array $options */
-        $options = $this->validateOptions(
+        [$options] = $this->validateOptions(
             $options,
             ['returnInt64AsObject', 'routeToLeader', 'defaultQueryOptions']
         );

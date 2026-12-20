@@ -53,15 +53,15 @@ class LinkedProducerVpcNetwork extends \Google\Protobuf\Internal\Message
      */
     private $include_export_ranges;
     /**
-     * Optional. The proposed include export IP ranges waiting for hub
-     * administration's approval.
+     * Output only. The proposed include export IP ranges waiting for hub
+     * administrator's approval.
      *
-     * Generated from protobuf field <code>repeated string proposed_include_export_ranges = 7 [(.google.api.field_behavior) = OPTIONAL];</code>
+     * Generated from protobuf field <code>repeated string proposed_include_export_ranges = 7 [(.google.api.field_behavior) = OUTPUT_ONLY];</code>
      */
     private $proposed_include_export_ranges;
     /**
      * Output only. The proposed exclude export IP ranges waiting for hub
-     * administration's approval.
+     * administrator's approval.
      *
      * Generated from protobuf field <code>repeated string proposed_exclude_export_ranges = 8 [(.google.api.field_behavior) = OUTPUT_ONLY];</code>
      */
@@ -89,11 +89,11 @@ class LinkedProducerVpcNetwork extends \Google\Protobuf\Internal\Message
      *     @type string[] $include_export_ranges
      *           Optional. IP ranges allowed to be included from peering.
      *     @type string[] $proposed_include_export_ranges
-     *           Optional. The proposed include export IP ranges waiting for hub
-     *           administration's approval.
+     *           Output only. The proposed include export IP ranges waiting for hub
+     *           administrator's approval.
      *     @type string[] $proposed_exclude_export_ranges
      *           Output only. The proposed exclude export IP ranges waiting for hub
-     *           administration's approval.
+     *           administrator's approval.
      * }
      */
     public function __construct($data = NULL) {
@@ -264,10 +264,10 @@ class LinkedProducerVpcNetwork extends \Google\Protobuf\Internal\Message
     }
 
     /**
-     * Optional. The proposed include export IP ranges waiting for hub
-     * administration's approval.
+     * Output only. The proposed include export IP ranges waiting for hub
+     * administrator's approval.
      *
-     * Generated from protobuf field <code>repeated string proposed_include_export_ranges = 7 [(.google.api.field_behavior) = OPTIONAL];</code>
+     * Generated from protobuf field <code>repeated string proposed_include_export_ranges = 7 [(.google.api.field_behavior) = OUTPUT_ONLY];</code>
      * @return RepeatedField<string>
      */
     public function getProposedIncludeExportRanges()
@@ -276,10 +276,10 @@ class LinkedProducerVpcNetwork extends \Google\Protobuf\Internal\Message
     }
 
     /**
-     * Optional. The proposed include export IP ranges waiting for hub
-     * administration's approval.
+     * Output only. The proposed include export IP ranges waiting for hub
+     * administrator's approval.
      *
-     * Generated from protobuf field <code>repeated string proposed_include_export_ranges = 7 [(.google.api.field_behavior) = OPTIONAL];</code>
+     * Generated from protobuf field <code>repeated string proposed_include_export_ranges = 7 [(.google.api.field_behavior) = OUTPUT_ONLY];</code>
      * @param string[] $var
      * @return $this
      */
@@ -293,7 +293,7 @@ class LinkedProducerVpcNetwork extends \Google\Protobuf\Internal\Message
 
     /**
      * Output only. The proposed exclude export IP ranges waiting for hub
-     * administration's approval.
+     * administrator's approval.
      *
      * Generated from protobuf field <code>repeated string proposed_exclude_export_ranges = 8 [(.google.api.field_behavior) = OUTPUT_ONLY];</code>
      * @return RepeatedField<string>
@@ -305,7 +305,7 @@ class LinkedProducerVpcNetwork extends \Google\Protobuf\Internal\Message
 
     /**
      * Output only. The proposed exclude export IP ranges waiting for hub
-     * administration's approval.
+     * administrator's approval.
      *
      * Generated from protobuf field <code>repeated string proposed_exclude_export_ranges = 8 [(.google.api.field_behavior) = OUTPUT_ONLY];</code>
      * @param string[] $var

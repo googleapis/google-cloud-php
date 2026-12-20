@@ -23,18 +23,6 @@
 return [
     'interfaces' => [
         'google.ads.admanager.v1.OrderService' => [
-            'BatchApproveAndOverbookOrders' => [
-                'method' => 'post',
-                'uriTemplate' => '/v1/{parent=networks/*}/orders:batchApproveAndOverbook',
-                'body' => '*',
-                'placeholders' => [
-                    'parent' => [
-                        'getters' => [
-                            'getParent',
-                        ],
-                    ],
-                ],
-            ],
             'BatchApproveOrders' => [
                 'method' => 'post',
                 'uriTemplate' => '/v1/{parent=networks/*}/orders:batchApprove',
@@ -131,18 +119,6 @@ return [
                     ],
                 ],
             ],
-            'BatchResumeAndOverbookOrders' => [
-                'method' => 'post',
-                'uriTemplate' => '/v1/{parent=networks/*}/orders:batchResumeAndOverbook',
-                'body' => '*',
-                'placeholders' => [
-                    'parent' => [
-                        'getters' => [
-                            'getParent',
-                        ],
-                    ],
-                ],
-            ],
             'BatchResumeOrders' => [
                 'method' => 'post',
                 'uriTemplate' => '/v1/{parent=networks/*}/orders:batchResume',
@@ -182,18 +158,6 @@ return [
             'BatchSubmitOrdersForApproval' => [
                 'method' => 'post',
                 'uriTemplate' => '/v1/{parent=networks/*}/orders:batchSubmitForApproval',
-                'body' => '*',
-                'placeholders' => [
-                    'parent' => [
-                        'getters' => [
-                            'getParent',
-                        ],
-                    ],
-                ],
-            ],
-            'BatchSubmitOrdersForApprovalAndOverbook' => [
-                'method' => 'post',
-                'uriTemplate' => '/v1/{parent=networks/*}/orders:batchSubmitForApprovalAndOverbook',
                 'body' => '*',
                 'placeholders' => [
                     'parent' => [

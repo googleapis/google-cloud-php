@@ -18,10 +18,13 @@
         "google/cloud-storage": "^2.0",
         "google/cloud-bigquery-reservation": "^2.0",
         "nikic/php-parser": "^5.0",
-        "google/cloud-bigquery-connection": "^2.1"
+        "google/cloud-bigquery-connection": "^2.1",
+        "google/cloud-bigquery-storage": "^2.6"
     },
     "suggest": {
-        "google/cloud-storage": "Makes it easier to load data from Cloud Storage into BigQuery"
+        "google/cloud-storage": "Makes it easier to load data from Cloud Storage into BigQuery",
+        "google/cloud-bigquery-storage": "Enables streaming Apache Arrow query results via BigQueryClient::runQueryArrow()",
+        "ext-grpc": "Required for streaming Apache Arrow query results via BigQueryClient::runQueryArrow()"
     },
     "extra": {
         "component": {

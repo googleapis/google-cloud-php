@@ -446,6 +446,8 @@ class StorageObjectTest extends SnippetTestCase
 
         $rw = $this->prophesize(RequestWrapper::class);
         $rw->keyFile()->willReturn($kf);
+        $rw->universeDomain()->willReturn('googleapis.com');
+        $rw->checkUniverseDomain(Argument::any());
 
         $creds = $this->prophesize(ServiceAccountCredentials::class);
         $creds->signBlob(Argument::any(), Argument::any())->willReturn('foo');
@@ -476,6 +478,8 @@ class StorageObjectTest extends SnippetTestCase
 
         $rw = $this->prophesize(RequestWrapper::class);
         $rw->keyFile()->willReturn($kf);
+        $rw->universeDomain()->willReturn('googleapis.com');
+        $rw->checkUniverseDomain(Argument::any());
 
         $creds = $this->prophesize(ServiceAccountCredentials::class);
         $creds->signBlob(Argument::any(), Argument::any())->willReturn('foo');
@@ -506,6 +510,8 @@ class StorageObjectTest extends SnippetTestCase
 
         $rw = $this->prophesize(RequestWrapper::class);
         $rw->keyFile()->willReturn($kf);
+        $rw->universeDomain()->willReturn('googleapis.com');
+        $rw->checkUniverseDomain(Argument::any());
 
         $creds = $this->prophesize(ServiceAccountCredentials::class);
         $creds->signBlob(Argument::any(), Argument::any())->willReturn('foo');
@@ -535,6 +541,8 @@ class StorageObjectTest extends SnippetTestCase
 
         $rw = $this->prophesize(RequestWrapper::class);
         $rw->keyFile()->willReturn($kf);
+        $rw->universeDomain()->willReturn('googleapis.com');
+        $rw->checkUniverseDomain(Argument::any());
 
         $creds = $this->prophesize(ServiceAccountCredentials::class);
         $creds->signBlob(Argument::any(), Argument::any())->willReturn('foo');
@@ -563,6 +571,8 @@ class StorageObjectTest extends SnippetTestCase
 
         $rw = $this->prophesize(RequestWrapper::class);
         $rw->keyFile()->willReturn($kf);
+        $rw->universeDomain()->willReturn('googleapis.com');
+        $rw->checkUniverseDomain(Argument::any());
 
         $creds = $this->prophesize(ServiceAccountCredentials::class);
         $creds->signBlob(Argument::any(), Argument::any())->willReturn('foo');
@@ -592,6 +602,8 @@ class StorageObjectTest extends SnippetTestCase
 
         $rw = $this->prophesize(RequestWrapper::class);
         $rw->keyFile()->willReturn($kf);
+        $rw->universeDomain()->willReturn('googleapis.com');
+        $rw->checkUniverseDomain(Argument::any());
 
         $creds = $this->prophesize(ServiceAccountCredentials::class);
         $creds->signBlob(Argument::any(), Argument::any())->willReturn('foo');
@@ -623,6 +635,8 @@ class StorageObjectTest extends SnippetTestCase
 
         $rw = $this->prophesize(RequestWrapper::class);
         $rw->keyFile()->willReturn($kf);
+        $rw->universeDomain()->willReturn('googleapis.com');
+        $rw->checkUniverseDomain(Argument::any());
 
         $creds = $this->prophesize(ServiceAccountCredentials::class);
         $creds->signBlob(Argument::any(), Argument::any())->willReturn('foo');
@@ -655,13 +669,15 @@ class StorageObjectTest extends SnippetTestCase
 
         $rw = $this->prophesize(RequestWrapper::class);
         $rw->keyFile()->willReturn($kf);
+        $rw->universeDomain()->willReturn('googleapis.com');
+        $rw->checkUniverseDomain(Argument::any());
 
         $creds = $this->prophesize(ServiceAccountCredentials::class);
         $creds->signBlob(Argument::any(), Argument::any())->willReturn('foo');
         $creds->getClientName()->willReturn($kf['client_email']);
         $rw->getCredentialsFetcher()->willReturn($creds->reveal());
 
-        $resumeUri = 'theResumeUri';
+        $resumeUri = 'https://storage.googleapis.com/upload/resume';
         $response = new Response(200, ['Location' => $resumeUri]);
 
         $rw->send(

@@ -12,11 +12,11 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 language: php
-version: v0.52.0
+version: v0.58.0
 sources:
   googleapis:
-    commit: 856bc831c52e81258768bba07eea278b78681924
-    sha256: 56ff0144615a042ae3f9e367f37f5e862a1afa0e5f6ce710e62fb18038a793ca
+    commit: b958589b4265234f5052c120077ca729f9e372e7
+    sha256: f8361ad8c43f598666b787784d5411d953b1002f13f70f9252a5c2dea53da748
 tools:
   composer:
     - name: google-cloud-php/dev
@@ -79,19 +79,22 @@ libraries:
     apis:
       - path: google/cloud/agentregistry/v1
         php:
-          additional_protos:
-            - google/cloud/location/locations.proto
           staging_subdir: v1
     copyright_year: "2026"
     output: AgentRegistry
+  - name: agentregistryendpoint
+    version: 0.0.0
+    apis:
+      - path: google/cloud/agentregistryendpoint/v1
+        php:
+          staging_subdir: v1
+    copyright_year: "2026"
+    output: AgentRegistryEndpoint
   - name: aiplatform
     version: 1.66.0
     apis:
       - path: google/cloud/aiplatform/v1
         php:
-          additional_protos:
-            - google/cloud/location/locations.proto
-            - google/iam/v1/iam_policy.proto
           excluded_protos:
             - google/cloud/aiplatform/v1/schema/predict/instance/image_classification.proto
             - google/cloud/aiplatform/v1/schema/predict/instance/image_object_detection.proto
@@ -135,10 +138,6 @@ libraries:
     version: 1.8.2
     apis:
       - path: google/cloud/alloydb/v1
-        php:
-          additional_protos:
-            - google/cloud/location/locations.proto
-            - google/iam/v1/iam_policy.proto
     copyright_year: "2026"
     output: AlloyDb
   - name: analytics-admin
@@ -220,9 +219,6 @@ libraries:
     version: 2.2.3
     apis:
       - path: google/api/servicemanagement/v1
-        php:
-          additional_protos:
-            - google/iam/v1/iam_policy.proto
     copyright_year: "2026"
     output: ServiceManagement
   - name: api-serviceusage
@@ -247,22 +243,13 @@ libraries:
     version: 0.5.1
     apis:
       - path: google/cloud/apihub/v1
-        php:
-          additional_protos:
-            - google/cloud/location/locations.proto
     copyright_year: "2026"
     output: ApiHub
   - name: apiregistry
     version: 0.2.1
     apis:
       - path: google/cloud/apiregistry/v1
-        php:
-          additional_protos:
-            - google/cloud/location/locations.proto
       - path: google/cloud/apiregistry/v1beta
-        php:
-          additional_protos:
-            - google/cloud/location/locations.proto
     copyright_year: "2026"
     output: ApiRegistry
   - name: appengine
@@ -275,19 +262,12 @@ libraries:
     version: 0.5.1
     apis:
       - path: google/cloud/apphub/v1
-        php:
-          additional_protos:
-            - google/cloud/location/locations.proto
-            - google/iam/v1/iam_policy.proto
     copyright_year: "2026"
     output: AppHub
   - name: appoptimize
     version: 0.2.1
     apis:
       - path: google/cloud/appoptimize/v1beta
-        php:
-          additional_protos:
-            - google/cloud/location/locations.proto
     copyright_year: "2026"
     output: AppOptimize
   - name: apps-events-subscriptions
@@ -309,8 +289,6 @@ libraries:
     apis:
       - path: google/cloud/apptopology/v1
         php:
-          additional_protos:
-            - google/cloud/location/locations.proto
           staging_subdir: v1
     copyright_year: "2026"
     output: AppTopology
@@ -318,7 +296,16 @@ libraries:
     version: 2.4.1
     apis:
       - path: google/cloud/asset/v1
+      - path: google/cloud/orgpolicy/v1
+        php:
+          generate_gapic: false
+          staging_subdir: orgpolicy-v1
     copyright_year: "2026"
+    keep:
+      - src/OrgPolicy/V1/Policy_BooleanPolicy.php
+      - src/OrgPolicy/V1/Policy_ListPolicy.php
+      - src/OrgPolicy/V1/Policy_ListPolicy_AllValues.php
+      - src/OrgPolicy/V1/Policy_RestoreDefault.php
     output: Asset
   - name: assuredworkloads
     version: 1.2.1
@@ -347,9 +334,6 @@ libraries:
     version: 0.3.1
     apis:
       - path: google/cloud/auditmanager/v1
-        php:
-          additional_protos:
-            - google/cloud/location/locations.proto
     copyright_year: "2026"
     output: AuditManager
   - name: automl
@@ -363,15 +347,9 @@ libraries:
     apis:
       - path: google/cloud/backupdr/v1
         php:
-          additional_protos:
-            - google/cloud/location/locations.proto
-            - google/iam/v1/iam_policy.proto
           staging_subdir: v1
       - path: google/cloud/backupdr/v1beta
         php:
-          additional_protos:
-            - google/cloud/location/locations.proto
-            - google/iam/v1/iam_policy.proto
           staging_subdir: v1beta
     copyright_year: "2026"
     output: BackupDr
@@ -379,72 +357,14 @@ libraries:
     version: 1.2.1
     apis:
       - path: google/cloud/baremetalsolution/v2
-        php:
-          additional_protos:
-            - google/cloud/location/locations.proto
-            - google/iam/v1/iam_policy.proto
     copyright_year: "2026"
     output: BareMetalSolution
   - name: batch
     version: 1.6.0
     apis:
       - path: google/cloud/batch/v1
-        php:
-          additional_protos:
-            - google/cloud/location/locations.proto
-            - google/iam/v1/iam_policy.proto
     copyright_year: "2026"
     output: Batch
-  - name: beyondcorp-appconnections
-    version: 1.2.1
-    apis:
-      - path: google/cloud/beyondcorp/appconnections/v1
-        php:
-          additional_protos:
-            - google/cloud/location/locations.proto
-            - google/iam/v1/iam_policy.proto
-    copyright_year: "2026"
-    output: BeyondCorpAppConnections
-  - name: beyondcorp-appconnectors
-    version: 1.2.1
-    apis:
-      - path: google/cloud/beyondcorp/appconnectors/v1
-        php:
-          additional_protos:
-            - google/cloud/location/locations.proto
-            - google/iam/v1/iam_policy.proto
-    copyright_year: "2026"
-    output: BeyondCorpAppConnectors
-  - name: beyondcorp-appgateways
-    version: 1.2.1
-    apis:
-      - path: google/cloud/beyondcorp/appgateways/v1
-        php:
-          additional_protos:
-            - google/cloud/location/locations.proto
-            - google/iam/v1/iam_policy.proto
-    copyright_year: "2026"
-    output: BeyondCorpAppGateways
-  - name: beyondcorp-clientconnectorservices
-    version: 1.2.1
-    apis:
-      - path: google/cloud/beyondcorp/clientconnectorservices/v1
-        php:
-          additional_protos:
-            - google/cloud/location/locations.proto
-            - google/iam/v1/iam_policy.proto
-    copyright_year: "2026"
-    output: BeyondCorpClientConnectorServices
-  - name: beyondcorp-clientgateways
-    version: 1.2.1
-    apis:
-      - path: google/cloud/beyondcorp/clientgateways/v1
-        php:
-          additional_protos:
-            - google/cloud/location/locations.proto
-            - google/iam/v1/iam_policy.proto
-    copyright_year: "2026"
-    output: BeyondCorpClientGateways
   - name: bigquery-analyticshub
     version: 1.6.1
     apis:
@@ -461,9 +381,6 @@ libraries:
     version: 0.7.1
     apis:
       - path: google/cloud/bigquery/dataexchange/v1beta1
-        php:
-          additional_protos:
-            - google/cloud/location/locations.proto
     copyright_year: "2026"
     output: BigQueryDataExchange
   - name: bigquery-datapolicies
@@ -476,9 +393,6 @@ libraries:
     version: 2.3.1
     apis:
       - path: google/cloud/bigquery/datatransfer/v1
-        php:
-          additional_protos:
-            - google/cloud/location/locations.proto
     copyright_year: "2026"
     output: BigQueryDataTransfer
   - name: bigquery-migration
@@ -556,9 +470,6 @@ libraries:
     version: 1.3.2
     apis:
       - path: google/cloud/binaryauthorization/v1
-        php:
-          additional_protos:
-            - google/iam/v1/iam_policy.proto
     copyright_year: "2026"
     output: BinaryAuthorization
   - name: capacityplanner
@@ -571,18 +482,12 @@ libraries:
     version: 1.2.1
     apis:
       - path: google/cloud/certificatemanager/v1
-        php:
-          additional_protos:
-            - google/cloud/location/locations.proto
     copyright_year: "2026"
     output: CertificateManager
   - name: ces
     version: 0.4.1
     apis:
       - path: google/cloud/ces/v1
-        php:
-          additional_protos:
-            - google/cloud/location/locations.proto
     copyright_year: "2026"
     output: Ces
   - name: channel
@@ -607,6 +512,7 @@ libraries:
       - path: google/cloud/chronicle/v1
         php:
           gapic_yaml: google/cloud/chronicle/v1/chronicle_gapic.yaml
+      - path: backstory
     copyright_year: "2026"
     output: Chronicle
   - name: cloudcontrolspartner
@@ -619,15 +525,13 @@ libraries:
     version: 2.2.1
     apis:
       - path: google/cloud/clouddms/v1
+        mixins: []
     copyright_year: "2026"
     output: Dms
   - name: cloudsecuritycompliance
     version: 0.4.3
     apis:
       - path: google/cloud/cloudsecuritycompliance/v1
-        php:
-          additional_protos:
-            - google/cloud/location/locations.proto
     copyright_year: "2026"
     output: SecurityCompliance
   - name: commerce-consumer-procurement
@@ -640,9 +544,6 @@ libraries:
     version: 0.1.1
     apis:
       - path: google/cloud/commerceproducer/v1beta
-        php:
-          additional_protos:
-            - google/cloud/location/locations.proto
     copyright_year: "2026"
     output: CommerceProducer
   - name: compute
@@ -655,9 +556,6 @@ libraries:
     version: 1.8.1
     apis:
       - path: google/cloud/confidentialcomputing/v1
-        php:
-          additional_protos:
-            - google/cloud/location/locations.proto
     copyright_year: "2026"
     output: ConfidentialComputing
   - name: config
@@ -665,9 +563,6 @@ libraries:
     apis:
       - path: google/cloud/config/v1
         php:
-          additional_protos:
-            - google/cloud/location/locations.proto
-            - google/iam/v1/iam_policy.proto
           gapic_yaml: google/cloud/config/v1/config_gapic.yaml
     copyright_year: "2026"
     output: Config
@@ -675,13 +570,7 @@ libraries:
     version: 0.4.1
     apis:
       - path: google/cloud/configdelivery/v1
-        php:
-          additional_protos:
-            - google/cloud/location/locations.proto
       - path: google/cloud/configdelivery/v1beta
-        php:
-          additional_protos:
-            - google/cloud/location/locations.proto
     copyright_year: "2026"
     output: ConfigDelivery
   - name: contactcenterinsights
@@ -706,9 +595,6 @@ libraries:
     version: 2.5.1
     apis:
       - path: google/cloud/datacatalog/v1
-        php:
-          additional_protos:
-            - google/iam/v1/iam_policy.proto
     copyright_year: "2026"
     output: DataCatalog
   - name: datacatalog-lineage
@@ -732,14 +618,10 @@ libraries:
       - path: google/cloud/dataform/v1
         php:
           additional_protos:
-            - google/cloud/location/locations.proto
-            - google/iam/v1/iam_policy.proto
             - google/longrunning/operations.proto
       - path: google/cloud/dataform/v1beta1
         php:
           additional_protos:
-            - google/cloud/location/locations.proto
-            - google/iam/v1/iam_policy.proto
             - google/longrunning/operations.proto
     copyright_year: "2026"
     output: Dataform
@@ -759,19 +641,12 @@ libraries:
     version: 1.15.1
     apis:
       - path: google/cloud/dataplex/v1
-        php:
-          additional_protos:
-            - google/cloud/location/locations.proto
-            - google/iam/v1/iam_policy.proto
     copyright_year: "2026"
     output: Dataplex
   - name: dataproc
     version: 4.1.1
     apis:
       - path: google/cloud/dataproc/v1
-        php:
-          additional_protos:
-            - google/iam/v1/iam_policy.proto
     copyright_year: "2026"
     output: Dataproc
   - name: datastore
@@ -792,20 +667,12 @@ libraries:
     version: 2.6.1
     apis:
       - path: google/cloud/datastream/v1
-        php:
-          additional_protos:
-            - google/cloud/location/locations.proto
-            - google/iam/v1/iam_policy.proto
     copyright_year: "2026"
     output: Datastream
   - name: deploy
     version: 1.7.1
     apis:
       - path: google/cloud/deploy/v1
-        php:
-          additional_protos:
-            - google/cloud/location/locations.proto
-            - google/iam/v1/iam_policy.proto
     copyright_year: "2026"
     output: Deploy
   - name: designcenter
@@ -813,9 +680,6 @@ libraries:
     apis:
       - path: google/cloud/designcenter/v1
         php:
-          additional_protos:
-            - google/cloud/location/locations.proto
-            - google/iam/v1/iam_policy.proto
           staging_subdir: v1
     copyright_year: "2026"
     output: DesignCenter
@@ -823,9 +687,6 @@ libraries:
     version: 0.7.1
     apis:
       - path: google/cloud/developerconnect/v1
-        php:
-          additional_protos:
-            - google/cloud/location/locations.proto
     copyright_year: "2026"
     output: DeveloperConnect
   - name: developers-knowledge
@@ -844,19 +705,12 @@ libraries:
     version: 1.8.2
     apis:
       - path: google/devtools/artifactregistry/v1
-        php:
-          additional_protos:
-            - google/cloud/location/locations.proto
     copyright_year: "2026"
     output: ArtifactRegistry
   - name: devtools-cloudbuild
     version: 1.2.2
     apis:
       - path: google/devtools/cloudbuild/v2
-        php:
-          additional_protos:
-            - google/cloud/location/locations.proto
-            - google/iam/v1/iam_policy.proto
     copyright_year: "2026"
     output: Build
   - name: devtools-clouderrorreporting
@@ -890,36 +744,24 @@ libraries:
     version: 2.6.1
     apis:
       - path: google/cloud/dialogflow/v2
-        php:
-          additional_protos:
-            - google/cloud/location/locations.proto
     copyright_year: "2026"
     output: Dialogflow
   - name: dialogflow-cx
     version: 0.12.1
     apis:
       - path: google/cloud/dialogflow/cx/v3
-        php:
-          additional_protos:
-            - google/cloud/location/locations.proto
     copyright_year: "2026"
     output: DialogflowCx
   - name: discoveryengine
     version: 1.14.1
     apis:
       - path: google/cloud/discoveryengine/v1
-        php:
-          additional_protos:
-            - google/cloud/location/locations.proto
     copyright_year: "2026"
     output: DiscoveryEngine
   - name: documentai
     version: 2.8.1
     apis:
       - path: google/cloud/documentai/v1
-        php:
-          additional_protos:
-            - google/cloud/location/locations.proto
     copyright_year: "2026"
     output: DocumentAi
   - name: domains
@@ -932,9 +774,6 @@ libraries:
     version: 1.5.1
     apis:
       - path: google/cloud/edgenetwork/v1
-        php:
-          additional_protos:
-            - google/cloud/location/locations.proto
     copyright_year: "2026"
     output: EdgeNetwork
   - name: essentialcontacts
@@ -947,10 +786,6 @@ libraries:
     version: 2.4.1
     apis:
       - path: google/cloud/eventarc/v1
-        php:
-          additional_protos:
-            - google/cloud/location/locations.proto
-            - google/iam/v1/iam_policy.proto
     copyright_year: "2026"
     output: Eventarc
   - name: eventarc-publishing
@@ -963,6 +798,7 @@ libraries:
     version: 2.3.1
     apis:
       - path: google/cloud/filestore/v1
+        mixins: []
     copyright_year: "2026"
     output: Filestore
   - name: financialservices
@@ -970,8 +806,6 @@ libraries:
     apis:
       - path: google/cloud/financialservices/v1
         php:
-          additional_protos:
-            - google/cloud/location/locations.proto
           gapic_yaml: google/cloud/financialservices/v1/financialservices_gapic.yaml
     copyright_year: "2026"
     output: FinancialServices
@@ -979,13 +813,8 @@ libraries:
     version: 2.3.1
     apis:
       - path: google/firestore/v1
-        php:
-          additional_protos:
-            - google/cloud/location/locations.proto
       - path: google/firestore/admin/v1
         php:
-          additional_protos:
-            - google/cloud/location/locations.proto
           staging_subdir: Admin/v1
     copyright_year: "2026"
     output: Firestore
@@ -994,8 +823,6 @@ libraries:
     apis:
       - path: google/cloud/ftp/v1
         php:
-          additional_protos:
-            - google/cloud/location/locations.proto
           staging_subdir: v1
     copyright_year: "2026"
     output: Ftp
@@ -1003,23 +830,13 @@ libraries:
     version: 2.2.1
     apis:
       - path: google/cloud/functions/v2
-        php:
-          additional_protos:
-            - google/cloud/location/locations.proto
-            - google/iam/v1/iam_policy.proto
     copyright_year: "2026"
     output: Functions
   - name: geminidataanalytics
     version: 0.13.0
     apis:
       - path: google/cloud/geminidataanalytics/v1
-        php:
-          additional_protos:
-            - google/cloud/location/locations.proto
       - path: google/cloud/geminidataanalytics/v1beta
-        php:
-          additional_protos:
-            - google/cloud/location/locations.proto
     copyright_year: "2026"
     output: GeminiDataAnalytics
   - name: geo-type
@@ -1035,10 +852,6 @@ libraries:
     version: 1.4.1
     apis:
       - path: google/cloud/gkebackup/v1
-        php:
-          additional_protos:
-            - google/cloud/location/locations.proto
-            - google/iam/v1/iam_policy.proto
     copyright_year: "2026"
     output: GkeBackup
   - name: gkeconnect-gateway
@@ -1076,28 +889,23 @@ libraries:
     version: 1.2.1
     apis:
       - path: google/cloud/gsuiteaddons/v1
+      - path: google/apps/script/type
+        php:
+          generate_gapic: false
+          staging_subdir: apps-script-type
     copyright_year: "2026"
     output: GSuiteAddOns
   - name: hypercomputecluster
     version: 0.4.1
     apis:
       - path: google/cloud/hypercomputecluster/v1
-        php:
-          additional_protos:
-            - google/cloud/location/locations.proto
       - path: google/cloud/hypercomputecluster/v1beta
-        php:
-          additional_protos:
-            - google/cloud/location/locations.proto
     copyright_year: "2026"
     output: HypercomputeCluster
   - name: iam
     version: 1.5.1
     apis:
       - path: google/iam/v3
-        php:
-          additional_protos:
-            - google/cloud/location/locations.proto
       - path: google/iam/v2
     copyright_year: "2026"
     output: Iam
@@ -1135,10 +943,6 @@ libraries:
     version: 2.12.1
     apis:
       - path: google/cloud/kms/v1
-        php:
-          additional_protos:
-            - google/cloud/location/locations.proto
-            - google/iam/v1/iam_policy.proto
     copyright_year: "2026"
     output: Kms
   - name: kms-inventory
@@ -1158,24 +962,19 @@ libraries:
     version: 0.4.1
     apis:
       - path: google/cloud/licensemanager/v1
-        php:
-          additional_protos:
-            - google/cloud/location/locations.proto
     copyright_year: "2026"
     output: LicenseManager
   - name: lifesciences
     version: 0.10.1
     apis:
       - path: google/cloud/lifesciences/v2beta
-        php:
-          additional_protos:
-            - google/cloud/location/locations.proto
     copyright_year: "2026"
     output: LifeSciences
   - name: locationfinder
     version: 0.3.1
     apis:
       - path: google/cloud/locationfinder/v1
+        mixins: []
     copyright_year: "2026"
     output: LocationFinder
   - name: logging
@@ -1206,22 +1005,15 @@ libraries:
     version: 0.5.1
     apis:
       - path: google/cloud/lustre/v1
-        php:
-          additional_protos:
-            - google/cloud/location/locations.proto
+        mixins:
+          - google.cloud.location.Locations
     copyright_year: "2026"
     output: Lustre
   - name: maintenance-api
     version: 0.5.1
     apis:
       - path: google/cloud/maintenance/api/v1
-        php:
-          additional_protos:
-            - google/cloud/location/locations.proto
       - path: google/cloud/maintenance/api/v1beta
-        php:
-          additional_protos:
-            - google/cloud/location/locations.proto
     copyright_year: "2026"
     output: Maintenance
   - name: managedidentities
@@ -1234,18 +1026,12 @@ libraries:
     version: 0.9.1
     apis:
       - path: google/cloud/managedkafka/v1
-        php:
-          additional_protos:
-            - google/cloud/location/locations.proto
     copyright_year: "2026"
     output: ManagedKafka
   - name: managedkafka-schemaregistry
     version: 0.4.1
     apis:
       - path: google/cloud/managedkafka/schemaregistry/v1
-        php:
-          additional_protos:
-            - google/cloud/location/locations.proto
     copyright_year: "2026"
     output: ManagedKafkaSchemaRegistry
   - name: maps-fleetengine
@@ -1296,64 +1082,34 @@ libraries:
     version: 2.2.2
     apis:
       - path: google/cloud/memcache/v1
-        php:
-          additional_protos:
-            - google/cloud/location/locations.proto
     copyright_year: "2026"
     output: Memcache
   - name: memorystore
     version: 0.13.1
     apis:
       - path: google/cloud/memorystore/v1
-        php:
-          additional_protos:
-            - google/cloud/location/locations.proto
       - path: google/cloud/memorystore/v1beta
-        php:
-          additional_protos:
-            - google/cloud/location/locations.proto
     copyright_year: "2026"
     output: Memorystore
   - name: metastore
     version: 1.3.1
     apis:
       - path: google/cloud/metastore/v1
-        php:
-          additional_protos:
-            - google/cloud/location/locations.proto
-            - google/iam/v1/iam_policy.proto
       - path: google/cloud/metastore/v1beta
-        php:
-          additional_protos:
-            - google/cloud/location/locations.proto
-            - google/iam/v1/iam_policy.proto
       - path: google/cloud/metastore/v1alpha
-        php:
-          additional_protos:
-            - google/cloud/location/locations.proto
-            - google/iam/v1/iam_policy.proto
     copyright_year: "2026"
     output: DataprocMetastore
   - name: migrationcenter
     version: 1.3.1
     apis:
       - path: google/cloud/migrationcenter/v1
-        php:
-          additional_protos:
-            - google/cloud/location/locations.proto
     copyright_year: "2026"
     output: MigrationCenter
   - name: modelarmor
     version: 0.8.1
     apis:
       - path: google/cloud/modelarmor/v1
-        php:
-          additional_protos:
-            - google/cloud/location/locations.proto
       - path: google/cloud/modelarmor/v1beta
-        php:
-          additional_protos:
-            - google/cloud/location/locations.proto
     copyright_year: "2026"
     output: ModelArmor
   - name: monitoring
@@ -1366,39 +1122,24 @@ libraries:
     version: 1.13.1
     apis:
       - path: google/cloud/netapp/v1
-        php:
-          additional_protos:
-            - google/cloud/location/locations.proto
     copyright_year: "2026"
     output: NetApp
   - name: networkconnectivity
     version: 2.6.1
     apis:
       - path: google/cloud/networkconnectivity/v1
-        php:
-          additional_protos:
-            - google/cloud/location/locations.proto
-            - google/iam/v1/iam_policy.proto
     copyright_year: "2026"
     output: NetworkConnectivity
   - name: networkmanagement
     version: 2.11.1
     apis:
       - path: google/cloud/networkmanagement/v1
-        php:
-          additional_protos:
-            - google/cloud/location/locations.proto
-            - google/iam/v1/iam_policy.proto
     copyright_year: "2026"
     output: NetworkManagement
   - name: networksecurity
     version: 1.5.2
     apis:
       - path: google/cloud/networksecurity/v1
-        php:
-          additional_protos:
-            - google/cloud/location/locations.proto
-            - google/iam/v1/iam_policy.proto
     copyright_year: "2026"
     output: NetworkSecurity
   - name: networkservices
@@ -1406,15 +1147,9 @@ libraries:
     apis:
       - path: google/cloud/networkservices/v1
         php:
-          additional_protos:
-            - google/cloud/location/locations.proto
-            - google/iam/v1/iam_policy.proto
           staging_subdir: v1
       - path: google/cloud/networkservices/v1beta1
         php:
-          additional_protos:
-            - google/cloud/location/locations.proto
-            - google/iam/v1/iam_policy.proto
           staging_subdir: v1beta1
     copyright_year: "2026"
     output: NetworkServices
@@ -1422,15 +1157,7 @@ libraries:
     version: 1.2.2
     apis:
       - path: google/cloud/notebooks/v2
-        php:
-          additional_protos:
-            - google/cloud/location/locations.proto
-            - google/iam/v1/iam_policy.proto
       - path: google/cloud/notebooks/v1
-        php:
-          additional_protos:
-            - google/cloud/location/locations.proto
-            - google/iam/v1/iam_policy.proto
     copyright_year: "2026"
     output: Notebooks
   - name: observability
@@ -1438,8 +1165,6 @@ libraries:
     apis:
       - path: google/cloud/observability/v1
         php:
-          additional_protos:
-            - google/cloud/location/locations.proto
           staging_subdir: v1
     copyright_year: "2026"
     output: Observability
@@ -1453,9 +1178,6 @@ libraries:
     version: 0.12.0
     apis:
       - path: google/cloud/oracledatabase/v1
-        php:
-          additional_protos:
-            - google/cloud/location/locations.proto
     copyright_year: "2026"
     output: OracleDatabase
   - name: orchestration-airflow-service
@@ -1490,22 +1212,14 @@ libraries:
     version: 0.14.1
     apis:
       - path: google/cloud/parallelstore/v1
-        php:
-          additional_protos:
-            - google/cloud/location/locations.proto
       - path: google/cloud/parallelstore/v1beta
-        php:
-          additional_protos:
-            - google/cloud/location/locations.proto
     copyright_year: "2026"
     output: Parallelstore
+    skip_generate: true
   - name: parametermanager
     version: 0.6.1
     apis:
       - path: google/cloud/parametermanager/v1
-        php:
-          additional_protos:
-            - google/cloud/location/locations.proto
     copyright_year: "2026"
     output: ParameterManager
   - name: policysimulator
@@ -1543,8 +1257,6 @@ libraries:
     apis:
       - path: google/cloud/privilegedaccessmanager/v1
         php:
-          additional_protos:
-            - google/cloud/location/locations.proto
           gapic_yaml: google/cloud/privilegedaccessmanager/v1/privilegedaccessmanager_gapic.yaml
     copyright_year: "2026"
     output: PrivilegedAccessManager
@@ -1553,8 +1265,6 @@ libraries:
     apis:
       - path: google/pubsub/v1
         php:
-          additional_protos:
-            - google/iam/v1/iam_policy.proto
           gapic_yaml: google/pubsub/v1/pubsub_gapic.yaml
     copyright_year: "2026"
     keep:
@@ -1566,9 +1276,6 @@ libraries:
     version: 1.3.1
     apis:
       - path: google/cloud/rapidmigrationassessment/v1
-        php:
-          additional_protos:
-            - google/cloud/location/locations.proto
     copyright_year: "2026"
     output: RapidMigrationAssessment
   - name: recaptchaenterprise
@@ -1595,18 +1302,12 @@ libraries:
     version: 2.3.1
     apis:
       - path: google/cloud/redis/v1
-        php:
-          additional_protos:
-            - google/cloud/location/locations.proto
     copyright_year: "2026"
     output: Redis
   - name: redis-cluster
     version: 0.10.1
     apis:
       - path: google/cloud/redis/cluster/v1
-        php:
-          additional_protos:
-            - google/cloud/location/locations.proto
     copyright_year: "2026"
     output: RedisCluster
   - name: resourcemanager
@@ -1621,18 +1322,12 @@ libraries:
     version: 2.6.1
     apis:
       - path: google/cloud/retail/v2
-        php:
-          additional_protos:
-            - google/cloud/location/locations.proto
     copyright_year: "2026"
     output: Retail
   - name: run
     version: 1.13.1
     apis:
       - path: google/cloud/run/v2
-        php:
-          additional_protos:
-            - google/cloud/location/locations.proto
     copyright_year: "2026"
     output: Run
   - name: saasplatform-saasservicemgmt
@@ -1640,8 +1335,6 @@ libraries:
     apis:
       - path: google/cloud/saasplatform/saasservicemgmt/v1
         php:
-          additional_protos:
-            - google/cloud/location/locations.proto
           staging_subdir: v1
     copyright_year: "2026"
     output: SaasPlatformSaasServiceMgmt
@@ -1649,39 +1342,26 @@ libraries:
     version: 2.3.1
     apis:
       - path: google/cloud/scheduler/v1
-        php:
-          additional_protos:
-            - google/cloud/location/locations.proto
     copyright_year: "2026"
     output: Scheduler
   - name: secretmanager
     version: 2.5.2
     apis:
       - path: google/cloud/secretmanager/v1
+        mixins: []
       - path: google/cloud/secretmanager/v1beta2
-        php:
-          additional_protos:
-            - google/cloud/location/locations.proto
     copyright_year: "2026"
     output: SecretManager
   - name: securesourcemanager
     version: 1.10.1
     apis:
       - path: google/cloud/securesourcemanager/v1
-        php:
-          additional_protos:
-            - google/cloud/location/locations.proto
-            - google/iam/v1/iam_policy.proto
     copyright_year: "2026"
     output: SecureSourceManager
   - name: security-privateca
     version: 2.4.4
     apis:
       - path: google/cloud/security/privateca/v1
-        php:
-          additional_protos:
-            - google/cloud/location/locations.proto
-            - google/iam/v1/iam_policy.proto
     copyright_year: "2026"
     output: SecurityPrivateCa
   - name: security-publicca
@@ -1701,27 +1381,18 @@ libraries:
     version: 1.4.2
     apis:
       - path: google/cloud/securitycentermanagement/v1
-        php:
-          additional_protos:
-            - google/cloud/location/locations.proto
     copyright_year: "2026"
     output: SecurityCenterManagement
   - name: servicedirectory
     version: 2.2.3
     apis:
       - path: google/cloud/servicedirectory/v1
-        php:
-          additional_protos:
-            - google/cloud/location/locations.proto
     copyright_year: "2026"
     output: ServiceDirectory
   - name: servicehealth
     version: 0.5.2
     apis:
       - path: google/cloud/servicehealth/v1
-        php:
-          additional_protos:
-            - google/cloud/location/locations.proto
     copyright_year: "2026"
     output: ServiceHealth
   - name: shell
@@ -1856,18 +1527,12 @@ libraries:
     version: 2.5.6
     apis:
       - path: google/cloud/speech/v2
-        php:
-          additional_protos:
-            - google/cloud/location/locations.proto
     copyright_year: "2026"
     output: Speech
   - name: sql
     version: 1.11.3
     apis:
       - path: google/cloud/sql/v1
-        php:
-          additional_protos:
-            - google/cloud/location/locations.proto
     copyright_year: "2026"
     output: SqlAdmin
   - name: storage-control
@@ -1880,18 +1545,12 @@ libraries:
     version: 0.7.2
     apis:
       - path: google/cloud/storagebatchoperations/v1
-        php:
-          additional_protos:
-            - google/cloud/location/locations.proto
     copyright_year: "2026"
     output: StorageBatchOperations
   - name: storageinsights
     version: 1.4.2
     apis:
       - path: google/cloud/storageinsights/v1
-        php:
-          additional_protos:
-            - google/cloud/location/locations.proto
     copyright_year: "2026"
     output: StorageInsights
   - name: storagetransfer
@@ -1917,18 +1576,12 @@ libraries:
     version: 2.2.3
     apis:
       - path: google/cloud/tasks/v2
-        php:
-          additional_protos:
-            - google/cloud/location/locations.proto
     copyright_year: "2026"
     output: Tasks
   - name: telcoautomation
     version: 1.3.2
     apis:
       - path: google/cloud/telcoautomation/v1
-        php:
-          additional_protos:
-            - google/cloud/location/locations.proto
     copyright_year: "2026"
     output: TelcoAutomation
   - name: texttospeech
@@ -1941,35 +1594,35 @@ libraries:
     version: 2.3.3
     apis:
       - path: google/cloud/tpu/v2
-        php:
-          additional_protos:
-            - google/cloud/location/locations.proto
     copyright_year: "2026"
     output: Tpu
   - name: translate
     version: 2.3.4
     apis:
       - path: google/cloud/translate/v3
+        mixins: []
         php:
           proto_package: google.cloud.translation
     copyright_year: "2026"
     output: Translate
+  - name: universalledger
+    version: 0.0.0
+    apis:
+      - path: google/cloud/universalledger/v1
+        php:
+          staging_subdir: v1
+    copyright_year: "2026"
+    output: UniversalLedger
   - name: vectorsearch
     version: 0.8.0
     apis:
       - path: google/cloud/vectorsearch/v1
-        php:
-          additional_protos:
-            - google/cloud/location/locations.proto
     copyright_year: "2026"
     output: VectorSearch
   - name: video-livestream
     version: 1.5.1
     apis:
       - path: google/cloud/video/livestream/v1
-        php:
-          additional_protos:
-            - google/cloud/location/locations.proto
     copyright_year: "2026"
     output: VideoLiveStream
   - name: video-stitcher
@@ -2002,39 +1655,24 @@ libraries:
     version: 0.4.1
     apis:
       - path: google/cloud/visionai/v1
-        php:
-          additional_protos:
-            - google/cloud/location/locations.proto
-            - google/iam/v1/iam_policy.proto
     copyright_year: "2026"
     output: VisionAi
   - name: vmmigration
     version: 1.5.1
     apis:
       - path: google/cloud/vmmigration/v1
-        php:
-          additional_protos:
-            - google/cloud/location/locations.proto
-            - google/iam/v1/iam_policy.proto
     copyright_year: "2026"
     output: VmMigration
   - name: vmwareengine
     version: 1.4.1
     apis:
       - path: google/cloud/vmwareengine/v1
-        php:
-          additional_protos:
-            - google/cloud/location/locations.proto
-            - google/iam/v1/iam_policy.proto
     copyright_year: "2026"
     output: VmwareEngine
   - name: vpcaccess
     version: 2.3.1
     apis:
       - path: google/cloud/vpcaccess/v1
-        php:
-          additional_protos:
-            - google/cloud/location/locations.proto
     copyright_year: "2026"
     output: VpcAccess
   - name: webrisk
@@ -2053,9 +1691,6 @@ libraries:
     version: 1.4.2
     apis:
       - path: google/cloud/workflows/v1
-        php:
-          additional_protos:
-            - google/cloud/location/locations.proto
       - path: google/cloud/workflows/executions/v1
         php:
           staging_subdir: Executions/v1
@@ -2065,8 +1700,5 @@ libraries:
     version: 0.3.1
     apis:
       - path: google/cloud/workloadmanager/v1
-        php:
-          additional_protos:
-            - google/cloud/location/locations.proto
     copyright_year: "2026"
     output: WorkloadManager

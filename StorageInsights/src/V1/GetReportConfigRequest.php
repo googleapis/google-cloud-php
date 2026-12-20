@@ -9,7 +9,8 @@ use Google\Protobuf\Internal\GPBUtil;
 use Google\Protobuf\RepeatedField;
 
 /**
- * Message for getting a ReportConfig
+ * Request message for
+ * [`GetReportConfig`][google.cloud.storageinsights.v1.StorageInsights.GetReportConfig]
  *
  * Generated from protobuf message <code>google.cloud.storageinsights.v1.GetReportConfigRequest</code>
  */

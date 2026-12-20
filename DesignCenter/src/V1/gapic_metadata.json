@@ -145,9 +145,19 @@
                                 "fetchApplicationAssessmentReport"
                             ]
                         },
+                        "FetchCatalogTemplateRevisionAssessmentReport": {
+                            "methods": [
+                                "fetchCatalogTemplateRevisionAssessmentReport"
+                            ]
+                        },
                         "FetchFrameworks": {
                             "methods": [
                                 "fetchFrameworks"
+                            ]
+                        },
+                        "FetchSharedTemplateRevisionAssessmentReport": {
+                            "methods": [
+                                "fetchSharedTemplateRevisionAssessmentReport"
                             ]
                         },
                         "GenerateApplicationAssessmentReport": {

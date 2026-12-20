@@ -33,6 +33,8 @@
 namespace Google\ApiCore\Tests\Unit;
 
 use Google\ApiCore\UriTrait;
+use GuzzleHttp\Psr7\Uri;
+use InvalidArgumentException;
 use PHPUnit\Framework\TestCase;
 
 class UriTraitTest extends TestCase
@@ -41,7 +43,25 @@ class UriTraitTest extends TestCase
 
     public function setUp(): void
     {
-        $this->implementation = $this->getObjectForTrait(UriTrait::class);
+        $this->implementation = new class {
+            use UriTrait;
+
+            public function validate(
+                mixed $expectedUri,
+                mixed $candidateUri,
+                string $label = 'URI',
+                string $expectedLabel = 'Configured endpoint',
+                bool $upgradeHttpToHttps = false
+            ): string {
+                return $this->validateSameOriginUri(
+                    $expectedUri,
+                    $candidateUri,
+                    $label,
+                    $expectedLabel,
+                    $upgradeHttpToHttps
+                );
+            }
+        };
     }
 
     /**
@@ -62,6 +82,128 @@ class UriTraitTest extends TestCase
             ['?narf=true', ['narf' => true]],
             ['?narf=false', ['narf' => false]],
             ['?narf=0', ['narf' => '0']]
+        ];
+    }
+
+    /**
+     * @dataProvider validSameOriginUriProvider
+     */
+    public function testValidateSameOriginUriAllowsMatchingOrigin(
+        mixed $expectedUri,
+        mixed $candidateUri,
+        string $expectedResult,
+        bool $upgradeHttpToHttps = false
+    ) {
+        $this->assertSame(
+            $expectedResult,
+            $this->implementation->validate(
+                $expectedUri,
+                $candidateUri,
+                'URI',
+                'Configured endpoint',
+                $upgradeHttpToHttps
+            )
+        );
+    }
+
+    public function validSameOriginUriProvider(): array
+    {
+        return [
+            'same https origin' => [
+                'https://storage.googleapis.com/upload/v1',
+                'https://storage.googleapis.com/upload/v1?upload_id=abc',
+                'https://storage.googleapis.com/upload/v1?upload_id=abc',
+            ],
+            'canonical default port' => [
+                new Uri('https://storage.googleapis.com:443/upload'),
+                'https://STORAGE.GOOGLEAPIS.COM/upload?upload_id=abc',
+                'https://storage.googleapis.com/upload?upload_id=abc',
+            ],
+            'upgrades http to https when enabled' => [
+                'https://localhost:7469/v1/files:upload',
+                'http://localhost:7469/resumable/upload?sid=abc',
+                'https://localhost:7469/resumable/upload?sid=abc',
+                true,
+            ],
+        ];
+    }
+
+    /**
+     * @dataProvider invalidSameOriginUriProvider
+     */
+    public function testValidateSameOriginUriRejectsInvalidOrMismatchedUri(
+        mixed $expectedUri,
+        mixed $candidateUri,
+        string $expectedMessage,
+        bool $upgradeHttpToHttps = false
+    ) {
+        try {
+            $this->implementation->validate(
+                $expectedUri,
+                $candidateUri,
+                'Upload URL',
+                'Configured endpoint',
+                $upgradeHttpToHttps
+            );
+            $this->fail('Expected InvalidArgumentException.');
+        } catch (InvalidArgumentException $e) {
+            $this->assertSame($expectedMessage, $e->getMessage());
+            $this->assertNull($e->getPrevious());
+        }
+    }
+
+    public function invalidSameOriginUriProvider(): array
+    {
+        $originMsg = 'Upload URL origin does not match the configured endpoint origin '
+            . '(https://storage.googleapis.com).';
+
+        return [
+            'different host' => [
+                'https://storage.googleapis.com/upload',
+                'https://evil.example.net/upload?secret=123',
+                $originMsg,
+            ],
+            'http scheme rejected by default' => [
+                'https://storage.googleapis.com/upload',
+                'http://storage.googleapis.com/upload?secret=123',
+                $originMsg,
+            ],
+            'explicit port 80 rejected even when upgrading' => [
+                'https://storage.googleapis.com/upload',
+                'http://storage.googleapis.com:80/upload?secret=123',
+                $originMsg,
+                true,
+            ],
+            'different port' => [
+                'https://storage.googleapis.com/upload',
+                'https://storage.googleapis.com:8443/upload',
+                $originMsg,
+            ],
+            'unexpected userinfo' => [
+                'https://storage.googleapis.com/upload',
+                'https://user:pass@storage.googleapis.com/upload',
+                $originMsg,
+            ],
+            'non-http scheme' => [
+                'https://storage.googleapis.com/upload',
+                'file://storage.googleapis.com/etc/passwd',
+                'Upload URL must be a valid HTTP(S) URI.',
+            ],
+            'control characters' => [
+                'https://storage.googleapis.com/upload',
+                "https://storage.googleapis.com/upload\r\nX-Injected: 1",
+                'Upload URL must be a valid HTTP(S) URI.',
+            ],
+            'malformed uri drops previous exception' => [
+                'https://storage.googleapis.com/upload',
+                'https://user:secret@:443/upload?token=secret',
+                'Upload URL must be a valid HTTP(S) URI.',
+            ],
+            'invalid expected uri' => [
+                '/relative/upload',
+                'https://storage.googleapis.com/upload',
+                'Configured endpoint must be a valid HTTP(S) URI.',
+            ],
         ];
     }
 }

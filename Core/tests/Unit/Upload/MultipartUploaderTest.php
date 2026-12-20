@@ -107,8 +107,7 @@ class MultipartUploaderTest extends TestCase
                 }
 
                 $contentType = $request->getHeaderLine('Content-Type');
-                return str_contains($contentType, 'multipart/related')
-                    && str_contains($contentType, 'boundary=boundary');
+                return preg_match('/^multipart\/related; boundary=[0-9a-f]{32}$/', $contentType) === 1;
             }),
             Argument::type('array')
         )->willReturn($response);
@@ -125,6 +124,49 @@ class MultipartUploaderTest extends TestCase
         );
 
         $this->assertEquals(json_decode($successBody, true), $uploader->upload());
+    }
+
+    public function testUsesRandomBoundaryPerRequest()
+    {
+        $boundaries = [];
+        $requestWrapper = $this->prophesize(RequestWrapper::class);
+        $requestWrapper->send(
+            Argument::that(function (RequestInterface $request) use (&$boundaries) {
+                $contentType = $request->getHeaderLine('Content-Type');
+                $this->assertMatchesRegularExpression(
+                    '/^multipart\/related; boundary=([0-9a-f]{32})$/',
+                    $contentType
+                );
+                preg_match('/boundary=([0-9a-f]{32})$/', $contentType, $matches);
+                $boundary = $matches[1];
+                $this->assertNotEquals('boundary', $boundary);
+
+                $body = (string) $request->getBody();
+                $this->assertStringContainsString('--' . $boundary . "\r\n", $body);
+                $this->assertStringContainsString('--' . $boundary . "--\r\n", $body);
+
+                $boundaries[] = $boundary;
+                return true;
+            }),
+            Argument::type('array')
+        )->willReturn(new Response(200, [], '{}'));
+
+        $uploader1 = new MultipartUploader(
+            $requestWrapper->reveal(),
+            Utils::streamFor("data\r\n--boundary\r\ninjected"),
+            'http://www.example.com'
+        );
+        $uploader2 = new MultipartUploader(
+            $requestWrapper->reveal(),
+            Utils::streamFor('other-data'),
+            'http://www.example.com'
+        );
+
+        $uploader1->upload();
+        $uploader2->upload();
+
+        $this->assertCount(2, $boundaries);
+        $this->assertNotEquals($boundaries[0], $boundaries[1]);
     }
 
     /**

@@ -30,7 +30,7 @@ use Google\Cloud\ApiHub\V1\DeleteSpecRequest;
 /**
  * Delete a spec.
  * Deleting a spec will also delete the associated operations from the
- * version.
+ * version and remove any links between the spec and deployments.
  *
  * @param string $formattedName The name of the spec  to delete.
  *                              Format:
