@@ -496,7 +496,7 @@ class Key implements JsonSerializable
             return true;
         }
 
-        if (!is_string($identifier) || !preg_match('/^-?\d+$/', $identifier)) {
+        if (!is_string($identifier) || !preg_match('/\A-?[0-9]+\z/', $identifier)) {
             return false;
         }
 

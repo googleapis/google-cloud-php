@@ -177,6 +177,8 @@ class KeyTest extends TestCase
             '32-digit numeric md5' => ['13975337727204308302793171870910', Key::TYPE_NAME],
             'scientific notation md5' => ['0e462097431906509019562988736854', Key::TYPE_NAME],
             'float string' => ['12.34', Key::TYPE_NAME],
+            'trailing newline' => ["123\n", Key::TYPE_NAME],
+            'leading newline' => ["\n123", Key::TYPE_NAME],
             'alphanumeric string' => ['abc123', Key::TYPE_NAME],
         ];
     }
