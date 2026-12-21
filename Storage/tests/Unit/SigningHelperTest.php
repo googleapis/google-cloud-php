@@ -109,17 +109,83 @@ class SigningHelperTest extends TestCase
         );
 
         $parts = parse_url($url);
+        $this->assertArrayNotHasKey('fragment', $parts);
+
+        $expected = $paramValue ?: $value;
+        $this->assertStringContainsString(
+            $paramKey . '=' . rawurlencode($expected),
+            $parts['query']
+        );
+
         parse_str($parts['query'], $query);
-        $this->assertEquals($paramValue ?: $value, $query[$paramKey]);
+        $this->assertEquals($expected, $query[$paramKey]);
+        $this->assertEqualsCanonicalizing(
+            ['GoogleAccessId', 'Expires', 'Signature', 'generation', $paramKey],
+            array_keys($query)
+        );
     }
 
     public function v2Params()
     {
         return [
             ['responseType', 'text/plain', 'response-content-type', 'text/plain'],
+            [
+                'responseType',
+                'application/atom+xml; charset=utf-8',
+                'response-content-type',
+                'application/atom+xml; charset=utf-8',
+            ],
             ['responseDisposition', 'dispo', 'response-content-disposition'],
-            ['saveAsName', 'test.txt', 'response-content-disposition', 'attachment; filename="test.txt"']
+            [
+                'responseDisposition',
+                'attachment; filename="report & notes #1.txt"',
+                'response-content-disposition',
+            ],
+            ['saveAsName', 'test.txt', 'response-content-disposition', 'attachment; filename="test.txt"'],
+            [
+                'saveAsName',
+                'report & notes #1.txt',
+                'response-content-disposition',
+                'attachment; filename="report & notes #1.txt"',
+            ],
         ];
+    }
+
+    public function testV2SignEncodesQueryParamKeysAndValues()
+    {
+        $credentials = $this->createCredentialsMock();
+        $expires = time() + 2;
+        $resource = $this->createResource();
+        $return = base64_encode('SIGNATURE');
+
+        $credentials->signBlob(Argument::type('string'), Argument::type('array'))
+            ->shouldBeCalled()
+            ->willReturn($return);
+
+        $url = $this->helper->v2Sign(
+            $this->mockConnection($credentials->reveal()),
+            $expires,
+            $resource,
+            self::GENERATION,
+            [
+                'queryParams' => [
+                    'foo&bar=1' => 'baz&qux=2',
+                ],
+            ]
+        );
+
+        $parts = parse_url($url);
+        $this->assertStringContainsString(
+            'foo%26bar%3D1=baz%26qux%3D2',
+            $parts['query']
+        );
+
+        parse_str($parts['query'], $query);
+        $this->assertEquals('baz&qux=2', $query['foo&bar=1']);
+        $this->assertEqualsCanonicalizing(
+            ['GoogleAccessId', 'Expires', 'Signature', 'generation', 'foo&bar=1'],
+            array_keys($query)
+        );
     }
 
     public function testV2CanonicalRequestAndBucketBoundHostname()

@@ -219,15 +219,15 @@ class SigningHelper
         $params['GoogleAccessId'] = $credentials->getClientName();
         $params['Expires'] = $expires;
         $params['Signature'] = $signature;
-
-        // urlencode parameter values
-        foreach ($params as &$value) {
-            $value = rawurlencode($value ?? '');
-        }
-
         $params = $this->addCommonParams($generation, $params, $options);
 
-        $queryString = $this->buildQueryString($params);
+        // urlencode parameter keys and values
+        $encodedParams = [];
+        foreach ($params as $key => $value) {
+            $encodedParams[rawurlencode($key)] = rawurlencode($value ?? '');
+        }
+
+        $queryString = $this->buildQueryString($encodedParams);
 
         $resource = $this->normalizeUriPath($options['bucketBoundHostname'], $resource, $defaultHost);
         return 'https://' . $options['bucketBoundHostname'] . $resource . '?' . $queryString;
