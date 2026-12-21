@@ -29,6 +29,7 @@ use Google\Cloud\Core\Exception\ServiceException;
 use GuzzleHttp\Exception\RequestException;
 use GuzzleHttp\Promise\PromiseInterface;
 use GuzzleHttp\Psr7\Utils;
+use InvalidArgumentException;
 use Psr\Http\Message\RequestInterface;
 use Psr\Http\Message\ResponseInterface;
 
@@ -242,7 +243,7 @@ class RequestWrapper
      *           `restOptions` enables redirects. **Defaults to** `false`.
      * }
      * @return ResponseInterface
-     * @throws \InvalidArgumentException
+     * @throws InvalidArgumentException
      * @throws ServiceException
      */
     public function send(RequestInterface $request, array $options = [])
@@ -313,7 +314,7 @@ class RequestWrapper
      *           `restOptions` enables redirects. **Defaults to** `false`.
      * }
      * @return PromiseInterface<ResponseInterface>
-     * @throws \InvalidArgumentException
+     * @throws InvalidArgumentException
      * @throws ServiceException
      * @experimental The experimental flag means that while we believe this method
      *      or class is ready for use, it may change before release in backwards-
@@ -360,16 +361,16 @@ class RequestWrapper
      *
      * @param array $options
      * @return void
-     * @throws \InvalidArgumentException
+     * @throws InvalidArgumentException
      */
     private function validateRequestOptions(array $options): void
     {
         if (isset($options['shouldSignRequest']) && !is_bool($options['shouldSignRequest'])) {
-            throw new \InvalidArgumentException('$options.shouldSignRequest must be a boolean.');
+            throw new InvalidArgumentException('$options.shouldSignRequest must be a boolean.');
         }
 
         if (isset($options['disableRedirects']) && !is_bool($options['disableRedirects'])) {
-            throw new \InvalidArgumentException('$options.disableRedirects must be a boolean.');
+            throw new InvalidArgumentException('$options.disableRedirects must be a boolean.');
         }
     }
 

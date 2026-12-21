@@ -25,6 +25,7 @@ use Google\Cloud\Core\Upload\SignedUrlUploader;
 use Google\Cloud\Storage\Connection\ConnectionInterface;
 use GuzzleHttp\Promise\PromiseInterface;
 use GuzzleHttp\Psr7\Utils;
+use InvalidArgumentException;
 use Psr\Http\Message\StreamInterface;
 
 /**
@@ -1326,7 +1327,7 @@ class StorageObject
      *           signed URL workflows to V4.
      * }
      * @return string
-     * @throws \InvalidArgumentException If `$options.headers` is not an array,
+     * @throws InvalidArgumentException If `$options.headers` is not an array,
      *         if `$options.version` is not valid, or if a V2 Signed URL is
      *         given an `x-goog-encryption-key` or
      *         `x-goog-encryption-key-sha256` header.
@@ -1337,7 +1338,7 @@ class StorageObject
     {
         $options['headers'] ??= [];
         if (!is_array($options['headers'])) {
-            throw new \InvalidArgumentException('$options.headers must be an array.');
+            throw new InvalidArgumentException('$options.headers must be an array.');
         }
 
         [$options, $sentHeaders] = $this->prepareSignedUploadSessionOptions($options);

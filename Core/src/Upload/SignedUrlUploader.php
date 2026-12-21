@@ -20,6 +20,7 @@ namespace Google\Cloud\Core\Upload;
 use Google\Cloud\Core\Exception\ServiceException;
 use Google\Cloud\Core\RequestWrapper;
 use GuzzleHttp\Psr7\Request;
+use InvalidArgumentException;
 use Psr\Http\Message\ResponseInterface;
 use Psr\Http\Message\StreamInterface;
 use Psr\Http\Message\UriInterface;
@@ -88,7 +89,7 @@ class SignedUrlUploader extends ResumableUploader
      *           `x-goog-resumable` are always set by the uploader and are
      *           ignored here.
      * }
-     * @throws \InvalidArgumentException When `$options.headers` is not an array.
+     * @throws InvalidArgumentException When `$options.headers` is not an array.
      */
     public function __construct(
         RequestWrapper $requestWrapper,
@@ -103,7 +104,7 @@ class SignedUrlUploader extends ResumableUploader
 
         if (isset($options['headers'])) {
             if (!is_array($options['headers'])) {
-                throw new \InvalidArgumentException('$options.headers must be an array.');
+                throw new InvalidArgumentException('$options.headers must be an array.');
             }
             $this->startHeaders = $options['headers'];
             unset($options['headers']);
