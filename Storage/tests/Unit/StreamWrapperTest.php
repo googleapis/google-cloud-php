@@ -26,6 +26,7 @@ use Google\Cloud\Storage\StorageClient;
 use Google\Cloud\Storage\StorageObject;
 use Google\Cloud\Storage\StreamWrapper;
 use GuzzleHttp\Psr7\BufferStream;
+use InvalidArgumentException;
 use PHPUnit\Framework\TestCase;
 use Prophecy\Argument;
 use Prophecy\PhpUnit\ProphecyTrait;
@@ -976,7 +977,7 @@ class StreamWrapperTest extends TestCase
             'gs' => [$optionKey => $invalidValue],
         ]);
 
-        $this->expectException(\InvalidArgumentException::class);
+        $this->expectException(InvalidArgumentException::class);
         $this->expectExceptionMessage($expectedMessage);
 
         mkdir($path, 0777, $recursive, $context);
@@ -1055,6 +1056,37 @@ class StreamWrapperTest extends TestCase
                 '',
                 'Stream context option "predefinedDefaultObjectAcl" must be a non-empty string.',
             ],
+        ];
+    }
+
+    /**
+     * @group storageDirectory
+     * @dataProvider invalidMkdirModeProvider
+     */
+    public function testMkdirRejectsNonIntegerMode(mixed $invalidMode)
+    {
+        $this->bucket->exists()->shouldNotBeCalled();
+        $this->bucket->info()->shouldNotBeCalled();
+        $this->client->createBucket(Argument::any(), Argument::any())->shouldNotBeCalled();
+        $this->bucket->upload(Argument::any(), Argument::any())->shouldNotBeCalled();
+
+        $wrapper = new StreamWrapper();
+
+        $this->expectException(InvalidArgumentException::class);
+        $this->expectExceptionMessage('$mode must be an integer.');
+
+        $wrapper->mkdir('gs://my_bucket/foo/bar', $invalidMode, 0);
+    }
+
+    public function invalidMkdirModeProvider(): array
+    {
+        return [
+            'non-numeric string' => ['hello'],
+            'octal string' => ['0777'],
+            'array' => [[]],
+            'null' => [null],
+            'bool' => [true],
+            'float' => [777.5],
         ];
     }
 

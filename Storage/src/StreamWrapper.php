@@ -20,6 +20,7 @@ namespace Google\Cloud\Storage;
 use Google\Cloud\Core\Exception\NotFoundException;
 use Google\Cloud\Core\Exception\ServiceException;
 use GuzzleHttp\Psr7\CachingStream;
+use InvalidArgumentException;
 
 /**
  * A streamWrapper implementation for handling `gs://bucket/path/to/file.jpg`.
@@ -560,13 +561,18 @@ class StreamWrapper
      * @param int $mode The permissions on the directory
      * @param int $options Bitwise mask of options. STREAM_MKDIR_RECURSIVE
      * @return bool
-     * @throws \InvalidArgumentException When a stream context ACL option is invalid.
+     * @throws InvalidArgumentException When `$mode` is not an integer or a stream
+     *         context ACL option is invalid.
      */
     public function mkdir($path, $mode, $options)
     {
+        if (!is_int($mode)) {
+            throw new InvalidArgumentException('$mode must be an integer.');
+        }
+
         $path = $this->makeDirectory($path);
         $client = $this->openPath($path);
-        $defaultAcl = $this->determineAclFromMode((int) $mode);
+        $defaultAcl = $this->determineAclFromMode($mode);
         $contextOptions = $this->getProtocolContextOptions(false);
         $hasExplicitPredefinedAcl = isset($contextOptions['predefinedAcl']);
         $allowedPredefinedAcls = $this->file === ''
@@ -1029,7 +1035,7 @@ class StreamWrapper
      * @param string $defaultAcl Fallback ACL derived from the POSIX mode.
      * @param string[] $allowedAcls Allowlist of valid GCS ACL values.
      * @return string
-     * @throws \InvalidArgumentException When the option is not a valid string ACL.
+     * @throws InvalidArgumentException When the option is not a valid string ACL.
      */
     private function resolveContextAcl(
         array $contextOptions,
@@ -1042,7 +1048,7 @@ class StreamWrapper
         }
 
         if (!is_string($contextOptions[$option]) || $contextOptions[$option] === '') {
-            throw new \InvalidArgumentException(sprintf(
+            throw new InvalidArgumentException(sprintf(
                 'Stream context option "%s" must be a non-empty string.',
                 $option
             ));
@@ -1060,12 +1066,12 @@ class StreamWrapper
      * @param string $option Context option key.
      * @param string $acl Predefined ACL value.
      * @param string[] $allowedAcls Supported predefined ACL values.
-     * @throws \InvalidArgumentException When `$acl` is not in `$allowedAcls`.
+     * @throws InvalidArgumentException When `$acl` is not in `$allowedAcls`.
      */
     private function assertAllowedAcl(string $option, string $acl, array $allowedAcls): void
     {
         if (!in_array($acl, $allowedAcls, true)) {
-            throw new \InvalidArgumentException(sprintf(
+            throw new InvalidArgumentException(sprintf(
                 'Invalid stream context option "%s". Supported values are: %s.',
                 $option,
                 implode(', ', $allowedAcls)
