@@ -813,8 +813,9 @@ class Database
      *           Session labels may be applied using the `labels` key.
      *     @type string $tag A transaction tag. Requests made using this transaction will
      *           use this as the transaction tag.
-     *     @type array $requestOptions Request options for SQL/DML operations executed in this
-     *           transaction (such as `clientContext`).
+     *     @type array $requestOptions Transaction-scoped request options (such as
+     *           `clientContext`) propagated to SQL/DML operations executed in this transaction.
+     *           Per-request options such as `requestTag` are not inherited.
      *           {@see \Google\Cloud\Spanner\V1\RequestOptions}
      *     @type int $timeoutMillis Timeout to use for the BeginTransaction call.
      * }
@@ -920,6 +921,10 @@ class Database
      *     @type array transactionOptions Options for the transaction.
      *           {@see \Google\Cloud\Spanner\V1\TransactionOptions}
      *           for available options
+     *     @type array $requestOptions Transaction-scoped request options (such as
+     *           `clientContext`) propagated to SQL/DML operations executed in this transaction.
+     *           Per-request options such as `requestTag` are not inherited.
+     *           {@see \Google\Cloud\Spanner\V1\RequestOptions}
      * }
      * @return mixed The return value of `$operation`.
      * @throws \RuntimeException If a transaction is not committed or rolled back.

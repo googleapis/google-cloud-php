@@ -248,7 +248,7 @@ class SpannerClient
         $this->directedReadOptions = $options['directedReadOptions'];
         $this->routeToLeader = $options['routeToLeader'];
         $this->defaultQueryOptions = $options['queryOptions'];
-        $this->defaultClientContext = $options['clientContext'];
+        $this->defaultClientContext = $options['clientContext'] ?? [];
         $this->isolationLevel = $options['isolationLevel'];
         $this->readLockMode = $options['readLockMode'];
 

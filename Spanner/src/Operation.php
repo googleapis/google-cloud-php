@@ -497,7 +497,7 @@ class Operation
         array $statements,
         array $options = []
     ): BatchDmlResult {
-        $options = $this->mergeRequestOptions($options);
+        $options = $this->mergeRequestOptions($options, null, !(bool) $transaction->isPartitionedDml());
         $options += [
             'session' => $session->name(),
             'statements' => $this->formatStatements($statements),
@@ -1290,7 +1290,7 @@ class Operation
      * @internal
      *
      * @param array $options
-     * @param string $field Either 'requestTag' or 'transactionTag'.
+     * @param 'requestTag'|'transactionTag' $field Tag field name.
      * @param string|null $value Tag value to set, or null to clear/remove.
      * @return array
      */
@@ -1311,7 +1311,11 @@ class Operation
             } elseif ($field === 'transactionTag') {
                 $cloned->setTransactionTag($value ?? '');
             }
-            $options['requestOptions'] = $cloned;
+            if ($value === null && $cloned->serializeToString() === '') {
+                unset($options['requestOptions']);
+            } else {
+                $options['requestOptions'] = $cloned;
+            }
 
             return $options;
         }
@@ -1365,7 +1369,11 @@ class Operation
                         $cleaned = new RequestOptions();
                         $cleaned->mergeFromString($requestOptions->serializeToString());
                         $cleaned->clearClientContext();
-                        $options['requestOptions'] = $cleaned;
+                        if ($cleaned->serializeToString() === '') {
+                            unset($options['requestOptions']);
+                        } else {
+                            $options['requestOptions'] = $cleaned;
+                        }
                     }
                 } elseif (is_array($requestOptions) && array_key_exists('clientContext', $requestOptions)) {
                     unset($options['requestOptions']['clientContext']);
