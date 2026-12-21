@@ -498,31 +498,20 @@ class Transaction implements TransactionalReadInterface
         if ($this->precommitToken) {
             $commitOptions['precommitToken'] = $this->precommitToken;
         }
-        if (isset($commitOptions['requestOptions'])) {
-            if ($commitOptions['requestOptions'] instanceof RequestOptions) {
-                $commitRequestOptions = new RequestOptions();
-                $commitRequestOptions->mergeFrom($commitOptions['requestOptions']);
-                $commitRequestOptions->setRequestTag('');
-                $commitOptions['requestOptions'] = $commitRequestOptions;
-            } else {
-                unset($commitOptions['requestOptions']['requestTag']);
-                if (0 === count($commitOptions['requestOptions'])) {
-                    unset($commitOptions['requestOptions']);
-                }
-            }
-        }
+        $commitOptions = Operation::updateRequestOptionsTag($commitOptions, 'requestTag', null);
         // set the transaction tag if it exists
         if ($this->tag) {
-            if (isset($commitOptions['requestOptions']) && $commitOptions['requestOptions'] instanceof RequestOptions) {
-                $commitOptions['requestOptions']->setTransactionTag($this->tag);
-            } else {
-                $commitOptions['requestOptions']['transactionTag'] = $this->tag;
-            }
+            $commitOptions = Operation::updateRequestOptionsTag(
+                $commitOptions,
+                'transactionTag',
+                $this->tag
+            );
         }
         if (!empty($this->requestOptions)) {
             $commitOptions = $this->operation->mergeRequestOptions(
                 $commitOptions,
-                $this->requestOptions
+                $this->requestOptions,
+                false
             );
         }
 
@@ -631,13 +620,16 @@ class Transaction implements TransactionalReadInterface
         $updateOptions['route-to-leader'] = true;
 
         if ($this->tag) {
-            $updateOptions['requestOptions']['transactionTag'] = $this->tag;
+            $updateOptions = Operation::updateRequestOptionsTag(
+                $updateOptions,
+                'transactionTag',
+                $this->tag
+            );
         }
         if (!empty($this->requestOptions)) {
-            $updateOptions = $this->operation->mergeRequestOptions(
-                $updateOptions,
-                $this->requestOptions
-            );
+            $updateOptions = $this->isPartitionedDml()
+                ? $this->operation->mergeRequestOptions($updateOptions, $this->requestOptions, false)
+                : $this->operation->mergeRequestOptions($updateOptions, $this->requestOptions);
         }
 
         return $updateOptions;

@@ -1050,19 +1050,25 @@ class SpannerClientTest extends TestCase
                             'user_id' => 'u1',
                         ],
                     ], $encoded);
+                } elseif ($sql === 'SELECT 3') {
+                    $this->assertEquals([
+                        'secureContext' => [
+                            'env' => 'prod',
+                            'tenant_id' => 'inst-db-tenant',
+                        ],
+                    ], $encoded);
                 } else {
                     $this->assertEquals([
                         'secureContext' => [
                             'env' => 'prod',
                             'tenant_id' => 'batch-tenant',
-                            'worker' => 'w1',
                         ],
                     ], $encoded);
                 }
                 return true;
             }),
             Argument::any()
-        )->shouldBeCalledTimes(2)->willReturn($makeStream(), $makeStream());
+        )->shouldBeCalledTimes(3)->willReturn($makeStream(), $makeStream(), $makeStream());
 
         $database = $client->connect(self::INSTANCE, self::DATABASE, [
             'clientContext' => [
@@ -1077,16 +1083,19 @@ class SpannerClientTest extends TestCase
             ],
         ])->rows());
 
-        // batch() merges client + batch + partition clientContext.
+        // instance()->database() inherits client default and merges database-level clientContext.
+        $instanceDb = $client->instance(self::INSTANCE)->database(self::DATABASE, [
+            'clientContext' => [
+                'secureContext' => ['tenant_id' => 'inst-db-tenant'],
+            ],
+        ]);
+        iterator_to_array($instanceDb->execute('SELECT 3')->rows());
+
+        // batch() omits secureContext on BeginTransaction and applies client + batch context on partition execution.
         $this->gapicSpannerClient->beginTransaction(
             Argument::that(function (BeginTransactionRequest $request) {
-                $encoded = $this->serializer->encodeMessage($request->getRequestOptions()->getClientContext());
-                $this->assertEquals([
-                    'secureContext' => [
-                        'env' => 'prod',
-                        'tenant_id' => 'batch-tenant',
-                    ],
-                ], $encoded);
+                $requestOptions = $request->getRequestOptions();
+                $this->assertTrue($requestOptions === null || !$requestOptions->hasClientContext());
                 return true;
             }),
             Argument::any()
@@ -1108,13 +1117,9 @@ class SpannerClientTest extends TestCase
             ],
         ]);
         $snapshot = $batch->snapshot();
-        $partitions = $snapshot->partitionQuery('SELECT 2', [
-            'requestOptions' => [
-                'clientContext' => [
-                    'secureContext' => ['worker' => 'w1'],
-                ],
-            ],
-        ]);
+        $this->assertStringNotContainsString('secureContext', base64_decode($snapshot->serialize()));
+        $partitions = $snapshot->partitionQuery('SELECT 2');
+        $this->assertArrayNotHasKey('requestOptions', $partitions[0]->options());
         iterator_to_array($snapshot->executePartition($partitions[0])->rows());
     }
 

@@ -1027,13 +1027,7 @@ class TransactionTest extends TestCase
 
         $this->spannerClient->streamingRead(
             Argument::that(function (ReadRequest $request) {
-                $encoded = $this->serializer->encodeMessage($request->getRequestOptions()->getClientContext());
-                $this->assertEquals([
-                    'secureContext' => [
-                        'tenant_id' => 't1',
-                        'role' => 'tx-role',
-                    ],
-                ], $encoded);
+                $this->assertFalse($request->getRequestOptions()->hasClientContext());
                 $this->assertEquals(self::TRANSACTION_TAG, $request->getRequestOptions()->getTransactionTag());
                 return true;
             }),
@@ -1060,13 +1054,7 @@ class TransactionTest extends TestCase
 
         $this->spannerClient->commit(
             Argument::that(function (CommitRequest $request) {
-                $encoded = $this->serializer->encodeMessage($request->getRequestOptions()->getClientContext());
-                $this->assertEquals([
-                    'secureContext' => [
-                        'tenant_id' => 't1',
-                        'role' => 'commit-role',
-                    ],
-                ], $encoded);
+                $this->assertFalse($request->getRequestOptions()->hasClientContext());
                 $this->assertEquals(self::TRANSACTION_TAG, $request->getRequestOptions()->getTransactionTag());
                 $this->assertEquals('', $request->getRequestOptions()->getRequestTag());
                 return true;
@@ -1104,6 +1092,63 @@ class TransactionTest extends TestCase
         $transaction->commit(['requestOptions' => $commitRequestOptions]);
         // Caller's RequestOptions proto must not be mutated.
         $this->assertEquals('must-be-stripped', $commitRequestOptions->getRequestTag());
+    }
+
+    public function testTaggedTransactionAcceptsRequestOptionsProtoWithoutMutation()
+    {
+        $callerRequestOptions = $this->serializer->decodeMessage(new RequestOptions(), [
+            'requestTag' => 'r-tag',
+            'clientContext' => [
+                'secureContext' => ['role' => 'caller-role'],
+            ],
+        ]);
+
+        $this->spannerClient->executeStreamingSql(
+            Argument::that(function (ExecuteSqlRequest $request) {
+                $this->assertEquals(self::TRANSACTION_TAG, $request->getRequestOptions()->getTransactionTag());
+                $this->assertEquals('r-tag', $request->getRequestOptions()->getRequestTag());
+                $this->assertEquals([
+                    'secureContext' => ['role' => 'caller-role'],
+                ], $this->serializer->encodeMessage($request->getRequestOptions()->getClientContext()));
+                return true;
+            }),
+            Argument::any()
+        )->shouldBeCalledTimes(2)->willReturn(
+            $this->resultGeneratorStream(),
+            $this->resultGeneratorStream(null, new ResultSetStats(['row_count_exact' => 1]))
+        );
+
+        $this->spannerClient->streamingRead(
+            Argument::that(function (ReadRequest $request) {
+                $this->assertEquals(self::TRANSACTION_TAG, $request->getRequestOptions()->getTransactionTag());
+                $this->assertEquals('r-tag', $request->getRequestOptions()->getRequestTag());
+                $this->assertFalse($request->getRequestOptions()->hasClientContext());
+                return true;
+            }),
+            Argument::any()
+        )->shouldBeCalledOnce()->willReturn($this->resultGeneratorStream());
+
+        $transaction = new Transaction(
+            $this->operation,
+            $this->session->reveal(),
+            self::TRANSACTION,
+            ['tag' => self::TRANSACTION_TAG]
+        );
+
+        iterator_to_array($transaction->execute('SELECT 1', ['requestOptions' => $callerRequestOptions])->rows());
+        iterator_to_array($transaction->read(
+            'Users',
+            new KeySet(['all' => true]),
+            ['id'],
+            ['requestOptions' => $callerRequestOptions]
+        )->rows());
+        $transaction->executeUpdate('UPDATE Users SET name = "a" WHERE id = 1', [
+            'requestOptions' => $callerRequestOptions,
+        ]);
+
+        // Caller's proto must remain untouched.
+        $this->assertEquals('', $callerRequestOptions->getTransactionTag());
+        $this->assertTrue($callerRequestOptions->hasClientContext());
     }
 
     // *******

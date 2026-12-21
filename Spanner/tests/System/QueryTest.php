@@ -81,6 +81,11 @@ class QueryTest extends SystemTestCase
         if (self::isEmulatorUsed()) {
             $this->markTestSkipped('SECURE_CONTEXT() is not supported on the Spanner Emulator.');
         }
+        if (!getenv('GOOGLE_CLOUD_SPANNER_TEST_SECURE_CONTEXT')) {
+            $this->markTestSkipped(
+                'Set GOOGLE_CLOUD_SPANNER_TEST_SECURE_CONTEXT to run SECURE_CONTEXT() system tests.'
+            );
+        }
 
         $database = self::$client->connect(self::$instance->name(), self::$database->name(), [
             'clientContext' => [

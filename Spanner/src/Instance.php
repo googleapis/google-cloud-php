@@ -109,6 +109,8 @@ class Instance
      *     @type bool $returnInt64AsObject If true, 64 bit integers will be
      *           returned as a {@see \Google\Cloud\Core\Int64} object for 32 bit platform
      *           compatibility. **Defaults to** false.
+     *     @type array $defaultClientContext Client-level default client context.
+     *           {@see \Google\Cloud\Spanner\V1\RequestOptions\ClientContext}
      *     @type CacheItemPool $cacheItemPool
      *     @type array $instance An array representation of the instance object.
      * }
@@ -544,7 +546,6 @@ class Instance
         [$options] = $this->validateOptions($options, [
             'routeToLeader',
             'defaultQueryOptions',
-            'defaultClientContext',
             'clientContext',
             'returnint64AsObject',
             'databaseRole',

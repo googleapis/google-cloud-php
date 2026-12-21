@@ -832,8 +832,10 @@ class OperationTest extends TestCase
             'secureContext' => [
                 'env' => 'prod',
                 'user_id' => 'default-user',
-                'level' => 1,
-                'active' => true,
+                'level' => 0,
+                'active' => false,
+                'empty_str' => '',
+                'nullable' => null,
             ],
         ]);
         $this->assertInstanceOf(ClientContext::class, $base);
@@ -842,18 +844,21 @@ class OperationTest extends TestCase
             'secureContext' => [
                 'user_id' => 'override-user',
                 'role' => 'admin',
+                'flag' => true,
             ],
         ]);
         $this->assertInstanceOf(ClientContext::class, $merged);
 
-        // Ensure $base MapField was not mutated by merging $override.
+        // Ensure $base MapField was not mutated and falsy values are preserved.
         $baseEncoded = $this->serializer->encodeMessage($base);
         $this->assertEquals([
             'secureContext' => [
                 'env' => 'prod',
                 'user_id' => 'default-user',
-                'level' => 1,
-                'active' => true,
+                'level' => 0,
+                'active' => false,
+                'empty_str' => '',
+                'nullable' => null,
             ],
         ], $baseEncoded);
 
@@ -862,11 +867,20 @@ class OperationTest extends TestCase
             'secureContext' => [
                 'env' => 'prod',
                 'user_id' => 'override-user',
-                'level' => 1,
-                'active' => true,
+                'level' => 0,
+                'active' => false,
+                'empty_str' => '',
+                'nullable' => null,
                 'role' => 'admin',
+                'flag' => true,
             ],
         ], $mergedEncoded);
+
+        // Empty and null inputs normalize to null so no empty ClientContext is sent.
+        $this->assertNull($this->operation->mergeClientContext());
+        $this->assertNull($this->operation->mergeClientContext(null, []));
+        $this->assertNull($this->operation->mergeClientContext(['secureContext' => []]));
+        $this->assertNull($this->operation->mergeClientContext(new ClientContext()));
     }
 
     public function testMergeRequestOptionsPrecedenceAndImmutability()
@@ -933,9 +947,69 @@ class OperationTest extends TestCase
                 'role' => 'guest',
             ],
         ], $this->serializer->encodeMessage($mergedSecond['requestOptions']['clientContext']));
+
+        // When allowSecureContext is false, secureContext is stripped while sibling fields remain.
+        $stripped = $operation->mergeRequestOptions([
+            'requestOptions' => [
+                'requestTag' => 'r-tag',
+                'clientContext' => [
+                    'secureContext' => ['role' => 'admin'],
+                ],
+            ],
+        ], $scopedRequestOptions, false);
+        $this->assertEquals(['requestTag' => 'r-tag'], $stripped['requestOptions']);
+
+        // When array requestOptions only contained clientContext, requestOptions is unset entirely.
+        $strippedEmpty = $operation->mergeRequestOptions([
+            'requestOptions' => [
+                'clientContext' => [
+                    'secureContext' => ['role' => 'admin'],
+                ],
+            ],
+        ], $scopedRequestOptions, false);
+        $this->assertArrayNotHasKey('requestOptions', $strippedEmpty);
+
+        // RequestOptions proto input merges immutably when allowSecureContext is true.
+        $protoInput = $this->serializer->decodeMessage(new RequestOptions(), [
+            'requestTag' => 'proto-tag',
+            'priority' => Priority::PRIORITY_LOW,
+            'clientContext' => [
+                'secureContext' => ['role' => 'proto-role'],
+            ],
+        ]);
+        $mergedProto = $operation->mergeRequestOptions(
+            ['requestOptions' => $protoInput],
+            $scopedRequestOptions,
+            true
+        );
+        $this->assertInstanceOf(RequestOptions::class, $mergedProto['requestOptions']);
+        $this->assertEquals('proto-tag', $mergedProto['requestOptions']->getRequestTag());
+        $this->assertEquals(Priority::PRIORITY_LOW, $mergedProto['requestOptions']->getPriority());
+        $this->assertEquals([
+            'secureContext' => [
+                'env' => 'prod',
+                'tenant_id' => 'db-tenant',
+                'user_id' => 'db-user',
+                'role' => 'proto-role',
+            ],
+        ], $this->serializer->encodeMessage($mergedProto['requestOptions']->getClientContext()));
+        // Caller proto was not mutated.
+        $this->assertEquals([
+            'secureContext' => ['role' => 'proto-role'],
+        ], $this->serializer->encodeMessage($protoInput->getClientContext()));
+
+        // RequestOptions proto input strips clientContext immutably when allowSecureContext is false.
+        $strippedProto = $operation->mergeRequestOptions(
+            ['requestOptions' => $protoInput],
+            $scopedRequestOptions,
+            false
+        );
+        $this->assertFalse($strippedProto['requestOptions']->hasClientContext());
+        $this->assertEquals('proto-tag', $strippedProto['requestOptions']->getRequestTag());
+        $this->assertTrue($protoInput->hasClientContext());
     }
 
-    public function testPartitionQueryAndReadPreserveRequestOptions()
+    public function testPartitionQueryAndReadDoNotSerializeRequestOptions()
     {
         $requestOptions = [
             'clientContext' => [
@@ -963,7 +1037,8 @@ class OperationTest extends TestCase
             'SELECT 1',
             ['requestOptions' => $requestOptions]
         );
-        $this->assertEquals($requestOptions, $queryPartitions[0]->options()['requestOptions']);
+        $this->assertArrayNotHasKey('requestOptions', $queryPartitions[0]->options());
+        $this->assertStringNotContainsString('secureContext', base64_decode($queryPartitions[0]->serialize()));
 
         $readPartitions = $this->operation->partitionRead(
             $this->session,
@@ -973,7 +1048,8 @@ class OperationTest extends TestCase
             ['id'],
             ['requestOptions' => $requestOptions]
         );
-        $this->assertEquals($requestOptions, $readPartitions[0]->options()['requestOptions']);
+        $this->assertArrayNotHasKey('requestOptions', $readPartitions[0]->options());
+        $this->assertStringNotContainsString('secureContext', base64_decode($readPartitions[0]->serialize()));
     }
 
     private function executeAndReadResponseStream(?string $transactionId = null)

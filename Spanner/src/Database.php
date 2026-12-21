@@ -153,6 +153,10 @@ class Database
      *     @type bool $routeToLeader Enable/disable Leader Aware Routing.
      *         **Defaults to** `true` (enabled).
      *     @type array $defaultQueryOptions
+     *     @type array $defaultClientContext Client-level default client context.
+     *           {@see \Google\Cloud\Spanner\V1\RequestOptions\ClientContext}
+     *     @type array $clientContext Database-scoped client context.
+     *           {@see \Google\Cloud\Spanner\V1\RequestOptions\ClientContext}
      *     @type bool $returnInt64AsObject If true, 64 bit integers will
      *         be returned as a {@see \Google\Cloud\Core\Int64} object for 32 bit
      *         platform compatibility. **Defaults to** false.
@@ -746,6 +750,9 @@ class Database
      *           Session labels may be applied using the `labels` key.
      *     @type int $timeoutMillis Timeout to use for the BeginTransaction call.
      *           Not applicable when `$singleUse` is `true`, as no request is made.
+     *     @type array $requestOptions Request options for queries executed in this snapshot
+     *           (such as `clientContext`).
+     *           {@see \Google\Cloud\Spanner\V1\RequestOptions}
      * }
      * @return TransactionalReadInterface
      * @throws BadMethodCallException If attempting to call this method within
@@ -806,6 +813,9 @@ class Database
      *           Session labels may be applied using the `labels` key.
      *     @type string $tag A transaction tag. Requests made using this transaction will
      *           use this as the transaction tag.
+     *     @type array $requestOptions Request options for SQL/DML operations executed in this
+     *           transaction (such as `clientContext`).
+     *           {@see \Google\Cloud\Spanner\V1\RequestOptions}
      *     @type int $timeoutMillis Timeout to use for the BeginTransaction call.
      * }
      * @return Transaction
@@ -1817,7 +1827,7 @@ class Database
         $this->isRunningTransaction = true;
 
         try {
-            $options = $this->operation->mergeRequestOptions($options);
+            $options = $this->operation->mergeRequestOptions($options, null, false);
             $options += [
                 'session' => $this->session->name(),
                 'mutationGroups' => $mutationGroups
@@ -1975,10 +1985,7 @@ class Database
             ]
         ];
 
-        unset($options['requestOptions']['transactionTag']);
-        if (!empty($options['requestOptions'])) {
-            $beginTransactionOptions['requestOptions'] = $options['requestOptions'];
-        }
+        $options = Operation::updateRequestOptionsTag($options, 'transactionTag', null);
         if (isset($options['transactionOptions']['excludeTxnFromChangeStreams'])) {
             $beginTransactionOptions['transactionOptions']['excludeTxnFromChangeStreams'] =
                 $options['transactionOptions']['excludeTxnFromChangeStreams'];
@@ -2383,7 +2390,7 @@ class Database
      */
     private function commitInSingleUseTransaction(array $mutations, array $options = []): Timestamp
     {
-        unset($options['requestOptions']['transactionTag']);
+        $options = Operation::updateRequestOptionsTag($options, 'transactionTag', null);
         $options['mutations'] = $mutations;
 
         return $this->runTransaction(function (Transaction $t) use ($options) {

@@ -2949,13 +2949,8 @@ class DatabaseTest extends TestCase
 
         $this->spannerClient->streamingRead(
             Argument::that(function (ReadRequest $request) {
-                $encoded = $this->serializer->encodeMessage($request->getRequestOptions()->getClientContext());
-                $this->assertEquals([
-                    'secureContext' => [
-                        'env' => 'prod',
-                        'tenant_id' => 'db-tenant',
-                    ],
-                ], $encoded);
+                $requestOptions = $request->getRequestOptions();
+                $this->assertTrue($requestOptions === null || !$requestOptions->hasClientContext());
                 return true;
             }),
             Argument::any()
@@ -2963,17 +2958,11 @@ class DatabaseTest extends TestCase
 
         iterator_to_array($database->read(self::TEST_TABLE_NAME, new KeySet(['all' => true]), ['id'])->rows());
 
-        // 2. Single-use insert() -> CommitRequest
+        // 2. Single-use insert() -> CommitRequest omits secureContext
         $this->spannerClient->commit(
             Argument::that(function (CommitRequest $request) {
-                $encoded = $this->serializer->encodeMessage($request->getRequestOptions()->getClientContext());
-                $this->assertEquals([
-                    'secureContext' => [
-                        'env' => 'prod',
-                        'tenant_id' => 'db-tenant',
-                        'user_id' => 'u2',
-                    ],
-                ], $encoded);
+                $requestOptions = $request->getRequestOptions();
+                $this->assertTrue($requestOptions === null || !$requestOptions->hasClientContext());
                 return true;
             }),
             Argument::any()
@@ -2989,7 +2978,7 @@ class DatabaseTest extends TestCase
             ],
         ]);
 
-        // 3. batchWrite() -> BatchWriteRequest
+        // 3. batchWrite() -> BatchWriteRequest omits secureContext
         $batchWriteStream = $this->prophesize(ServerStream::class);
         $batchWriteStream->readAll()->will(function () {
             yield new BatchWriteResponse([
@@ -2999,14 +2988,8 @@ class DatabaseTest extends TestCase
         });
         $this->spannerClient->batchWrite(
             Argument::that(function (BatchWriteRequest $request) {
-                $encoded = $this->serializer->encodeMessage($request->getRequestOptions()->getClientContext());
-                $this->assertEquals([
-                    'secureContext' => [
-                        'env' => 'prod',
-                        'tenant_id' => 'db-tenant',
-                        'job' => 'backfill',
-                    ],
-                ], $encoded);
+                $requestOptions = $request->getRequestOptions();
+                $this->assertTrue($requestOptions === null || !$requestOptions->hasClientContext());
                 return true;
             }),
             Argument::any()
@@ -3044,13 +3027,8 @@ class DatabaseTest extends TestCase
 
         $this->spannerClient->beginTransaction(
             Argument::that(function (BeginTransactionRequest $request) {
-                $encoded = $this->serializer->encodeMessage($request->getRequestOptions()->getClientContext());
-                $this->assertEquals([
-                    'secureContext' => [
-                        'env' => 'prod',
-                        'snap_key' => 'snap-val',
-                    ],
-                ], $encoded);
+                $requestOptions = $request->getRequestOptions();
+                $this->assertTrue($requestOptions === null || !$requestOptions->hasClientContext());
                 return true;
             }),
             Argument::any()
@@ -3061,27 +3039,31 @@ class DatabaseTest extends TestCase
         $this->spannerClient->executeStreamingSql(
             Argument::that(function (ExecuteSqlRequest $request) {
                 $encoded = $this->serializer->encodeMessage($request->getRequestOptions()->getClientContext());
-                $this->assertEquals([
-                    'secureContext' => [
-                        'env' => 'prod',
-                        'snap_key' => 'snap-val',
-                        'req_key' => 'req-val',
-                    ],
-                ], $encoded);
+                if ($request->getSql() === 'SELECT 1') {
+                    $this->assertEquals([
+                        'secureContext' => [
+                            'env' => 'prod',
+                            'snap_key' => 'snap-val',
+                            'req_key' => 'req-val',
+                        ],
+                    ], $encoded);
+                } else {
+                    $this->assertEquals([
+                        'secureContext' => [
+                            'env' => 'prod',
+                            'single_use_key' => 'su-val',
+                        ],
+                    ], $encoded);
+                }
                 return true;
             }),
             Argument::any()
-        )->shouldBeCalledOnce()->willReturn($this->resultGeneratorStream());
+        )->shouldBeCalledTimes(2)->willReturn($this->resultGeneratorStream(), $this->resultGeneratorStream());
 
         $this->spannerClient->streamingRead(
             Argument::that(function (ReadRequest $request) {
-                $encoded = $this->serializer->encodeMessage($request->getRequestOptions()->getClientContext());
-                $this->assertEquals([
-                    'secureContext' => [
-                        'env' => 'prod',
-                        'snap_key' => 'snap-val',
-                    ],
-                ], $encoded);
+                $requestOptions = $request->getRequestOptions();
+                $this->assertTrue($requestOptions === null || !$requestOptions->hasClientContext());
                 return true;
             }),
             Argument::any()
@@ -3103,9 +3085,20 @@ class DatabaseTest extends TestCase
             ],
         ])->rows());
         iterator_to_array($snapshot->read(self::TEST_TABLE_NAME, new KeySet(['all' => true]), ['id'])->rows());
+
+        // Single-use snapshot skips BeginTransaction and still forwards scoped clientContext.
+        $singleUseSnapshot = $database->snapshot([
+            'singleUse' => true,
+            'requestOptions' => [
+                'clientContext' => [
+                    'secureContext' => ['single_use_key' => 'su-val'],
+                ],
+            ],
+        ]);
+        iterator_to_array($singleUseSnapshot->execute('SELECT 2')->rows());
     }
 
-    public function testExecutePartitionedUpdateForwardsClientContext()
+    public function testExecutePartitionedUpdateOmitsSecureContext()
     {
         $session = $this->prophesize(SessionCache::class);
         $session->name()->willReturn($this->sessionName);
@@ -3127,14 +3120,9 @@ class DatabaseTest extends TestCase
 
         $this->spannerClient->beginTransaction(
             Argument::that(function (BeginTransactionRequest $request) {
-                $encoded = $this->serializer->encodeMessage($request->getRequestOptions()->getClientContext());
-                $this->assertEquals([
-                    'secureContext' => [
-                        'env' => 'prod',
-                        'tenant_id' => 'acme',
-                    ],
-                ], $encoded);
-                $this->assertEquals('', $request->getRequestOptions()->getTransactionTag());
+                $requestOptions = $request->getRequestOptions();
+                $this->assertTrue($requestOptions === null || !$requestOptions->hasClientContext());
+                $this->assertEquals('', $requestOptions?->getTransactionTag() ?? '');
                 return true;
             }),
             Argument::any()
@@ -3144,14 +3132,9 @@ class DatabaseTest extends TestCase
 
         $this->spannerClient->executeStreamingSql(
             Argument::that(function (ExecuteSqlRequest $request) {
-                $encoded = $this->serializer->encodeMessage($request->getRequestOptions()->getClientContext());
-                $this->assertEquals([
-                    'secureContext' => [
-                        'env' => 'prod',
-                        'tenant_id' => 'acme',
-                    ],
-                ], $encoded);
-                $this->assertEquals('', $request->getRequestOptions()->getTransactionTag());
+                $requestOptions = $request->getRequestOptions();
+                $this->assertTrue($requestOptions === null || !$requestOptions->hasClientContext());
+                $this->assertEquals('', $requestOptions?->getTransactionTag() ?? '');
                 return true;
             }),
             Argument::any()
@@ -3193,17 +3176,10 @@ class DatabaseTest extends TestCase
             ]
         );
 
-        // Explicit transaction()
+        // Explicit transaction(): BeginTransaction omits secureContext but keeps transactionTag.
         $this->spannerClient->beginTransaction(
             Argument::that(function (BeginTransactionRequest $request) {
-                $encoded = $this->serializer->encodeMessage($request->getRequestOptions()->getClientContext());
-                $this->assertEquals([
-                    'secureContext' => [
-                        'env' => 'prod',
-                        'tenant_id' => 'db-tenant',
-                        'role' => 'editor',
-                    ],
-                ], $encoded);
+                $this->assertFalse($request->getRequestOptions()->hasClientContext());
                 $this->assertEquals(self::TRANSACTION_TAG, $request->getRequestOptions()->getTransactionTag());
                 return true;
             }),
@@ -3255,14 +3231,7 @@ class DatabaseTest extends TestCase
 
         $this->spannerClient->streamingRead(
             Argument::that(function (ReadRequest $request) {
-                $encoded = $this->serializer->encodeMessage($request->getRequestOptions()->getClientContext());
-                $this->assertEquals([
-                    'secureContext' => [
-                        'env' => 'prod',
-                        'tenant_id' => 'db-tenant',
-                        'role' => 'editor',
-                    ],
-                ], $encoded);
+                $this->assertFalse($request->getRequestOptions()->hasClientContext());
                 return true;
             }),
             Argument::any()
@@ -3290,25 +3259,11 @@ class DatabaseTest extends TestCase
         $this->spannerClient->commit(
             Argument::that(function (CommitRequest $request) use (&$commitCalls) {
                 $commitCalls++;
-                $encoded = $this->serializer->encodeMessage($request->getRequestOptions()->getClientContext());
+                $requestOptions = $request->getRequestOptions();
+                $this->assertTrue($requestOptions === null || !$requestOptions->hasClientContext());
                 if ($commitCalls === 1) {
-                    $this->assertEquals([
-                        'secureContext' => [
-                            'env' => 'prod',
-                            'tenant_id' => 'db-tenant',
-                            'role' => 'committer',
-                        ],
-                    ], $encoded);
-                    $this->assertEquals(self::TRANSACTION_TAG, $request->getRequestOptions()->getTransactionTag());
-                    $this->assertEquals('', $request->getRequestOptions()->getRequestTag());
-                } else {
-                    $this->assertEquals([
-                        'secureContext' => [
-                            'env' => 'prod',
-                            'tenant_id' => 'db-tenant',
-                            'role' => 'inline-role',
-                        ],
-                    ], $encoded);
+                    $this->assertEquals(self::TRANSACTION_TAG, $requestOptions->getTransactionTag());
+                    $this->assertEquals('', $requestOptions->getRequestTag());
                 }
                 return true;
             }),

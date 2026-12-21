@@ -187,9 +187,14 @@ class SnapshotTest extends TestCase
         $operation = $this->prophesize(Operation::class);
         $result = $this->prophesize(Result::class);
         $operation->mergeRequestOptions(Argument::type('array'), $scopedRequestOptions)
-            ->shouldBeCalledTimes(2)
+            ->shouldBeCalledOnce()
             ->will(function (array $args) use ($mergedOptions) {
                 return $mergedOptions + $args[0];
+            });
+        $operation->mergeRequestOptions(Argument::type('array'), $scopedRequestOptions, false)
+            ->shouldBeCalledOnce()
+            ->will(function (array $args) {
+                return $args[0];
             });
 
         $operation->execute(
@@ -203,7 +208,10 @@ class SnapshotTest extends TestCase
             'Users',
             Argument::any(),
             ['id'],
-            Argument::withEntry('requestOptions', $mergedOptions['requestOptions'])
+            Argument::that(function (array $options) {
+                $this->assertArrayNotHasKey('requestOptions', $options);
+                return true;
+            })
         )->shouldBeCalledOnce()->willReturn($result->reveal());
 
         $snapshot = new Snapshot(
