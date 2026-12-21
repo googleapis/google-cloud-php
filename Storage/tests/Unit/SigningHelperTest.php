@@ -156,7 +156,7 @@ class SigningHelperTest extends TestCase
         $credentials = $this->createCredentialsMock();
         $expires = time() + 2;
         $resource = $this->createResource();
-        $return = base64_encode('SIGNATURE');
+        $return = base64_encode("\xfb\xff\xfe\xfb");
 
         $credentials->signBlob(Argument::type('string'), Argument::type('array'))
             ->shouldBeCalled()
@@ -169,21 +169,27 @@ class SigningHelperTest extends TestCase
             self::GENERATION,
             [
                 'queryParams' => [
-                    'foo&bar=1' => 'baz&qux=2',
+                    'foo bar#1&x=y' => 'baz qux+2#3',
                 ],
             ]
         );
 
         $parts = parse_url($url);
+        $this->assertArrayNotHasKey('fragment', $parts);
         $this->assertStringContainsString(
-            'foo%26bar%3D1=baz%26qux%3D2',
+            'Signature=' . rawurlencode($return),
+            $parts['query']
+        );
+        $this->assertStringContainsString(
+            'foo%20bar%231%26x%3Dy=baz%20qux%2B2%233',
             $parts['query']
         );
 
         parse_str($parts['query'], $query);
-        $this->assertEquals('baz&qux=2', $query['foo&bar=1']);
+        $this->assertEquals($return, $query['Signature']);
+        $this->assertEquals('baz qux+2#3', $query['foo_bar#1&x=y']);
         $this->assertEqualsCanonicalizing(
-            ['GoogleAccessId', 'Expires', 'Signature', 'generation', 'foo&bar=1'],
+            ['GoogleAccessId', 'Expires', 'Signature', 'generation', 'foo_bar#1&x=y'],
             array_keys($query)
         );
     }
