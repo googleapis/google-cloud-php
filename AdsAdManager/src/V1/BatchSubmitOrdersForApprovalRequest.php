@@ -36,6 +36,15 @@ class BatchSubmitOrdersForApprovalRequest extends \Google\Protobuf\Internal\Mess
      * Generated from protobuf field <code>bool skip_inventory_check = 3 [(.google.api.field_behavior) = OPTIONAL];</code>
      */
     protected $skip_inventory_check = false;
+    /**
+     * Optional. Indicates whether to allow overbooking when performing this
+     * action. Cannot be set to true if
+     * [skipInventoryCheck][google.ads.admanager.v1.BatchSubmitOrdersForApprovalRequest.skip_inventory_check]
+     * is also true.
+     *
+     * Generated from protobuf field <code>bool allow_overbook = 4 [(.google.api.field_behavior) = OPTIONAL];</code>
+     */
+    protected $allow_overbook = false;
 
     /**
      * @param string   $parent Required. The parent, which owns this collection of Orders.
@@ -71,6 +80,11 @@ class BatchSubmitOrdersForApprovalRequest extends \Google\Protobuf\Internal\Mess
      *     @type bool $skip_inventory_check
      *           Optional. Indicates whether the inventory check should be skipped when
      *           performing this action.
+     *     @type bool $allow_overbook
+     *           Optional. Indicates whether to allow overbooking when performing this
+     *           action. Cannot be set to true if
+     *           [skipInventoryCheck][google.ads.admanager.v1.BatchSubmitOrdersForApprovalRequest.skip_inventory_check]
+     *           is also true.
      * }
      */
     public function __construct($data = NULL) {
@@ -158,6 +172,38 @@ class BatchSubmitOrdersForApprovalRequest extends \Google\Protobuf\Internal\Mess
     {
         GPBUtil::checkBool($var);
         $this->skip_inventory_check = $var;
+
+        return $this;
+    }
+
+    /**
+     * Optional. Indicates whether to allow overbooking when performing this
+     * action. Cannot be set to true if
+     * [skipInventoryCheck][google.ads.admanager.v1.BatchSubmitOrdersForApprovalRequest.skip_inventory_check]
+     * is also true.
+     *
+     * Generated from protobuf field <code>bool allow_overbook = 4 [(.google.api.field_behavior) = OPTIONAL];</code>
+     * @return bool
+     */
+    public function getAllowOverbook()
+    {
+        return $this->allow_overbook;
+    }
+
+    /**
+     * Optional. Indicates whether to allow overbooking when performing this
+     * action. Cannot be set to true if
+     * [skipInventoryCheck][google.ads.admanager.v1.BatchSubmitOrdersForApprovalRequest.skip_inventory_check]
+     * is also true.
+     *
+     * Generated from protobuf field <code>bool allow_overbook = 4 [(.google.api.field_behavior) = OPTIONAL];</code>
+     * @param bool $var
+     * @return $this
+     */
+    public function setAllowOverbook($var)
+    {
+        GPBUtil::checkBool($var);
+        $this->allow_overbook = $var;
 
         return $this;
     }

@@ -421,13 +421,11 @@ class PlacementServiceClientTest extends GeneratedTest
         $this->assertTrue($transport->isExhausted());
         // Mock response
         $name = 'name3373707';
-        $placementId = 1224358069;
         $displayName = 'displayName1615086568';
         $description = 'description-1724546052';
         $placementCode = 'placementCode-213099769';
         $expectedResponse = new Placement();
         $expectedResponse->setName($name);
-        $expectedResponse->setPlacementId($placementId);
         $expectedResponse->setDisplayName($displayName);
         $expectedResponse->setDescription($description);
         $expectedResponse->setPlacementCode($placementCode);
@@ -502,13 +500,11 @@ class PlacementServiceClientTest extends GeneratedTest
         $this->assertTrue($transport->isExhausted());
         // Mock response
         $name2 = 'name2-1052831874';
-        $placementId = 1224358069;
         $displayName = 'displayName1615086568';
         $description = 'description-1724546052';
         $placementCode = 'placementCode-213099769';
         $expectedResponse = new Placement();
         $expectedResponse->setName($name2);
-        $expectedResponse->setPlacementId($placementId);
         $expectedResponse->setDisplayName($displayName);
         $expectedResponse->setDescription($description);
         $expectedResponse->setPlacementCode($placementCode);
@@ -648,13 +644,11 @@ class PlacementServiceClientTest extends GeneratedTest
         $this->assertTrue($transport->isExhausted());
         // Mock response
         $name = 'name3373707';
-        $placementId = 1224358069;
         $displayName = 'displayName1615086568';
         $description = 'description-1724546052';
         $placementCode = 'placementCode-213099769';
         $expectedResponse = new Placement();
         $expectedResponse->setName($name);
-        $expectedResponse->setPlacementId($placementId);
         $expectedResponse->setDisplayName($displayName);
         $expectedResponse->setDescription($description);
         $expectedResponse->setPlacementCode($placementCode);

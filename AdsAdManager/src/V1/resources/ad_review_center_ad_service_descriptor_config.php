@@ -107,6 +107,7 @@ return [
             ],
             'templateMap' => [
                 'adReviewCenterAd' => 'networks/{network_code}/webProperties/{web_property_code}/adReviewCenterAds/{ad_review_center_ad}',
+                'programmaticBuyer' => 'networks/{network_code}/programmaticBuyers/{programmatic_buyer}',
                 'webProperty' => 'networks/{network_code}/webProperties/{web_property}',
             ],
         ],

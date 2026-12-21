@@ -128,10 +128,16 @@ class CallOptions implements ArrayAccess, OptionsInterface
      *     @type array $grpcFallbackOptions
      *           Key-value pairs for gRPC fallback specific options passed as the `$options` argument to the
      *           `$httpHandler` callable. By default these are passed to {@see \GuzzleHttp\Client} as request options.
+     *           Automatic HTTP redirects are disabled by default (`allow_redirects => false`), and unexpected 3xx
+     *           responses throw an {@see \Google\ApiCore\ApiException}; pass `'allow_redirects' => true` (or a Guzzle
+     *           redirect options array) to opt in per call.
      *           See {@link https://docs.guzzlephp.org/en/stable/request-options.html}.
      *     @type array $restOptions
      *           Key-value pairs for REST-specific options passed as the `$options` argument to the `$httpHandler`
      *           callable. By default these are passed to {@see \GuzzleHttp\Client} as request options.
+     *           Automatic HTTP redirects are disabled by default (`allow_redirects => false`), and unexpected 3xx
+     *           responses throw an {@see \Google\ApiCore\ApiException}; pass `'allow_redirects' => true` (or a Guzzle
+     *           redirect options array) to opt in per call.
      *           See {@link https://docs.guzzlephp.org/en/stable/request-options.html}.
      * }
      */

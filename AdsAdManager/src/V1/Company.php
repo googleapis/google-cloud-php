@@ -24,13 +24,6 @@ class Company extends \Google\Protobuf\Internal\Message
      */
     protected $name = '';
     /**
-     * Output only. Deprecated: [Company][google.ads.admanager.v1.Company] ID.
-     *
-     * Generated from protobuf field <code>optional int64 company_id = 2 [deprecated = true, (.google.api.field_behavior) = OUTPUT_ONLY];</code>
-     * @deprecated
-     */
-    protected $company_id = null;
-    /**
      * Required. The display name of the
      * [Company][google.ads.admanager.v1.Company].
      * This value has a maximum length of 127 characters.
@@ -150,8 +143,6 @@ class Company extends \Google\Protobuf\Internal\Message
      *           Identifier. The resource name of the
      *           [Company][google.ads.admanager.v1.Company]. Format:
      *           `networks/{network_code}/companies/{company_id}`
-     *     @type int|string $company_id
-     *           Output only. Deprecated: [Company][google.ads.admanager.v1.Company] ID.
      *     @type string $display_name
      *           Required. The display name of the
      *           [Company][google.ads.admanager.v1.Company].
@@ -238,52 +229,6 @@ class Company extends \Google\Protobuf\Internal\Message
     {
         GPBUtil::checkString($var, True);
         $this->name = $var;
-
-        return $this;
-    }
-
-    /**
-     * Output only. Deprecated: [Company][google.ads.admanager.v1.Company] ID.
-     *
-     * Generated from protobuf field <code>optional int64 company_id = 2 [deprecated = true, (.google.api.field_behavior) = OUTPUT_ONLY];</code>
-     * @return int|string
-     * @deprecated
-     */
-    public function getCompanyId()
-    {
-        if (isset($this->company_id)) {
-            @trigger_error('company_id is deprecated.', E_USER_DEPRECATED);
-        }
-        return isset($this->company_id) ? $this->company_id : 0;
-    }
-
-    public function hasCompanyId()
-    {
-        if (isset($this->company_id)) {
-            @trigger_error('company_id is deprecated.', E_USER_DEPRECATED);
-        }
-        return isset($this->company_id);
-    }
-
-    public function clearCompanyId()
-    {
-        @trigger_error('company_id is deprecated.', E_USER_DEPRECATED);
-        unset($this->company_id);
-    }
-
-    /**
-     * Output only. Deprecated: [Company][google.ads.admanager.v1.Company] ID.
-     *
-     * Generated from protobuf field <code>optional int64 company_id = 2 [deprecated = true, (.google.api.field_behavior) = OUTPUT_ONLY];</code>
-     * @param int|string $var
-     * @return $this
-     * @deprecated
-     */
-    public function setCompanyId($var)
-    {
-        @trigger_error('company_id is deprecated.', E_USER_DEPRECATED);
-        GPBUtil::checkInt64($var);
-        $this->company_id = $var;
 
         return $this;
     }

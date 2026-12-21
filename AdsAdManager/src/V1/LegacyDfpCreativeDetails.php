@@ -9,8 +9,9 @@ use Google\Protobuf\Internal\GPBUtil;
 use Google\Protobuf\RepeatedField;
 
 /**
- * A Creative that isn't supported by Google DFP, but was migrated from DART.
- * Creatives of this type cannot be created or modified.
+ * A Creative that is not supported by Google Ad Manager (formerly DFP/DART),
+ * but was migrated from legacy systems. Creatives of this type cannot be
+ * created or modified.
  *
  * Generated from protobuf message <code>google.ads.admanager.v1.LegacyDfpCreativeDetails</code>
  */

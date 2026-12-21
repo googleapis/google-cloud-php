@@ -22,8 +22,6 @@
 
 namespace Google\Ads\AdManager\Tests\Unit\V1\Client;
 
-use Google\Ads\AdManager\V1\BatchApproveAndOverbookOrdersRequest;
-use Google\Ads\AdManager\V1\BatchApproveAndOverbookOrdersResponse;
 use Google\Ads\AdManager\V1\BatchApproveOrdersRequest;
 use Google\Ads\AdManager\V1\BatchApproveOrdersResponse;
 use Google\Ads\AdManager\V1\BatchApproveOrdersWithoutReservationRequest;
@@ -40,16 +38,12 @@ use Google\Ads\AdManager\V1\BatchDisapproveOrdersWithoutReservationChangesReques
 use Google\Ads\AdManager\V1\BatchDisapproveOrdersWithoutReservationChangesResponse;
 use Google\Ads\AdManager\V1\BatchPauseOrdersRequest;
 use Google\Ads\AdManager\V1\BatchPauseOrdersResponse;
-use Google\Ads\AdManager\V1\BatchResumeAndOverbookOrdersRequest;
-use Google\Ads\AdManager\V1\BatchResumeAndOverbookOrdersResponse;
 use Google\Ads\AdManager\V1\BatchResumeOrdersRequest;
 use Google\Ads\AdManager\V1\BatchResumeOrdersResponse;
 use Google\Ads\AdManager\V1\BatchRetractOrdersRequest;
 use Google\Ads\AdManager\V1\BatchRetractOrdersResponse;
 use Google\Ads\AdManager\V1\BatchRetractOrdersWithoutReservationChangesRequest;
 use Google\Ads\AdManager\V1\BatchRetractOrdersWithoutReservationChangesResponse;
-use Google\Ads\AdManager\V1\BatchSubmitOrdersForApprovalAndOverbookRequest;
-use Google\Ads\AdManager\V1\BatchSubmitOrdersForApprovalAndOverbookResponse;
 use Google\Ads\AdManager\V1\BatchSubmitOrdersForApprovalRequest;
 use Google\Ads\AdManager\V1\BatchSubmitOrdersForApprovalResponse;
 use Google\Ads\AdManager\V1\BatchSubmitOrdersForApprovalWithoutReservationChangesRequest;
@@ -98,73 +92,6 @@ class OrderServiceClientTest extends GeneratedTest
             'credentials' => $this->createCredentials(),
         ];
         return new OrderServiceClient($options);
-    }
-
-    /** @test */
-    public function batchApproveAndOverbookOrdersTest()
-    {
-        $transport = $this->createTransport();
-        $gapicClient = $this->createClient([
-            'transport' => $transport,
-        ]);
-        $this->assertTrue($transport->isExhausted());
-        // Mock response
-        $expectedResponse = new BatchApproveAndOverbookOrdersResponse();
-        $transport->addResponse($expectedResponse);
-        // Mock request
-        $formattedParent = $gapicClient->networkName('[NETWORK_CODE]');
-        $formattedNames = [$gapicClient->orderName('[NETWORK_CODE]', '[ORDER]')];
-        $request = (new BatchApproveAndOverbookOrdersRequest())->setParent($formattedParent)->setNames($formattedNames);
-        $response = $gapicClient->batchApproveAndOverbookOrders($request);
-        $this->assertEquals($expectedResponse, $response);
-        $actualRequests = $transport->popReceivedCalls();
-        $this->assertSame(1, count($actualRequests));
-        $actualFuncCall = $actualRequests[0]->getFuncCall();
-        $actualRequestObject = $actualRequests[0]->getRequestObject();
-        $this->assertSame('/google.ads.admanager.v1.OrderService/BatchApproveAndOverbookOrders', $actualFuncCall);
-        $actualValue = $actualRequestObject->getParent();
-        $this->assertProtobufEquals($formattedParent, $actualValue);
-        $actualValue = $actualRequestObject->getNames();
-        $this->assertProtobufEquals($formattedNames, $actualValue);
-        $this->assertTrue($transport->isExhausted());
-    }
-
-    /** @test */
-    public function batchApproveAndOverbookOrdersExceptionTest()
-    {
-        $transport = $this->createTransport();
-        $gapicClient = $this->createClient([
-            'transport' => $transport,
-        ]);
-        $this->assertTrue($transport->isExhausted());
-        $status = new stdClass();
-        $status->code = Code::DATA_LOSS;
-        $status->details = 'internal error';
-        $expectedExceptionMessage = json_encode(
-            [
-                'message' => 'internal error',
-                'code' => Code::DATA_LOSS,
-                'status' => 'DATA_LOSS',
-                'details' => [],
-            ],
-            JSON_PRETTY_PRINT
-        );
-        $transport->addResponse(null, $status);
-        // Mock request
-        $formattedParent = $gapicClient->networkName('[NETWORK_CODE]');
-        $formattedNames = [$gapicClient->orderName('[NETWORK_CODE]', '[ORDER]')];
-        $request = (new BatchApproveAndOverbookOrdersRequest())->setParent($formattedParent)->setNames($formattedNames);
-        try {
-            $gapicClient->batchApproveAndOverbookOrders($request);
-            // If the $gapicClient method call did not throw, fail the test
-            $this->fail('Expected an ApiException, but no exception was thrown.');
-        } catch (ApiException $ex) {
-            $this->assertEquals($status->code, $ex->getCode());
-            $this->assertEquals($expectedExceptionMessage, $ex->getMessage());
-        }
-        // Call popReceivedCalls to ensure the stub is exhausted
-        $transport->popReceivedCalls();
-        $this->assertTrue($transport->isExhausted());
     }
 
     /** @test */
@@ -718,73 +645,6 @@ class OrderServiceClientTest extends GeneratedTest
     }
 
     /** @test */
-    public function batchResumeAndOverbookOrdersTest()
-    {
-        $transport = $this->createTransport();
-        $gapicClient = $this->createClient([
-            'transport' => $transport,
-        ]);
-        $this->assertTrue($transport->isExhausted());
-        // Mock response
-        $expectedResponse = new BatchResumeAndOverbookOrdersResponse();
-        $transport->addResponse($expectedResponse);
-        // Mock request
-        $formattedParent = $gapicClient->networkName('[NETWORK_CODE]');
-        $formattedNames = [$gapicClient->orderName('[NETWORK_CODE]', '[ORDER]')];
-        $request = (new BatchResumeAndOverbookOrdersRequest())->setParent($formattedParent)->setNames($formattedNames);
-        $response = $gapicClient->batchResumeAndOverbookOrders($request);
-        $this->assertEquals($expectedResponse, $response);
-        $actualRequests = $transport->popReceivedCalls();
-        $this->assertSame(1, count($actualRequests));
-        $actualFuncCall = $actualRequests[0]->getFuncCall();
-        $actualRequestObject = $actualRequests[0]->getRequestObject();
-        $this->assertSame('/google.ads.admanager.v1.OrderService/BatchResumeAndOverbookOrders', $actualFuncCall);
-        $actualValue = $actualRequestObject->getParent();
-        $this->assertProtobufEquals($formattedParent, $actualValue);
-        $actualValue = $actualRequestObject->getNames();
-        $this->assertProtobufEquals($formattedNames, $actualValue);
-        $this->assertTrue($transport->isExhausted());
-    }
-
-    /** @test */
-    public function batchResumeAndOverbookOrdersExceptionTest()
-    {
-        $transport = $this->createTransport();
-        $gapicClient = $this->createClient([
-            'transport' => $transport,
-        ]);
-        $this->assertTrue($transport->isExhausted());
-        $status = new stdClass();
-        $status->code = Code::DATA_LOSS;
-        $status->details = 'internal error';
-        $expectedExceptionMessage = json_encode(
-            [
-                'message' => 'internal error',
-                'code' => Code::DATA_LOSS,
-                'status' => 'DATA_LOSS',
-                'details' => [],
-            ],
-            JSON_PRETTY_PRINT
-        );
-        $transport->addResponse(null, $status);
-        // Mock request
-        $formattedParent = $gapicClient->networkName('[NETWORK_CODE]');
-        $formattedNames = [$gapicClient->orderName('[NETWORK_CODE]', '[ORDER]')];
-        $request = (new BatchResumeAndOverbookOrdersRequest())->setParent($formattedParent)->setNames($formattedNames);
-        try {
-            $gapicClient->batchResumeAndOverbookOrders($request);
-            // If the $gapicClient method call did not throw, fail the test
-            $this->fail('Expected an ApiException, but no exception was thrown.');
-        } catch (ApiException $ex) {
-            $this->assertEquals($status->code, $ex->getCode());
-            $this->assertEquals($expectedExceptionMessage, $ex->getMessage());
-        }
-        // Call popReceivedCalls to ensure the stub is exhausted
-        $transport->popReceivedCalls();
-        $this->assertTrue($transport->isExhausted());
-    }
-
-    /** @test */
     public function batchResumeOrdersTest()
     {
         $transport = $this->createTransport();
@@ -1060,80 +920,6 @@ class OrderServiceClientTest extends GeneratedTest
     }
 
     /** @test */
-    public function batchSubmitOrdersForApprovalAndOverbookTest()
-    {
-        $transport = $this->createTransport();
-        $gapicClient = $this->createClient([
-            'transport' => $transport,
-        ]);
-        $this->assertTrue($transport->isExhausted());
-        // Mock response
-        $expectedResponse = new BatchSubmitOrdersForApprovalAndOverbookResponse();
-        $transport->addResponse($expectedResponse);
-        // Mock request
-        $formattedParent = $gapicClient->networkName('[NETWORK_CODE]');
-        $formattedNames = [$gapicClient->orderName('[NETWORK_CODE]', '[ORDER]')];
-        $request = (new BatchSubmitOrdersForApprovalAndOverbookRequest())
-            ->setParent($formattedParent)
-            ->setNames($formattedNames);
-        $response = $gapicClient->batchSubmitOrdersForApprovalAndOverbook($request);
-        $this->assertEquals($expectedResponse, $response);
-        $actualRequests = $transport->popReceivedCalls();
-        $this->assertSame(1, count($actualRequests));
-        $actualFuncCall = $actualRequests[0]->getFuncCall();
-        $actualRequestObject = $actualRequests[0]->getRequestObject();
-        $this->assertSame(
-            '/google.ads.admanager.v1.OrderService/BatchSubmitOrdersForApprovalAndOverbook',
-            $actualFuncCall
-        );
-        $actualValue = $actualRequestObject->getParent();
-        $this->assertProtobufEquals($formattedParent, $actualValue);
-        $actualValue = $actualRequestObject->getNames();
-        $this->assertProtobufEquals($formattedNames, $actualValue);
-        $this->assertTrue($transport->isExhausted());
-    }
-
-    /** @test */
-    public function batchSubmitOrdersForApprovalAndOverbookExceptionTest()
-    {
-        $transport = $this->createTransport();
-        $gapicClient = $this->createClient([
-            'transport' => $transport,
-        ]);
-        $this->assertTrue($transport->isExhausted());
-        $status = new stdClass();
-        $status->code = Code::DATA_LOSS;
-        $status->details = 'internal error';
-        $expectedExceptionMessage = json_encode(
-            [
-                'message' => 'internal error',
-                'code' => Code::DATA_LOSS,
-                'status' => 'DATA_LOSS',
-                'details' => [],
-            ],
-            JSON_PRETTY_PRINT
-        );
-        $transport->addResponse(null, $status);
-        // Mock request
-        $formattedParent = $gapicClient->networkName('[NETWORK_CODE]');
-        $formattedNames = [$gapicClient->orderName('[NETWORK_CODE]', '[ORDER]')];
-        $request = (new BatchSubmitOrdersForApprovalAndOverbookRequest())
-            ->setParent($formattedParent)
-            ->setNames($formattedNames);
-        try {
-            $gapicClient->batchSubmitOrdersForApprovalAndOverbook($request);
-            // If the $gapicClient method call did not throw, fail the test
-            $this->fail('Expected an ApiException, but no exception was thrown.');
-        } catch (ApiException $ex) {
-            $this->assertEquals($status->code, $ex->getCode());
-            $this->assertEquals($expectedExceptionMessage, $ex->getMessage());
-        }
-        // Call popReceivedCalls to ensure the stub is exhausted
-        $transport->popReceivedCalls();
-        $this->assertTrue($transport->isExhausted());
-    }
-
-    /** @test */
     public function batchSubmitOrdersForApprovalWithoutReservationChangesTest()
     {
         $transport = $this->createTransport();
@@ -1351,7 +1137,6 @@ class OrderServiceClientTest extends GeneratedTest
         $this->assertTrue($transport->isExhausted());
         // Mock response
         $name2 = 'name2-1052831874';
-        $orderId = 1234304940;
         $displayName = 'displayName1615086568';
         $programmatic = true;
         $trafficker = 'trafficker-606937285';
@@ -1359,7 +1144,6 @@ class OrderServiceClientTest extends GeneratedTest
         $agency = 'agency-1419699195';
         $creator = 'creator1028554796';
         $currencyCode = 'currencyCode1108728155';
-        $unlimitedEndTime = false;
         $endTimeUnlimited = false;
         $externalOrderId = 1332092512;
         $archived = true;
@@ -1372,7 +1156,6 @@ class OrderServiceClientTest extends GeneratedTest
         $totalViewableImpressionsDelivered = 1084108714;
         $expectedResponse = new Order();
         $expectedResponse->setName($name2);
-        $expectedResponse->setOrderId($orderId);
         $expectedResponse->setDisplayName($displayName);
         $expectedResponse->setProgrammatic($programmatic);
         $expectedResponse->setTrafficker($trafficker);
@@ -1380,7 +1163,6 @@ class OrderServiceClientTest extends GeneratedTest
         $expectedResponse->setAgency($agency);
         $expectedResponse->setCreator($creator);
         $expectedResponse->setCurrencyCode($currencyCode);
-        $expectedResponse->setUnlimitedEndTime($unlimitedEndTime);
         $expectedResponse->setEndTimeUnlimited($endTimeUnlimited);
         $expectedResponse->setExternalOrderId($externalOrderId);
         $expectedResponse->setArchived($archived);
@@ -1518,7 +1300,7 @@ class OrderServiceClientTest extends GeneratedTest
     }
 
     /** @test */
-    public function batchApproveAndOverbookOrdersAsyncTest()
+    public function batchApproveOrdersAsyncTest()
     {
         $transport = $this->createTransport();
         $gapicClient = $this->createClient([
@@ -1526,19 +1308,19 @@ class OrderServiceClientTest extends GeneratedTest
         ]);
         $this->assertTrue($transport->isExhausted());
         // Mock response
-        $expectedResponse = new BatchApproveAndOverbookOrdersResponse();
+        $expectedResponse = new BatchApproveOrdersResponse();
         $transport->addResponse($expectedResponse);
         // Mock request
         $formattedParent = $gapicClient->networkName('[NETWORK_CODE]');
         $formattedNames = [$gapicClient->orderName('[NETWORK_CODE]', '[ORDER]')];
-        $request = (new BatchApproveAndOverbookOrdersRequest())->setParent($formattedParent)->setNames($formattedNames);
-        $response = $gapicClient->batchApproveAndOverbookOrdersAsync($request)->wait();
+        $request = (new BatchApproveOrdersRequest())->setParent($formattedParent)->setNames($formattedNames);
+        $response = $gapicClient->batchApproveOrdersAsync($request)->wait();
         $this->assertEquals($expectedResponse, $response);
         $actualRequests = $transport->popReceivedCalls();
         $this->assertSame(1, count($actualRequests));
         $actualFuncCall = $actualRequests[0]->getFuncCall();
         $actualRequestObject = $actualRequests[0]->getRequestObject();
-        $this->assertSame('/google.ads.admanager.v1.OrderService/BatchApproveAndOverbookOrders', $actualFuncCall);
+        $this->assertSame('/google.ads.admanager.v1.OrderService/BatchApproveOrders', $actualFuncCall);
         $actualValue = $actualRequestObject->getParent();
         $this->assertProtobufEquals($formattedParent, $actualValue);
         $actualValue = $actualRequestObject->getNames();

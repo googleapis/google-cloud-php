@@ -18,9 +18,12 @@
 namespace Google\Cloud\Core\Tests\Unit\Upload;
 
 use Google\Cloud\Core\Exception\GoogleException;
+use Google\Cloud\Core\Exception\ServiceException;
 use Google\Cloud\Core\RequestWrapper;
 use Google\Cloud\Core\Upload\StreamableUploader;
+use GuzzleHttp\Exception\RequestException;
 use GuzzleHttp\Psr7\BufferStream;
+use GuzzleHttp\Psr7\Request;
 use GuzzleHttp\Psr7\Response;
 use Prophecy\Argument;
 use Psr\Http\Message\RequestInterface;
@@ -49,7 +52,7 @@ class StreamableUploaderTest extends TestCase
 
     public function testStreamingWrites()
     {
-        $resumeResponse = new Response(200, ['Location' => 'http://some-resume-uri.example.com'], $this->successBody);
+        $resumeResponse = new Response(200, ['Location' => 'http://www.example.com/resume'], $this->successBody);
         $this->requestWrapper->send(
             Argument::that(function ($request) {
                 return (string) $request->getUri() == 'http://www.example.com';
@@ -60,7 +63,7 @@ class StreamableUploaderTest extends TestCase
         $uploadResponse = new Response(200, [], $this->successBody);
         $upload = $this->requestWrapper->send(
             Argument::that(function ($request) {
-                return (string) $request->getUri() == 'http://some-resume-uri.example.com';
+                return (string) $request->getUri() == 'http://www.example.com/resume';
             }),
             Argument::type('array')
         )->willReturn($uploadResponse);
@@ -88,7 +91,7 @@ class StreamableUploaderTest extends TestCase
 
     public function testUploadsData()
     {
-        $response = new Response(200, ['Location' => 'theResumeUri'], $this->successBody);
+        $response = new Response(200, ['Location' => 'http://www.example.com/resume'], $this->successBody);
 
         $this->requestWrapper->send(
             Argument::type(RequestInterface::class),
@@ -106,7 +109,7 @@ class StreamableUploaderTest extends TestCase
 
     public function testGetResumeUri()
     {
-        $resumeUri = 'theResumeUri';
+        $resumeUri = 'http://www.example.com/resume';
         $response = new Response(200, ['Location' => $resumeUri]);
 
         $this->requestWrapper->send(
@@ -125,19 +128,27 @@ class StreamableUploaderTest extends TestCase
 
     public function testThrowsExceptionWithFailedUpload()
     {
-        $this->expectException(GoogleException::class);
-
-        $resumeUriResponse = new Response(200, ['Location' => 'theResumeUri']);
+        $resumeUri = 'http://www.example.com/resume';
+        $resumeUriResponse = new Response(200, ['Location' => $resumeUri]);
+        $requestException = RequestException::create(
+            new Request('PUT', $resumeUri),
+            new Response(500)
+        );
+        $serviceException = new ServiceException(
+            $requestException->getMessage(),
+            $requestException->getCode(),
+            $requestException
+        );
 
         $this->requestWrapper->send(
             Argument::which('getMethod', 'POST'),
             Argument::type('array')
-        )->willReturn($resumeUriResponse)->shouldBeCalled();
+        )->willReturn($resumeUriResponse)->shouldBeCalledTimes(1);
 
         $this->requestWrapper->send(
             Argument::which('getMethod', 'PUT'),
             Argument::type('array')
-        )->willThrow(GoogleException::class)->shouldBeCalled();
+        )->willThrow($serviceException)->shouldBeCalledTimes(1);
 
         $uploader = new StreamableUploader(
             $this->requestWrapper->reveal(),
@@ -145,13 +156,25 @@ class StreamableUploaderTest extends TestCase
             'http://www.example.com'
         );
 
-        $uploader->upload();
+        try {
+            $uploader->upload();
+            $this->fail('Expected GoogleException was not thrown.');
+        } catch (GoogleException $e) {
+            $this->assertSame(
+                'Upload failed. Please use getResumeUri() to retrieve the URI to resume your upload.',
+                $e->getMessage()
+            );
+            $this->assertSame(500, $e->getCode());
+            $this->assertNull($e->getPrevious());
+            $this->assertStringNotContainsString($resumeUri, (string) $e);
+            $this->assertSame($resumeUri, $uploader->getResumeUri());
+        }
     }
 
     public function testLastChunkSendsCorrectHeaders()
     {
-        $resumeUriResponse = new Response(200, ['Location' => 'theResumeUri']);
-        $response = new Response(200, ['Location' => 'theResumeUri'], $this->successBody);
+        $resumeUriResponse = new Response(200, ['Location' => 'http://www.example.com/resume']);
+        $response = new Response(200, ['Location' => 'http://www.example.com/resume'], $this->successBody);
 
         $this->requestWrapper->send(
             Argument::which('getMethod', 'POST'),
@@ -177,7 +200,7 @@ class StreamableUploaderTest extends TestCase
     public function testUploadWithCustomGoogHashHeader()
     {
         $hashValue = 'md5=abc123';
-        $resumeUri = 'http://some-resume-uri.example.com';
+        $resumeUri = 'http://www.example.com/resume';
 
         $resumeResponse = new Response(200, ['Location' => $resumeUri]);
         $this->requestWrapper->send(
@@ -216,7 +239,7 @@ class StreamableUploaderTest extends TestCase
     public function testUploadDoesNotSendGoogHashWhenConditionNotMet()
     {
         $hashValue = 'md5=abc123';
-        $resumeUri = 'http://some-resume-uri.example.com';
+        $resumeUri = 'http://www.example.com/resume';
 
         $resumeResponse = new Response(200, ['Location' => $resumeUri]);
         $this->requestWrapper->send(
@@ -251,7 +274,7 @@ class StreamableUploaderTest extends TestCase
     public function testUploadSendsGoogHashOnFinalStep()
     {
         $hashValue = 'md5=finalHash';
-        $resumeUri = 'http://some-resume-uri.example.com';
+        $resumeUri = 'http://www.example.com/resume';
 
         $resumeResponse = new Response(200, ['Location' => $resumeUri]);
         $this->requestWrapper->send(
@@ -281,6 +304,32 @@ class StreamableUploaderTest extends TestCase
         $this->stream->write("final data");
 
         $this->assertEquals(json_decode($this->successBody, true), $uploader->upload());
+    }
+
+    public function testRejects308RangeExceedingWriteSize()
+    {
+        $resumeUri = 'http://www.example.com/resume';
+        $this->requestWrapper->send(
+            Argument::which('getMethod', 'POST'),
+            Argument::type('array')
+        )->willReturn(new Response(200, ['Location' => $resumeUri]));
+
+        $this->requestWrapper->send(
+            Argument::which('getMethod', 'PUT'),
+            Argument::type('array')
+        )->willReturn(new Response(308, ['Range' => 'bytes=0-5']));
+
+        $uploader = new StreamableUploader(
+            $this->requestWrapper->reveal(),
+            $this->stream,
+            'http://www.example.com'
+        );
+
+        $this->stream->write('abcdef');
+
+        $this->expectException(ServiceException::class);
+        $this->expectExceptionCode(308);
+        $uploader->upload(2);
     }
 
     public function testThrowsExceptionWhenAttemptsAsyncUpload()

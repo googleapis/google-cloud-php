@@ -29,7 +29,8 @@ use Google\Cloud\StorageInsights\V1\CreateReportConfigRequest;
 use Google\Cloud\StorageInsights\V1\ReportConfig;
 
 /**
- * Creates a new ReportConfig in a given project and location.
+ * Creates a new inventory report configuration in a given project for a given
+ * location.
  *
  * @param string $formattedParent Value for parent. Please see
  *                                {@see StorageInsightsClient::locationName()} for help formatting this field.

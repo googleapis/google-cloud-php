@@ -23,6 +23,30 @@
 return [
     'interfaces' => [
         'google.chat.v1.ChatService' => [
+            'AppendStreamMessageContent' => [
+                'callType' => \Google\ApiCore\Call::UNARY_CALL,
+                'responseType' => 'Google\Apps\Chat\V1\StreamMessage',
+                'headerParams' => [
+                    [
+                        'keyName' => 'name',
+                        'fieldAccessors' => [
+                            'getName',
+                        ],
+                    ],
+                ],
+            ],
+            'CommitStreamMessage' => [
+                'callType' => \Google\ApiCore\Call::UNARY_CALL,
+                'responseType' => 'Google\Apps\Chat\V1\CommitStreamMessageResponse',
+                'headerParams' => [
+                    [
+                        'keyName' => 'name',
+                        'fieldAccessors' => [
+                            'getName',
+                        ],
+                    ],
+                ],
+            ],
             'CompleteImportSpace' => [
                 'callType' => \Google\ApiCore\Call::UNARY_CALL,
                 'responseType' => 'Google\Apps\Chat\V1\CompleteImportSpaceResponse',
@@ -103,6 +127,18 @@ return [
                 'callType' => \Google\ApiCore\Call::UNARY_CALL,
                 'responseType' => 'Google\Apps\Chat\V1\Space',
             ],
+            'CreateStreamMessage' => [
+                'callType' => \Google\ApiCore\Call::UNARY_CALL,
+                'responseType' => 'Google\Apps\Chat\V1\StreamMessage',
+                'headerParams' => [
+                    [
+                        'keyName' => 'parent',
+                        'fieldAccessors' => [
+                            'getParent',
+                        ],
+                    ],
+                ],
+            ],
             'DeleteCustomEmoji' => [
                 'callType' => \Google\ApiCore\Call::UNARY_CALL,
                 'responseType' => 'Google\Protobuf\GPBEmpty',
@@ -176,6 +212,18 @@ return [
                 ],
             ],
             'DeleteSpace' => [
+                'callType' => \Google\ApiCore\Call::UNARY_CALL,
+                'responseType' => 'Google\Protobuf\GPBEmpty',
+                'headerParams' => [
+                    [
+                        'keyName' => 'name',
+                        'fieldAccessors' => [
+                            'getName',
+                        ],
+                    ],
+                ],
+            ],
+            'DeleteStreamMessage' => [
                 'callType' => \Google\ApiCore\Call::UNARY_CALL,
                 'responseType' => 'Google\Protobuf\GPBEmpty',
                 'headerParams' => [
@@ -302,6 +350,18 @@ return [
             'GetSpaceReadState' => [
                 'callType' => \Google\ApiCore\Call::UNARY_CALL,
                 'responseType' => 'Google\Apps\Chat\V1\SpaceReadState',
+                'headerParams' => [
+                    [
+                        'keyName' => 'name',
+                        'fieldAccessors' => [
+                            'getName',
+                        ],
+                    ],
+                ],
+            ],
+            'GetThread' => [
+                'callType' => \Google\ApiCore\Call::UNARY_CALL,
+                'responseType' => 'Google\Apps\Chat\V1\Thread',
                 'headerParams' => [
                     [
                         'keyName' => 'name',
@@ -486,6 +546,26 @@ return [
                 ],
                 'callType' => \Google\ApiCore\Call::PAGINATED_CALL,
                 'responseType' => 'Google\Apps\Chat\V1\ListSpacesResponse',
+            ],
+            'ListThreads' => [
+                'pageStreaming' => [
+                    'requestPageTokenGetMethod' => 'getPageToken',
+                    'requestPageTokenSetMethod' => 'setPageToken',
+                    'requestPageSizeGetMethod' => 'getPageSize',
+                    'requestPageSizeSetMethod' => 'setPageSize',
+                    'responsePageTokenGetMethod' => 'getNextPageToken',
+                    'resourcesGetMethod' => 'getThreads',
+                ],
+                'callType' => \Google\ApiCore\Call::PAGINATED_CALL,
+                'responseType' => 'Google\Apps\Chat\V1\ListThreadsResponse',
+                'headerParams' => [
+                    [
+                        'keyName' => 'parent',
+                        'fieldAccessors' => [
+                            'getParent',
+                        ],
+                    ],
+                ],
             ],
             'MarkAsActive' => [
                 'callType' => \Google\ApiCore\Call::UNARY_CALL,
@@ -686,6 +766,32 @@ return [
                     ],
                 ],
             ],
+            'UpdateStreamMessage' => [
+                'callType' => \Google\ApiCore\Call::UNARY_CALL,
+                'responseType' => 'Google\Apps\Chat\V1\StreamMessage',
+                'headerParams' => [
+                    [
+                        'keyName' => 'stream_message.name',
+                        'fieldAccessors' => [
+                            'getStreamMessage',
+                            'getName',
+                        ],
+                    ],
+                ],
+            ],
+            'UpdateThread' => [
+                'callType' => \Google\ApiCore\Call::UNARY_CALL,
+                'responseType' => 'Google\Apps\Chat\V1\Thread',
+                'headerParams' => [
+                    [
+                        'keyName' => 'thread.name',
+                        'fieldAccessors' => [
+                            'getThread',
+                            'getName',
+                        ],
+                    ],
+                ],
+            ],
             'UpdateThreadReadState' => [
                 'callType' => \Google\ApiCore\Call::UNARY_CALL,
                 'responseType' => 'Google\Apps\Chat\V1\ThreadReadState',
@@ -726,6 +832,7 @@ return [
                 'spaceEvent' => 'spaces/{space}/spaceEvents/{space_event}',
                 'spaceNotificationSetting' => 'users/{user}/spaces/{space}/spaceNotificationSetting',
                 'spaceReadState' => 'users/{user}/spaces/{space}/spaceReadState',
+                'streamMessage' => 'spaces/{space}/streamMessages/{stream_message}',
                 'thread' => 'spaces/{space}/threads/{thread}',
                 'threadReadState' => 'users/{user}/spaces/{space}/threads/{thread}/threadReadState',
                 'user' => 'users/{user}',
