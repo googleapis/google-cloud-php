@@ -43,6 +43,7 @@ use Google\Protobuf\FieldMask;
  * * [maturity_level][google.cloud.apihub.v1.Api.maturity_level]
  * * [api_style][google.cloud.apihub.v1.Api.api_style]
  * * [attributes][google.cloud.apihub.v1.Api.attributes]
+ * * [fingerprint][google.cloud.apihub.v1.Api.fingerprint]
  *
  * The
  * [update_mask][google.cloud.apihub.v1.UpdateApiRequest.update_mask]

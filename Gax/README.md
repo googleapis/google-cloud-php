@@ -62,10 +62,12 @@ be found for Mac or Windows.
 
     ```sh
     > cd ~/
-    > sudo apt-get install php php-dev libcurl3-openssl-dev php-pear php-bcmath php-xml
+    > sudo apt-get install php php-dev libcurl3-openssl-dev php-bcmath php-xml
     > curl -sS https://getcomposer.org/installer | php
-    > sudo pecl install protobuf
+    > pie install google/protobuf-ext
     ```
+
+    See the [PIE installation guide](https://github.com/php/pie/blob/main/docs/usage.md) to install `pie`.
 
 2.  Set up this repo.
 

@@ -10,6 +10,16 @@
                 "grpc": {
                     "libraryClient": "ChatServiceClient",
                     "rpcs": {
+                        "AppendStreamMessageContent": {
+                            "methods": [
+                                "appendStreamMessageContent"
+                            ]
+                        },
+                        "CommitStreamMessage": {
+                            "methods": [
+                                "commitStreamMessage"
+                            ]
+                        },
                         "CompleteImportSpace": {
                             "methods": [
                                 "completeImportSpace"
@@ -50,6 +60,11 @@
                                 "createSpace"
                             ]
                         },
+                        "CreateStreamMessage": {
+                            "methods": [
+                                "createStreamMessage"
+                            ]
+                        },
                         "DeleteCustomEmoji": {
                             "methods": [
                                 "deleteCustomEmoji"
@@ -83,6 +98,11 @@
                         "DeleteSpace": {
                             "methods": [
                                 "deleteSpace"
+                            ]
+                        },
+                        "DeleteStreamMessage": {
+                            "methods": [
+                                "deleteStreamMessage"
                             ]
                         },
                         "FindDirectMessage": {
@@ -140,6 +160,11 @@
                                 "getSpaceReadState"
                             ]
                         },
+                        "GetThread": {
+                            "methods": [
+                                "getThread"
+                            ]
+                        },
                         "GetThreadReadState": {
                             "methods": [
                                 "getThreadReadState"
@@ -190,6 +215,11 @@
                                 "listSpaces"
                             ]
                         },
+                        "ListThreads": {
+                            "methods": [
+                                "listThreads"
+                            ]
+                        },
                         "MarkAsActive": {
                             "methods": [
                                 "markAsActive"
@@ -213,6 +243,11 @@
                         "PositionSection": {
                             "methods": [
                                 "positionSection"
+                            ]
+                        },
+                        "ReplaceMessageCards": {
+                            "methods": [
+                                "replaceMessageCards"
                             ]
                         },
                         "SearchMessages": {
@@ -263,6 +298,21 @@
                         "UpdateSpaceReadState": {
                             "methods": [
                                 "updateSpaceReadState"
+                            ]
+                        },
+                        "UpdateStreamMessage": {
+                            "methods": [
+                                "updateStreamMessage"
+                            ]
+                        },
+                        "UpdateThread": {
+                            "methods": [
+                                "updateThread"
+                            ]
+                        },
+                        "UpdateThreadReadState": {
+                            "methods": [
+                                "updateThreadReadState"
                             ]
                         },
                         "UploadAttachment": {

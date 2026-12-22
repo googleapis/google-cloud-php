@@ -22,6 +22,8 @@ use Google\Auth\Credentials\GCECredentials;
  * A class only reading the metadata URL with an appropriate header.
  *
  * This class makes it easy to test the MetadataStream class.
+ *
+ * @deprecated Use `\Google\Cloud\Core\Compute\Metadata\Readers\HttpHandlerReader` instead.
  */
 class StreamReader implements ReaderInterface
 {

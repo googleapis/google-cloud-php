@@ -211,7 +211,7 @@ When working with libraries that use gRPC (which is the default transport for ma
 
 ### **Prerequisites**
 
-Ensure you have the `grpc` PECL extension installed and enabled. You can check this by running:
+Ensure you have the `grpc` PHP extension installed and enabled. You can check this by running:
 
 ```
 php -m | grep grpc

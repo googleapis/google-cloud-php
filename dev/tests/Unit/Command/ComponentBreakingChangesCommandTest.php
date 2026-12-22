@@ -255,6 +255,28 @@ SH);
         );
     }
 
+    public function testRelaxesInternalDependencyConstraintsInWorkingCopySnapshots(): void
+    {
+        $this->fs->dumpFile(
+            $this->rootDir . '/Alpha/composer.json',
+            '{"name":"google/alpha","require":{"google/cloud-core":"^1.74.3","google/longrunning":"^0.9.1","ramsey/uuid":"^4.2.3"}}'
+        );
+        $this->fs->dumpFile($this->rootDir . '/Alpha/src/Foo.php', '<?php class Foo { public function v2() {} }');
+
+        $cmd = new ComponentBreakingChangesCommand($this->rootDir);
+        $workTree = $cmd->prepareSnapshot('Alpha', 'baseline');
+
+        $this->assertNotNull($workTree);
+        try {
+            $composer = json_decode((string) file_get_contents($workTree . '/composer.json'), true);
+            $this->assertSame('^1.0', $composer['require']['google/cloud-core']);
+            $this->assertSame('^0.9.0', $composer['require']['google/longrunning']);
+            $this->assertSame('^4.2.3', $composer['require']['ramsey/uuid']);
+        } finally {
+            $this->fs->remove(dirname($workTree));
+        }
+    }
+
     public function testRejectsLowercaseComponentName(): void
     {
         $cmd = new ComponentBreakingChangesCommand($this->rootDir);

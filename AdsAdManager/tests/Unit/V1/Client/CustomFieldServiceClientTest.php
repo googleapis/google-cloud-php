@@ -355,12 +355,10 @@ class CustomFieldServiceClientTest extends GeneratedTest
         $this->assertTrue($transport->isExhausted());
         // Mock response
         $name = 'name3373707';
-        $customFieldId = 66688114;
         $displayName = 'displayName1615086568';
         $description = 'description-1724546052';
         $expectedResponse = new CustomField();
         $expectedResponse->setName($name);
-        $expectedResponse->setCustomFieldId($customFieldId);
         $expectedResponse->setDisplayName($displayName);
         $expectedResponse->setDescription($description);
         $transport->addResponse($expectedResponse);
@@ -446,12 +444,10 @@ class CustomFieldServiceClientTest extends GeneratedTest
         $this->assertTrue($transport->isExhausted());
         // Mock response
         $name2 = 'name2-1052831874';
-        $customFieldId = 66688114;
         $displayName = 'displayName1615086568';
         $description = 'description-1724546052';
         $expectedResponse = new CustomField();
         $expectedResponse->setName($name2);
-        $expectedResponse->setCustomFieldId($customFieldId);
         $expectedResponse->setDisplayName($displayName);
         $expectedResponse->setDescription($description);
         $transport->addResponse($expectedResponse);
@@ -590,12 +586,10 @@ class CustomFieldServiceClientTest extends GeneratedTest
         $this->assertTrue($transport->isExhausted());
         // Mock response
         $name = 'name3373707';
-        $customFieldId = 66688114;
         $displayName = 'displayName1615086568';
         $description = 'description-1724546052';
         $expectedResponse = new CustomField();
         $expectedResponse->setName($name);
-        $expectedResponse->setCustomFieldId($customFieldId);
         $expectedResponse->setDisplayName($displayName);
         $expectedResponse->setDescription($description);
         $transport->addResponse($expectedResponse);

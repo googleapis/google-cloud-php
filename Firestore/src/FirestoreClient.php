@@ -45,10 +45,10 @@ use Psr\Http\Message\StreamInterface;
  *
  * In production environments, it is highly recommended that you make use of the
  * Protobuf PHP extension for improved performance. Protobuf can be installed
- * via [PECL](https://pecl.php.net).
+ * via [PIE](https://github.com/php/pie).
  *
  * ```
- * $ pecl install protobuf
+ * $ pie install google/protobuf-ext
  * ```
  *
  * To enable the
@@ -184,7 +184,6 @@ class FirestoreClient
             'scopes' => [self::FULL_CONTROL_SCOPE],
             'database' => self::DEFAULT_DATABASE,
             'hasEmulator' => (bool) $emulatorHost,
-            'emulatorHost' => $emulatorHost,
         ];
 
         $gapicOptions = $this->buildClientOptions($config);

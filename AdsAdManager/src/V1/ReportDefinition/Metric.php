@@ -428,6 +428,16 @@ class Metric
      */
     const ADSENSE_AVERAGE_ECPM = 26;
     /**
+     * Total impressions counted when creative begins to render for AdSense.
+     * Corresponds to "AdSense begin to render impressions" in the Ad Manager
+     * UI.
+     * Compatible with the following report types: `HISTORICAL`
+     * Data format: `INTEGER`
+     *
+     * Generated from protobuf enum <code>ADSENSE_BEGIN_TO_RENDER_IMPRESSIONS = 749;</code>
+     */
+    const ADSENSE_BEGIN_TO_RENDER_IMPRESSIONS = 749;
+    /**
      * Number of clicks delivered by AdSense demand channel.
      * Corresponds to "AdSense clicks" in the Ad Manager UI.
      * Compatible with the following report types: `HISTORICAL`
@@ -653,6 +663,16 @@ class Metric
      * Generated from protobuf enum <code>AD_EXCHANGE_AVERAGE_ECPM = 18;</code>
      */
     const AD_EXCHANGE_AVERAGE_ECPM = 18;
+    /**
+     * The impressions counted when creative begins to render for Ad Exchange.
+     * Corresponds to "Ad Exchange begin to render impressions" in the Ad
+     * Manager UI.
+     * Compatible with the following report types: `HISTORICAL`
+     * Data format: `INTEGER`
+     *
+     * Generated from protobuf enum <code>AD_EXCHANGE_BEGIN_TO_RENDER_IMPRESSIONS = 706;</code>
+     */
+    const AD_EXCHANGE_BEGIN_TO_RENDER_IMPRESSIONS = 706;
     /**
      * Number of clicks delivered by the Ad Exchange.
      * Corresponds to "Ad Exchange clicks" in the Ad Manager UI.
@@ -1360,12 +1380,14 @@ class Metric
      */
     const AD_SERVER_TARGETED_IMPRESSIONS = 275;
     /**
-     * The number of tracked ads delivered by the ad server.
+     * Deprecated: Use `AD_SERVER_IMPRESSIONS` instead.
+     *  The number of tracked ads delivered by the ad server.
+     *  This value will be removed on or after January 1, 2027.
      * Corresponds to "Ad server tracked ads" in the Ad Manager UI.
      * Compatible with the following report types: `HISTORICAL`
      * Data format: `INTEGER`
      *
-     * Generated from protobuf enum <code>AD_SERVER_TRACKED_ADS = 264;</code>
+     * Generated from protobuf enum <code>AD_SERVER_TRACKED_ADS = 264 [deprecated = true];</code>
      */
     const AD_SERVER_TRACKED_ADS = 264;
     /**
@@ -1401,23 +1423,15 @@ class Metric
      */
     const AD_SERVER_UNFILTERED_DOWNLOADED_IMPRESSIONS = 260;
     /**
-     * Deprecated: This metric has been renamed to
-     * `AD_SERVER_UNFILTERED_DOWNLOADED_IMPRESSIONS`.
-     * The server will normalize any requests using this value to
-     * `AD_SERVER_UNFILTERED_DOWNLOADED_IMPRESSIONS`.
-     * This value will be removed on or after October 1, 2025.
-     *
-     * Generated from protobuf enum <code>AD_SERVER_UNFILTERED_IMPRESSIONS = 260 [deprecated = true];</code>
-     */
-    const AD_SERVER_UNFILTERED_IMPRESSIONS = 260;
-    /**
-     * The number of tracked ads delivered by the ad server before invalid
+     * Deprecated: Use `AD_SERVER_UNFILTERED_DOWNLOADED_IMPRESSIONS` instead.
+     *  The number of tracked ads delivered by the ad server before invalid
      *  traffic filtrations.
+     *  This value will be removed on or after January 1, 2027.
      * Corresponds to "Ad server unfiltered tracked ads" in the Ad Manager UI.
      * Compatible with the following report types: `HISTORICAL`
      * Data format: `INTEGER`
      *
-     * Generated from protobuf enum <code>AD_SERVER_UNFILTERED_TRACKED_ADS = 263;</code>
+     * Generated from protobuf enum <code>AD_SERVER_UNFILTERED_TRACKED_ADS = 263 [deprecated = true];</code>
      */
     const AD_SERVER_UNFILTERED_TRACKED_ADS = 263;
     /**
@@ -2102,6 +2116,15 @@ class Metric
      */
     const AVERAGE_SESSION_SECONDS = 228;
     /**
+     * Total impressions counted when creative begins to render.
+     * Corresponds to "Total begin to render impressions" in the Ad Manager UI.
+     * Compatible with the following report types: `HISTORICAL`
+     * Data format: `INTEGER`
+     *
+     * Generated from protobuf enum <code>BEGIN_TO_RENDER_IMPRESSIONS = 751;</code>
+     */
+    const BEGIN_TO_RENDER_IMPRESSIONS = 751;
+    /**
      * The number of bids.
      * Corresponds to "Bids" in the Ad Manager UI.
      * Compatible with the following report types: `HISTORICAL`
@@ -2468,6 +2491,17 @@ class Metric
      */
     const EUROPEAN_REGULATIONS_CUSTOM_CONSENT_RATE = 271;
     /**
+     * Number of times a European regulations fallback message was shown to
+     *  users.
+     * Corresponds to "European regulations fallback messages shown" in the Ad
+     * Manager UI.
+     * Compatible with the following report types: `PRIVACY_AND_MESSAGING`
+     * Data format: `INTEGER`
+     *
+     * Generated from protobuf enum <code>EUROPEAN_REGULATIONS_FALLBACK_MESSAGES_SHOWN = 766;</code>
+     */
+    const EUROPEAN_REGULATIONS_FALLBACK_MESSAGES_SHOWN = 766;
+    /**
      * Number of times a European regulations message was shown to users.
      * Corresponds to "European regulations messages shown" in the Ad Manager
      * UI.
@@ -2477,6 +2511,17 @@ class Metric
      * Generated from protobuf enum <code>EUROPEAN_REGULATIONS_MESSAGES_SHOWN = 272;</code>
      */
     const EUROPEAN_REGULATIONS_MESSAGES_SHOWN = 272;
+    /**
+     * Number of times a non-blocking European regulations message was shown to
+     *  users.
+     * Corresponds to "European regulations non-blocking messages shown" in the
+     * Ad Manager UI.
+     * Compatible with the following report types: `PRIVACY_AND_MESSAGING`
+     * Data format: `INTEGER`
+     *
+     * Generated from protobuf enum <code>EUROPEAN_REGULATIONS_NON_BLOCKING_MESSAGES_SHOWN = 767;</code>
+     */
+    const EUROPEAN_REGULATIONS_NON_BLOCKING_MESSAGES_SHOWN = 767;
     /**
      * Percentage of European regulations messages where the user rejected all
      *  purposes and vendors.
@@ -3292,6 +3337,54 @@ class Metric
      */
     const POD_ECPM_WITHOUT_CPD = 739;
     /**
+     * Total pod requested duration in seconds.
+     * Corresponds to "Total pod requested duration (seconds)" in the Ad Manager
+     * UI.
+     * Compatible with the following report types: `HISTORICAL`
+     * Data format: `INTEGER`
+     *
+     * Generated from protobuf enum <code>POD_REQUESTED_DURATION_SECONDS = 768;</code>
+     */
+    const POD_REQUESTED_DURATION_SECONDS = 768;
+    /**
+     * Total pod requests.
+     * Corresponds to "Total pod requests" in the Ad Manager UI.
+     * Compatible with the following report types: `HISTORICAL`
+     * Data format: `INTEGER`
+     *
+     * Generated from protobuf enum <code>POD_REQUESTS = 769;</code>
+     */
+    const POD_REQUESTS = 769;
+    /**
+     * Total pod served count.
+     * Corresponds to "Total pod served count" in the Ad Manager UI.
+     * Compatible with the following report types: `HISTORICAL`
+     * Data format: `INTEGER`
+     *
+     * Generated from protobuf enum <code>POD_SERVED_COUNT = 770;</code>
+     */
+    const POD_SERVED_COUNT = 770;
+    /**
+     * Total pod served duration in seconds.
+     * Corresponds to "Total pod served duration (seconds)" in the Ad Manager
+     * UI.
+     * Compatible with the following report types: `HISTORICAL`
+     * Data format: `INTEGER`
+     *
+     * Generated from protobuf enum <code>POD_SERVED_DURATION_SECONDS = 771;</code>
+     */
+    const POD_SERVED_DURATION_SECONDS = 771;
+    /**
+     * Total pod unfilled duration in seconds.
+     * Corresponds to "Total pod unfilled duration (seconds)" in the Ad Manager
+     * UI.
+     * Compatible with the following report types: `HISTORICAL`
+     * Data format: `INTEGER`
+     *
+     * Generated from protobuf enum <code>POD_UNFILLED_DURATION_SECONDS = 772;</code>
+     */
+    const POD_UNFILLED_DURATION_SECONDS = 772;
+    /**
      * Total pod views.
      * Corresponds to "Total pod views" in the Ad Manager UI.
      * Compatible with the following report types: `HISTORICAL`
@@ -3823,6 +3916,70 @@ class Metric
      * Generated from protobuf enum <code>SESSIONS = 239;</code>
      */
     const SESSIONS = 239;
+    /**
+     * Percentage of multi-slot ad requests sent for sponsored product ads that
+     *  returned at least one ad. Each sponsored product ad request can have
+     *  multiple slots (or product tiles). The ad request is considered matched
+     *  if at least one of the slots in the request is filled.
+     * Corresponds to "Sponsored product ad request match rate" in the Ad
+     * Manager UI.
+     * Compatible with the following report types: `HISTORICAL`
+     * Data format: `PERCENT`
+     *
+     * Generated from protobuf enum <code>SPONSORED_PRODUCT_AD_REQUEST_MATCH_RATE = 726;</code>
+     */
+    const SPONSORED_PRODUCT_AD_REQUEST_MATCH_RATE = 726;
+    /**
+     * Number of multi-slot ad requests sent for sponsored product ads that
+     *  returned at least one ad. Each sponsored product ad request can have
+     *  multiple slots (or product tiles). The ad request is considered matched
+     *  if at least one of the slots in the request is filled.
+     * Corresponds to "Sponsored product matched ad requests" in the Ad Manager
+     * UI.
+     * Compatible with the following report types: `HISTORICAL`
+     * Data format: `INTEGER`
+     *
+     * Generated from protobuf enum <code>SPONSORED_PRODUCT_MATCHED_AD_REQUESTS = 725;</code>
+     */
+    const SPONSORED_PRODUCT_MATCHED_AD_REQUESTS = 725;
+    /**
+     * Percentage of requested sponsored product slots that returned an ad. Each
+     *  sponsored product ad request can have multiple slots (or product tiles).
+     *  This value counts each slot within each request. Example: If 6 ads were
+     *  returned out of 10 total slots over 2 ad requests, this value is 60%.
+     * Corresponds to "Sponsored product slot match rate" in the Ad Manager UI.
+     * Compatible with the following report types: `HISTORICAL`
+     * Data format: `PERCENT`
+     *
+     * Generated from protobuf enum <code>SPONSORED_PRODUCT_SLOT_MATCH_RATE = 729;</code>
+     */
+    const SPONSORED_PRODUCT_SLOT_MATCH_RATE = 729;
+    /**
+     * Total number of multi-slot ad requests sent for sponsored product ads.
+     *  Each sponsored product ad request can have multiple slots (or product
+     *  tiles). This value counts the total number of ad requests, not the total
+     *  number of slots in all requests.
+     * Corresponds to "Sponsored product total ad requests" in the Ad Manager
+     * UI.
+     * Compatible with the following report types: `HISTORICAL`
+     * Data format: `INTEGER`
+     *
+     * Generated from protobuf enum <code>SPONSORED_PRODUCT_TOTAL_AD_REQUESTS = 727;</code>
+     */
+    const SPONSORED_PRODUCT_TOTAL_AD_REQUESTS = 727;
+    /**
+     * Number of multi-slot ad requests sent for sponsored products that
+     *  returned no ads. Each sponsored product ad request can have multiple
+     *  slots (or product tiles). The ad request is considered unmatched if none
+     *  of the slots in the request are filled.
+     * Corresponds to "Sponsored product unmatched ad requests" in the Ad
+     * Manager UI.
+     * Compatible with the following report types: `HISTORICAL`
+     * Data format: `INTEGER`
+     *
+     * Generated from protobuf enum <code>SPONSORED_PRODUCT_UNMATCHED_AD_REQUESTS = 728;</code>
+     */
+    const SPONSORED_PRODUCT_UNMATCHED_AD_REQUESTS = 728;
     /**
      * Percent of tag load time to 1st ad request in [0, 500ms) range.
      * Corresponds to "Tag loaded to first ad request time 0 - 500ms (%)" in the
@@ -5242,6 +5399,16 @@ class Metric
      */
     const YIELD_GROUP_AUCTIONS_WON = 80;
     /**
+     * Total yield group impressions counted when creative begins to render.
+     * Corresponds to "Yield group begin to render impressions" in the Ad
+     * Manager UI.
+     * Compatible with the following report types: `HISTORICAL`
+     * Data format: `INTEGER`
+     *
+     * Generated from protobuf enum <code>YIELD_GROUP_BEGIN_TO_RENDER_IMPRESSIONS = 743;</code>
+     */
+    const YIELD_GROUP_BEGIN_TO_RENDER_IMPRESSIONS = 743;
+    /**
      * Number of bids received from Open Bidding buyers, regardless of whether
      *  the returned bid competes in an auction.
      * Corresponds to "Yield group bids" in the Ad Manager UI.
@@ -5406,6 +5573,7 @@ class Metric
         self::ADSENSE_ACTIVE_VIEW_VIEWABLE_IMPRESSIONS_DISTRIBUTION => 'ADSENSE_ACTIVE_VIEW_VIEWABLE_IMPRESSIONS_DISTRIBUTION',
         self::ADSENSE_ACTIVE_VIEW_VIEWABLE_IMPRESSIONS_RATE => 'ADSENSE_ACTIVE_VIEW_VIEWABLE_IMPRESSIONS_RATE',
         self::ADSENSE_AVERAGE_ECPM => 'ADSENSE_AVERAGE_ECPM',
+        self::ADSENSE_BEGIN_TO_RENDER_IMPRESSIONS => 'ADSENSE_BEGIN_TO_RENDER_IMPRESSIONS',
         self::ADSENSE_CLICKS => 'ADSENSE_CLICKS',
         self::ADSENSE_CTR => 'ADSENSE_CTR',
         self::ADSENSE_IMPRESSIONS => 'ADSENSE_IMPRESSIONS',
@@ -5428,6 +5596,7 @@ class Metric
         self::AD_EXCHANGE_ACTIVE_VIEW_VIEWABLE_IMPRESSIONS_DISTRIBUTION => 'AD_EXCHANGE_ACTIVE_VIEW_VIEWABLE_IMPRESSIONS_DISTRIBUTION',
         self::AD_EXCHANGE_ACTIVE_VIEW_VIEWABLE_IMPRESSIONS_RATE => 'AD_EXCHANGE_ACTIVE_VIEW_VIEWABLE_IMPRESSIONS_RATE',
         self::AD_EXCHANGE_AVERAGE_ECPM => 'AD_EXCHANGE_AVERAGE_ECPM',
+        self::AD_EXCHANGE_BEGIN_TO_RENDER_IMPRESSIONS => 'AD_EXCHANGE_BEGIN_TO_RENDER_IMPRESSIONS',
         self::AD_EXCHANGE_CLICKS => 'AD_EXCHANGE_CLICKS',
         self::AD_EXCHANGE_CPC => 'AD_EXCHANGE_CPC',
         self::AD_EXCHANGE_CTR => 'AD_EXCHANGE_CTR',
@@ -5499,7 +5668,6 @@ class Metric
         self::AD_SERVER_UNFILTERED_BEGIN_TO_RENDER_IMPRESSIONS => 'AD_SERVER_UNFILTERED_BEGIN_TO_RENDER_IMPRESSIONS',
         self::AD_SERVER_UNFILTERED_CLICKS => 'AD_SERVER_UNFILTERED_CLICKS',
         self::AD_SERVER_UNFILTERED_DOWNLOADED_IMPRESSIONS => 'AD_SERVER_UNFILTERED_DOWNLOADED_IMPRESSIONS',
-        self::AD_SERVER_UNFILTERED_IMPRESSIONS => 'AD_SERVER_UNFILTERED_IMPRESSIONS',
         self::AD_SERVER_UNFILTERED_TRACKED_ADS => 'AD_SERVER_UNFILTERED_TRACKED_ADS',
         self::AD_UNIT_EXPOSURE_SECONDS => 'AD_UNIT_EXPOSURE_SECONDS',
         self::AD_VIEWERS => 'AD_VIEWERS',
@@ -5568,6 +5736,7 @@ class Metric
         self::AVERAGE_PURCHASE_REVENUE_PER_PAYING_USER => 'AVERAGE_PURCHASE_REVENUE_PER_PAYING_USER',
         self::AVERAGE_REVENUE_PER_USER => 'AVERAGE_REVENUE_PER_USER',
         self::AVERAGE_SESSION_SECONDS => 'AVERAGE_SESSION_SECONDS',
+        self::BEGIN_TO_RENDER_IMPRESSIONS => 'BEGIN_TO_RENDER_IMPRESSIONS',
         self::BIDS => 'BIDS',
         self::BID_AVERAGE_CPM => 'BID_AVERAGE_CPM',
         self::BOUNCE_RATE => 'BOUNCE_RATE',
@@ -5606,7 +5775,9 @@ class Metric
         self::ENGAGEMENT_RATE => 'ENGAGEMENT_RATE',
         self::EUROPEAN_REGULATIONS_CONSENT_RATE => 'EUROPEAN_REGULATIONS_CONSENT_RATE',
         self::EUROPEAN_REGULATIONS_CUSTOM_CONSENT_RATE => 'EUROPEAN_REGULATIONS_CUSTOM_CONSENT_RATE',
+        self::EUROPEAN_REGULATIONS_FALLBACK_MESSAGES_SHOWN => 'EUROPEAN_REGULATIONS_FALLBACK_MESSAGES_SHOWN',
         self::EUROPEAN_REGULATIONS_MESSAGES_SHOWN => 'EUROPEAN_REGULATIONS_MESSAGES_SHOWN',
+        self::EUROPEAN_REGULATIONS_NON_BLOCKING_MESSAGES_SHOWN => 'EUROPEAN_REGULATIONS_NON_BLOCKING_MESSAGES_SHOWN',
         self::EUROPEAN_REGULATIONS_NO_CONSENT_RATE => 'EUROPEAN_REGULATIONS_NO_CONSENT_RATE',
         self::FILL_RATE => 'FILL_RATE',
         self::GOOGLE_ANALYTICS_CLICKS => 'GOOGLE_ANALYTICS_CLICKS',
@@ -5691,6 +5862,11 @@ class Metric
         self::PARTNER_SOLD_IMPRESSIONS => 'PARTNER_SOLD_IMPRESSIONS',
         self::POD_ECPM => 'POD_ECPM',
         self::POD_ECPM_WITHOUT_CPD => 'POD_ECPM_WITHOUT_CPD',
+        self::POD_REQUESTED_DURATION_SECONDS => 'POD_REQUESTED_DURATION_SECONDS',
+        self::POD_REQUESTS => 'POD_REQUESTS',
+        self::POD_SERVED_COUNT => 'POD_SERVED_COUNT',
+        self::POD_SERVED_DURATION_SECONDS => 'POD_SERVED_DURATION_SECONDS',
+        self::POD_UNFILLED_DURATION_SECONDS => 'POD_UNFILLED_DURATION_SECONDS',
         self::POD_VIEWS => 'POD_VIEWS',
         self::PROGRAMMATIC_ELIGIBLE_AD_REQUESTS => 'PROGRAMMATIC_ELIGIBLE_AD_REQUESTS',
         self::PROGRAMMATIC_MATCH_RATE => 'PROGRAMMATIC_MATCH_RATE',
@@ -5745,6 +5921,11 @@ class Metric
         self::SERVER_SIDE_UNWRAPPING_SUCCESSFUL_RESPONSES => 'SERVER_SIDE_UNWRAPPING_SUCCESSFUL_RESPONSES',
         self::SERVER_SIDE_UNWRAPPING_TIMEOUTS => 'SERVER_SIDE_UNWRAPPING_TIMEOUTS',
         self::SESSIONS => 'SESSIONS',
+        self::SPONSORED_PRODUCT_AD_REQUEST_MATCH_RATE => 'SPONSORED_PRODUCT_AD_REQUEST_MATCH_RATE',
+        self::SPONSORED_PRODUCT_MATCHED_AD_REQUESTS => 'SPONSORED_PRODUCT_MATCHED_AD_REQUESTS',
+        self::SPONSORED_PRODUCT_SLOT_MATCH_RATE => 'SPONSORED_PRODUCT_SLOT_MATCH_RATE',
+        self::SPONSORED_PRODUCT_TOTAL_AD_REQUESTS => 'SPONSORED_PRODUCT_TOTAL_AD_REQUESTS',
+        self::SPONSORED_PRODUCT_UNMATCHED_AD_REQUESTS => 'SPONSORED_PRODUCT_UNMATCHED_AD_REQUESTS',
         self::TAG_LOAD_TO_FIRST_AD_REQUEST_0_500_PERCENT => 'TAG_LOAD_TO_FIRST_AD_REQUEST_0_500_PERCENT',
         self::TAG_LOAD_TO_FIRST_AD_REQUEST_1000_2000_PERCENT => 'TAG_LOAD_TO_FIRST_AD_REQUEST_1000_2000_PERCENT',
         self::TAG_LOAD_TO_FIRST_AD_REQUEST_2000_4000_PERCENT => 'TAG_LOAD_TO_FIRST_AD_REQUEST_2000_4000_PERCENT',
@@ -5897,6 +6078,7 @@ class Metric
         self::VIDEO_VIEWERSHIP_VIDEO_LENGTH => 'VIDEO_VIEWERSHIP_VIDEO_LENGTH',
         self::VIDEO_VIEWERSHIP_VIEW_THROUGH_RATE => 'VIDEO_VIEWERSHIP_VIEW_THROUGH_RATE',
         self::YIELD_GROUP_AUCTIONS_WON => 'YIELD_GROUP_AUCTIONS_WON',
+        self::YIELD_GROUP_BEGIN_TO_RENDER_IMPRESSIONS => 'YIELD_GROUP_BEGIN_TO_RENDER_IMPRESSIONS',
         self::YIELD_GROUP_BIDS => 'YIELD_GROUP_BIDS',
         self::YIELD_GROUP_BIDS_IN_AUCTION => 'YIELD_GROUP_BIDS_IN_AUCTION',
         self::YIELD_GROUP_CALLOUTS => 'YIELD_GROUP_CALLOUTS',

@@ -35,18 +35,6 @@ return [
                     ],
                 ],
             ],
-            'BatchRejectChildPublishers' => [
-                'callType' => \Google\ApiCore\Call::UNARY_CALL,
-                'responseType' => 'Google\Ads\AdManager\V1\BatchRejectChildPublishersResponse',
-                'headerParams' => [
-                    [
-                        'keyName' => 'parent',
-                        'fieldAccessors' => [
-                            'getParent',
-                        ],
-                    ],
-                ],
-            ],
             'BatchRenegotiateChildPublisherAgreements' => [
                 'callType' => \Google\ApiCore\Call::UNARY_CALL,
                 'responseType' => 'Google\Ads\AdManager\V1\BatchRenegotiateChildPublisherAgreementsResponse',

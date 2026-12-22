@@ -35,7 +35,7 @@ use Google\Cloud\ApiHub\V1\Plugin;
  * @param string $formattedParent   The parent resource where this plugin will be created.
  *                                  Format: `projects/{project}/locations/{location}`. Please see
  *                                  {@see ApiHubPluginClient::locationName()} for help formatting this field.
- * @param string $pluginDisplayName The display name of the plugin. Max length is 50 characters
+ * @param string $pluginDisplayName The display name of the plugin. Max length is 500 characters
  *                                  (Unicode code points).
  */
 function create_plugin_sample(string $formattedParent, string $pluginDisplayName): void

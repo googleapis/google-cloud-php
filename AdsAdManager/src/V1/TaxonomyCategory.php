@@ -23,13 +23,6 @@ class TaxonomyCategory extends \Google\Protobuf\Internal\Message
      */
     protected $name = '';
     /**
-     * Output only. Deprecated: `TaxonomyCategory` ID.
-     *
-     * Generated from protobuf field <code>optional int64 taxonomy_category_id = 2 [deprecated = true, (.google.api.field_behavior) = OUTPUT_ONLY];</code>
-     * @deprecated
-     */
-    protected $taxonomy_category_id = null;
-    /**
      * Output only. Display name of the `TaxonomyCategory`.
      *
      * Generated from protobuf field <code>optional string display_name = 3 [(.google.api.field_behavior) = OUTPUT_ONLY];</code>
@@ -43,12 +36,21 @@ class TaxonomyCategory extends \Google\Protobuf\Internal\Message
      */
     protected $grouping_only = null;
     /**
-     * Output only. The ID of the parent category this `TaxonomyCategory` descends
-     * from.
+     * Output only. Deprecated: Use `parent_taxonomy_category` instead.
+     * The ID of the parent category this `TaxonomyCategory` descends from.
      *
-     * Generated from protobuf field <code>optional int64 parent_taxonomy_category_id = 6 [(.google.api.field_behavior) = OUTPUT_ONLY];</code>
+     * Generated from protobuf field <code>optional int64 parent_taxonomy_category_id = 6 [deprecated = true, (.google.api.field_behavior) = OUTPUT_ONLY];</code>
+     * @deprecated
      */
     protected $parent_taxonomy_category_id = null;
+    /**
+     * Output only. The resource name of the parent `TaxonomyCategory` this
+     * category descends from. Format:
+     * `networks/{network_code}/taxonomyCategories/{taxonomy_category_id}`
+     *
+     * Generated from protobuf field <code>optional string parent_taxonomy_category = 10 [(.google.api.field_behavior) = OUTPUT_ONLY, (.google.api.resource_reference) = {</code>
+     */
+    protected $parent_taxonomy_category = null;
     /**
      * Output only. The taxonomy that this `TaxonomyCategory` belongs to.
      *
@@ -62,11 +64,21 @@ class TaxonomyCategory extends \Google\Protobuf\Internal\Message
      */
     private $ancestor_names;
     /**
-     * Output only. The list of IDs of the ancestors of this `TaxonomyCategory`.
+     * Output only. Deprecated: Use `ancestor_taxonomy_categories` instead.
+     * The list of IDs of the ancestors of this `TaxonomyCategory`.
      *
-     * Generated from protobuf field <code>repeated int64 ancestor_taxonomy_category_ids = 8 [(.google.api.field_behavior) = OUTPUT_ONLY];</code>
+     * Generated from protobuf field <code>repeated int64 ancestor_taxonomy_category_ids = 8 [deprecated = true, (.google.api.field_behavior) = OUTPUT_ONLY];</code>
+     * @deprecated
      */
     private $ancestor_taxonomy_category_ids;
+    /**
+     * Output only. The resource names of the ancestor `TaxonomyCategory`
+     * resources of this category. Format:
+     * `networks/{network_code}/taxonomyCategories/{taxonomy_category_id}`
+     *
+     * Generated from protobuf field <code>repeated string ancestor_taxonomy_categories = 11 [(.google.api.field_behavior) = OUTPUT_ONLY, (.google.api.resource_reference) = {</code>
+     */
+    private $ancestor_taxonomy_categories;
 
     /**
      * Constructor.
@@ -77,22 +89,29 @@ class TaxonomyCategory extends \Google\Protobuf\Internal\Message
      *     @type string $name
      *           Identifier. The resource name of the `TaxonomyCategory`.
      *           Format: `networks/{network_code}/taxonomyCategories/{taxonomy_category_id}`
-     *     @type int|string $taxonomy_category_id
-     *           Output only. Deprecated: `TaxonomyCategory` ID.
      *     @type string $display_name
      *           Output only. Display name of the `TaxonomyCategory`.
      *     @type bool $grouping_only
      *           Output only. Whether this `TaxonomyCategory` only serves to group its
      *           children.
      *     @type int|string $parent_taxonomy_category_id
-     *           Output only. The ID of the parent category this `TaxonomyCategory` descends
-     *           from.
+     *           Output only. Deprecated: Use `parent_taxonomy_category` instead.
+     *           The ID of the parent category this `TaxonomyCategory` descends from.
+     *     @type string $parent_taxonomy_category
+     *           Output only. The resource name of the parent `TaxonomyCategory` this
+     *           category descends from. Format:
+     *           `networks/{network_code}/taxonomyCategories/{taxonomy_category_id}`
      *     @type int $taxonomy_type
      *           Output only. The taxonomy that this `TaxonomyCategory` belongs to.
      *     @type string[] $ancestor_names
      *           Output only. The list of names of the ancestors of this `TaxonomyCategory`.
      *     @type int[]|string[] $ancestor_taxonomy_category_ids
-     *           Output only. The list of IDs of the ancestors of this `TaxonomyCategory`.
+     *           Output only. Deprecated: Use `ancestor_taxonomy_categories` instead.
+     *           The list of IDs of the ancestors of this `TaxonomyCategory`.
+     *     @type string[] $ancestor_taxonomy_categories
+     *           Output only. The resource names of the ancestor `TaxonomyCategory`
+     *           resources of this category. Format:
+     *           `networks/{network_code}/taxonomyCategories/{taxonomy_category_id}`
      * }
      */
     public function __construct($data = NULL) {
@@ -124,52 +143,6 @@ class TaxonomyCategory extends \Google\Protobuf\Internal\Message
     {
         GPBUtil::checkString($var, True);
         $this->name = $var;
-
-        return $this;
-    }
-
-    /**
-     * Output only. Deprecated: `TaxonomyCategory` ID.
-     *
-     * Generated from protobuf field <code>optional int64 taxonomy_category_id = 2 [deprecated = true, (.google.api.field_behavior) = OUTPUT_ONLY];</code>
-     * @return int|string
-     * @deprecated
-     */
-    public function getTaxonomyCategoryId()
-    {
-        if (isset($this->taxonomy_category_id)) {
-            @trigger_error('taxonomy_category_id is deprecated.', E_USER_DEPRECATED);
-        }
-        return isset($this->taxonomy_category_id) ? $this->taxonomy_category_id : 0;
-    }
-
-    public function hasTaxonomyCategoryId()
-    {
-        if (isset($this->taxonomy_category_id)) {
-            @trigger_error('taxonomy_category_id is deprecated.', E_USER_DEPRECATED);
-        }
-        return isset($this->taxonomy_category_id);
-    }
-
-    public function clearTaxonomyCategoryId()
-    {
-        @trigger_error('taxonomy_category_id is deprecated.', E_USER_DEPRECATED);
-        unset($this->taxonomy_category_id);
-    }
-
-    /**
-     * Output only. Deprecated: `TaxonomyCategory` ID.
-     *
-     * Generated from protobuf field <code>optional int64 taxonomy_category_id = 2 [deprecated = true, (.google.api.field_behavior) = OUTPUT_ONLY];</code>
-     * @param int|string $var
-     * @return $this
-     * @deprecated
-     */
-    public function setTaxonomyCategoryId($var)
-    {
-        @trigger_error('taxonomy_category_id is deprecated.', E_USER_DEPRECATED);
-        GPBUtil::checkInt64($var);
-        $this->taxonomy_category_id = $var;
 
         return $this;
     }
@@ -249,39 +222,89 @@ class TaxonomyCategory extends \Google\Protobuf\Internal\Message
     }
 
     /**
-     * Output only. The ID of the parent category this `TaxonomyCategory` descends
-     * from.
+     * Output only. Deprecated: Use `parent_taxonomy_category` instead.
+     * The ID of the parent category this `TaxonomyCategory` descends from.
      *
-     * Generated from protobuf field <code>optional int64 parent_taxonomy_category_id = 6 [(.google.api.field_behavior) = OUTPUT_ONLY];</code>
+     * Generated from protobuf field <code>optional int64 parent_taxonomy_category_id = 6 [deprecated = true, (.google.api.field_behavior) = OUTPUT_ONLY];</code>
      * @return int|string
+     * @deprecated
      */
     public function getParentTaxonomyCategoryId()
     {
+        if (isset($this->parent_taxonomy_category_id)) {
+            @trigger_error('parent_taxonomy_category_id is deprecated.', E_USER_DEPRECATED);
+        }
         return isset($this->parent_taxonomy_category_id) ? $this->parent_taxonomy_category_id : 0;
     }
 
     public function hasParentTaxonomyCategoryId()
     {
+        if (isset($this->parent_taxonomy_category_id)) {
+            @trigger_error('parent_taxonomy_category_id is deprecated.', E_USER_DEPRECATED);
+        }
         return isset($this->parent_taxonomy_category_id);
     }
 
     public function clearParentTaxonomyCategoryId()
     {
+        @trigger_error('parent_taxonomy_category_id is deprecated.', E_USER_DEPRECATED);
         unset($this->parent_taxonomy_category_id);
     }
 
     /**
-     * Output only. The ID of the parent category this `TaxonomyCategory` descends
-     * from.
+     * Output only. Deprecated: Use `parent_taxonomy_category` instead.
+     * The ID of the parent category this `TaxonomyCategory` descends from.
      *
-     * Generated from protobuf field <code>optional int64 parent_taxonomy_category_id = 6 [(.google.api.field_behavior) = OUTPUT_ONLY];</code>
+     * Generated from protobuf field <code>optional int64 parent_taxonomy_category_id = 6 [deprecated = true, (.google.api.field_behavior) = OUTPUT_ONLY];</code>
      * @param int|string $var
      * @return $this
+     * @deprecated
      */
     public function setParentTaxonomyCategoryId($var)
     {
+        @trigger_error('parent_taxonomy_category_id is deprecated.', E_USER_DEPRECATED);
         GPBUtil::checkInt64($var);
         $this->parent_taxonomy_category_id = $var;
+
+        return $this;
+    }
+
+    /**
+     * Output only. The resource name of the parent `TaxonomyCategory` this
+     * category descends from. Format:
+     * `networks/{network_code}/taxonomyCategories/{taxonomy_category_id}`
+     *
+     * Generated from protobuf field <code>optional string parent_taxonomy_category = 10 [(.google.api.field_behavior) = OUTPUT_ONLY, (.google.api.resource_reference) = {</code>
+     * @return string
+     */
+    public function getParentTaxonomyCategory()
+    {
+        return isset($this->parent_taxonomy_category) ? $this->parent_taxonomy_category : '';
+    }
+
+    public function hasParentTaxonomyCategory()
+    {
+        return isset($this->parent_taxonomy_category);
+    }
+
+    public function clearParentTaxonomyCategory()
+    {
+        unset($this->parent_taxonomy_category);
+    }
+
+    /**
+     * Output only. The resource name of the parent `TaxonomyCategory` this
+     * category descends from. Format:
+     * `networks/{network_code}/taxonomyCategories/{taxonomy_category_id}`
+     *
+     * Generated from protobuf field <code>optional string parent_taxonomy_category = 10 [(.google.api.field_behavior) = OUTPUT_ONLY, (.google.api.resource_reference) = {</code>
+     * @param string $var
+     * @return $this
+     */
+    public function setParentTaxonomyCategory($var)
+    {
+        GPBUtil::checkString($var, True);
+        $this->parent_taxonomy_category = $var;
 
         return $this;
     }
@@ -349,27 +372,67 @@ class TaxonomyCategory extends \Google\Protobuf\Internal\Message
     }
 
     /**
-     * Output only. The list of IDs of the ancestors of this `TaxonomyCategory`.
+     * Output only. Deprecated: Use `ancestor_taxonomy_categories` instead.
+     * The list of IDs of the ancestors of this `TaxonomyCategory`.
      *
-     * Generated from protobuf field <code>repeated int64 ancestor_taxonomy_category_ids = 8 [(.google.api.field_behavior) = OUTPUT_ONLY];</code>
+     * Generated from protobuf field <code>repeated int64 ancestor_taxonomy_category_ids = 8 [deprecated = true, (.google.api.field_behavior) = OUTPUT_ONLY];</code>
      * @return RepeatedField<int>|RepeatedField<string>
+     * @deprecated
      */
     public function getAncestorTaxonomyCategoryIds()
     {
+        if (count($this->ancestor_taxonomy_category_ids) !== 0) {
+            @trigger_error('ancestor_taxonomy_category_ids is deprecated.', E_USER_DEPRECATED);
+        }
         return $this->ancestor_taxonomy_category_ids;
     }
 
     /**
-     * Output only. The list of IDs of the ancestors of this `TaxonomyCategory`.
+     * Output only. Deprecated: Use `ancestor_taxonomy_categories` instead.
+     * The list of IDs of the ancestors of this `TaxonomyCategory`.
      *
-     * Generated from protobuf field <code>repeated int64 ancestor_taxonomy_category_ids = 8 [(.google.api.field_behavior) = OUTPUT_ONLY];</code>
+     * Generated from protobuf field <code>repeated int64 ancestor_taxonomy_category_ids = 8 [deprecated = true, (.google.api.field_behavior) = OUTPUT_ONLY];</code>
      * @param int[]|string[] $var
      * @return $this
+     * @deprecated
      */
     public function setAncestorTaxonomyCategoryIds($var)
     {
         $arr = GPBUtil::checkRepeatedField($var, \Google\Protobuf\Internal\GPBType::INT64);
+        if (count($arr) !== 0) {
+            @trigger_error('ancestor_taxonomy_category_ids is deprecated.', E_USER_DEPRECATED);
+        }
         $this->ancestor_taxonomy_category_ids = $arr;
+
+        return $this;
+    }
+
+    /**
+     * Output only. The resource names of the ancestor `TaxonomyCategory`
+     * resources of this category. Format:
+     * `networks/{network_code}/taxonomyCategories/{taxonomy_category_id}`
+     *
+     * Generated from protobuf field <code>repeated string ancestor_taxonomy_categories = 11 [(.google.api.field_behavior) = OUTPUT_ONLY, (.google.api.resource_reference) = {</code>
+     * @return RepeatedField<string>
+     */
+    public function getAncestorTaxonomyCategories()
+    {
+        return $this->ancestor_taxonomy_categories;
+    }
+
+    /**
+     * Output only. The resource names of the ancestor `TaxonomyCategory`
+     * resources of this category. Format:
+     * `networks/{network_code}/taxonomyCategories/{taxonomy_category_id}`
+     *
+     * Generated from protobuf field <code>repeated string ancestor_taxonomy_categories = 11 [(.google.api.field_behavior) = OUTPUT_ONLY, (.google.api.resource_reference) = {</code>
+     * @param string[] $var
+     * @return $this
+     */
+    public function setAncestorTaxonomyCategories($var)
+    {
+        $arr = GPBUtil::checkRepeatedField($var, \Google\Protobuf\Internal\GPBType::STRING);
+        $this->ancestor_taxonomy_categories = $arr;
 
         return $this;
     }

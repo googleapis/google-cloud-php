@@ -95,33 +95,9 @@ return [
                     ],
                 ],
             ],
-            'BatchReserveAndOverbookLineItems' => [
-                'callType' => \Google\ApiCore\Call::UNARY_CALL,
-                'responseType' => 'Google\Ads\AdManager\V1\BatchReserveAndOverbookLineItemsResponse',
-                'headerParams' => [
-                    [
-                        'keyName' => 'parent',
-                        'fieldAccessors' => [
-                            'getParent',
-                        ],
-                    ],
-                ],
-            ],
             'BatchReserveLineItems' => [
                 'callType' => \Google\ApiCore\Call::UNARY_CALL,
                 'responseType' => 'Google\Ads\AdManager\V1\BatchReserveLineItemsResponse',
-                'headerParams' => [
-                    [
-                        'keyName' => 'parent',
-                        'fieldAccessors' => [
-                            'getParent',
-                        ],
-                    ],
-                ],
-            ],
-            'BatchResumeAndOverbookLineItems' => [
-                'callType' => \Google\ApiCore\Call::UNARY_CALL,
-                'responseType' => 'Google\Ads\AdManager\V1\BatchResumeAndOverbookLineItemsResponse',
                 'headerParams' => [
                     [
                         'keyName' => 'parent',
@@ -225,7 +201,10 @@ return [
                 ],
             ],
             'templateMap' => [
+                'adCategory' => 'networks/{network_code}/adCategories/{ad_category}',
+                'adSpot' => 'networks/{network_code}/adSpots/{ad_spot}',
                 'adUnit' => 'networks/{network_code}/adUnits/{ad_unit}',
+                'allocationDeliveryProfile' => 'networks/{network_code}/allocationDeliveryProfiles/{allocation_delivery_profile}',
                 'application' => 'networks/{network_code}/applications/{application}',
                 'audienceSegment' => 'networks/{network_code}/audienceSegments/{audience_segment}',
                 'bandwidthGroup' => 'networks/{network_code}/bandwidthGroups/{bandwidth_group}',
@@ -235,6 +214,7 @@ return [
                 'company' => 'networks/{network_code}/companies/{company}',
                 'content' => 'networks/{network_code}/content/{content}',
                 'contentBundle' => 'networks/{network_code}/contentBundles/{content_bundle}',
+                'contentLabel' => 'networks/{network_code}/contentLabels/{content_label}',
                 'customField' => 'networks/{network_code}/customFields/{custom_field}',
                 'customTargetingKey' => 'networks/{network_code}/customTargetingKeys/{custom_targeting_key}',
                 'customTargetingValue' => 'networks/{network_code}/customTargetingValues/{custom_targeting_value}',
@@ -242,6 +222,7 @@ return [
                 'deviceCategory' => 'networks/{network_code}/deviceCategories/{device_category}',
                 'deviceManufacturer' => 'networks/{network_code}/deviceManufacturers/{device_manufacturer}',
                 'geoTarget' => 'networks/{network_code}/geoTargets/{geo_target}',
+                'inventoryUrl' => 'networks/{network_code}/inventoryUrls/{inventory_url}',
                 'label' => 'networks/{network_code}/labels/{label}',
                 'lineItem' => 'networks/{network_code}/lineItems/{line_item}',
                 'mobileCarrier' => 'networks/{network_code}/mobileCarriers/{mobile_carrier}',
@@ -252,6 +233,7 @@ return [
                 'operatingSystemVersion' => 'networks/{network_code}/operatingSystemVersions/{operating_system_version}',
                 'order' => 'networks/{network_code}/orders/{order}',
                 'placement' => 'networks/{network_code}/placements/{placement}',
+                'taxonomyCategory' => 'networks/{network_code}/taxonomyCategories/{taxonomy_category}',
             ],
         ],
     ],

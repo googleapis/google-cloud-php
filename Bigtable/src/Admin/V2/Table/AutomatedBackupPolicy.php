@@ -16,10 +16,11 @@ use Google\Protobuf\RepeatedField;
 class AutomatedBackupPolicy extends \Google\Protobuf\Internal\Message
 {
     /**
-     * Required. How long the automated backups should be retained. Values must
-     * be at least 3 days and at most 90 days.
+     * Optional. How long the automated backups should be retained. Values must
+     * be at least 3 days and at most 90 days. Required unless automated backups
+     * are disabled.
      *
-     * Generated from protobuf field <code>.google.protobuf.Duration retention_period = 1 [(.google.api.field_behavior) = REQUIRED];</code>
+     * Generated from protobuf field <code>.google.protobuf.Duration retention_period = 1 [(.google.api.field_behavior) = OPTIONAL];</code>
      */
     protected $retention_period = null;
     /**
@@ -65,8 +66,9 @@ class AutomatedBackupPolicy extends \Google\Protobuf\Internal\Message
      *     Optional. Data for populating the Message object.
      *
      *     @type \Google\Protobuf\Duration $retention_period
-     *           Required. How long the automated backups should be retained. Values must
-     *           be at least 3 days and at most 90 days.
+     *           Optional. How long the automated backups should be retained. Values must
+     *           be at least 3 days and at most 90 days. Required unless automated backups
+     *           are disabled.
      *     @type \Google\Protobuf\Duration $frequency
      *           How frequently automated backups should occur. The only supported value
      *           at this time is 24 hours. An undefined frequency is treated as 24 hours.
@@ -94,10 +96,11 @@ class AutomatedBackupPolicy extends \Google\Protobuf\Internal\Message
     }
 
     /**
-     * Required. How long the automated backups should be retained. Values must
-     * be at least 3 days and at most 90 days.
+     * Optional. How long the automated backups should be retained. Values must
+     * be at least 3 days and at most 90 days. Required unless automated backups
+     * are disabled.
      *
-     * Generated from protobuf field <code>.google.protobuf.Duration retention_period = 1 [(.google.api.field_behavior) = REQUIRED];</code>
+     * Generated from protobuf field <code>.google.protobuf.Duration retention_period = 1 [(.google.api.field_behavior) = OPTIONAL];</code>
      * @return \Google\Protobuf\Duration|null
      */
     public function getRetentionPeriod()
@@ -116,10 +119,11 @@ class AutomatedBackupPolicy extends \Google\Protobuf\Internal\Message
     }
 
     /**
-     * Required. How long the automated backups should be retained. Values must
-     * be at least 3 days and at most 90 days.
+     * Optional. How long the automated backups should be retained. Values must
+     * be at least 3 days and at most 90 days. Required unless automated backups
+     * are disabled.
      *
-     * Generated from protobuf field <code>.google.protobuf.Duration retention_period = 1 [(.google.api.field_behavior) = REQUIRED];</code>
+     * Generated from protobuf field <code>.google.protobuf.Duration retention_period = 1 [(.google.api.field_behavior) = OPTIONAL];</code>
      * @param \Google\Protobuf\Duration $var
      * @return $this
      */

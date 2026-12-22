@@ -215,7 +215,6 @@ class CompanyServiceClientTest extends GeneratedTest
         $this->assertTrue($transport->isExhausted());
         // Mock response
         $name = 'name3373707';
-        $companyId = 847673315;
         $displayName = 'displayName1615086568';
         $address = 'address-1147692044';
         $email = 'email96619420';
@@ -227,7 +226,6 @@ class CompanyServiceClientTest extends GeneratedTest
         $thirdPartyCompanyId = 2003341038;
         $expectedResponse = new Company();
         $expectedResponse->setName($name);
-        $expectedResponse->setCompanyId($companyId);
         $expectedResponse->setDisplayName($displayName);
         $expectedResponse->setAddress($address);
         $expectedResponse->setEmail($email);
@@ -312,7 +310,6 @@ class CompanyServiceClientTest extends GeneratedTest
         $this->assertTrue($transport->isExhausted());
         // Mock response
         $name2 = 'name2-1052831874';
-        $companyId = 847673315;
         $displayName = 'displayName1615086568';
         $address = 'address-1147692044';
         $email = 'email96619420';
@@ -324,7 +321,6 @@ class CompanyServiceClientTest extends GeneratedTest
         $thirdPartyCompanyId = 2003341038;
         $expectedResponse = new Company();
         $expectedResponse->setName($name2);
-        $expectedResponse->setCompanyId($companyId);
         $expectedResponse->setDisplayName($displayName);
         $expectedResponse->setAddress($address);
         $expectedResponse->setEmail($email);
@@ -470,7 +466,6 @@ class CompanyServiceClientTest extends GeneratedTest
         $this->assertTrue($transport->isExhausted());
         // Mock response
         $name = 'name3373707';
-        $companyId = 847673315;
         $displayName = 'displayName1615086568';
         $address = 'address-1147692044';
         $email = 'email96619420';
@@ -482,7 +477,6 @@ class CompanyServiceClientTest extends GeneratedTest
         $thirdPartyCompanyId = 2003341038;
         $expectedResponse = new Company();
         $expectedResponse->setName($name);
-        $expectedResponse->setCompanyId($companyId);
         $expectedResponse->setDisplayName($displayName);
         $expectedResponse->setAddress($address);
         $expectedResponse->setEmail($email);

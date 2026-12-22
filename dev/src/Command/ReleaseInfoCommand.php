@@ -122,7 +122,6 @@ class ReleaseInfoCommand extends Command
                     foreach (array_filter($component->getApiShortnames()) as $shortname) {
                         // The following service names are used by more than one package, so we exclude them to be more accurate
                         if (in_array($shortname, [
-                            'beyondcorp', // used by cloud-beyondcorp-[appconnections|appconnectors|appgateways|clientconnectorservices|clientgateways]
                             'analyticshub', // used by cloud-bigquery-analyticshub and cloud-bigquery-data-exchange
                             'datastore', // used by cloud-datastore and cloud-datastore-admin
                             'dialogflow', // used by cloud-dialogflow and cloud-dialogflow-cx

@@ -40,7 +40,7 @@ use Google\ApiCore\ApiException;
  *                                      Please see {@see ChildPublisherServiceClient::networkName()} for help formatting this field.
  * @param string $formattedNamesElement Resource names of the
  *                                      [ChildPublishers][google.ads.admanager.v1.ChildPublisher] to withdraw.
- *                                      Format: `networks/{network_code}/childPublisher/{child_publisher_id}`
+ *                                      Format: `networks/{network_code}/childPublishers/{child_publisher_id}`
  *                                      Please see {@see ChildPublisherServiceClient::childPublisherName()} for help formatting this field.
  */
 function batch_withdraw_child_publishers_sample(
@@ -51,7 +51,7 @@ function batch_withdraw_child_publishers_sample(
     $childPublisherServiceClient = new ChildPublisherServiceClient();
 
     // Prepare the request message.
-    $formattedNames = [$formattedNamesElement,];
+    $formattedNames = [$formattedNamesElement];
     $request = (new BatchWithdrawChildPublishersRequest())
         ->setParent($formattedParent)
         ->setNames($formattedNames);

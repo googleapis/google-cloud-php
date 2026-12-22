@@ -35,6 +35,11 @@
                                 "createCompilationResult"
                             ]
                         },
+                        "CreateCompilationResultLongRunning": {
+                            "methods": [
+                                "createCompilationResultLongRunning"
+                            ]
+                        },
                         "CreateFolder": {
                             "methods": [
                                 "createFolder"
@@ -68,6 +73,11 @@
                         "CreateWorkspace": {
                             "methods": [
                                 "createWorkspace"
+                            ]
+                        },
+                        "CreateWorkspaceLongRunning": {
+                            "methods": [
+                                "createWorkspaceLongRunning"
                             ]
                         },
                         "DeleteFolder": {

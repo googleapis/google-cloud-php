@@ -61,6 +61,26 @@ return [
                     ],
                 ],
             ],
+            'UpdateApiHubInstance' => [
+                'longRunning' => [
+                    'operationReturnType' => '\Google\Cloud\ApiHub\V1\ApiHubInstance',
+                    'metadataReturnType' => '\Google\Cloud\ApiHub\V1\OperationMetadata',
+                    'initialPollDelayMillis' => '500',
+                    'pollDelayMultiplier' => '1.5',
+                    'maxPollDelayMillis' => '5000',
+                    'totalPollTimeoutMillis' => '300000',
+                ],
+                'callType' => \Google\ApiCore\Call::LONGRUNNING_CALL,
+                'headerParams' => [
+                    [
+                        'keyName' => 'api_hub_instance.name',
+                        'fieldAccessors' => [
+                            'getApiHubInstance',
+                            'getName',
+                        ],
+                    ],
+                ],
+            ],
             'GetApiHubInstance' => [
                 'callType' => \Google\ApiCore\Call::UNARY_CALL,
                 'responseType' => 'Google\Cloud\ApiHub\V1\ApiHubInstance',

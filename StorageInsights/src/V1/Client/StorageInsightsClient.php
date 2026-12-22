@@ -412,7 +412,8 @@ final class StorageInsightsClient
     }
 
     /**
-     * Creates a new ReportConfig in a given project and location.
+     * Creates a new inventory report configuration in a given project for a given
+     * location.
      *
      * The async variant is {@see StorageInsightsClient::createReportConfigAsync()} .
      *
@@ -464,7 +465,8 @@ final class StorageInsightsClient
     }
 
     /**
-     * Deletes a single ReportConfig.
+     * Deletes an existing inventory report configuration in a given project for a
+     * given location.
      *
      * The async variant is {@see StorageInsightsClient::deleteReportConfigAsync()} .
      *
@@ -514,7 +516,8 @@ final class StorageInsightsClient
     }
 
     /**
-     * Gets details of a single ReportConfig.
+     * Gets the inventory report configuration in a given project for a given
+     * location.
      *
      * The async variant is {@see StorageInsightsClient::getReportConfigAsync()} .
      *
@@ -540,7 +543,7 @@ final class StorageInsightsClient
     }
 
     /**
-     * Gets details of a single ReportDetail.
+     * Gets an existing inventory report in a given project for a given location.
      *
      * The async variant is {@see StorageInsightsClient::getReportDetailAsync()} .
      *
@@ -618,7 +621,8 @@ final class StorageInsightsClient
     }
 
     /**
-     * Lists ReportConfigs in a given project and location.
+     * Lists the inventory report configurations in a given project for a given
+     * location.
      *
      * The async variant is {@see StorageInsightsClient::listReportConfigsAsync()} .
      *
@@ -644,7 +648,7 @@ final class StorageInsightsClient
     }
 
     /**
-     * Lists ReportDetails in a given project and location.
+     * Lists the inventory reports in a given project for a given location.
      *
      * The async variant is {@see StorageInsightsClient::listReportDetailsAsync()} .
      *
@@ -723,7 +727,8 @@ final class StorageInsightsClient
     }
 
     /**
-     * Updates the parameters of a single ReportConfig.
+     * Updates an existing inventory report configuration in a given project for a
+     * given location.
      *
      * The async variant is {@see StorageInsightsClient::updateReportConfigAsync()} .
      *
@@ -776,6 +781,21 @@ final class StorageInsightsClient
 
     /**
      * Lists information about the supported locations for this service.
+     *
+     * This method lists locations based on the resource scope provided in
+     * the [ListLocationsRequest.name][google.cloud.location.ListLocationsRequest.name] field: *
+     * **Global locations**: If `name` is empty, the method lists the
+     * public locations available to all projects. * **Project-specific
+     * locations**: If `name` follows the format
+     * `projects/{project}`, the method lists locations visible to that
+     * specific project. This includes public, private, or other
+     * project-specific locations enabled for the project.
+     *
+     * For gRPC and client library implementations, the resource name is
+     * passed as the `name` field. For direct service calls, the resource
+     * name is
+     * incorporated into the request path based on the specific service
+     * implementation and version.
      *
      * The async variant is {@see StorageInsightsClient::listLocationsAsync()} .
      *

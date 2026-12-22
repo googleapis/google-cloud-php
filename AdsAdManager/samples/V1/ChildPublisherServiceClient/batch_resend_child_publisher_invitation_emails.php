@@ -42,7 +42,7 @@ use Google\ApiCore\ApiException;
  * @param string $formattedNamesElement Resource names of the
  *                                      [ChildPublishers][google.ads.admanager.v1.ChildPublisher] that should be
  *                                      resent invitation emails. Format:
- *                                      `networks/{network_code}/childPublisher/{child_publisher_id}`
+ *                                      `networks/{network_code}/childPublishers/{child_publisher_id}`
  *                                      Please see {@see ChildPublisherServiceClient::childPublisherName()} for help formatting this field.
  */
 function batch_resend_child_publisher_invitation_emails_sample(
@@ -53,7 +53,7 @@ function batch_resend_child_publisher_invitation_emails_sample(
     $childPublisherServiceClient = new ChildPublisherServiceClient();
 
     // Prepare the request message.
-    $formattedNames = [$formattedNamesElement,];
+    $formattedNames = [$formattedNamesElement];
     $request = (new BatchResendChildPublisherInvitationEmailsRequest())
         ->setParent($formattedParent)
         ->setNames($formattedNames);

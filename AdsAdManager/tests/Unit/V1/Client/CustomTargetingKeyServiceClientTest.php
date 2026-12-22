@@ -374,12 +374,10 @@ class CustomTargetingKeyServiceClientTest extends GeneratedTest
         $this->assertTrue($transport->isExhausted());
         // Mock response
         $name = 'name3373707';
-        $customTargetingKeyId = 138683049;
         $adTagName = 'adTagName-1355595604';
         $displayName = 'displayName1615086568';
         $expectedResponse = new CustomTargetingKey();
         $expectedResponse->setName($name);
-        $expectedResponse->setCustomTargetingKeyId($customTargetingKeyId);
         $expectedResponse->setAdTagName($adTagName);
         $expectedResponse->setDisplayName($displayName);
         $transport->addResponse($expectedResponse);
@@ -466,12 +464,10 @@ class CustomTargetingKeyServiceClientTest extends GeneratedTest
         $this->assertTrue($transport->isExhausted());
         // Mock response
         $name2 = 'name2-1052831874';
-        $customTargetingKeyId = 138683049;
         $adTagName = 'adTagName-1355595604';
         $displayName = 'displayName1615086568';
         $expectedResponse = new CustomTargetingKey();
         $expectedResponse->setName($name2);
-        $expectedResponse->setCustomTargetingKeyId($customTargetingKeyId);
         $expectedResponse->setAdTagName($adTagName);
         $expectedResponse->setDisplayName($displayName);
         $transport->addResponse($expectedResponse);
@@ -613,12 +609,10 @@ class CustomTargetingKeyServiceClientTest extends GeneratedTest
         $this->assertTrue($transport->isExhausted());
         // Mock response
         $name = 'name3373707';
-        $customTargetingKeyId = 138683049;
         $adTagName = 'adTagName-1355595604';
         $displayName = 'displayName1615086568';
         $expectedResponse = new CustomTargetingKey();
         $expectedResponse->setName($name);
-        $expectedResponse->setCustomTargetingKeyId($customTargetingKeyId);
         $expectedResponse->setAdTagName($adTagName);
         $expectedResponse->setDisplayName($displayName);
         $transport->addResponse($expectedResponse);
