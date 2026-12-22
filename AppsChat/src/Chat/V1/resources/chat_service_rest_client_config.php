@@ -23,6 +23,30 @@
 return [
     'interfaces' => [
         'google.chat.v1.ChatService' => [
+            'AppendStreamMessageContent' => [
+                'method' => 'post',
+                'uriTemplate' => '/v1/{name=spaces/*/streamMessages/*}:appendStreamMessageContent',
+                'body' => '*',
+                'placeholders' => [
+                    'name' => [
+                        'getters' => [
+                            'getName',
+                        ],
+                    ],
+                ],
+            ],
+            'CommitStreamMessage' => [
+                'method' => 'post',
+                'uriTemplate' => '/v1/{name=spaces/*/streamMessages/*}:commit',
+                'body' => '*',
+                'placeholders' => [
+                    'name' => [
+                        'getters' => [
+                            'getName',
+                        ],
+                    ],
+                ],
+            ],
             'CompleteImportSpace' => [
                 'method' => 'post',
                 'uriTemplate' => '/v1/{name=spaces/*}:completeImport',
@@ -105,6 +129,18 @@ return [
                 'uriTemplate' => '/v1/spaces',
                 'body' => 'space',
             ],
+            'CreateStreamMessage' => [
+                'method' => 'post',
+                'uriTemplate' => '/v1/{parent=spaces/*}/streamMessages',
+                'body' => 'stream_message',
+                'placeholders' => [
+                    'parent' => [
+                        'getters' => [
+                            'getParent',
+                        ],
+                    ],
+                ],
+            ],
             'DeleteCustomEmoji' => [
                 'method' => 'delete',
                 'uriTemplate' => '/v1/{name=customEmojis/*}',
@@ -174,6 +210,17 @@ return [
             'DeleteSpace' => [
                 'method' => 'delete',
                 'uriTemplate' => '/v1/{name=spaces/*}',
+                'placeholders' => [
+                    'name' => [
+                        'getters' => [
+                            'getName',
+                        ],
+                    ],
+                ],
+            ],
+            'DeleteStreamMessage' => [
+                'method' => 'delete',
+                'uriTemplate' => '/v1/{name=spaces/*/streamMessages/*}',
                 'placeholders' => [
                     'name' => [
                         'getters' => [
@@ -289,6 +336,17 @@ return [
                     ],
                 ],
             ],
+            'GetThread' => [
+                'method' => 'get',
+                'uriTemplate' => '/v1/{name=spaces/*/threads/*}',
+                'placeholders' => [
+                    'name' => [
+                        'getters' => [
+                            'getName',
+                        ],
+                    ],
+                ],
+            ],
             'GetThreadReadState' => [
                 'method' => 'get',
                 'uriTemplate' => '/v1/{name=users/*/spaces/*/threads/*/threadReadState}',
@@ -388,6 +446,17 @@ return [
                 'method' => 'get',
                 'uriTemplate' => '/v1/spaces',
             ],
+            'ListThreads' => [
+                'method' => 'get',
+                'uriTemplate' => '/v1/{parent=spaces/*}/threads',
+                'placeholders' => [
+                    'parent' => [
+                        'getters' => [
+                            'getParent',
+                        ],
+                    ],
+                ],
+            ],
             'MarkAsActive' => [
                 'method' => 'post',
                 'uriTemplate' => '/v1/{name=users/*/availability}:markAsActive',
@@ -439,6 +508,18 @@ return [
             'PositionSection' => [
                 'method' => 'post',
                 'uriTemplate' => '/v1/{name=users/*/sections/*}:position',
+                'body' => '*',
+                'placeholders' => [
+                    'name' => [
+                        'getters' => [
+                            'getName',
+                        ],
+                    ],
+                ],
+            ],
+            'ReplaceMessageCards' => [
+                'method' => 'post',
+                'uriTemplate' => '/v1/{name=spaces/*/messages/*}:replaceCards',
                 'body' => '*',
                 'placeholders' => [
                     'name' => [
@@ -583,6 +664,54 @@ return [
                     'space_read_state.name' => [
                         'getters' => [
                             'getSpaceReadState',
+                            'getName',
+                        ],
+                    ],
+                ],
+                'queryParams' => [
+                    'update_mask',
+                ],
+            ],
+            'UpdateStreamMessage' => [
+                'method' => 'patch',
+                'uriTemplate' => '/v1/{stream_message.name=spaces/*/streamMessages/*}',
+                'body' => 'stream_message',
+                'placeholders' => [
+                    'stream_message.name' => [
+                        'getters' => [
+                            'getStreamMessage',
+                            'getName',
+                        ],
+                    ],
+                ],
+                'queryParams' => [
+                    'update_mask',
+                ],
+            ],
+            'UpdateThread' => [
+                'method' => 'patch',
+                'uriTemplate' => '/v1/{thread.name=spaces/*/threads/*}',
+                'body' => 'thread',
+                'placeholders' => [
+                    'thread.name' => [
+                        'getters' => [
+                            'getThread',
+                            'getName',
+                        ],
+                    ],
+                ],
+                'queryParams' => [
+                    'update_mask',
+                ],
+            ],
+            'UpdateThreadReadState' => [
+                'method' => 'patch',
+                'uriTemplate' => '/v1/{thread_read_state.name=users/*/spaces/*/threads/*/threadReadState}',
+                'body' => 'thread_read_state',
+                'placeholders' => [
+                    'thread_read_state.name' => [
+                        'getters' => [
+                            'getThreadReadState',
                             'getName',
                         ],
                     ],

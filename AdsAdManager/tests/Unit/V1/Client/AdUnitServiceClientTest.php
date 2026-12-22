@@ -424,7 +424,6 @@ class AdUnitServiceClientTest extends GeneratedTest
         $this->assertTrue($transport->isExhausted());
         // Mock response
         $name = 'name3373707';
-        $adUnitId = 167061094;
         $parentAdUnit = 'parentAdUnit-898168437';
         $displayName = 'displayName1615086568';
         $adUnitCode = 'adUnitCode-1632086356';
@@ -434,9 +433,9 @@ class AdUnitServiceClientTest extends GeneratedTest
         $externalSetTopBoxChannelId = 'externalSetTopBoxChannelId-1727346970';
         $appliedAdsenseEnabled = false;
         $effectiveAdsenseEnabled = false;
+        $ctvApplication = 'ctvApplication1078908470';
         $expectedResponse = new AdUnit();
         $expectedResponse->setName($name);
-        $expectedResponse->setAdUnitId($adUnitId);
         $expectedResponse->setParentAdUnit($parentAdUnit);
         $expectedResponse->setDisplayName($displayName);
         $expectedResponse->setAdUnitCode($adUnitCode);
@@ -446,6 +445,7 @@ class AdUnitServiceClientTest extends GeneratedTest
         $expectedResponse->setExternalSetTopBoxChannelId($externalSetTopBoxChannelId);
         $expectedResponse->setAppliedAdsenseEnabled($appliedAdsenseEnabled);
         $expectedResponse->setEffectiveAdsenseEnabled($effectiveAdsenseEnabled);
+        $expectedResponse->setCtvApplication($ctvApplication);
         $transport->addResponse($expectedResponse);
         // Mock request
         $formattedParent = $gapicClient->networkName('[NETWORK_CODE]');
@@ -521,7 +521,6 @@ class AdUnitServiceClientTest extends GeneratedTest
         $this->assertTrue($transport->isExhausted());
         // Mock response
         $name2 = 'name2-1052831874';
-        $adUnitId = 167061094;
         $parentAdUnit = 'parentAdUnit-898168437';
         $displayName = 'displayName1615086568';
         $adUnitCode = 'adUnitCode-1632086356';
@@ -531,9 +530,9 @@ class AdUnitServiceClientTest extends GeneratedTest
         $externalSetTopBoxChannelId = 'externalSetTopBoxChannelId-1727346970';
         $appliedAdsenseEnabled = false;
         $effectiveAdsenseEnabled = false;
+        $ctvApplication = 'ctvApplication1078908470';
         $expectedResponse = new AdUnit();
         $expectedResponse->setName($name2);
-        $expectedResponse->setAdUnitId($adUnitId);
         $expectedResponse->setParentAdUnit($parentAdUnit);
         $expectedResponse->setDisplayName($displayName);
         $expectedResponse->setAdUnitCode($adUnitCode);
@@ -543,6 +542,7 @@ class AdUnitServiceClientTest extends GeneratedTest
         $expectedResponse->setExternalSetTopBoxChannelId($externalSetTopBoxChannelId);
         $expectedResponse->setAppliedAdsenseEnabled($appliedAdsenseEnabled);
         $expectedResponse->setEffectiveAdsenseEnabled($effectiveAdsenseEnabled);
+        $expectedResponse->setCtvApplication($ctvApplication);
         $transport->addResponse($expectedResponse);
         // Mock request
         $formattedName = $gapicClient->adUnitName('[NETWORK_CODE]', '[AD_UNIT]');
@@ -752,7 +752,6 @@ class AdUnitServiceClientTest extends GeneratedTest
         $this->assertTrue($transport->isExhausted());
         // Mock response
         $name = 'name3373707';
-        $adUnitId = 167061094;
         $parentAdUnit = 'parentAdUnit-898168437';
         $displayName = 'displayName1615086568';
         $adUnitCode = 'adUnitCode-1632086356';
@@ -762,9 +761,9 @@ class AdUnitServiceClientTest extends GeneratedTest
         $externalSetTopBoxChannelId = 'externalSetTopBoxChannelId-1727346970';
         $appliedAdsenseEnabled = false;
         $effectiveAdsenseEnabled = false;
+        $ctvApplication = 'ctvApplication1078908470';
         $expectedResponse = new AdUnit();
         $expectedResponse->setName($name);
-        $expectedResponse->setAdUnitId($adUnitId);
         $expectedResponse->setParentAdUnit($parentAdUnit);
         $expectedResponse->setDisplayName($displayName);
         $expectedResponse->setAdUnitCode($adUnitCode);
@@ -774,6 +773,7 @@ class AdUnitServiceClientTest extends GeneratedTest
         $expectedResponse->setExternalSetTopBoxChannelId($externalSetTopBoxChannelId);
         $expectedResponse->setAppliedAdsenseEnabled($appliedAdsenseEnabled);
         $expectedResponse->setEffectiveAdsenseEnabled($effectiveAdsenseEnabled);
+        $expectedResponse->setCtvApplication($ctvApplication);
         $transport->addResponse($expectedResponse);
         // Mock request
         $adUnit = new AdUnit();

@@ -23,9 +23,9 @@ class Identity extends \Google\Protobuf\Internal\Message
      */
     protected $name = '';
     /**
-     * Type of identity to use for the datasetConfig.
+     * Optional. Type of identity to use for the datasetConfig.
      *
-     * Generated from protobuf field <code>.google.cloud.storageinsights.v1.Identity.IdentityType type = 2;</code>
+     * Generated from protobuf field <code>.google.cloud.storageinsights.v1.Identity.IdentityType type = 2 [(.google.api.field_behavior) = OPTIONAL];</code>
      */
     protected $type = 0;
 
@@ -38,7 +38,7 @@ class Identity extends \Google\Protobuf\Internal\Message
      *     @type string $name
      *           Output only. Name of the identity.
      *     @type int $type
-     *           Type of identity to use for the datasetConfig.
+     *           Optional. Type of identity to use for the datasetConfig.
      * }
      */
     public function __construct($data = NULL) {
@@ -73,9 +73,9 @@ class Identity extends \Google\Protobuf\Internal\Message
     }
 
     /**
-     * Type of identity to use for the datasetConfig.
+     * Optional. Type of identity to use for the datasetConfig.
      *
-     * Generated from protobuf field <code>.google.cloud.storageinsights.v1.Identity.IdentityType type = 2;</code>
+     * Generated from protobuf field <code>.google.cloud.storageinsights.v1.Identity.IdentityType type = 2 [(.google.api.field_behavior) = OPTIONAL];</code>
      * @return int
      */
     public function getType()
@@ -84,9 +84,9 @@ class Identity extends \Google\Protobuf\Internal\Message
     }
 
     /**
-     * Type of identity to use for the datasetConfig.
+     * Optional. Type of identity to use for the datasetConfig.
      *
-     * Generated from protobuf field <code>.google.cloud.storageinsights.v1.Identity.IdentityType type = 2;</code>
+     * Generated from protobuf field <code>.google.cloud.storageinsights.v1.Identity.IdentityType type = 2 [(.google.api.field_behavior) = OPTIONAL];</code>
      * @param int $var
      * @return $this
      */

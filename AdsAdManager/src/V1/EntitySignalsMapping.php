@@ -24,20 +24,15 @@ class EntitySignalsMapping extends \Google\Protobuf\Internal\Message
      */
     protected $name = '';
     /**
-     * Output only. Deprecated: `EntitySignalsMapping` ID.
+     * Optional. The resource names of the
+     * [TaxonomyCategory][google.ads.admanager.v1.TaxonomyCategory] that are
+     * associated with the referencing entity. Format:
+     * `networks/{network_code}/taxonomyCategories/{taxonomyCategoryId}`
      *
-     * Generated from protobuf field <code>optional int64 entity_signals_mapping_id = 2 [deprecated = true, (.google.api.field_behavior) = OUTPUT_ONLY];</code>
-     * @deprecated
+     * Generated from protobuf field <code>repeated string taxonomy_categories = 13 [(.google.api.field_behavior) = OPTIONAL, (.google.api.resource_reference) = {</code>
      */
-    protected $entity_signals_mapping_id = null;
-    /**
-     * Optional. The IDs of the categories that are associated with the
-     * referencing entity.
-     *
-     * Generated from protobuf field <code>repeated int64 taxonomy_category_ids = 6 [(.google.api.field_behavior) = OPTIONAL];</code>
-     */
-    private $taxonomy_category_ids;
-    protected $entity;
+    private $taxonomy_categories;
+    protected $entity_name;
 
     /**
      * Constructor.
@@ -45,21 +40,30 @@ class EntitySignalsMapping extends \Google\Protobuf\Internal\Message
      * @param array $data {
      *     Optional. Data for populating the Message object.
      *
-     *     @type int|string $audience_segment_id
-     *           ID of an AudienceSegment that this mapping belongs to.
-     *     @type int|string $content_bundle_id
-     *           ID of a ContentBundle that this mapping belongs to.
-     *     @type int|string $custom_targeting_value_id
-     *           ID of a CustomValue that this mapping belongs to.
+     *     @type string $audience_segment
+     *           The resource name of an
+     *           [AudienceSegment][google.ads.admanager.v1.AudienceSegment] that this
+     *           mapping belongs to. Format:
+     *           `networks/{network_code}/audienceSegments/{audience_segment_id}`
+     *     @type string $content_bundle
+     *           The resource name of a
+     *           [ContentBundle][google.ads.admanager.v1.ContentBundle] that this mapping
+     *           belongs to. Format:
+     *           `networks/{network_code}/contentBundles/{content_bundle_id}`
+     *     @type string $custom_targeting_value
+     *           The resource name of a
+     *           [CustomTargetingValue][google.ads.admanager.v1.CustomTargetingValue] that
+     *           this mapping belongs to. Format:
+     *           `networks/{network_code}/customTargetingValues/{custom_targeting_value_id}`
      *     @type string $name
      *           Identifier. The resource name of the `EntitySignalsMapping`.
      *           Format:
      *           `networks/{network_code}/entitySignalsMappings/{entity_signals_mapping_id}`
-     *     @type int|string $entity_signals_mapping_id
-     *           Output only. Deprecated: `EntitySignalsMapping` ID.
-     *     @type int[]|string[] $taxonomy_category_ids
-     *           Optional. The IDs of the categories that are associated with the
-     *           referencing entity.
+     *     @type string[] $taxonomy_categories
+     *           Optional. The resource names of the
+     *           [TaxonomyCategory][google.ads.admanager.v1.TaxonomyCategory] that are
+     *           associated with the referencing entity. Format:
+     *           `networks/{network_code}/taxonomyCategories/{taxonomyCategoryId}`
      * }
      */
     public function __construct($data = NULL) {
@@ -68,94 +72,112 @@ class EntitySignalsMapping extends \Google\Protobuf\Internal\Message
     }
 
     /**
-     * ID of an AudienceSegment that this mapping belongs to.
+     * The resource name of an
+     * [AudienceSegment][google.ads.admanager.v1.AudienceSegment] that this
+     * mapping belongs to. Format:
+     * `networks/{network_code}/audienceSegments/{audience_segment_id}`
      *
-     * Generated from protobuf field <code>int64 audience_segment_id = 3;</code>
-     * @return int|string
+     * Generated from protobuf field <code>string audience_segment = 10 [(.google.api.resource_reference) = {</code>
+     * @return string
      */
-    public function getAudienceSegmentId()
+    public function getAudienceSegment()
     {
-        return $this->readOneof(3);
+        return $this->readOneof(10);
     }
 
-    public function hasAudienceSegmentId()
+    public function hasAudienceSegment()
     {
-        return $this->hasOneof(3);
+        return $this->hasOneof(10);
     }
 
     /**
-     * ID of an AudienceSegment that this mapping belongs to.
+     * The resource name of an
+     * [AudienceSegment][google.ads.admanager.v1.AudienceSegment] that this
+     * mapping belongs to. Format:
+     * `networks/{network_code}/audienceSegments/{audience_segment_id}`
      *
-     * Generated from protobuf field <code>int64 audience_segment_id = 3;</code>
-     * @param int|string $var
+     * Generated from protobuf field <code>string audience_segment = 10 [(.google.api.resource_reference) = {</code>
+     * @param string $var
      * @return $this
      */
-    public function setAudienceSegmentId($var)
+    public function setAudienceSegment($var)
     {
-        GPBUtil::checkInt64($var);
-        $this->writeOneof(3, $var);
+        GPBUtil::checkString($var, True);
+        $this->writeOneof(10, $var);
 
         return $this;
     }
 
     /**
-     * ID of a ContentBundle that this mapping belongs to.
+     * The resource name of a
+     * [ContentBundle][google.ads.admanager.v1.ContentBundle] that this mapping
+     * belongs to. Format:
+     * `networks/{network_code}/contentBundles/{content_bundle_id}`
      *
-     * Generated from protobuf field <code>int64 content_bundle_id = 4;</code>
-     * @return int|string
+     * Generated from protobuf field <code>string content_bundle = 11 [(.google.api.resource_reference) = {</code>
+     * @return string
      */
-    public function getContentBundleId()
+    public function getContentBundle()
     {
-        return $this->readOneof(4);
+        return $this->readOneof(11);
     }
 
-    public function hasContentBundleId()
+    public function hasContentBundle()
     {
-        return $this->hasOneof(4);
+        return $this->hasOneof(11);
     }
 
     /**
-     * ID of a ContentBundle that this mapping belongs to.
+     * The resource name of a
+     * [ContentBundle][google.ads.admanager.v1.ContentBundle] that this mapping
+     * belongs to. Format:
+     * `networks/{network_code}/contentBundles/{content_bundle_id}`
      *
-     * Generated from protobuf field <code>int64 content_bundle_id = 4;</code>
-     * @param int|string $var
+     * Generated from protobuf field <code>string content_bundle = 11 [(.google.api.resource_reference) = {</code>
+     * @param string $var
      * @return $this
      */
-    public function setContentBundleId($var)
+    public function setContentBundle($var)
     {
-        GPBUtil::checkInt64($var);
-        $this->writeOneof(4, $var);
+        GPBUtil::checkString($var, True);
+        $this->writeOneof(11, $var);
 
         return $this;
     }
 
     /**
-     * ID of a CustomValue that this mapping belongs to.
+     * The resource name of a
+     * [CustomTargetingValue][google.ads.admanager.v1.CustomTargetingValue] that
+     * this mapping belongs to. Format:
+     * `networks/{network_code}/customTargetingValues/{custom_targeting_value_id}`
      *
-     * Generated from protobuf field <code>int64 custom_targeting_value_id = 5;</code>
-     * @return int|string
+     * Generated from protobuf field <code>string custom_targeting_value = 12 [(.google.api.resource_reference) = {</code>
+     * @return string
      */
-    public function getCustomTargetingValueId()
+    public function getCustomTargetingValue()
     {
-        return $this->readOneof(5);
+        return $this->readOneof(12);
     }
 
-    public function hasCustomTargetingValueId()
+    public function hasCustomTargetingValue()
     {
-        return $this->hasOneof(5);
+        return $this->hasOneof(12);
     }
 
     /**
-     * ID of a CustomValue that this mapping belongs to.
+     * The resource name of a
+     * [CustomTargetingValue][google.ads.admanager.v1.CustomTargetingValue] that
+     * this mapping belongs to. Format:
+     * `networks/{network_code}/customTargetingValues/{custom_targeting_value_id}`
      *
-     * Generated from protobuf field <code>int64 custom_targeting_value_id = 5;</code>
-     * @param int|string $var
+     * Generated from protobuf field <code>string custom_targeting_value = 12 [(.google.api.resource_reference) = {</code>
+     * @param string $var
      * @return $this
      */
-    public function setCustomTargetingValueId($var)
+    public function setCustomTargetingValue($var)
     {
-        GPBUtil::checkInt64($var);
-        $this->writeOneof(5, $var);
+        GPBUtil::checkString($var, True);
+        $this->writeOneof(12, $var);
 
         return $this;
     }
@@ -191,75 +213,33 @@ class EntitySignalsMapping extends \Google\Protobuf\Internal\Message
     }
 
     /**
-     * Output only. Deprecated: `EntitySignalsMapping` ID.
+     * Optional. The resource names of the
+     * [TaxonomyCategory][google.ads.admanager.v1.TaxonomyCategory] that are
+     * associated with the referencing entity. Format:
+     * `networks/{network_code}/taxonomyCategories/{taxonomyCategoryId}`
      *
-     * Generated from protobuf field <code>optional int64 entity_signals_mapping_id = 2 [deprecated = true, (.google.api.field_behavior) = OUTPUT_ONLY];</code>
-     * @return int|string
-     * @deprecated
+     * Generated from protobuf field <code>repeated string taxonomy_categories = 13 [(.google.api.field_behavior) = OPTIONAL, (.google.api.resource_reference) = {</code>
+     * @return RepeatedField<string>
      */
-    public function getEntitySignalsMappingId()
+    public function getTaxonomyCategories()
     {
-        if (isset($this->entity_signals_mapping_id)) {
-            @trigger_error('entity_signals_mapping_id is deprecated.', E_USER_DEPRECATED);
-        }
-        return isset($this->entity_signals_mapping_id) ? $this->entity_signals_mapping_id : 0;
-    }
-
-    public function hasEntitySignalsMappingId()
-    {
-        if (isset($this->entity_signals_mapping_id)) {
-            @trigger_error('entity_signals_mapping_id is deprecated.', E_USER_DEPRECATED);
-        }
-        return isset($this->entity_signals_mapping_id);
-    }
-
-    public function clearEntitySignalsMappingId()
-    {
-        @trigger_error('entity_signals_mapping_id is deprecated.', E_USER_DEPRECATED);
-        unset($this->entity_signals_mapping_id);
+        return $this->taxonomy_categories;
     }
 
     /**
-     * Output only. Deprecated: `EntitySignalsMapping` ID.
+     * Optional. The resource names of the
+     * [TaxonomyCategory][google.ads.admanager.v1.TaxonomyCategory] that are
+     * associated with the referencing entity. Format:
+     * `networks/{network_code}/taxonomyCategories/{taxonomyCategoryId}`
      *
-     * Generated from protobuf field <code>optional int64 entity_signals_mapping_id = 2 [deprecated = true, (.google.api.field_behavior) = OUTPUT_ONLY];</code>
-     * @param int|string $var
-     * @return $this
-     * @deprecated
-     */
-    public function setEntitySignalsMappingId($var)
-    {
-        @trigger_error('entity_signals_mapping_id is deprecated.', E_USER_DEPRECATED);
-        GPBUtil::checkInt64($var);
-        $this->entity_signals_mapping_id = $var;
-
-        return $this;
-    }
-
-    /**
-     * Optional. The IDs of the categories that are associated with the
-     * referencing entity.
-     *
-     * Generated from protobuf field <code>repeated int64 taxonomy_category_ids = 6 [(.google.api.field_behavior) = OPTIONAL];</code>
-     * @return RepeatedField<int>|RepeatedField<string>
-     */
-    public function getTaxonomyCategoryIds()
-    {
-        return $this->taxonomy_category_ids;
-    }
-
-    /**
-     * Optional. The IDs of the categories that are associated with the
-     * referencing entity.
-     *
-     * Generated from protobuf field <code>repeated int64 taxonomy_category_ids = 6 [(.google.api.field_behavior) = OPTIONAL];</code>
-     * @param int[]|string[] $var
+     * Generated from protobuf field <code>repeated string taxonomy_categories = 13 [(.google.api.field_behavior) = OPTIONAL, (.google.api.resource_reference) = {</code>
+     * @param string[] $var
      * @return $this
      */
-    public function setTaxonomyCategoryIds($var)
+    public function setTaxonomyCategories($var)
     {
-        $arr = GPBUtil::checkRepeatedField($var, \Google\Protobuf\Internal\GPBType::INT64);
-        $this->taxonomy_category_ids = $arr;
+        $arr = GPBUtil::checkRepeatedField($var, \Google\Protobuf\Internal\GPBType::STRING);
+        $this->taxonomy_categories = $arr;
 
         return $this;
     }
@@ -267,9 +247,9 @@ class EntitySignalsMapping extends \Google\Protobuf\Internal\Message
     /**
      * @return string
      */
-    public function getEntity()
+    public function getEntityName()
     {
-        return $this->whichOneof("entity");
+        return $this->whichOneof("entity_name");
     }
 
 }

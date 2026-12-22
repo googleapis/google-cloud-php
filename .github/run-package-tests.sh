@@ -66,43 +66,16 @@ FAILED_FILE=$(mktemp -d)/failed
 run_package_test() {
     local DIR=$1
     echo "--- Processing ${DIR} ---"
-    cp "${DIR}/composer.json" "${DIR}/composer-local.json"
+    local COMPOSER_ROOT_VERSION
+    COMPOSER_ROOT_VERSION=$(cat "${DIR}/VERSION")
+    export COMPOSER_ROOT_VERSION
 
-    # Update composer to use local packages
-    local PACKAGE_DEPENDENCIES=(
-        "Auth,google/auth"
-        "Gax,google/gax"
-        "CommonProtos,google/common-protos,4.100"
-        "BigQuery,google/cloud-bigquery"
-        "Core,google/cloud-core"
-        "Jwt,firebase/php-jwt,6.100"
-        "Logging,google/cloud-logging"
-        "PubSub,google/cloud-pubsub"
-        "Storage,google/cloud-storage,2.100"
-        "ShoppingCommonProtos,google/shopping-common-protos"
-        "GeoCommonProtos,google/geo-common-protos,0.1"
-        "Monitoring,google/cloud-monitoring"
-    )
-    for i in "${PACKAGE_DEPENDENCIES[@]}"; do
-        IFS="," read -r PKG_DIR PKG_NAME PKG_VERSION <<< "$i"
-        if grep -q "\"${PKG_NAME}\":" "${DIR}/composer.json"; then
-            # determine local package version
-            local VERSION
-            if [ "${STRICT}" = "true" ]; then
-                VERSION=$(cat "${PKG_DIR}/VERSION")
-            elif [ -z "${PKG_VERSION}" ]; then
-                VERSION="1.100"
-            else
-                VERSION=${PKG_VERSION}
-            fi
-            echo "Use local package ${PKG_DIR} as ${PKG_NAME}:${VERSION} in ${DIR}"
-            # "canonical: false" ensures composer will try to install from packagist when the "--prefer-lowest" flag is set.
-            local JSON_CONFIG
-            JSON_CONFIG=$(printf '{"type":"path","url":"../%s","options":{"versions":{"%s":"%s"}},"canonical":false}' "${PKG_DIR}" "${PKG_NAME}" "${VERSION}")
-            local REPO_NAME="${PKG_NAME#*/}"
-            composer config "repositories.${REPO_NAME}" -d "${DIR}" "${JSON_CONFIG}"
-        fi
-    done
+    # Configure local sibling package dependencies in composer-local.json
+    if [ "${STRICT:-}" = "true" ]; then
+        bash .github/configure-local-deps.sh "${DIR}" --strict
+    else
+        bash .github/configure-local-deps.sh "${DIR}"
+    fi
 
     echo -n "Installing composer in ${DIR}"
     if [ -n "${PREFER_LOWEST}" ]; then

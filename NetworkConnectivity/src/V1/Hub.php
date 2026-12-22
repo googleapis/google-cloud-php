@@ -69,11 +69,11 @@ class Hub extends \Google\Protobuf\Internal\Message
      */
     protected $state = 0;
     /**
-     * The VPC networks associated with this hub's spokes.
+     * Output only. The VPC networks associated with this hub's spokes.
      * This field is read-only. Network Connectivity Center automatically
      * populates it based on the set of spokes attached to the hub.
      *
-     * Generated from protobuf field <code>repeated .google.cloud.networkconnectivity.v1.RoutingVPC routing_vpcs = 10;</code>
+     * Generated from protobuf field <code>repeated .google.cloud.networkconnectivity.v1.RoutingVPC routing_vpcs = 10 [(.google.api.field_behavior) = OUTPUT_ONLY];</code>
      */
     private $routing_vpcs;
     /**
@@ -123,6 +123,13 @@ class Hub extends \Google\Protobuf\Internal\Message
      * Generated from protobuf field <code>optional bool export_psc = 15 [(.google.api.field_behavior) = OPTIONAL];</code>
      */
     protected $export_psc = null;
+    /**
+     * Optional. Config for more granular control of Private Service Connect
+     * transitivity.
+     *
+     * Generated from protobuf field <code>.google.cloud.networkconnectivity.v1.Hub.ExportPscConfig export_psc_config = 17 [(.google.api.field_behavior) = OPTIONAL];</code>
+     */
+    protected $export_psc_config = null;
 
     /**
      * Constructor.
@@ -151,7 +158,7 @@ class Hub extends \Google\Protobuf\Internal\Message
      *     @type int $state
      *           Output only. The current lifecycle state of this hub.
      *     @type \Google\Cloud\NetworkConnectivity\V1\RoutingVPC[] $routing_vpcs
-     *           The VPC networks associated with this hub's spokes.
+     *           Output only. The VPC networks associated with this hub's spokes.
      *           This field is read-only. Network Connectivity Center automatically
      *           populates it based on the set of spokes attached to the hub.
      *     @type string[] $route_tables
@@ -181,6 +188,9 @@ class Hub extends \Google\Protobuf\Internal\Message
      *           for the hub. If true, Private Service Connect endpoints in VPC spokes
      *           attached to the hub are made accessible to other VPC spokes attached to the
      *           hub. The default value is false.
+     *     @type \Google\Cloud\NetworkConnectivity\V1\Hub\ExportPscConfig $export_psc_config
+     *           Optional. Config for more granular control of Private Service Connect
+     *           transitivity.
      * }
      */
     public function __construct($data = NULL) {
@@ -403,11 +413,11 @@ class Hub extends \Google\Protobuf\Internal\Message
     }
 
     /**
-     * The VPC networks associated with this hub's spokes.
+     * Output only. The VPC networks associated with this hub's spokes.
      * This field is read-only. Network Connectivity Center automatically
      * populates it based on the set of spokes attached to the hub.
      *
-     * Generated from protobuf field <code>repeated .google.cloud.networkconnectivity.v1.RoutingVPC routing_vpcs = 10;</code>
+     * Generated from protobuf field <code>repeated .google.cloud.networkconnectivity.v1.RoutingVPC routing_vpcs = 10 [(.google.api.field_behavior) = OUTPUT_ONLY];</code>
      * @return RepeatedField<\Google\Cloud\NetworkConnectivity\V1\RoutingVPC>
      */
     public function getRoutingVpcs()
@@ -416,11 +426,11 @@ class Hub extends \Google\Protobuf\Internal\Message
     }
 
     /**
-     * The VPC networks associated with this hub's spokes.
+     * Output only. The VPC networks associated with this hub's spokes.
      * This field is read-only. Network Connectivity Center automatically
      * populates it based on the set of spokes attached to the hub.
      *
-     * Generated from protobuf field <code>repeated .google.cloud.networkconnectivity.v1.RoutingVPC routing_vpcs = 10;</code>
+     * Generated from protobuf field <code>repeated .google.cloud.networkconnectivity.v1.RoutingVPC routing_vpcs = 10 [(.google.api.field_behavior) = OUTPUT_ONLY];</code>
      * @param \Google\Cloud\NetworkConnectivity\V1\RoutingVPC[] $var
      * @return $this
      */
@@ -612,6 +622,44 @@ class Hub extends \Google\Protobuf\Internal\Message
     {
         GPBUtil::checkBool($var);
         $this->export_psc = $var;
+
+        return $this;
+    }
+
+    /**
+     * Optional. Config for more granular control of Private Service Connect
+     * transitivity.
+     *
+     * Generated from protobuf field <code>.google.cloud.networkconnectivity.v1.Hub.ExportPscConfig export_psc_config = 17 [(.google.api.field_behavior) = OPTIONAL];</code>
+     * @return \Google\Cloud\NetworkConnectivity\V1\Hub\ExportPscConfig|null
+     */
+    public function getExportPscConfig()
+    {
+        return $this->export_psc_config;
+    }
+
+    public function hasExportPscConfig()
+    {
+        return isset($this->export_psc_config);
+    }
+
+    public function clearExportPscConfig()
+    {
+        unset($this->export_psc_config);
+    }
+
+    /**
+     * Optional. Config for more granular control of Private Service Connect
+     * transitivity.
+     *
+     * Generated from protobuf field <code>.google.cloud.networkconnectivity.v1.Hub.ExportPscConfig export_psc_config = 17 [(.google.api.field_behavior) = OPTIONAL];</code>
+     * @param \Google\Cloud\NetworkConnectivity\V1\Hub\ExportPscConfig $var
+     * @return $this
+     */
+    public function setExportPscConfig($var)
+    {
+        GPBUtil::checkMessage($var, \Google\Cloud\NetworkConnectivity\V1\Hub\ExportPscConfig::class);
+        $this->export_psc_config = $var;
 
         return $this;
     }

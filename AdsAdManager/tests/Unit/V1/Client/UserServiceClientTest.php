@@ -87,8 +87,8 @@ class UserServiceClientTest extends GeneratedTest
         $transport->addResponse($expectedResponse);
         // Mock request
         $formattedParent = $gapicClient->networkName('[NETWORK_CODE]');
-        $names = [];
-        $request = (new BatchActivateUsersRequest())->setParent($formattedParent)->setNames($names);
+        $formattedNames = [$gapicClient->userName('[NETWORK_CODE]', '[USER]')];
+        $request = (new BatchActivateUsersRequest())->setParent($formattedParent)->setNames($formattedNames);
         $response = $gapicClient->batchActivateUsers($request);
         $this->assertEquals($expectedResponse, $response);
         $actualRequests = $transport->popReceivedCalls();
@@ -99,7 +99,7 @@ class UserServiceClientTest extends GeneratedTest
         $actualValue = $actualRequestObject->getParent();
         $this->assertProtobufEquals($formattedParent, $actualValue);
         $actualValue = $actualRequestObject->getNames();
-        $this->assertProtobufEquals($names, $actualValue);
+        $this->assertProtobufEquals($formattedNames, $actualValue);
         $this->assertTrue($transport->isExhausted());
     }
 
@@ -126,8 +126,8 @@ class UserServiceClientTest extends GeneratedTest
         $transport->addResponse(null, $status);
         // Mock request
         $formattedParent = $gapicClient->networkName('[NETWORK_CODE]');
-        $names = [];
-        $request = (new BatchActivateUsersRequest())->setParent($formattedParent)->setNames($names);
+        $formattedNames = [$gapicClient->userName('[NETWORK_CODE]', '[USER]')];
+        $request = (new BatchActivateUsersRequest())->setParent($formattedParent)->setNames($formattedNames);
         try {
             $gapicClient->batchActivateUsers($request);
             // If the $gapicClient method call did not throw, fail the test
@@ -221,8 +221,8 @@ class UserServiceClientTest extends GeneratedTest
         $transport->addResponse($expectedResponse);
         // Mock request
         $formattedParent = $gapicClient->networkName('[NETWORK_CODE]');
-        $names = [];
-        $request = (new BatchDeactivateUsersRequest())->setParent($formattedParent)->setNames($names);
+        $formattedNames = [$gapicClient->userName('[NETWORK_CODE]', '[USER]')];
+        $request = (new BatchDeactivateUsersRequest())->setParent($formattedParent)->setNames($formattedNames);
         $response = $gapicClient->batchDeactivateUsers($request);
         $this->assertEquals($expectedResponse, $response);
         $actualRequests = $transport->popReceivedCalls();
@@ -233,7 +233,7 @@ class UserServiceClientTest extends GeneratedTest
         $actualValue = $actualRequestObject->getParent();
         $this->assertProtobufEquals($formattedParent, $actualValue);
         $actualValue = $actualRequestObject->getNames();
-        $this->assertProtobufEquals($names, $actualValue);
+        $this->assertProtobufEquals($formattedNames, $actualValue);
         $this->assertTrue($transport->isExhausted());
     }
 
@@ -260,8 +260,8 @@ class UserServiceClientTest extends GeneratedTest
         $transport->addResponse(null, $status);
         // Mock request
         $formattedParent = $gapicClient->networkName('[NETWORK_CODE]');
-        $names = [];
-        $request = (new BatchDeactivateUsersRequest())->setParent($formattedParent)->setNames($names);
+        $formattedNames = [$gapicClient->userName('[NETWORK_CODE]', '[USER]')];
+        $request = (new BatchDeactivateUsersRequest())->setParent($formattedParent)->setNames($formattedNames);
         try {
             $gapicClient->batchDeactivateUsers($request);
             // If the $gapicClient method call did not throw, fail the test
@@ -352,7 +352,6 @@ class UserServiceClientTest extends GeneratedTest
         $this->assertTrue($transport->isExhausted());
         // Mock response
         $name = 'name3373707';
-        $userId = 147132913;
         $displayName = 'displayName1615086568';
         $email = 'email96619420';
         $role = 'role3506294';
@@ -362,7 +361,6 @@ class UserServiceClientTest extends GeneratedTest
         $ordersUiLocalTimeZone = 'ordersUiLocalTimeZone-1376832007';
         $expectedResponse = new User();
         $expectedResponse->setName($name);
-        $expectedResponse->setUserId($userId);
         $expectedResponse->setDisplayName($displayName);
         $expectedResponse->setEmail($email);
         $expectedResponse->setRole($role);
@@ -449,7 +447,6 @@ class UserServiceClientTest extends GeneratedTest
         $this->assertTrue($transport->isExhausted());
         // Mock response
         $name2 = 'name2-1052831874';
-        $userId = 147132913;
         $displayName = 'displayName1615086568';
         $email = 'email96619420';
         $role = 'role3506294';
@@ -459,7 +456,6 @@ class UserServiceClientTest extends GeneratedTest
         $ordersUiLocalTimeZone = 'ordersUiLocalTimeZone-1376832007';
         $expectedResponse = new User();
         $expectedResponse->setName($name2);
-        $expectedResponse->setUserId($userId);
         $expectedResponse->setDisplayName($displayName);
         $expectedResponse->setEmail($email);
         $expectedResponse->setRole($role);
@@ -603,7 +599,6 @@ class UserServiceClientTest extends GeneratedTest
         $this->assertTrue($transport->isExhausted());
         // Mock response
         $name = 'name3373707';
-        $userId = 147132913;
         $displayName = 'displayName1615086568';
         $email = 'email96619420';
         $role = 'role3506294';
@@ -613,7 +608,6 @@ class UserServiceClientTest extends GeneratedTest
         $ordersUiLocalTimeZone = 'ordersUiLocalTimeZone-1376832007';
         $expectedResponse = new User();
         $expectedResponse->setName($name);
-        $expectedResponse->setUserId($userId);
         $expectedResponse->setDisplayName($displayName);
         $expectedResponse->setEmail($email);
         $expectedResponse->setRole($role);
@@ -699,8 +693,8 @@ class UserServiceClientTest extends GeneratedTest
         $transport->addResponse($expectedResponse);
         // Mock request
         $formattedParent = $gapicClient->networkName('[NETWORK_CODE]');
-        $names = [];
-        $request = (new BatchActivateUsersRequest())->setParent($formattedParent)->setNames($names);
+        $formattedNames = [$gapicClient->userName('[NETWORK_CODE]', '[USER]')];
+        $request = (new BatchActivateUsersRequest())->setParent($formattedParent)->setNames($formattedNames);
         $response = $gapicClient->batchActivateUsersAsync($request)->wait();
         $this->assertEquals($expectedResponse, $response);
         $actualRequests = $transport->popReceivedCalls();
@@ -711,7 +705,7 @@ class UserServiceClientTest extends GeneratedTest
         $actualValue = $actualRequestObject->getParent();
         $this->assertProtobufEquals($formattedParent, $actualValue);
         $actualValue = $actualRequestObject->getNames();
-        $this->assertProtobufEquals($names, $actualValue);
+        $this->assertProtobufEquals($formattedNames, $actualValue);
         $this->assertTrue($transport->isExhausted());
     }
 }

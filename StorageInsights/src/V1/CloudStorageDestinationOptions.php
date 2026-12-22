@@ -9,24 +9,23 @@ use Google\Protobuf\Internal\GPBUtil;
 use Google\Protobuf\RepeatedField;
 
 /**
- * Options to store reports in storage systems.
- * Next ID: 3
+ * Options to store inventory reports in Cloud Storage.
  *
  * Generated from protobuf message <code>google.cloud.storageinsights.v1.CloudStorageDestinationOptions</code>
  */
 class CloudStorageDestinationOptions extends \Google\Protobuf\Internal\Message
 {
     /**
-     * Destination bucket.
+     * Optional. The destination bucket for the inventory reports.
      *
-     * Generated from protobuf field <code>string bucket = 1;</code>
+     * Generated from protobuf field <code>string bucket = 1 [(.google.api.field_behavior) = OPTIONAL];</code>
      */
     protected $bucket = '';
     /**
-     * Destination path is the path in the bucket where the report should be
-     * generated.
+     * Optional. The destination path within the bucket where the inventory
+     * reports are stored.
      *
-     * Generated from protobuf field <code>string destination_path = 2;</code>
+     * Generated from protobuf field <code>string destination_path = 2 [(.google.api.field_behavior) = OPTIONAL];</code>
      */
     protected $destination_path = '';
 
@@ -37,10 +36,10 @@ class CloudStorageDestinationOptions extends \Google\Protobuf\Internal\Message
      *     Optional. Data for populating the Message object.
      *
      *     @type string $bucket
-     *           Destination bucket.
+     *           Optional. The destination bucket for the inventory reports.
      *     @type string $destination_path
-     *           Destination path is the path in the bucket where the report should be
-     *           generated.
+     *           Optional. The destination path within the bucket where the inventory
+     *           reports are stored.
      * }
      */
     public function __construct($data = NULL) {
@@ -49,9 +48,9 @@ class CloudStorageDestinationOptions extends \Google\Protobuf\Internal\Message
     }
 
     /**
-     * Destination bucket.
+     * Optional. The destination bucket for the inventory reports.
      *
-     * Generated from protobuf field <code>string bucket = 1;</code>
+     * Generated from protobuf field <code>string bucket = 1 [(.google.api.field_behavior) = OPTIONAL];</code>
      * @return string
      */
     public function getBucket()
@@ -60,9 +59,9 @@ class CloudStorageDestinationOptions extends \Google\Protobuf\Internal\Message
     }
 
     /**
-     * Destination bucket.
+     * Optional. The destination bucket for the inventory reports.
      *
-     * Generated from protobuf field <code>string bucket = 1;</code>
+     * Generated from protobuf field <code>string bucket = 1 [(.google.api.field_behavior) = OPTIONAL];</code>
      * @param string $var
      * @return $this
      */
@@ -75,10 +74,10 @@ class CloudStorageDestinationOptions extends \Google\Protobuf\Internal\Message
     }
 
     /**
-     * Destination path is the path in the bucket where the report should be
-     * generated.
+     * Optional. The destination path within the bucket where the inventory
+     * reports are stored.
      *
-     * Generated from protobuf field <code>string destination_path = 2;</code>
+     * Generated from protobuf field <code>string destination_path = 2 [(.google.api.field_behavior) = OPTIONAL];</code>
      * @return string
      */
     public function getDestinationPath()
@@ -87,10 +86,10 @@ class CloudStorageDestinationOptions extends \Google\Protobuf\Internal\Message
     }
 
     /**
-     * Destination path is the path in the bucket where the report should be
-     * generated.
+     * Optional. The destination path within the bucket where the inventory
+     * reports are stored.
      *
-     * Generated from protobuf field <code>string destination_path = 2;</code>
+     * Generated from protobuf field <code>string destination_path = 2 [(.google.api.field_behavior) = OPTIONAL];</code>
      * @param string $var
      * @return $this
      */

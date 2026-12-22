@@ -36,29 +36,59 @@ use Google\ApiCore\Transport\TransportInterface;
 use Google\ApiCore\ValidationException;
 use Google\Auth\FetchAuthTokenInterface;
 use Google\Cloud\AgentRegistry\V1\Agent;
+use Google\Cloud\AgentRegistry\V1\AiApplication;
 use Google\Cloud\AgentRegistry\V1\Binding;
 use Google\Cloud\AgentRegistry\V1\CreateBindingRequest;
 use Google\Cloud\AgentRegistry\V1\CreateServiceRequest;
+use Google\Cloud\AgentRegistry\V1\CreateSkillRequest;
+use Google\Cloud\AgentRegistry\V1\CreateSkillRevisionRequest;
 use Google\Cloud\AgentRegistry\V1\DeleteBindingRequest;
 use Google\Cloud\AgentRegistry\V1\DeleteServiceRequest;
+use Google\Cloud\AgentRegistry\V1\DeleteSkillRequest;
+use Google\Cloud\AgentRegistry\V1\DeleteSkillRevisionRequest;
 use Google\Cloud\AgentRegistry\V1\Endpoint;
 use Google\Cloud\AgentRegistry\V1\FetchAvailableBindingsRequest;
+use Google\Cloud\AgentRegistry\V1\Finding;
 use Google\Cloud\AgentRegistry\V1\GetAgentRequest;
+use Google\Cloud\AgentRegistry\V1\GetAiApplicationAgentRequest;
+use Google\Cloud\AgentRegistry\V1\GetAiApplicationEndpointRequest;
+use Google\Cloud\AgentRegistry\V1\GetAiApplicationMcpServerRequest;
+use Google\Cloud\AgentRegistry\V1\GetAiApplicationRequest;
 use Google\Cloud\AgentRegistry\V1\GetBindingRequest;
 use Google\Cloud\AgentRegistry\V1\GetEndpointRequest;
+use Google\Cloud\AgentRegistry\V1\GetFindingRequest;
 use Google\Cloud\AgentRegistry\V1\GetMcpServerRequest;
+use Google\Cloud\AgentRegistry\V1\GetPublisherRequest;
 use Google\Cloud\AgentRegistry\V1\GetServiceRequest;
+use Google\Cloud\AgentRegistry\V1\GetSkillEncryptionSpecRequest;
+use Google\Cloud\AgentRegistry\V1\GetSkillRequest;
+use Google\Cloud\AgentRegistry\V1\GetSkillRevisionRequest;
 use Google\Cloud\AgentRegistry\V1\ListAgentsRequest;
+use Google\Cloud\AgentRegistry\V1\ListAiApplicationAgentsRequest;
+use Google\Cloud\AgentRegistry\V1\ListAiApplicationEndpointsRequest;
+use Google\Cloud\AgentRegistry\V1\ListAiApplicationMcpServersRequest;
+use Google\Cloud\AgentRegistry\V1\ListAiApplicationsRequest;
 use Google\Cloud\AgentRegistry\V1\ListBindingsRequest;
 use Google\Cloud\AgentRegistry\V1\ListEndpointsRequest;
+use Google\Cloud\AgentRegistry\V1\ListFindingsRequest;
 use Google\Cloud\AgentRegistry\V1\ListMcpServersRequest;
+use Google\Cloud\AgentRegistry\V1\ListPublishersRequest;
 use Google\Cloud\AgentRegistry\V1\ListServicesRequest;
+use Google\Cloud\AgentRegistry\V1\ListSkillRevisionsRequest;
+use Google\Cloud\AgentRegistry\V1\ListSkillsRequest;
 use Google\Cloud\AgentRegistry\V1\McpServer;
+use Google\Cloud\AgentRegistry\V1\Publisher;
 use Google\Cloud\AgentRegistry\V1\SearchAgentsRequest;
 use Google\Cloud\AgentRegistry\V1\SearchMcpServersRequest;
+use Google\Cloud\AgentRegistry\V1\SearchSkillsRequest;
 use Google\Cloud\AgentRegistry\V1\Service;
+use Google\Cloud\AgentRegistry\V1\Skill;
+use Google\Cloud\AgentRegistry\V1\SkillEncryptionSpec;
+use Google\Cloud\AgentRegistry\V1\SkillRevision;
 use Google\Cloud\AgentRegistry\V1\UpdateBindingRequest;
 use Google\Cloud\AgentRegistry\V1\UpdateServiceRequest;
+use Google\Cloud\AgentRegistry\V1\UpdateSkillEncryptionSpecRequest;
+use Google\Cloud\AgentRegistry\V1\UpdateSkillRequest;
 use Google\Cloud\Location\GetLocationRequest;
 use Google\Cloud\Location\ListLocationsRequest;
 use Google\Cloud\Location\Location;
@@ -68,7 +98,7 @@ use GuzzleHttp\Promise\PromiseInterface;
 use Psr\Log\LoggerInterface;
 
 /**
- * Service Description: Service for managing Agents, Endpoints, McpServers, Services, and Bindings.
+ * Service Description: Service for managing Agent Registry resources.
  *
  * This class provides the ability to make remote calls to the backing service through method
  * calls that map to API methods.
@@ -80,23 +110,47 @@ use Psr\Log\LoggerInterface;
  *
  * @method PromiseInterface<OperationResponse> createBindingAsync(CreateBindingRequest $request, array $optionalArgs = [])
  * @method PromiseInterface<OperationResponse> createServiceAsync(CreateServiceRequest $request, array $optionalArgs = [])
+ * @method PromiseInterface<OperationResponse> createSkillAsync(CreateSkillRequest $request, array $optionalArgs = [])
+ * @method PromiseInterface<OperationResponse> createSkillRevisionAsync(CreateSkillRevisionRequest $request, array $optionalArgs = [])
  * @method PromiseInterface<OperationResponse> deleteBindingAsync(DeleteBindingRequest $request, array $optionalArgs = [])
  * @method PromiseInterface<OperationResponse> deleteServiceAsync(DeleteServiceRequest $request, array $optionalArgs = [])
+ * @method PromiseInterface<OperationResponse> deleteSkillAsync(DeleteSkillRequest $request, array $optionalArgs = [])
+ * @method PromiseInterface<OperationResponse> deleteSkillRevisionAsync(DeleteSkillRevisionRequest $request, array $optionalArgs = [])
  * @method PromiseInterface<PagedListResponse> fetchAvailableBindingsAsync(FetchAvailableBindingsRequest $request, array $optionalArgs = [])
  * @method PromiseInterface<Agent> getAgentAsync(GetAgentRequest $request, array $optionalArgs = [])
+ * @method PromiseInterface<AiApplication> getAiApplicationAsync(GetAiApplicationRequest $request, array $optionalArgs = [])
+ * @method PromiseInterface<Agent> getAiApplicationAgentAsync(GetAiApplicationAgentRequest $request, array $optionalArgs = [])
+ * @method PromiseInterface<Endpoint> getAiApplicationEndpointAsync(GetAiApplicationEndpointRequest $request, array $optionalArgs = [])
+ * @method PromiseInterface<McpServer> getAiApplicationMcpServerAsync(GetAiApplicationMcpServerRequest $request, array $optionalArgs = [])
  * @method PromiseInterface<Binding> getBindingAsync(GetBindingRequest $request, array $optionalArgs = [])
  * @method PromiseInterface<Endpoint> getEndpointAsync(GetEndpointRequest $request, array $optionalArgs = [])
+ * @method PromiseInterface<Finding> getFindingAsync(GetFindingRequest $request, array $optionalArgs = [])
  * @method PromiseInterface<McpServer> getMcpServerAsync(GetMcpServerRequest $request, array $optionalArgs = [])
+ * @method PromiseInterface<Publisher> getPublisherAsync(GetPublisherRequest $request, array $optionalArgs = [])
  * @method PromiseInterface<Service> getServiceAsync(GetServiceRequest $request, array $optionalArgs = [])
+ * @method PromiseInterface<Skill> getSkillAsync(GetSkillRequest $request, array $optionalArgs = [])
+ * @method PromiseInterface<SkillEncryptionSpec> getSkillEncryptionSpecAsync(GetSkillEncryptionSpecRequest $request, array $optionalArgs = [])
+ * @method PromiseInterface<SkillRevision> getSkillRevisionAsync(GetSkillRevisionRequest $request, array $optionalArgs = [])
  * @method PromiseInterface<PagedListResponse> listAgentsAsync(ListAgentsRequest $request, array $optionalArgs = [])
+ * @method PromiseInterface<PagedListResponse> listAiApplicationAgentsAsync(ListAiApplicationAgentsRequest $request, array $optionalArgs = [])
+ * @method PromiseInterface<PagedListResponse> listAiApplicationEndpointsAsync(ListAiApplicationEndpointsRequest $request, array $optionalArgs = [])
+ * @method PromiseInterface<PagedListResponse> listAiApplicationMcpServersAsync(ListAiApplicationMcpServersRequest $request, array $optionalArgs = [])
+ * @method PromiseInterface<PagedListResponse> listAiApplicationsAsync(ListAiApplicationsRequest $request, array $optionalArgs = [])
  * @method PromiseInterface<PagedListResponse> listBindingsAsync(ListBindingsRequest $request, array $optionalArgs = [])
  * @method PromiseInterface<PagedListResponse> listEndpointsAsync(ListEndpointsRequest $request, array $optionalArgs = [])
+ * @method PromiseInterface<PagedListResponse> listFindingsAsync(ListFindingsRequest $request, array $optionalArgs = [])
  * @method PromiseInterface<PagedListResponse> listMcpServersAsync(ListMcpServersRequest $request, array $optionalArgs = [])
+ * @method PromiseInterface<PagedListResponse> listPublishersAsync(ListPublishersRequest $request, array $optionalArgs = [])
  * @method PromiseInterface<PagedListResponse> listServicesAsync(ListServicesRequest $request, array $optionalArgs = [])
+ * @method PromiseInterface<PagedListResponse> listSkillRevisionsAsync(ListSkillRevisionsRequest $request, array $optionalArgs = [])
+ * @method PromiseInterface<PagedListResponse> listSkillsAsync(ListSkillsRequest $request, array $optionalArgs = [])
  * @method PromiseInterface<PagedListResponse> searchAgentsAsync(SearchAgentsRequest $request, array $optionalArgs = [])
  * @method PromiseInterface<PagedListResponse> searchMcpServersAsync(SearchMcpServersRequest $request, array $optionalArgs = [])
+ * @method PromiseInterface<PagedListResponse> searchSkillsAsync(SearchSkillsRequest $request, array $optionalArgs = [])
  * @method PromiseInterface<OperationResponse> updateBindingAsync(UpdateBindingRequest $request, array $optionalArgs = [])
  * @method PromiseInterface<OperationResponse> updateServiceAsync(UpdateServiceRequest $request, array $optionalArgs = [])
+ * @method PromiseInterface<OperationResponse> updateSkillAsync(UpdateSkillRequest $request, array $optionalArgs = [])
+ * @method PromiseInterface<OperationResponse> updateSkillEncryptionSpecAsync(UpdateSkillEncryptionSpecRequest $request, array $optionalArgs = [])
  * @method PromiseInterface<Location> getLocationAsync(GetLocationRequest $request, array $optionalArgs = [])
  * @method PromiseInterface<PagedListResponse> listLocationsAsync(ListLocationsRequest $request, array $optionalArgs = [])
  */
@@ -228,6 +282,25 @@ final class AgentRegistryClient
     }
 
     /**
+     * Formats a string containing the fully-qualified path to represent a
+     * ai_application resource.
+     *
+     * @param string $project
+     * @param string $location
+     * @param string $aiApplication
+     *
+     * @return string The formatted ai_application resource.
+     */
+    public static function aiApplicationName(string $project, string $location, string $aiApplication): string
+    {
+        return self::getPathTemplate('aiApplication')->render([
+            'project' => $project,
+            'location' => $location,
+            'ai_application' => $aiApplication,
+        ]);
+    }
+
+    /**
      * Formats a string containing the fully-qualified path to represent a binding
      * resource.
      *
@@ -247,6 +320,27 @@ final class AgentRegistryClient
     }
 
     /**
+     * Formats a string containing the fully-qualified path to represent a crypto_key
+     * resource.
+     *
+     * @param string $project
+     * @param string $location
+     * @param string $keyRing
+     * @param string $cryptoKey
+     *
+     * @return string The formatted crypto_key resource.
+     */
+    public static function cryptoKeyName(string $project, string $location, string $keyRing, string $cryptoKey): string
+    {
+        return self::getPathTemplate('cryptoKey')->render([
+            'project' => $project,
+            'location' => $location,
+            'key_ring' => $keyRing,
+            'crypto_key' => $cryptoKey,
+        ]);
+    }
+
+    /**
      * Formats a string containing the fully-qualified path to represent a endpoint
      * resource.
      *
@@ -262,6 +356,25 @@ final class AgentRegistryClient
             'project' => $project,
             'location' => $location,
             'endpoint' => $endpoint,
+        ]);
+    }
+
+    /**
+     * Formats a string containing the fully-qualified path to represent a finding
+     * resource.
+     *
+     * @param string $project
+     * @param string $location
+     * @param string $finding
+     *
+     * @return string The formatted finding resource.
+     */
+    public static function findingName(string $project, string $location, string $finding): string
+    {
+        return self::getPathTemplate('finding')->render([
+            'project' => $project,
+            'location' => $location,
+            'finding' => $finding,
         ]);
     }
 
@@ -302,6 +415,157 @@ final class AgentRegistryClient
     }
 
     /**
+     * Formats a string containing the fully-qualified path to represent a
+     * project_location_agent resource.
+     *
+     * @param string $project
+     * @param string $location
+     * @param string $agent
+     *
+     * @return string The formatted project_location_agent resource.
+     */
+    public static function projectLocationAgentName(string $project, string $location, string $agent): string
+    {
+        return self::getPathTemplate('projectLocationAgent')->render([
+            'project' => $project,
+            'location' => $location,
+            'agent' => $agent,
+        ]);
+    }
+
+    /**
+     * Formats a string containing the fully-qualified path to represent a
+     * project_location_ai_application_agent resource.
+     *
+     * @param string $project
+     * @param string $location
+     * @param string $aiApplication
+     * @param string $agent
+     *
+     * @return string The formatted project_location_ai_application_agent resource.
+     */
+    public static function projectLocationAiApplicationAgentName(
+        string $project,
+        string $location,
+        string $aiApplication,
+        string $agent
+    ): string {
+        return self::getPathTemplate('projectLocationAiApplicationAgent')->render([
+            'project' => $project,
+            'location' => $location,
+            'ai_application' => $aiApplication,
+            'agent' => $agent,
+        ]);
+    }
+
+    /**
+     * Formats a string containing the fully-qualified path to represent a
+     * project_location_ai_application_endpoint resource.
+     *
+     * @param string $project
+     * @param string $location
+     * @param string $aiApplication
+     * @param string $endpoint
+     *
+     * @return string The formatted project_location_ai_application_endpoint resource.
+     */
+    public static function projectLocationAiApplicationEndpointName(
+        string $project,
+        string $location,
+        string $aiApplication,
+        string $endpoint
+    ): string {
+        return self::getPathTemplate('projectLocationAiApplicationEndpoint')->render([
+            'project' => $project,
+            'location' => $location,
+            'ai_application' => $aiApplication,
+            'endpoint' => $endpoint,
+        ]);
+    }
+
+    /**
+     * Formats a string containing the fully-qualified path to represent a
+     * project_location_ai_application_mcp_server resource.
+     *
+     * @param string $project
+     * @param string $location
+     * @param string $aiApplication
+     * @param string $mcpServer
+     *
+     * @return string The formatted project_location_ai_application_mcp_server resource.
+     */
+    public static function projectLocationAiApplicationMcpServerName(
+        string $project,
+        string $location,
+        string $aiApplication,
+        string $mcpServer
+    ): string {
+        return self::getPathTemplate('projectLocationAiApplicationMcpServer')->render([
+            'project' => $project,
+            'location' => $location,
+            'ai_application' => $aiApplication,
+            'mcp_server' => $mcpServer,
+        ]);
+    }
+
+    /**
+     * Formats a string containing the fully-qualified path to represent a
+     * project_location_endpoint resource.
+     *
+     * @param string $project
+     * @param string $location
+     * @param string $endpoint
+     *
+     * @return string The formatted project_location_endpoint resource.
+     */
+    public static function projectLocationEndpointName(string $project, string $location, string $endpoint): string
+    {
+        return self::getPathTemplate('projectLocationEndpoint')->render([
+            'project' => $project,
+            'location' => $location,
+            'endpoint' => $endpoint,
+        ]);
+    }
+
+    /**
+     * Formats a string containing the fully-qualified path to represent a
+     * project_location_mcp_server resource.
+     *
+     * @param string $project
+     * @param string $location
+     * @param string $mcpServer
+     *
+     * @return string The formatted project_location_mcp_server resource.
+     */
+    public static function projectLocationMcpServerName(string $project, string $location, string $mcpServer): string
+    {
+        return self::getPathTemplate('projectLocationMcpServer')->render([
+            'project' => $project,
+            'location' => $location,
+            'mcp_server' => $mcpServer,
+        ]);
+    }
+
+    /**
+     * Formats a string containing the fully-qualified path to represent a publisher
+     * resource.
+     *
+     * @param string $project
+     * @param string $location
+     * @param string $publisher
+     *
+     * @return string The formatted publisher resource.
+     */
+    public static function publisherName(string $project, string $location, string $publisher): string
+    {
+        return self::getPathTemplate('publisher')->render([
+            'project' => $project,
+            'location' => $location,
+            'publisher' => $publisher,
+        ]);
+    }
+
+    /**
      * Formats a string containing the fully-qualified path to represent a service
      * resource.
      *
@@ -321,15 +585,85 @@ final class AgentRegistryClient
     }
 
     /**
+     * Formats a string containing the fully-qualified path to represent a skill
+     * resource.
+     *
+     * @param string $project
+     * @param string $location
+     * @param string $skill
+     *
+     * @return string The formatted skill resource.
+     */
+    public static function skillName(string $project, string $location, string $skill): string
+    {
+        return self::getPathTemplate('skill')->render([
+            'project' => $project,
+            'location' => $location,
+            'skill' => $skill,
+        ]);
+    }
+
+    /**
+     * Formats a string containing the fully-qualified path to represent a
+     * skill_encryption_spec resource.
+     *
+     * @param string $project
+     * @param string $location
+     *
+     * @return string The formatted skill_encryption_spec resource.
+     */
+    public static function skillEncryptionSpecName(string $project, string $location): string
+    {
+        return self::getPathTemplate('skillEncryptionSpec')->render([
+            'project' => $project,
+            'location' => $location,
+        ]);
+    }
+
+    /**
+     * Formats a string containing the fully-qualified path to represent a
+     * skill_revision resource.
+     *
+     * @param string $project
+     * @param string $location
+     * @param string $skill
+     * @param string $revision
+     *
+     * @return string The formatted skill_revision resource.
+     */
+    public static function skillRevisionName(string $project, string $location, string $skill, string $revision): string
+    {
+        return self::getPathTemplate('skillRevision')->render([
+            'project' => $project,
+            'location' => $location,
+            'skill' => $skill,
+            'revision' => $revision,
+        ]);
+    }
+
+    /**
      * Parses a formatted name string and returns an associative array of the components in the name.
      * The following name formats are supported:
      * Template: Pattern
      * - agent: projects/{project}/locations/{location}/agents/{agent}
+     * - aiApplication: projects/{project}/locations/{location}/aiApplications/{ai_application}
      * - binding: projects/{project}/locations/{location}/bindings/{binding}
+     * - cryptoKey: projects/{project}/locations/{location}/keyRings/{key_ring}/cryptoKeys/{crypto_key}
      * - endpoint: projects/{project}/locations/{location}/endpoints/{endpoint}
+     * - finding: projects/{project}/locations/{location}/findings/{finding}
      * - location: projects/{project}/locations/{location}
      * - mcpServer: projects/{project}/locations/{location}/mcpServers/{mcp_server}
+     * - projectLocationAgent: projects/{project}/locations/{location}/agents/{agent}
+     * - projectLocationAiApplicationAgent: projects/{project}/locations/{location}/aiApplications/{ai_application}/agents/{agent}
+     * - projectLocationAiApplicationEndpoint: projects/{project}/locations/{location}/aiApplications/{ai_application}/endpoints/{endpoint}
+     * - projectLocationAiApplicationMcpServer: projects/{project}/locations/{location}/aiApplications/{ai_application}/mcpServers/{mcp_server}
+     * - projectLocationEndpoint: projects/{project}/locations/{location}/endpoints/{endpoint}
+     * - projectLocationMcpServer: projects/{project}/locations/{location}/mcpServers/{mcp_server}
+     * - publisher: projects/{project}/locations/{location}/publishers/{publisher}
      * - service: projects/{project}/locations/{location}/services/{service}
+     * - skill: projects/{project}/locations/{location}/skills/{skill}
+     * - skillEncryptionSpec: projects/{project}/locations/{location}/skillEncryptionSpec
+     * - skillRevision: projects/{project}/locations/{location}/skills/{skill}/revisions/{revision}
      *
      * The optional $template argument can be supplied to specify a particular pattern,
      * and must match one of the templates listed above. If no $template argument is
@@ -488,6 +822,62 @@ final class AgentRegistryClient
     }
 
     /**
+     * =========================================================================
+     * # Skills Collection APIs
+     *
+     * Creates a Skill resource container, optionally publishing the initial
+     * SkillRevision inline in a single, atomic CRUD roundtrip.
+     *
+     * The async variant is {@see AgentRegistryClient::createSkillAsync()} .
+     *
+     * @example samples/V1/AgentRegistryClient/create_skill.php
+     *
+     * @param CreateSkillRequest $request     A request to house fields associated with the call.
+     * @param array              $callOptions {
+     *     Optional.
+     *
+     *     @type RetrySettings|array $retrySettings
+     *           Retry settings to use for this call. Can be a {@see RetrySettings} object, or an
+     *           associative array of retry settings parameters. See the documentation on
+     *           {@see RetrySettings} for example usage.
+     * }
+     *
+     * @return OperationResponse<Skill>
+     *
+     * @throws ApiException Thrown if the API call fails.
+     */
+    public function createSkill(CreateSkillRequest $request, array $callOptions = []): OperationResponse
+    {
+        return $this->startApiCall('CreateSkill', $request, $callOptions)->wait();
+    }
+
+    /**
+     * Creates a new immutable revision and triggers validation pipelines.
+     *
+     * The async variant is {@see AgentRegistryClient::createSkillRevisionAsync()} .
+     *
+     * @example samples/V1/AgentRegistryClient/create_skill_revision.php
+     *
+     * @param CreateSkillRevisionRequest $request     A request to house fields associated with the call.
+     * @param array                      $callOptions {
+     *     Optional.
+     *
+     *     @type RetrySettings|array $retrySettings
+     *           Retry settings to use for this call. Can be a {@see RetrySettings} object, or an
+     *           associative array of retry settings parameters. See the documentation on
+     *           {@see RetrySettings} for example usage.
+     * }
+     *
+     * @return OperationResponse<SkillRevision>
+     *
+     * @throws ApiException Thrown if the API call fails.
+     */
+    public function createSkillRevision(CreateSkillRevisionRequest $request, array $callOptions = []): OperationResponse
+    {
+        return $this->startApiCall('CreateSkillRevision', $request, $callOptions)->wait();
+    }
+
+    /**
      * Deletes a single Binding.
      *
      * The async variant is {@see AgentRegistryClient::deleteBindingAsync()} .
@@ -537,6 +927,59 @@ final class AgentRegistryClient
     public function deleteService(DeleteServiceRequest $request, array $callOptions = []): OperationResponse
     {
         return $this->startApiCall('DeleteService', $request, $callOptions)->wait();
+    }
+
+    /**
+     * Deletes a Skill container along with all its revisions.
+     *
+     * The async variant is {@see AgentRegistryClient::deleteSkillAsync()} .
+     *
+     * @example samples/V1/AgentRegistryClient/delete_skill.php
+     *
+     * @param DeleteSkillRequest $request     A request to house fields associated with the call.
+     * @param array              $callOptions {
+     *     Optional.
+     *
+     *     @type RetrySettings|array $retrySettings
+     *           Retry settings to use for this call. Can be a {@see RetrySettings} object, or an
+     *           associative array of retry settings parameters. See the documentation on
+     *           {@see RetrySettings} for example usage.
+     * }
+     *
+     * @return OperationResponse<null>
+     *
+     * @throws ApiException Thrown if the API call fails.
+     */
+    public function deleteSkill(DeleteSkillRequest $request, array $callOptions = []): OperationResponse
+    {
+        return $this->startApiCall('DeleteSkill', $request, $callOptions)->wait();
+    }
+
+    /**
+     * Deletes a specific revision (restricted to admins to purge accidentally
+     * committed secrets).
+     *
+     * The async variant is {@see AgentRegistryClient::deleteSkillRevisionAsync()} .
+     *
+     * @example samples/V1/AgentRegistryClient/delete_skill_revision.php
+     *
+     * @param DeleteSkillRevisionRequest $request     A request to house fields associated with the call.
+     * @param array                      $callOptions {
+     *     Optional.
+     *
+     *     @type RetrySettings|array $retrySettings
+     *           Retry settings to use for this call. Can be a {@see RetrySettings} object, or an
+     *           associative array of retry settings parameters. See the documentation on
+     *           {@see RetrySettings} for example usage.
+     * }
+     *
+     * @return OperationResponse<null>
+     *
+     * @throws ApiException Thrown if the API call fails.
+     */
+    public function deleteSkillRevision(DeleteSkillRevisionRequest $request, array $callOptions = []): OperationResponse
+    {
+        return $this->startApiCall('DeleteSkillRevision', $request, $callOptions)->wait();
     }
 
     /**
@@ -594,6 +1037,116 @@ final class AgentRegistryClient
     }
 
     /**
+     * Gets details of a single AI Application.
+     *
+     * The async variant is {@see AgentRegistryClient::getAiApplicationAsync()} .
+     *
+     * @example samples/V1/AgentRegistryClient/get_ai_application.php
+     *
+     * @param GetAiApplicationRequest $request     A request to house fields associated with the call.
+     * @param array                   $callOptions {
+     *     Optional.
+     *
+     *     @type RetrySettings|array $retrySettings
+     *           Retry settings to use for this call. Can be a {@see RetrySettings} object, or an
+     *           associative array of retry settings parameters. See the documentation on
+     *           {@see RetrySettings} for example usage.
+     * }
+     *
+     * @return AiApplication
+     *
+     * @throws ApiException Thrown if the API call fails.
+     */
+    public function getAiApplication(GetAiApplicationRequest $request, array $callOptions = []): AiApplication
+    {
+        return $this->startApiCall('GetAiApplication', $request, $callOptions)->wait();
+    }
+
+    /**
+     * Gets details of a single Agent under an AI Application.
+     *
+     * The async variant is {@see AgentRegistryClient::getAiApplicationAgentAsync()} .
+     *
+     * @example samples/V1/AgentRegistryClient/get_ai_application_agent.php
+     *
+     * @param GetAiApplicationAgentRequest $request     A request to house fields associated with the call.
+     * @param array                        $callOptions {
+     *     Optional.
+     *
+     *     @type RetrySettings|array $retrySettings
+     *           Retry settings to use for this call. Can be a {@see RetrySettings} object, or an
+     *           associative array of retry settings parameters. See the documentation on
+     *           {@see RetrySettings} for example usage.
+     * }
+     *
+     * @return Agent
+     *
+     * @throws ApiException Thrown if the API call fails.
+     */
+    public function getAiApplicationAgent(GetAiApplicationAgentRequest $request, array $callOptions = []): Agent
+    {
+        return $this->startApiCall('GetAiApplicationAgent', $request, $callOptions)->wait();
+    }
+
+    /**
+     * Gets details of a single Endpoint under an AI Application.
+     *
+     * The async variant is {@see AgentRegistryClient::getAiApplicationEndpointAsync()}
+     * .
+     *
+     * @example samples/V1/AgentRegistryClient/get_ai_application_endpoint.php
+     *
+     * @param GetAiApplicationEndpointRequest $request     A request to house fields associated with the call.
+     * @param array                           $callOptions {
+     *     Optional.
+     *
+     *     @type RetrySettings|array $retrySettings
+     *           Retry settings to use for this call. Can be a {@see RetrySettings} object, or an
+     *           associative array of retry settings parameters. See the documentation on
+     *           {@see RetrySettings} for example usage.
+     * }
+     *
+     * @return Endpoint
+     *
+     * @throws ApiException Thrown if the API call fails.
+     */
+    public function getAiApplicationEndpoint(
+        GetAiApplicationEndpointRequest $request,
+        array $callOptions = []
+    ): Endpoint {
+        return $this->startApiCall('GetAiApplicationEndpoint', $request, $callOptions)->wait();
+    }
+
+    /**
+     * Gets details of a single McpServer under an AI Application.
+     *
+     * The async variant is
+     * {@see AgentRegistryClient::getAiApplicationMcpServerAsync()} .
+     *
+     * @example samples/V1/AgentRegistryClient/get_ai_application_mcp_server.php
+     *
+     * @param GetAiApplicationMcpServerRequest $request     A request to house fields associated with the call.
+     * @param array                            $callOptions {
+     *     Optional.
+     *
+     *     @type RetrySettings|array $retrySettings
+     *           Retry settings to use for this call. Can be a {@see RetrySettings} object, or an
+     *           associative array of retry settings parameters. See the documentation on
+     *           {@see RetrySettings} for example usage.
+     * }
+     *
+     * @return McpServer
+     *
+     * @throws ApiException Thrown if the API call fails.
+     */
+    public function getAiApplicationMcpServer(
+        GetAiApplicationMcpServerRequest $request,
+        array $callOptions = []
+    ): McpServer {
+        return $this->startApiCall('GetAiApplicationMcpServer', $request, $callOptions)->wait();
+    }
+
+    /**
      * Gets details of a single Binding.
      *
      * The async variant is {@see AgentRegistryClient::getBindingAsync()} .
@@ -646,6 +1199,32 @@ final class AgentRegistryClient
     }
 
     /**
+     * Gets details of a single Finding.
+     *
+     * The async variant is {@see AgentRegistryClient::getFindingAsync()} .
+     *
+     * @example samples/V1/AgentRegistryClient/get_finding.php
+     *
+     * @param GetFindingRequest $request     A request to house fields associated with the call.
+     * @param array             $callOptions {
+     *     Optional.
+     *
+     *     @type RetrySettings|array $retrySettings
+     *           Retry settings to use for this call. Can be a {@see RetrySettings} object, or an
+     *           associative array of retry settings parameters. See the documentation on
+     *           {@see RetrySettings} for example usage.
+     * }
+     *
+     * @return Finding
+     *
+     * @throws ApiException Thrown if the API call fails.
+     */
+    public function getFinding(GetFindingRequest $request, array $callOptions = []): Finding
+    {
+        return $this->startApiCall('GetFinding', $request, $callOptions)->wait();
+    }
+
+    /**
      * Gets details of a single McpServer.
      *
      * The async variant is {@see AgentRegistryClient::getMcpServerAsync()} .
@@ -669,6 +1248,32 @@ final class AgentRegistryClient
     public function getMcpServer(GetMcpServerRequest $request, array $callOptions = []): McpServer
     {
         return $this->startApiCall('GetMcpServer', $request, $callOptions)->wait();
+    }
+
+    /**
+     * Fetches details of a specific Publisher.
+     *
+     * The async variant is {@see AgentRegistryClient::getPublisherAsync()} .
+     *
+     * @example samples/V1/AgentRegistryClient/get_publisher.php
+     *
+     * @param GetPublisherRequest $request     A request to house fields associated with the call.
+     * @param array               $callOptions {
+     *     Optional.
+     *
+     *     @type RetrySettings|array $retrySettings
+     *           Retry settings to use for this call. Can be a {@see RetrySettings} object, or an
+     *           associative array of retry settings parameters. See the documentation on
+     *           {@see RetrySettings} for example usage.
+     * }
+     *
+     * @return Publisher
+     *
+     * @throws ApiException Thrown if the API call fails.
+     */
+    public function getPublisher(GetPublisherRequest $request, array $callOptions = []): Publisher
+    {
+        return $this->startApiCall('GetPublisher', $request, $callOptions)->wait();
     }
 
     /**
@@ -698,6 +1303,90 @@ final class AgentRegistryClient
     }
 
     /**
+     * Fetches the active configuration and metadata of a Skill.
+     *
+     * The async variant is {@see AgentRegistryClient::getSkillAsync()} .
+     *
+     * @example samples/V1/AgentRegistryClient/get_skill.php
+     *
+     * @param GetSkillRequest $request     A request to house fields associated with the call.
+     * @param array           $callOptions {
+     *     Optional.
+     *
+     *     @type RetrySettings|array $retrySettings
+     *           Retry settings to use for this call. Can be a {@see RetrySettings} object, or an
+     *           associative array of retry settings parameters. See the documentation on
+     *           {@see RetrySettings} for example usage.
+     * }
+     *
+     * @return Skill
+     *
+     * @throws ApiException Thrown if the API call fails.
+     */
+    public function getSkill(GetSkillRequest $request, array $callOptions = []): Skill
+    {
+        return $this->startApiCall('GetSkill', $request, $callOptions)->wait();
+    }
+
+    /**
+     * =========================================================================
+     * # Skill Encryption Spec Service Methods
+     *
+     * Gets the customer-managed encryption key (CMEK) configuration for Skills in
+     * a specific project and location.
+     *
+     * The async variant is {@see AgentRegistryClient::getSkillEncryptionSpecAsync()} .
+     *
+     * @example samples/V1/AgentRegistryClient/get_skill_encryption_spec.php
+     *
+     * @param GetSkillEncryptionSpecRequest $request     A request to house fields associated with the call.
+     * @param array                         $callOptions {
+     *     Optional.
+     *
+     *     @type RetrySettings|array $retrySettings
+     *           Retry settings to use for this call. Can be a {@see RetrySettings} object, or an
+     *           associative array of retry settings parameters. See the documentation on
+     *           {@see RetrySettings} for example usage.
+     * }
+     *
+     * @return SkillEncryptionSpec
+     *
+     * @throws ApiException Thrown if the API call fails.
+     */
+    public function getSkillEncryptionSpec(
+        GetSkillEncryptionSpecRequest $request,
+        array $callOptions = []
+    ): SkillEncryptionSpec {
+        return $this->startApiCall('GetSkillEncryptionSpec', $request, $callOptions)->wait();
+    }
+
+    /**
+     * Gets details of a single immutable Revision.
+     *
+     * The async variant is {@see AgentRegistryClient::getSkillRevisionAsync()} .
+     *
+     * @example samples/V1/AgentRegistryClient/get_skill_revision.php
+     *
+     * @param GetSkillRevisionRequest $request     A request to house fields associated with the call.
+     * @param array                   $callOptions {
+     *     Optional.
+     *
+     *     @type RetrySettings|array $retrySettings
+     *           Retry settings to use for this call. Can be a {@see RetrySettings} object, or an
+     *           associative array of retry settings parameters. See the documentation on
+     *           {@see RetrySettings} for example usage.
+     * }
+     *
+     * @return SkillRevision
+     *
+     * @throws ApiException Thrown if the API call fails.
+     */
+    public function getSkillRevision(GetSkillRevisionRequest $request, array $callOptions = []): SkillRevision
+    {
+        return $this->startApiCall('GetSkillRevision', $request, $callOptions)->wait();
+    }
+
+    /**
      * Lists Agents in a given project and location.
      *
      * The async variant is {@see AgentRegistryClient::listAgentsAsync()} .
@@ -721,6 +1410,119 @@ final class AgentRegistryClient
     public function listAgents(ListAgentsRequest $request, array $callOptions = []): PagedListResponse
     {
         return $this->startApiCall('ListAgents', $request, $callOptions);
+    }
+
+    /**
+     * Lists Agents under an AI Application.
+     *
+     * The async variant is {@see AgentRegistryClient::listAiApplicationAgentsAsync()}
+     * .
+     *
+     * @example samples/V1/AgentRegistryClient/list_ai_application_agents.php
+     *
+     * @param ListAiApplicationAgentsRequest $request     A request to house fields associated with the call.
+     * @param array                          $callOptions {
+     *     Optional.
+     *
+     *     @type RetrySettings|array $retrySettings
+     *           Retry settings to use for this call. Can be a {@see RetrySettings} object, or an
+     *           associative array of retry settings parameters. See the documentation on
+     *           {@see RetrySettings} for example usage.
+     * }
+     *
+     * @return PagedListResponse
+     *
+     * @throws ApiException Thrown if the API call fails.
+     */
+    public function listAiApplicationAgents(
+        ListAiApplicationAgentsRequest $request,
+        array $callOptions = []
+    ): PagedListResponse {
+        return $this->startApiCall('ListAiApplicationAgents', $request, $callOptions);
+    }
+
+    /**
+     * Lists Endpoints under an AI Application.
+     *
+     * The async variant is
+     * {@see AgentRegistryClient::listAiApplicationEndpointsAsync()} .
+     *
+     * @example samples/V1/AgentRegistryClient/list_ai_application_endpoints.php
+     *
+     * @param ListAiApplicationEndpointsRequest $request     A request to house fields associated with the call.
+     * @param array                             $callOptions {
+     *     Optional.
+     *
+     *     @type RetrySettings|array $retrySettings
+     *           Retry settings to use for this call. Can be a {@see RetrySettings} object, or an
+     *           associative array of retry settings parameters. See the documentation on
+     *           {@see RetrySettings} for example usage.
+     * }
+     *
+     * @return PagedListResponse
+     *
+     * @throws ApiException Thrown if the API call fails.
+     */
+    public function listAiApplicationEndpoints(
+        ListAiApplicationEndpointsRequest $request,
+        array $callOptions = []
+    ): PagedListResponse {
+        return $this->startApiCall('ListAiApplicationEndpoints', $request, $callOptions);
+    }
+
+    /**
+     * Lists McpServers under an AI Application.
+     *
+     * The async variant is
+     * {@see AgentRegistryClient::listAiApplicationMcpServersAsync()} .
+     *
+     * @example samples/V1/AgentRegistryClient/list_ai_application_mcp_servers.php
+     *
+     * @param ListAiApplicationMcpServersRequest $request     A request to house fields associated with the call.
+     * @param array                              $callOptions {
+     *     Optional.
+     *
+     *     @type RetrySettings|array $retrySettings
+     *           Retry settings to use for this call. Can be a {@see RetrySettings} object, or an
+     *           associative array of retry settings parameters. See the documentation on
+     *           {@see RetrySettings} for example usage.
+     * }
+     *
+     * @return PagedListResponse
+     *
+     * @throws ApiException Thrown if the API call fails.
+     */
+    public function listAiApplicationMcpServers(
+        ListAiApplicationMcpServersRequest $request,
+        array $callOptions = []
+    ): PagedListResponse {
+        return $this->startApiCall('ListAiApplicationMcpServers', $request, $callOptions);
+    }
+
+    /**
+     * Lists AI Applications in a given project and location.
+     *
+     * The async variant is {@see AgentRegistryClient::listAiApplicationsAsync()} .
+     *
+     * @example samples/V1/AgentRegistryClient/list_ai_applications.php
+     *
+     * @param ListAiApplicationsRequest $request     A request to house fields associated with the call.
+     * @param array                     $callOptions {
+     *     Optional.
+     *
+     *     @type RetrySettings|array $retrySettings
+     *           Retry settings to use for this call. Can be a {@see RetrySettings} object, or an
+     *           associative array of retry settings parameters. See the documentation on
+     *           {@see RetrySettings} for example usage.
+     * }
+     *
+     * @return PagedListResponse
+     *
+     * @throws ApiException Thrown if the API call fails.
+     */
+    public function listAiApplications(ListAiApplicationsRequest $request, array $callOptions = []): PagedListResponse
+    {
+        return $this->startApiCall('ListAiApplications', $request, $callOptions);
     }
 
     /**
@@ -776,6 +1578,32 @@ final class AgentRegistryClient
     }
 
     /**
+     * Lists Findings in a given project and location.
+     *
+     * The async variant is {@see AgentRegistryClient::listFindingsAsync()} .
+     *
+     * @example samples/V1/AgentRegistryClient/list_findings.php
+     *
+     * @param ListFindingsRequest $request     A request to house fields associated with the call.
+     * @param array               $callOptions {
+     *     Optional.
+     *
+     *     @type RetrySettings|array $retrySettings
+     *           Retry settings to use for this call. Can be a {@see RetrySettings} object, or an
+     *           associative array of retry settings parameters. See the documentation on
+     *           {@see RetrySettings} for example usage.
+     * }
+     *
+     * @return PagedListResponse
+     *
+     * @throws ApiException Thrown if the API call fails.
+     */
+    public function listFindings(ListFindingsRequest $request, array $callOptions = []): PagedListResponse
+    {
+        return $this->startApiCall('ListFindings', $request, $callOptions);
+    }
+
+    /**
      * Lists McpServers in a given project and location.
      *
      * The async variant is {@see AgentRegistryClient::listMcpServersAsync()} .
@@ -802,6 +1630,32 @@ final class AgentRegistryClient
     }
 
     /**
+     * Lists all Publishers in a location.
+     *
+     * The async variant is {@see AgentRegistryClient::listPublishersAsync()} .
+     *
+     * @example samples/V1/AgentRegistryClient/list_publishers.php
+     *
+     * @param ListPublishersRequest $request     A request to house fields associated with the call.
+     * @param array                 $callOptions {
+     *     Optional.
+     *
+     *     @type RetrySettings|array $retrySettings
+     *           Retry settings to use for this call. Can be a {@see RetrySettings} object, or an
+     *           associative array of retry settings parameters. See the documentation on
+     *           {@see RetrySettings} for example usage.
+     * }
+     *
+     * @return PagedListResponse
+     *
+     * @throws ApiException Thrown if the API call fails.
+     */
+    public function listPublishers(ListPublishersRequest $request, array $callOptions = []): PagedListResponse
+    {
+        return $this->startApiCall('ListPublishers', $request, $callOptions);
+    }
+
+    /**
      * Lists Services in a given project and location.
      *
      * The async variant is {@see AgentRegistryClient::listServicesAsync()} .
@@ -825,6 +1679,58 @@ final class AgentRegistryClient
     public function listServices(ListServicesRequest $request, array $callOptions = []): PagedListResponse
     {
         return $this->startApiCall('ListServices', $request, $callOptions);
+    }
+
+    /**
+     * Lists all revisions belonging to a parent Skill.
+     *
+     * The async variant is {@see AgentRegistryClient::listSkillRevisionsAsync()} .
+     *
+     * @example samples/V1/AgentRegistryClient/list_skill_revisions.php
+     *
+     * @param ListSkillRevisionsRequest $request     A request to house fields associated with the call.
+     * @param array                     $callOptions {
+     *     Optional.
+     *
+     *     @type RetrySettings|array $retrySettings
+     *           Retry settings to use for this call. Can be a {@see RetrySettings} object, or an
+     *           associative array of retry settings parameters. See the documentation on
+     *           {@see RetrySettings} for example usage.
+     * }
+     *
+     * @return PagedListResponse
+     *
+     * @throws ApiException Thrown if the API call fails.
+     */
+    public function listSkillRevisions(ListSkillRevisionsRequest $request, array $callOptions = []): PagedListResponse
+    {
+        return $this->startApiCall('ListSkillRevisions', $request, $callOptions);
+    }
+
+    /**
+     * Lists logical Skills available in a project.
+     *
+     * The async variant is {@see AgentRegistryClient::listSkillsAsync()} .
+     *
+     * @example samples/V1/AgentRegistryClient/list_skills.php
+     *
+     * @param ListSkillsRequest $request     A request to house fields associated with the call.
+     * @param array             $callOptions {
+     *     Optional.
+     *
+     *     @type RetrySettings|array $retrySettings
+     *           Retry settings to use for this call. Can be a {@see RetrySettings} object, or an
+     *           associative array of retry settings parameters. See the documentation on
+     *           {@see RetrySettings} for example usage.
+     * }
+     *
+     * @return PagedListResponse
+     *
+     * @throws ApiException Thrown if the API call fails.
+     */
+    public function listSkills(ListSkillsRequest $request, array $callOptions = []): PagedListResponse
+    {
+        return $this->startApiCall('ListSkills', $request, $callOptions);
     }
 
     /**
@@ -880,6 +1786,33 @@ final class AgentRegistryClient
     }
 
     /**
+     * Custom deep-search method to filter by frontmatter or query SKILL.md text
+     * blobs.
+     *
+     * The async variant is {@see AgentRegistryClient::searchSkillsAsync()} .
+     *
+     * @example samples/V1/AgentRegistryClient/search_skills.php
+     *
+     * @param SearchSkillsRequest $request     A request to house fields associated with the call.
+     * @param array               $callOptions {
+     *     Optional.
+     *
+     *     @type RetrySettings|array $retrySettings
+     *           Retry settings to use for this call. Can be a {@see RetrySettings} object, or an
+     *           associative array of retry settings parameters. See the documentation on
+     *           {@see RetrySettings} for example usage.
+     * }
+     *
+     * @return PagedListResponse
+     *
+     * @throws ApiException Thrown if the API call fails.
+     */
+    public function searchSkills(SearchSkillsRequest $request, array $callOptions = []): PagedListResponse
+    {
+        return $this->startApiCall('SearchSkills', $request, $callOptions);
+    }
+
+    /**
      * Updates the parameters of a single Binding.
      *
      * The async variant is {@see AgentRegistryClient::updateBindingAsync()} .
@@ -929,6 +1862,67 @@ final class AgentRegistryClient
     public function updateService(UpdateServiceRequest $request, array $callOptions = []): OperationResponse
     {
         return $this->startApiCall('UpdateService', $request, $callOptions)->wait();
+    }
+
+    /**
+     * Updates Skill metadata or overrides active pointers/state using REST
+     * standard PATCH.
+     *
+     * The async variant is {@see AgentRegistryClient::updateSkillAsync()} .
+     *
+     * @example samples/V1/AgentRegistryClient/update_skill.php
+     *
+     * @param UpdateSkillRequest $request     A request to house fields associated with the call.
+     * @param array              $callOptions {
+     *     Optional.
+     *
+     *     @type RetrySettings|array $retrySettings
+     *           Retry settings to use for this call. Can be a {@see RetrySettings} object, or an
+     *           associative array of retry settings parameters. See the documentation on
+     *           {@see RetrySettings} for example usage.
+     * }
+     *
+     * @return OperationResponse<Skill>
+     *
+     * @throws ApiException Thrown if the API call fails.
+     */
+    public function updateSkill(UpdateSkillRequest $request, array $callOptions = []): OperationResponse
+    {
+        return $this->startApiCall('UpdateSkill', $request, $callOptions)->wait();
+    }
+
+    /**
+     * Updates the customer-managed encryption key (CMEK) configuration for Skills
+     * in a specific project and location.
+     *
+     * This method is only allowed when no Skills exist in the target project and
+     * location. If any Skill already exists in the location, the request fails
+     * with `FAILED_PRECONDITION`.
+     *
+     * The async variant is
+     * {@see AgentRegistryClient::updateSkillEncryptionSpecAsync()} .
+     *
+     * @example samples/V1/AgentRegistryClient/update_skill_encryption_spec.php
+     *
+     * @param UpdateSkillEncryptionSpecRequest $request     A request to house fields associated with the call.
+     * @param array                            $callOptions {
+     *     Optional.
+     *
+     *     @type RetrySettings|array $retrySettings
+     *           Retry settings to use for this call. Can be a {@see RetrySettings} object, or an
+     *           associative array of retry settings parameters. See the documentation on
+     *           {@see RetrySettings} for example usage.
+     * }
+     *
+     * @return OperationResponse<SkillEncryptionSpec>
+     *
+     * @throws ApiException Thrown if the API call fails.
+     */
+    public function updateSkillEncryptionSpec(
+        UpdateSkillEncryptionSpecRequest $request,
+        array $callOptions = []
+    ): OperationResponse {
+        return $this->startApiCall('UpdateSkillEncryptionSpec', $request, $callOptions)->wait();
     }
 
     /**

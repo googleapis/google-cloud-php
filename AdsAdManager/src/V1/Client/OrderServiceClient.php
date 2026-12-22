@@ -24,8 +24,6 @@
 
 namespace Google\Ads\AdManager\V1\Client;
 
-use Google\Ads\AdManager\V1\BatchApproveAndOverbookOrdersRequest;
-use Google\Ads\AdManager\V1\BatchApproveAndOverbookOrdersResponse;
 use Google\Ads\AdManager\V1\BatchApproveOrdersRequest;
 use Google\Ads\AdManager\V1\BatchApproveOrdersResponse;
 use Google\Ads\AdManager\V1\BatchApproveOrdersWithoutReservationRequest;
@@ -42,16 +40,12 @@ use Google\Ads\AdManager\V1\BatchDisapproveOrdersWithoutReservationChangesReques
 use Google\Ads\AdManager\V1\BatchDisapproveOrdersWithoutReservationChangesResponse;
 use Google\Ads\AdManager\V1\BatchPauseOrdersRequest;
 use Google\Ads\AdManager\V1\BatchPauseOrdersResponse;
-use Google\Ads\AdManager\V1\BatchResumeAndOverbookOrdersRequest;
-use Google\Ads\AdManager\V1\BatchResumeAndOverbookOrdersResponse;
 use Google\Ads\AdManager\V1\BatchResumeOrdersRequest;
 use Google\Ads\AdManager\V1\BatchResumeOrdersResponse;
 use Google\Ads\AdManager\V1\BatchRetractOrdersRequest;
 use Google\Ads\AdManager\V1\BatchRetractOrdersResponse;
 use Google\Ads\AdManager\V1\BatchRetractOrdersWithoutReservationChangesRequest;
 use Google\Ads\AdManager\V1\BatchRetractOrdersWithoutReservationChangesResponse;
-use Google\Ads\AdManager\V1\BatchSubmitOrdersForApprovalAndOverbookRequest;
-use Google\Ads\AdManager\V1\BatchSubmitOrdersForApprovalAndOverbookResponse;
 use Google\Ads\AdManager\V1\BatchSubmitOrdersForApprovalRequest;
 use Google\Ads\AdManager\V1\BatchSubmitOrdersForApprovalResponse;
 use Google\Ads\AdManager\V1\BatchSubmitOrdersForApprovalWithoutReservationChangesRequest;
@@ -87,7 +81,6 @@ use Psr\Log\LoggerInterface;
  * name, and additionally a parseName method to extract the individual identifiers
  * contained within formatted names that are returned by the API.
  *
- * @method PromiseInterface<BatchApproveAndOverbookOrdersResponse> batchApproveAndOverbookOrdersAsync(BatchApproveAndOverbookOrdersRequest $request, array $optionalArgs = [])
  * @method PromiseInterface<BatchApproveOrdersResponse> batchApproveOrdersAsync(BatchApproveOrdersRequest $request, array $optionalArgs = [])
  * @method PromiseInterface<BatchApproveOrdersWithoutReservationResponse> batchApproveOrdersWithoutReservationAsync(BatchApproveOrdersWithoutReservationRequest $request, array $optionalArgs = [])
  * @method PromiseInterface<BatchArchiveOrdersResponse> batchArchiveOrdersAsync(BatchArchiveOrdersRequest $request, array $optionalArgs = [])
@@ -96,12 +89,10 @@ use Psr\Log\LoggerInterface;
  * @method PromiseInterface<BatchDisapproveOrdersResponse> batchDisapproveOrdersAsync(BatchDisapproveOrdersRequest $request, array $optionalArgs = [])
  * @method PromiseInterface<BatchDisapproveOrdersWithoutReservationChangesResponse> batchDisapproveOrdersWithoutReservationChangesAsync(BatchDisapproveOrdersWithoutReservationChangesRequest $request, array $optionalArgs = [])
  * @method PromiseInterface<BatchPauseOrdersResponse> batchPauseOrdersAsync(BatchPauseOrdersRequest $request, array $optionalArgs = [])
- * @method PromiseInterface<BatchResumeAndOverbookOrdersResponse> batchResumeAndOverbookOrdersAsync(BatchResumeAndOverbookOrdersRequest $request, array $optionalArgs = [])
  * @method PromiseInterface<BatchResumeOrdersResponse> batchResumeOrdersAsync(BatchResumeOrdersRequest $request, array $optionalArgs = [])
  * @method PromiseInterface<BatchRetractOrdersResponse> batchRetractOrdersAsync(BatchRetractOrdersRequest $request, array $optionalArgs = [])
  * @method PromiseInterface<BatchRetractOrdersWithoutReservationChangesResponse> batchRetractOrdersWithoutReservationChangesAsync(BatchRetractOrdersWithoutReservationChangesRequest $request, array $optionalArgs = [])
  * @method PromiseInterface<BatchSubmitOrdersForApprovalResponse> batchSubmitOrdersForApprovalAsync(BatchSubmitOrdersForApprovalRequest $request, array $optionalArgs = [])
- * @method PromiseInterface<BatchSubmitOrdersForApprovalAndOverbookResponse> batchSubmitOrdersForApprovalAndOverbookAsync(BatchSubmitOrdersForApprovalAndOverbookRequest $request, array $optionalArgs = [])
  * @method PromiseInterface<BatchSubmitOrdersForApprovalWithoutReservationChangesResponse> batchSubmitOrdersForApprovalWithoutReservationChangesAsync(BatchSubmitOrdersForApprovalWithoutReservationChangesRequest $request, array $optionalArgs = [])
  * @method PromiseInterface<BatchUnarchiveOrdersResponse> batchUnarchiveOrdersAsync(BatchUnarchiveOrdersRequest $request, array $optionalArgs = [])
  * @method PromiseInterface<BatchUpdateOrdersResponse> batchUpdateOrdersAsync(BatchUpdateOrdersRequest $request, array $optionalArgs = [])
@@ -421,35 +412,6 @@ final class OrderServiceClient
     }
 
     /**
-     * Approves and overbooks a list of `Order` objects.
-     *
-     * The async variant is
-     * {@see OrderServiceClient::batchApproveAndOverbookOrdersAsync()} .
-     *
-     * @example samples/V1/OrderServiceClient/batch_approve_and_overbook_orders.php
-     *
-     * @param BatchApproveAndOverbookOrdersRequest $request     A request to house fields associated with the call.
-     * @param array                                $callOptions {
-     *     Optional.
-     *
-     *     @type RetrySettings|array $retrySettings
-     *           Retry settings to use for this call. Can be a {@see RetrySettings} object, or an
-     *           associative array of retry settings parameters. See the documentation on
-     *           {@see RetrySettings} for example usage.
-     * }
-     *
-     * @return BatchApproveAndOverbookOrdersResponse
-     *
-     * @throws ApiException Thrown if the API call fails.
-     */
-    public function batchApproveAndOverbookOrders(
-        BatchApproveAndOverbookOrdersRequest $request,
-        array $callOptions = []
-    ): BatchApproveAndOverbookOrdersResponse {
-        return $this->startApiCall('BatchApproveAndOverbookOrders', $request, $callOptions)->wait();
-    }
-
-    /**
      * Approves a list of `Order` objects.
      *
      * The async variant is {@see OrderServiceClient::batchApproveOrdersAsync()} .
@@ -677,35 +639,6 @@ final class OrderServiceClient
     }
 
     /**
-     * Resumes and overbooks a list of `Order` objects.
-     *
-     * The async variant is
-     * {@see OrderServiceClient::batchResumeAndOverbookOrdersAsync()} .
-     *
-     * @example samples/V1/OrderServiceClient/batch_resume_and_overbook_orders.php
-     *
-     * @param BatchResumeAndOverbookOrdersRequest $request     A request to house fields associated with the call.
-     * @param array                               $callOptions {
-     *     Optional.
-     *
-     *     @type RetrySettings|array $retrySettings
-     *           Retry settings to use for this call. Can be a {@see RetrySettings} object, or an
-     *           associative array of retry settings parameters. See the documentation on
-     *           {@see RetrySettings} for example usage.
-     * }
-     *
-     * @return BatchResumeAndOverbookOrdersResponse
-     *
-     * @throws ApiException Thrown if the API call fails.
-     */
-    public function batchResumeAndOverbookOrders(
-        BatchResumeAndOverbookOrdersRequest $request,
-        array $callOptions = []
-    ): BatchResumeAndOverbookOrdersResponse {
-        return $this->startApiCall('BatchResumeAndOverbookOrders', $request, $callOptions)->wait();
-    }
-
-    /**
      * Resumes a list of `Order` objects.
      *
      * The async variant is {@see OrderServiceClient::batchResumeOrdersAsync()} .
@@ -817,35 +750,6 @@ final class OrderServiceClient
         array $callOptions = []
     ): BatchSubmitOrdersForApprovalResponse {
         return $this->startApiCall('BatchSubmitOrdersForApproval', $request, $callOptions)->wait();
-    }
-
-    /**
-     * Submits and overbooks a list of `Order` objects for approval.
-     *
-     * The async variant is
-     * {@see OrderServiceClient::batchSubmitOrdersForApprovalAndOverbookAsync()} .
-     *
-     * @example samples/V1/OrderServiceClient/batch_submit_orders_for_approval_and_overbook.php
-     *
-     * @param BatchSubmitOrdersForApprovalAndOverbookRequest $request     A request to house fields associated with the call.
-     * @param array                                          $callOptions {
-     *     Optional.
-     *
-     *     @type RetrySettings|array $retrySettings
-     *           Retry settings to use for this call. Can be a {@see RetrySettings} object, or an
-     *           associative array of retry settings parameters. See the documentation on
-     *           {@see RetrySettings} for example usage.
-     * }
-     *
-     * @return BatchSubmitOrdersForApprovalAndOverbookResponse
-     *
-     * @throws ApiException Thrown if the API call fails.
-     */
-    public function batchSubmitOrdersForApprovalAndOverbook(
-        BatchSubmitOrdersForApprovalAndOverbookRequest $request,
-        array $callOptions = []
-    ): BatchSubmitOrdersForApprovalAndOverbookResponse {
-        return $this->startApiCall('BatchSubmitOrdersForApprovalAndOverbook', $request, $callOptions)->wait();
     }
 
     /**
@@ -969,7 +873,6 @@ final class OrderServiceClient
      * Lists `Order` objects.
      *
      * Fields used for literal matching in filter string:
-     * * `order_id`
      * * `display_name`
      * * `external_order_id`
      *

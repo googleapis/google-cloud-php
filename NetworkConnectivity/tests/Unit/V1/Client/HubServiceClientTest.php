@@ -40,10 +40,14 @@ use Google\Cloud\NetworkConnectivity\V1\AcceptHubSpokeResponse;
 use Google\Cloud\NetworkConnectivity\V1\AcceptSpokeUpdateRequest;
 use Google\Cloud\NetworkConnectivity\V1\AcceptSpokeUpdateResponse;
 use Google\Cloud\NetworkConnectivity\V1\Client\HubServiceClient;
+use Google\Cloud\NetworkConnectivity\V1\CreateGatewayAdvertisedRouteRequest;
 use Google\Cloud\NetworkConnectivity\V1\CreateHubRequest;
 use Google\Cloud\NetworkConnectivity\V1\CreateSpokeRequest;
+use Google\Cloud\NetworkConnectivity\V1\DeleteGatewayAdvertisedRouteRequest;
 use Google\Cloud\NetworkConnectivity\V1\DeleteHubRequest;
 use Google\Cloud\NetworkConnectivity\V1\DeleteSpokeRequest;
+use Google\Cloud\NetworkConnectivity\V1\GatewayAdvertisedRoute;
+use Google\Cloud\NetworkConnectivity\V1\GetGatewayAdvertisedRouteRequest;
 use Google\Cloud\NetworkConnectivity\V1\GetGroupRequest;
 use Google\Cloud\NetworkConnectivity\V1\GetHubRequest;
 use Google\Cloud\NetworkConnectivity\V1\GetRouteRequest;
@@ -52,6 +56,8 @@ use Google\Cloud\NetworkConnectivity\V1\GetSpokeRequest;
 use Google\Cloud\NetworkConnectivity\V1\Group;
 use Google\Cloud\NetworkConnectivity\V1\Hub;
 use Google\Cloud\NetworkConnectivity\V1\HubStatusEntry;
+use Google\Cloud\NetworkConnectivity\V1\ListGatewayAdvertisedRoutesRequest;
+use Google\Cloud\NetworkConnectivity\V1\ListGatewayAdvertisedRoutesResponse;
 use Google\Cloud\NetworkConnectivity\V1\ListGroupsRequest;
 use Google\Cloud\NetworkConnectivity\V1\ListGroupsResponse;
 use Google\Cloud\NetworkConnectivity\V1\ListHubSpokesRequest;
@@ -73,6 +79,7 @@ use Google\Cloud\NetworkConnectivity\V1\RejectSpokeUpdateResponse;
 use Google\Cloud\NetworkConnectivity\V1\Route;
 use Google\Cloud\NetworkConnectivity\V1\RouteTable;
 use Google\Cloud\NetworkConnectivity\V1\Spoke;
+use Google\Cloud\NetworkConnectivity\V1\UpdateGatewayAdvertisedRouteRequest;
 use Google\Cloud\NetworkConnectivity\V1\UpdateGroupRequest;
 use Google\Cloud\NetworkConnectivity\V1\UpdateHubRequest;
 use Google\Cloud\NetworkConnectivity\V1\UpdateSpokeRequest;
@@ -359,6 +366,155 @@ class HubServiceClientTest extends GeneratedTest
         $this->assertNull($response->getResult());
         $expectedOperationsRequestObject = new GetOperationRequest();
         $expectedOperationsRequestObject->setName('operations/acceptSpokeUpdateTest');
+        try {
+            $response->pollUntilComplete([
+                'initialPollDelayMillis' => 1,
+            ]);
+            // If the pollUntilComplete() method call did not throw, fail the test
+            $this->fail('Expected an ApiException, but no exception was thrown.');
+        } catch (ApiException $ex) {
+            $this->assertEquals($status->code, $ex->getCode());
+            $this->assertEquals($expectedExceptionMessage, $ex->getMessage());
+        }
+        // Call popReceivedCalls to ensure the stubs are exhausted
+        $transport->popReceivedCalls();
+        $operationsTransport->popReceivedCalls();
+        $this->assertTrue($transport->isExhausted());
+        $this->assertTrue($operationsTransport->isExhausted());
+    }
+
+    /** @test */
+    public function createGatewayAdvertisedRouteTest()
+    {
+        $operationsTransport = $this->createTransport();
+        $operationsClient = new OperationsClient([
+            'apiEndpoint' => '',
+            'transport' => $operationsTransport,
+            'credentials' => $this->createCredentials(),
+        ]);
+        $transport = $this->createTransport();
+        $gapicClient = $this->createClient([
+            'transport' => $transport,
+            'operationsClient' => $operationsClient,
+        ]);
+        $this->assertTrue($transport->isExhausted());
+        $this->assertTrue($operationsTransport->isExhausted());
+        // Mock response
+        $incompleteOperation = new Operation();
+        $incompleteOperation->setName('operations/createGatewayAdvertisedRouteTest');
+        $incompleteOperation->setDone(false);
+        $transport->addResponse($incompleteOperation);
+        $name = 'name3373707';
+        $description = 'description-1724546052';
+        $uniqueId = 'uniqueId-538310583';
+        $ipRange = 'ipRange1755705381';
+        $priority = 1165461084;
+        $expectedResponse = new GatewayAdvertisedRoute();
+        $expectedResponse->setName($name);
+        $expectedResponse->setDescription($description);
+        $expectedResponse->setUniqueId($uniqueId);
+        $expectedResponse->setIpRange($ipRange);
+        $expectedResponse->setPriority($priority);
+        $anyResponse = new Any();
+        $anyResponse->setValue($expectedResponse->serializeToString());
+        $completeOperation = new Operation();
+        $completeOperation->setName('operations/createGatewayAdvertisedRouteTest');
+        $completeOperation->setDone(true);
+        $completeOperation->setResponse($anyResponse);
+        $operationsTransport->addResponse($completeOperation);
+        // Mock request
+        $formattedParent = $gapicClient->spokeName('[PROJECT]', '[LOCATION]', '[SPOKE]');
+        $gatewayAdvertisedRouteId = 'gatewayAdvertisedRouteId760315192';
+        $gatewayAdvertisedRoute = new GatewayAdvertisedRoute();
+        $request = (new CreateGatewayAdvertisedRouteRequest())
+            ->setParent($formattedParent)
+            ->setGatewayAdvertisedRouteId($gatewayAdvertisedRouteId)
+            ->setGatewayAdvertisedRoute($gatewayAdvertisedRoute);
+        $response = $gapicClient->createGatewayAdvertisedRoute($request);
+        $this->assertFalse($response->isDone());
+        $this->assertNull($response->getResult());
+        $apiRequests = $transport->popReceivedCalls();
+        $this->assertSame(1, count($apiRequests));
+        $operationsRequestsEmpty = $operationsTransport->popReceivedCalls();
+        $this->assertSame(0, count($operationsRequestsEmpty));
+        $actualApiFuncCall = $apiRequests[0]->getFuncCall();
+        $actualApiRequestObject = $apiRequests[0]->getRequestObject();
+        $this->assertSame(
+            '/google.cloud.networkconnectivity.v1.HubService/CreateGatewayAdvertisedRoute',
+            $actualApiFuncCall
+        );
+        $actualValue = $actualApiRequestObject->getParent();
+        $this->assertProtobufEquals($formattedParent, $actualValue);
+        $actualValue = $actualApiRequestObject->getGatewayAdvertisedRouteId();
+        $this->assertProtobufEquals($gatewayAdvertisedRouteId, $actualValue);
+        $actualValue = $actualApiRequestObject->getGatewayAdvertisedRoute();
+        $this->assertProtobufEquals($gatewayAdvertisedRoute, $actualValue);
+        $expectedOperationsRequestObject = new GetOperationRequest();
+        $expectedOperationsRequestObject->setName('operations/createGatewayAdvertisedRouteTest');
+        $response->pollUntilComplete([
+            'initialPollDelayMillis' => 1,
+        ]);
+        $this->assertTrue($response->isDone());
+        $this->assertEquals($expectedResponse, $response->getResult());
+        $apiRequestsEmpty = $transport->popReceivedCalls();
+        $this->assertSame(0, count($apiRequestsEmpty));
+        $operationsRequests = $operationsTransport->popReceivedCalls();
+        $this->assertSame(1, count($operationsRequests));
+        $actualOperationsFuncCall = $operationsRequests[0]->getFuncCall();
+        $actualOperationsRequestObject = $operationsRequests[0]->getRequestObject();
+        $this->assertSame('/google.longrunning.Operations/GetOperation', $actualOperationsFuncCall);
+        $this->assertEquals($expectedOperationsRequestObject, $actualOperationsRequestObject);
+        $this->assertTrue($transport->isExhausted());
+        $this->assertTrue($operationsTransport->isExhausted());
+    }
+
+    /** @test */
+    public function createGatewayAdvertisedRouteExceptionTest()
+    {
+        $operationsTransport = $this->createTransport();
+        $operationsClient = new OperationsClient([
+            'apiEndpoint' => '',
+            'transport' => $operationsTransport,
+            'credentials' => $this->createCredentials(),
+        ]);
+        $transport = $this->createTransport();
+        $gapicClient = $this->createClient([
+            'transport' => $transport,
+            'operationsClient' => $operationsClient,
+        ]);
+        $this->assertTrue($transport->isExhausted());
+        $this->assertTrue($operationsTransport->isExhausted());
+        // Mock response
+        $incompleteOperation = new Operation();
+        $incompleteOperation->setName('operations/createGatewayAdvertisedRouteTest');
+        $incompleteOperation->setDone(false);
+        $transport->addResponse($incompleteOperation);
+        $status = new stdClass();
+        $status->code = Code::DATA_LOSS;
+        $status->details = 'internal error';
+        $expectedExceptionMessage = json_encode(
+            [
+                'message' => 'internal error',
+                'code' => Code::DATA_LOSS,
+                'status' => 'DATA_LOSS',
+                'details' => [],
+            ],
+            JSON_PRETTY_PRINT
+        );
+        $operationsTransport->addResponse(null, $status);
+        // Mock request
+        $formattedParent = $gapicClient->spokeName('[PROJECT]', '[LOCATION]', '[SPOKE]');
+        $gatewayAdvertisedRouteId = 'gatewayAdvertisedRouteId760315192';
+        $gatewayAdvertisedRoute = new GatewayAdvertisedRoute();
+        $request = (new CreateGatewayAdvertisedRouteRequest())
+            ->setParent($formattedParent)
+            ->setGatewayAdvertisedRouteId($gatewayAdvertisedRouteId)
+            ->setGatewayAdvertisedRoute($gatewayAdvertisedRoute);
+        $response = $gapicClient->createGatewayAdvertisedRoute($request);
+        $this->assertFalse($response->isDone());
+        $this->assertNull($response->getResult());
+        $expectedOperationsRequestObject = new GetOperationRequest();
+        $expectedOperationsRequestObject->setName('operations/createGatewayAdvertisedRouteTest');
         try {
             $response->pollUntilComplete([
                 'initialPollDelayMillis' => 1,
@@ -669,6 +825,141 @@ class HubServiceClientTest extends GeneratedTest
     }
 
     /** @test */
+    public function deleteGatewayAdvertisedRouteTest()
+    {
+        $operationsTransport = $this->createTransport();
+        $operationsClient = new OperationsClient([
+            'apiEndpoint' => '',
+            'transport' => $operationsTransport,
+            'credentials' => $this->createCredentials(),
+        ]);
+        $transport = $this->createTransport();
+        $gapicClient = $this->createClient([
+            'transport' => $transport,
+            'operationsClient' => $operationsClient,
+        ]);
+        $this->assertTrue($transport->isExhausted());
+        $this->assertTrue($operationsTransport->isExhausted());
+        // Mock response
+        $incompleteOperation = new Operation();
+        $incompleteOperation->setName('operations/deleteGatewayAdvertisedRouteTest');
+        $incompleteOperation->setDone(false);
+        $transport->addResponse($incompleteOperation);
+        $expectedResponse = new GPBEmpty();
+        $anyResponse = new Any();
+        $anyResponse->setValue($expectedResponse->serializeToString());
+        $completeOperation = new Operation();
+        $completeOperation->setName('operations/deleteGatewayAdvertisedRouteTest');
+        $completeOperation->setDone(true);
+        $completeOperation->setResponse($anyResponse);
+        $operationsTransport->addResponse($completeOperation);
+        // Mock request
+        $formattedName = $gapicClient->gatewayAdvertisedRouteName(
+            '[PROJECT]',
+            '[LOCATION]',
+            '[SPOKE]',
+            '[GATEWAY_ADVERTISED_ROUTE]'
+        );
+        $request = (new DeleteGatewayAdvertisedRouteRequest())->setName($formattedName);
+        $response = $gapicClient->deleteGatewayAdvertisedRoute($request);
+        $this->assertFalse($response->isDone());
+        $this->assertNull($response->getResult());
+        $apiRequests = $transport->popReceivedCalls();
+        $this->assertSame(1, count($apiRequests));
+        $operationsRequestsEmpty = $operationsTransport->popReceivedCalls();
+        $this->assertSame(0, count($operationsRequestsEmpty));
+        $actualApiFuncCall = $apiRequests[0]->getFuncCall();
+        $actualApiRequestObject = $apiRequests[0]->getRequestObject();
+        $this->assertSame(
+            '/google.cloud.networkconnectivity.v1.HubService/DeleteGatewayAdvertisedRoute',
+            $actualApiFuncCall
+        );
+        $actualValue = $actualApiRequestObject->getName();
+        $this->assertProtobufEquals($formattedName, $actualValue);
+        $expectedOperationsRequestObject = new GetOperationRequest();
+        $expectedOperationsRequestObject->setName('operations/deleteGatewayAdvertisedRouteTest');
+        $response->pollUntilComplete([
+            'initialPollDelayMillis' => 1,
+        ]);
+        $this->assertTrue($response->isDone());
+        $this->assertEquals($expectedResponse, $response->getResult());
+        $apiRequestsEmpty = $transport->popReceivedCalls();
+        $this->assertSame(0, count($apiRequestsEmpty));
+        $operationsRequests = $operationsTransport->popReceivedCalls();
+        $this->assertSame(1, count($operationsRequests));
+        $actualOperationsFuncCall = $operationsRequests[0]->getFuncCall();
+        $actualOperationsRequestObject = $operationsRequests[0]->getRequestObject();
+        $this->assertSame('/google.longrunning.Operations/GetOperation', $actualOperationsFuncCall);
+        $this->assertEquals($expectedOperationsRequestObject, $actualOperationsRequestObject);
+        $this->assertTrue($transport->isExhausted());
+        $this->assertTrue($operationsTransport->isExhausted());
+    }
+
+    /** @test */
+    public function deleteGatewayAdvertisedRouteExceptionTest()
+    {
+        $operationsTransport = $this->createTransport();
+        $operationsClient = new OperationsClient([
+            'apiEndpoint' => '',
+            'transport' => $operationsTransport,
+            'credentials' => $this->createCredentials(),
+        ]);
+        $transport = $this->createTransport();
+        $gapicClient = $this->createClient([
+            'transport' => $transport,
+            'operationsClient' => $operationsClient,
+        ]);
+        $this->assertTrue($transport->isExhausted());
+        $this->assertTrue($operationsTransport->isExhausted());
+        // Mock response
+        $incompleteOperation = new Operation();
+        $incompleteOperation->setName('operations/deleteGatewayAdvertisedRouteTest');
+        $incompleteOperation->setDone(false);
+        $transport->addResponse($incompleteOperation);
+        $status = new stdClass();
+        $status->code = Code::DATA_LOSS;
+        $status->details = 'internal error';
+        $expectedExceptionMessage = json_encode(
+            [
+                'message' => 'internal error',
+                'code' => Code::DATA_LOSS,
+                'status' => 'DATA_LOSS',
+                'details' => [],
+            ],
+            JSON_PRETTY_PRINT
+        );
+        $operationsTransport->addResponse(null, $status);
+        // Mock request
+        $formattedName = $gapicClient->gatewayAdvertisedRouteName(
+            '[PROJECT]',
+            '[LOCATION]',
+            '[SPOKE]',
+            '[GATEWAY_ADVERTISED_ROUTE]'
+        );
+        $request = (new DeleteGatewayAdvertisedRouteRequest())->setName($formattedName);
+        $response = $gapicClient->deleteGatewayAdvertisedRoute($request);
+        $this->assertFalse($response->isDone());
+        $this->assertNull($response->getResult());
+        $expectedOperationsRequestObject = new GetOperationRequest();
+        $expectedOperationsRequestObject->setName('operations/deleteGatewayAdvertisedRouteTest');
+        try {
+            $response->pollUntilComplete([
+                'initialPollDelayMillis' => 1,
+            ]);
+            // If the pollUntilComplete() method call did not throw, fail the test
+            $this->fail('Expected an ApiException, but no exception was thrown.');
+        } catch (ApiException $ex) {
+            $this->assertEquals($status->code, $ex->getCode());
+            $this->assertEquals($expectedExceptionMessage, $ex->getMessage());
+        }
+        // Call popReceivedCalls to ensure the stubs are exhausted
+        $transport->popReceivedCalls();
+        $operationsTransport->popReceivedCalls();
+        $this->assertTrue($transport->isExhausted());
+        $this->assertTrue($operationsTransport->isExhausted());
+    }
+
+    /** @test */
     public function deleteHubTest()
     {
         $operationsTransport = $this->createTransport();
@@ -910,6 +1201,89 @@ class HubServiceClientTest extends GeneratedTest
         $operationsTransport->popReceivedCalls();
         $this->assertTrue($transport->isExhausted());
         $this->assertTrue($operationsTransport->isExhausted());
+    }
+
+    /** @test */
+    public function getGatewayAdvertisedRouteTest()
+    {
+        $transport = $this->createTransport();
+        $gapicClient = $this->createClient([
+            'transport' => $transport,
+        ]);
+        $this->assertTrue($transport->isExhausted());
+        // Mock response
+        $name2 = 'name2-1052831874';
+        $description = 'description-1724546052';
+        $uniqueId = 'uniqueId-538310583';
+        $ipRange = 'ipRange1755705381';
+        $priority = 1165461084;
+        $expectedResponse = new GatewayAdvertisedRoute();
+        $expectedResponse->setName($name2);
+        $expectedResponse->setDescription($description);
+        $expectedResponse->setUniqueId($uniqueId);
+        $expectedResponse->setIpRange($ipRange);
+        $expectedResponse->setPriority($priority);
+        $transport->addResponse($expectedResponse);
+        // Mock request
+        $formattedName = $gapicClient->gatewayAdvertisedRouteName(
+            '[PROJECT]',
+            '[LOCATION]',
+            '[SPOKE]',
+            '[GATEWAY_ADVERTISED_ROUTE]'
+        );
+        $request = (new GetGatewayAdvertisedRouteRequest())->setName($formattedName);
+        $response = $gapicClient->getGatewayAdvertisedRoute($request);
+        $this->assertEquals($expectedResponse, $response);
+        $actualRequests = $transport->popReceivedCalls();
+        $this->assertSame(1, count($actualRequests));
+        $actualFuncCall = $actualRequests[0]->getFuncCall();
+        $actualRequestObject = $actualRequests[0]->getRequestObject();
+        $this->assertSame('/google.cloud.networkconnectivity.v1.HubService/GetGatewayAdvertisedRoute', $actualFuncCall);
+        $actualValue = $actualRequestObject->getName();
+        $this->assertProtobufEquals($formattedName, $actualValue);
+        $this->assertTrue($transport->isExhausted());
+    }
+
+    /** @test */
+    public function getGatewayAdvertisedRouteExceptionTest()
+    {
+        $transport = $this->createTransport();
+        $gapicClient = $this->createClient([
+            'transport' => $transport,
+        ]);
+        $this->assertTrue($transport->isExhausted());
+        $status = new stdClass();
+        $status->code = Code::DATA_LOSS;
+        $status->details = 'internal error';
+        $expectedExceptionMessage = json_encode(
+            [
+                'message' => 'internal error',
+                'code' => Code::DATA_LOSS,
+                'status' => 'DATA_LOSS',
+                'details' => [],
+            ],
+            JSON_PRETTY_PRINT
+        );
+        $transport->addResponse(null, $status);
+        // Mock request
+        $formattedName = $gapicClient->gatewayAdvertisedRouteName(
+            '[PROJECT]',
+            '[LOCATION]',
+            '[SPOKE]',
+            '[GATEWAY_ADVERTISED_ROUTE]'
+        );
+        $request = (new GetGatewayAdvertisedRouteRequest())->setName($formattedName);
+        try {
+            $gapicClient->getGatewayAdvertisedRoute($request);
+            // If the $gapicClient method call did not throw, fail the test
+            $this->fail('Expected an ApiException, but no exception was thrown.');
+        } catch (ApiException $ex) {
+            $this->assertEquals($status->code, $ex->getCode());
+            $this->assertEquals($expectedExceptionMessage, $ex->getMessage());
+        }
+        // Call popReceivedCalls to ensure the stub is exhausted
+        $transport->popReceivedCalls();
+        $this->assertTrue($transport->isExhausted());
     }
 
     /** @test */
@@ -1264,6 +1638,80 @@ class HubServiceClientTest extends GeneratedTest
         $request = (new GetSpokeRequest())->setName($formattedName);
         try {
             $gapicClient->getSpoke($request);
+            // If the $gapicClient method call did not throw, fail the test
+            $this->fail('Expected an ApiException, but no exception was thrown.');
+        } catch (ApiException $ex) {
+            $this->assertEquals($status->code, $ex->getCode());
+            $this->assertEquals($expectedExceptionMessage, $ex->getMessage());
+        }
+        // Call popReceivedCalls to ensure the stub is exhausted
+        $transport->popReceivedCalls();
+        $this->assertTrue($transport->isExhausted());
+    }
+
+    /** @test */
+    public function listGatewayAdvertisedRoutesTest()
+    {
+        $transport = $this->createTransport();
+        $gapicClient = $this->createClient([
+            'transport' => $transport,
+        ]);
+        $this->assertTrue($transport->isExhausted());
+        // Mock response
+        $nextPageToken = '';
+        $gatewayAdvertisedRoutesElement = new GatewayAdvertisedRoute();
+        $gatewayAdvertisedRoutes = [$gatewayAdvertisedRoutesElement];
+        $expectedResponse = new ListGatewayAdvertisedRoutesResponse();
+        $expectedResponse->setNextPageToken($nextPageToken);
+        $expectedResponse->setGatewayAdvertisedRoutes($gatewayAdvertisedRoutes);
+        $transport->addResponse($expectedResponse);
+        // Mock request
+        $formattedParent = $gapicClient->spokeName('[PROJECT]', '[LOCATION]', '[SPOKE]');
+        $request = (new ListGatewayAdvertisedRoutesRequest())->setParent($formattedParent);
+        $response = $gapicClient->listGatewayAdvertisedRoutes($request);
+        $this->assertEquals($expectedResponse, $response->getPage()->getResponseObject());
+        $resources = iterator_to_array($response->iterateAllElements());
+        $this->assertSame(1, count($resources));
+        $this->assertEquals($expectedResponse->getGatewayAdvertisedRoutes()[0], $resources[0]);
+        $actualRequests = $transport->popReceivedCalls();
+        $this->assertSame(1, count($actualRequests));
+        $actualFuncCall = $actualRequests[0]->getFuncCall();
+        $actualRequestObject = $actualRequests[0]->getRequestObject();
+        $this->assertSame(
+            '/google.cloud.networkconnectivity.v1.HubService/ListGatewayAdvertisedRoutes',
+            $actualFuncCall
+        );
+        $actualValue = $actualRequestObject->getParent();
+        $this->assertProtobufEquals($formattedParent, $actualValue);
+        $this->assertTrue($transport->isExhausted());
+    }
+
+    /** @test */
+    public function listGatewayAdvertisedRoutesExceptionTest()
+    {
+        $transport = $this->createTransport();
+        $gapicClient = $this->createClient([
+            'transport' => $transport,
+        ]);
+        $this->assertTrue($transport->isExhausted());
+        $status = new stdClass();
+        $status->code = Code::DATA_LOSS;
+        $status->details = 'internal error';
+        $expectedExceptionMessage = json_encode(
+            [
+                'message' => 'internal error',
+                'code' => Code::DATA_LOSS,
+                'status' => 'DATA_LOSS',
+                'details' => [],
+            ],
+            JSON_PRETTY_PRINT
+        );
+        $transport->addResponse(null, $status);
+        // Mock request
+        $formattedParent = $gapicClient->spokeName('[PROJECT]', '[LOCATION]', '[SPOKE]');
+        $request = (new ListGatewayAdvertisedRoutesRequest())->setParent($formattedParent);
+        try {
+            $gapicClient->listGatewayAdvertisedRoutes($request);
             // If the $gapicClient method call did not throw, fail the test
             $this->fail('Expected an ApiException, but no exception was thrown.');
         } catch (ApiException $ex) {
@@ -2017,6 +2465,141 @@ class HubServiceClientTest extends GeneratedTest
         $this->assertNull($response->getResult());
         $expectedOperationsRequestObject = new GetOperationRequest();
         $expectedOperationsRequestObject->setName('operations/rejectSpokeUpdateTest');
+        try {
+            $response->pollUntilComplete([
+                'initialPollDelayMillis' => 1,
+            ]);
+            // If the pollUntilComplete() method call did not throw, fail the test
+            $this->fail('Expected an ApiException, but no exception was thrown.');
+        } catch (ApiException $ex) {
+            $this->assertEquals($status->code, $ex->getCode());
+            $this->assertEquals($expectedExceptionMessage, $ex->getMessage());
+        }
+        // Call popReceivedCalls to ensure the stubs are exhausted
+        $transport->popReceivedCalls();
+        $operationsTransport->popReceivedCalls();
+        $this->assertTrue($transport->isExhausted());
+        $this->assertTrue($operationsTransport->isExhausted());
+    }
+
+    /** @test */
+    public function updateGatewayAdvertisedRouteTest()
+    {
+        $operationsTransport = $this->createTransport();
+        $operationsClient = new OperationsClient([
+            'apiEndpoint' => '',
+            'transport' => $operationsTransport,
+            'credentials' => $this->createCredentials(),
+        ]);
+        $transport = $this->createTransport();
+        $gapicClient = $this->createClient([
+            'transport' => $transport,
+            'operationsClient' => $operationsClient,
+        ]);
+        $this->assertTrue($transport->isExhausted());
+        $this->assertTrue($operationsTransport->isExhausted());
+        // Mock response
+        $incompleteOperation = new Operation();
+        $incompleteOperation->setName('operations/updateGatewayAdvertisedRouteTest');
+        $incompleteOperation->setDone(false);
+        $transport->addResponse($incompleteOperation);
+        $name = 'name3373707';
+        $description = 'description-1724546052';
+        $uniqueId = 'uniqueId-538310583';
+        $ipRange = 'ipRange1755705381';
+        $priority = 1165461084;
+        $expectedResponse = new GatewayAdvertisedRoute();
+        $expectedResponse->setName($name);
+        $expectedResponse->setDescription($description);
+        $expectedResponse->setUniqueId($uniqueId);
+        $expectedResponse->setIpRange($ipRange);
+        $expectedResponse->setPriority($priority);
+        $anyResponse = new Any();
+        $anyResponse->setValue($expectedResponse->serializeToString());
+        $completeOperation = new Operation();
+        $completeOperation->setName('operations/updateGatewayAdvertisedRouteTest');
+        $completeOperation->setDone(true);
+        $completeOperation->setResponse($anyResponse);
+        $operationsTransport->addResponse($completeOperation);
+        // Mock request
+        $gatewayAdvertisedRoute = new GatewayAdvertisedRoute();
+        $request = (new UpdateGatewayAdvertisedRouteRequest())->setGatewayAdvertisedRoute($gatewayAdvertisedRoute);
+        $response = $gapicClient->updateGatewayAdvertisedRoute($request);
+        $this->assertFalse($response->isDone());
+        $this->assertNull($response->getResult());
+        $apiRequests = $transport->popReceivedCalls();
+        $this->assertSame(1, count($apiRequests));
+        $operationsRequestsEmpty = $operationsTransport->popReceivedCalls();
+        $this->assertSame(0, count($operationsRequestsEmpty));
+        $actualApiFuncCall = $apiRequests[0]->getFuncCall();
+        $actualApiRequestObject = $apiRequests[0]->getRequestObject();
+        $this->assertSame(
+            '/google.cloud.networkconnectivity.v1.HubService/UpdateGatewayAdvertisedRoute',
+            $actualApiFuncCall
+        );
+        $actualValue = $actualApiRequestObject->getGatewayAdvertisedRoute();
+        $this->assertProtobufEquals($gatewayAdvertisedRoute, $actualValue);
+        $expectedOperationsRequestObject = new GetOperationRequest();
+        $expectedOperationsRequestObject->setName('operations/updateGatewayAdvertisedRouteTest');
+        $response->pollUntilComplete([
+            'initialPollDelayMillis' => 1,
+        ]);
+        $this->assertTrue($response->isDone());
+        $this->assertEquals($expectedResponse, $response->getResult());
+        $apiRequestsEmpty = $transport->popReceivedCalls();
+        $this->assertSame(0, count($apiRequestsEmpty));
+        $operationsRequests = $operationsTransport->popReceivedCalls();
+        $this->assertSame(1, count($operationsRequests));
+        $actualOperationsFuncCall = $operationsRequests[0]->getFuncCall();
+        $actualOperationsRequestObject = $operationsRequests[0]->getRequestObject();
+        $this->assertSame('/google.longrunning.Operations/GetOperation', $actualOperationsFuncCall);
+        $this->assertEquals($expectedOperationsRequestObject, $actualOperationsRequestObject);
+        $this->assertTrue($transport->isExhausted());
+        $this->assertTrue($operationsTransport->isExhausted());
+    }
+
+    /** @test */
+    public function updateGatewayAdvertisedRouteExceptionTest()
+    {
+        $operationsTransport = $this->createTransport();
+        $operationsClient = new OperationsClient([
+            'apiEndpoint' => '',
+            'transport' => $operationsTransport,
+            'credentials' => $this->createCredentials(),
+        ]);
+        $transport = $this->createTransport();
+        $gapicClient = $this->createClient([
+            'transport' => $transport,
+            'operationsClient' => $operationsClient,
+        ]);
+        $this->assertTrue($transport->isExhausted());
+        $this->assertTrue($operationsTransport->isExhausted());
+        // Mock response
+        $incompleteOperation = new Operation();
+        $incompleteOperation->setName('operations/updateGatewayAdvertisedRouteTest');
+        $incompleteOperation->setDone(false);
+        $transport->addResponse($incompleteOperation);
+        $status = new stdClass();
+        $status->code = Code::DATA_LOSS;
+        $status->details = 'internal error';
+        $expectedExceptionMessage = json_encode(
+            [
+                'message' => 'internal error',
+                'code' => Code::DATA_LOSS,
+                'status' => 'DATA_LOSS',
+                'details' => [],
+            ],
+            JSON_PRETTY_PRINT
+        );
+        $operationsTransport->addResponse(null, $status);
+        // Mock request
+        $gatewayAdvertisedRoute = new GatewayAdvertisedRoute();
+        $request = (new UpdateGatewayAdvertisedRouteRequest())->setGatewayAdvertisedRoute($gatewayAdvertisedRoute);
+        $response = $gapicClient->updateGatewayAdvertisedRoute($request);
+        $this->assertFalse($response->isDone());
+        $this->assertNull($response->getResult());
+        $expectedOperationsRequestObject = new GetOperationRequest();
+        $expectedOperationsRequestObject->setName('operations/updateGatewayAdvertisedRouteTest');
         try {
             $response->pollUntilComplete([
                 'initialPollDelayMillis' => 1,

@@ -60,6 +60,17 @@ return [
                     ],
                 ],
             ],
+            'GetChatAppConfig' => [
+                'method' => 'get',
+                'uriTemplate' => '/v1/{name=projects/*/chatAppConfig}',
+                'placeholders' => [
+                    'name' => [
+                        'getters' => [
+                            'getName',
+                        ],
+                    ],
+                ],
+            ],
             'GetDeployment' => [
                 'method' => 'get',
                 'uriTemplate' => '/v1/{name=projects/*/deployments/*}',
@@ -125,6 +136,19 @@ return [
                 'placeholders' => [
                     'name' => [
                         'getters' => [
+                            'getName',
+                        ],
+                    ],
+                ],
+            ],
+            'UpdateChatAppConfig' => [
+                'method' => 'patch',
+                'uriTemplate' => '/v1/{chat_app_config.name=projects/*/chatAppConfig}',
+                'body' => 'chat_app_config',
+                'placeholders' => [
+                    'chat_app_config.name' => [
+                        'getters' => [
+                            'getChatAppConfig',
                             'getName',
                         ],
                     ],

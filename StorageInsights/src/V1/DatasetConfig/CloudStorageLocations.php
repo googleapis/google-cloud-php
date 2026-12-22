@@ -16,7 +16,9 @@ use Google\Protobuf\RepeatedField;
 class CloudStorageLocations extends \Google\Protobuf\Internal\Message
 {
     /**
-     * Generated from protobuf field <code>repeated string locations = 1;</code>
+     * Optional. The list of Cloud Storage locations.
+     *
+     * Generated from protobuf field <code>repeated string locations = 1 [(.google.api.field_behavior) = OPTIONAL];</code>
      */
     private $locations;
 
@@ -27,6 +29,7 @@ class CloudStorageLocations extends \Google\Protobuf\Internal\Message
      *     Optional. Data for populating the Message object.
      *
      *     @type string[] $locations
+     *           Optional. The list of Cloud Storage locations.
      * }
      */
     public function __construct($data = NULL) {
@@ -35,7 +38,9 @@ class CloudStorageLocations extends \Google\Protobuf\Internal\Message
     }
 
     /**
-     * Generated from protobuf field <code>repeated string locations = 1;</code>
+     * Optional. The list of Cloud Storage locations.
+     *
+     * Generated from protobuf field <code>repeated string locations = 1 [(.google.api.field_behavior) = OPTIONAL];</code>
      * @return RepeatedField<string>
      */
     public function getLocations()
@@ -44,7 +49,9 @@ class CloudStorageLocations extends \Google\Protobuf\Internal\Message
     }
 
     /**
-     * Generated from protobuf field <code>repeated string locations = 1;</code>
+     * Optional. The list of Cloud Storage locations.
+     *
+     * Generated from protobuf field <code>repeated string locations = 1 [(.google.api.field_behavior) = OPTIONAL];</code>
      * @param string[] $var
      * @return $this
      */

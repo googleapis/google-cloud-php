@@ -23,13 +23,6 @@ class AdUnit extends \Google\Protobuf\Internal\Message
      */
     protected $name = '';
     /**
-     * Output only. Deprecated: AdUnit ID.
-     *
-     * Generated from protobuf field <code>int64 ad_unit_id = 15 [deprecated = true, (.google.api.field_behavior) = OUTPUT_ONLY];</code>
-     * @deprecated
-     */
-    protected $ad_unit_id = 0;
-    /**
      * Required. Immutable. The AdUnit's parent. Every ad unit has a parent except
      * for the root ad unit, which is created by Google. Format:
      * "networks/{network_code}/adUnits/{ad_unit_id}"
@@ -208,6 +201,13 @@ class AdUnit extends \Google\Protobuf\Internal\Message
      * Generated from protobuf field <code>optional .google.ads.admanager.v1.RefreshRateTypeEnum.RefreshRateType refresh_rate_type = 78 [(.google.api.field_behavior) = OPTIONAL, (.google.api.field_behavior) = NON_EMPTY_DEFAULT];</code>
      */
     protected $refresh_rate_type = null;
+    /**
+     * Optional. The CTV application that this ad unit is associated with.
+     * Format: `networks/{network_code}/applications/{application_id}`
+     *
+     * Generated from protobuf field <code>optional string ctv_application = 79 [(.google.api.field_behavior) = OPTIONAL, (.google.api.resource_reference) = {</code>
+     */
+    protected $ctv_application = null;
 
     /**
      * Constructor.
@@ -218,8 +218,6 @@ class AdUnit extends \Google\Protobuf\Internal\Message
      *     @type string $name
      *           Identifier. The resource name of the AdUnit.
      *           Format: `networks/{network_code}/adUnits/{ad_unit_id}`
-     *     @type int|string $ad_unit_id
-     *           Output only. Deprecated: AdUnit ID.
      *     @type string $parent_ad_unit
      *           Required. Immutable. The AdUnit's parent. Every ad unit has a parent except
      *           for the root ad unit, which is created by Google. Format:
@@ -302,6 +300,9 @@ class AdUnit extends \Google\Protobuf\Internal\Message
      *     @type int $refresh_rate_type
      *           Optional. Non-empty default. Defines the type of refresh rate control for
      *           this ad unit. This field defaults to `DISABLED`.
+     *     @type string $ctv_application
+     *           Optional. The CTV application that this ad unit is associated with.
+     *           Format: `networks/{network_code}/applications/{application_id}`
      * }
      */
     public function __construct($data = NULL) {
@@ -333,38 +334,6 @@ class AdUnit extends \Google\Protobuf\Internal\Message
     {
         GPBUtil::checkString($var, True);
         $this->name = $var;
-
-        return $this;
-    }
-
-    /**
-     * Output only. Deprecated: AdUnit ID.
-     *
-     * Generated from protobuf field <code>int64 ad_unit_id = 15 [deprecated = true, (.google.api.field_behavior) = OUTPUT_ONLY];</code>
-     * @return int|string
-     * @deprecated
-     */
-    public function getAdUnitId()
-    {
-        if ($this->ad_unit_id !== 0) {
-            @trigger_error('ad_unit_id is deprecated.', E_USER_DEPRECATED);
-        }
-        return $this->ad_unit_id;
-    }
-
-    /**
-     * Output only. Deprecated: AdUnit ID.
-     *
-     * Generated from protobuf field <code>int64 ad_unit_id = 15 [deprecated = true, (.google.api.field_behavior) = OUTPUT_ONLY];</code>
-     * @param int|string $var
-     * @return $this
-     * @deprecated
-     */
-    public function setAdUnitId($var)
-    {
-        @trigger_error('ad_unit_id is deprecated.', E_USER_DEPRECATED);
-        GPBUtil::checkInt64($var);
-        $this->ad_unit_id = $var;
 
         return $this;
     }
@@ -1227,6 +1196,44 @@ class AdUnit extends \Google\Protobuf\Internal\Message
     {
         GPBUtil::checkEnum($var, \Google\Ads\AdManager\V1\RefreshRateTypeEnum\RefreshRateType::class);
         $this->refresh_rate_type = $var;
+
+        return $this;
+    }
+
+    /**
+     * Optional. The CTV application that this ad unit is associated with.
+     * Format: `networks/{network_code}/applications/{application_id}`
+     *
+     * Generated from protobuf field <code>optional string ctv_application = 79 [(.google.api.field_behavior) = OPTIONAL, (.google.api.resource_reference) = {</code>
+     * @return string
+     */
+    public function getCtvApplication()
+    {
+        return isset($this->ctv_application) ? $this->ctv_application : '';
+    }
+
+    public function hasCtvApplication()
+    {
+        return isset($this->ctv_application);
+    }
+
+    public function clearCtvApplication()
+    {
+        unset($this->ctv_application);
+    }
+
+    /**
+     * Optional. The CTV application that this ad unit is associated with.
+     * Format: `networks/{network_code}/applications/{application_id}`
+     *
+     * Generated from protobuf field <code>optional string ctv_application = 79 [(.google.api.field_behavior) = OPTIONAL, (.google.api.resource_reference) = {</code>
+     * @param string $var
+     * @return $this
+     */
+    public function setCtvApplication($var)
+    {
+        GPBUtil::checkString($var, True);
+        $this->ctv_application = $var;
 
         return $this;
     }

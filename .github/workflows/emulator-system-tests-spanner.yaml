@@ -1,36 +1,33 @@
 on:
-  push:
-    branches:
-      - main
-    paths:
-      - 'Spanner/**'
-      - '.github/workflows/emulator-system-tests-spanner.yaml'
+  release:
+    types: [published]
   pull_request:
     paths:
       - 'Spanner/**'
       - '.github/workflows/emulator-system-tests-spanner.yaml'
+      - '.github/configure-local-deps.sh'
 name: Emulator System Tests
 permissions:
   contents: read
 jobs:
   test:
-    name: Spanner
+    name: "Emulator System Tests: Spanner"
     runs-on: 'ubuntu-26.04'
     services:
       emulator:
-        image: gcr.io/cloud-spanner-emulator/emulator:1.5.58@sha256:e5bb3535cb3c1e821802531efd9a1d29bbf9804db57a4ae36731764926e3bcb8
+        image: gcr.io/cloud-spanner-emulator/emulator:1.5.61@sha256:70ec012f4c286ba2e7d5f38b81d1e2ddc6aef215553cbbad9239c194068a1b55
         ports:
           - 9010:9010
           - 9020:9020
 
     steps:
       - name: Checkout code
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
 
       - name: Create Spanner instance
-        uses: google-github-actions/setup-gcloud@aa5489c8933f4cc7a4f7d45035b3b1440c9c10db # v3
+        uses: google-github-actions/setup-gcloud@aa5489c8933f4cc7a4f7d45035b3b1440c9c10db # v3.0.1
         with:
           version: '516.0.0'
       - run: gcloud info
@@ -41,18 +38,16 @@ jobs:
       - run: gcloud spanner instances create google-cloud-php-system-tests --config=emulator-config --description="Test Instance" --nodes=1
 
       - name: Setup PHP
-        uses: shivammathur/setup-php@eb7c497e18156a6bbabfef1d3a82760b9eda3962 # v2
+        uses: shivammathur/setup-php@eb7c497e18156a6bbabfef1d3a82760b9eda3962 # 2.40.0
         with:
           php-version: '8.4'
           ini-values: grpc.enable_fork_support=1
-          tools: pecl
           extensions: bcmath, grpc, pcntl
 
       - name: Install dependencies
         run: |
-          # ensure composer uses local Core instead of pulling from packagist
-          composer config repositories.local  --json '{"type":"path", "url": "../Core", "options": {"versions": {"google/cloud-core": "1.100"}},"canonical":false}' -d Spanner
-          composer update --prefer-dist --no-interaction --no-suggest -d Spanner/
+          bash .github/configure-local-deps.sh Spanner
+          COMPOSER=composer-local.json composer update --prefer-dist --no-interaction --no-suggest -d Spanner/
 
       - name: Run system tests
         run: |

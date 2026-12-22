@@ -9,7 +9,8 @@ use Google\Protobuf\Internal\GPBUtil;
 use Google\Protobuf\RepeatedField;
 
 /**
- * The forecast of delivery for a list of [ProposalLineItem][] or
+ * The forecast of delivery for a list of
+ * [ProposalLineItem][google.ads.admanager.v1.ProposalLineItem] or
  * [LineItem][google.ads.admanager.v1.LineItem] objects to be reserved at the
  * same time.
  *

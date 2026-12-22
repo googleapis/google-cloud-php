@@ -19,6 +19,8 @@ namespace Google\Cloud\Core;
 
 /**
  * Provides common value mapping methods.
+ *
+ * @deprecated Use `\Google\Cloud\Core\TimeTrait` instead.
  */
 trait ValueMapperTrait
 {

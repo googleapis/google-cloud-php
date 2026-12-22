@@ -23,6 +23,7 @@ use Iterator;
 /**
  * Class ExcludeFilter is used to exclude directories from an iterable list
  *
+ * @deprecated Unused internal snippet coverage helper.
  * @experimental
  * @internal
  */
