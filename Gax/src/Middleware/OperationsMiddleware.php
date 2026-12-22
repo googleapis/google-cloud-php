@@ -71,7 +71,7 @@ class OperationsMiddleware implements MiddlewareInterface
                 'lastProtoResponse' => $response
             ];
             $operationNameMethod = $options['operationNameMethod'] ?? 'getName';
-            $operationName = method_exists($response, $operationNameMethod)
+            $operationName = is_callable([$response, $operationNameMethod])
                 ? (string) $response->$operationNameMethod()
                 : '';
             return new OperationResponse($operationName, $this->operationsClient, $options);

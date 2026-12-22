@@ -36,6 +36,7 @@ use Google\ApiCore\Call;
 use Google\LongRunning\Client\OperationsClient;
 use Google\ApiCore\Middleware\OperationsMiddleware;
 use Google\ApiCore\Testing\MockRequest;
+use Google\Protobuf\Internal\Message;
 use GuzzleHttp\Promise\Promise;
 use PHPUnit\Framework\TestCase;
 use Prophecy\PhpUnit\ProphecyTrait;
@@ -65,5 +66,34 @@ class OperationsMiddlewareTest extends TestCase
         )->wait();
 
         $this->assertEquals('abc', $response->getName());
+    }
+
+    public function testOperationNameMethodMagicCall()
+    {
+        $call = $this->prophesize(Call::class);
+        $operationsClient = $this->prophesize(OperationsClient::class);
+
+        $handler = function (Call $call, $options) {
+            return $promise = new Promise(function () use (&$promise) {
+                $response = new class() extends Message {
+                    public function __construct()
+                    {
+                    }
+
+                    public function __call(string $name, array $arguments): mixed
+                    {
+                        return $name === 'getName' ? 'operations/magic-123' : null;
+                    }
+                };
+                $promise->resolve($response);
+            });
+        };
+        $middleware = new OperationsMiddleware($handler, $operationsClient->reveal(), []);
+        $response = $middleware(
+            $call->reveal(),
+            []
+        )->wait();
+
+        $this->assertEquals('operations/magic-123', $response->getName());
     }
 }
