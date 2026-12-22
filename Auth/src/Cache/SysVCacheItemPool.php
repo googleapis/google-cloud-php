@@ -346,7 +346,7 @@ class SysVCacheItemPool implements CacheItemPoolInterface
         if ($stat === false
             || ($stat['mode'] & 0170000) !== 0040000
             || ($uid !== null && $stat['uid'] !== $uid)
-            || ($stat['mode'] & 0077) !== 0
+            || (PHP_OS_FAMILY !== 'Windows' && ($stat['mode'] & 0077) !== 0)
         ) {
             throw new \RuntimeException(sprintf('Insecure or invalid SysV key directory: %s', $keyDir));
         }

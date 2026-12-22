@@ -218,6 +218,10 @@ class SysVCacheItemPoolTest extends BaseTest
 
     public function testResolveIpcKeyRejectsInsecureDirectory()
     {
+        if (PHP_OS_FAMILY === 'Windows') {
+            $this->markTestSkipped('POSIX directory mode bits are not enforced on Windows');
+        }
+
         $baseDir = sys_get_temp_dir() . '/google-auth-sysv-test-' . uniqid('', true);
         mkdir($baseDir, 0755, true);
         $uid = function_exists('posix_geteuid') ? posix_geteuid() : (getmyuid() ?: 0);
@@ -238,6 +242,10 @@ class SysVCacheItemPoolTest extends BaseTest
 
     public function testResolveIpcKeyRejectsSymlinkDirectory()
     {
+        if (PHP_OS_FAMILY === 'Windows') {
+            $this->markTestSkipped('Cannot test symlinks on Windows');
+        }
+
         $baseDir = sys_get_temp_dir() . '/google-auth-sysv-test-' . uniqid('', true);
         $targetDir = $baseDir . '/target';
         mkdir($targetDir, 0700, true);
