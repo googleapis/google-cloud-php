@@ -52,6 +52,7 @@ use OpenTelemetry\API\Trace\SpanKind;
 use OpenTelemetry\API\Trace\StatusCode;
 use Psr\Http\Message\RequestInterface;
 use Psr\Http\Message\ResponseInterface;
+use Psr\Http\Message\UriInterface;
 use Throwable;
 
 /**
@@ -65,6 +66,17 @@ class RestTransport implements TransportInterface, ResumableUploadTransportInter
         startServerStreamingCall as protected unsupportedServerStreamingCall;
     }
     use TelemetryTrait;
+
+    private const SENSITIVE_QUERY_KEYS = [
+        'awsaccesskeyid' => true,
+        'signature' => true,
+        'sig' => true,
+        'x-goog-signature' => true,
+        'upload_id' => true,
+        'access_token' => true,
+        'key' => true,
+        'api_key' => true,
+    ];
 
     private RequestBuilder $requestBuilder;
 
@@ -157,7 +169,7 @@ class RestTransport implements TransportInterface, ResumableUploadTransportInter
                         SpanAttributes::RPC_SYSTEM_NAME => 'http',
                         SpanAttributes::RPC_METHOD => $call->getMethod(),
                         SpanAttributes::HTTP_REQUEST_METHOD => $httpMethod,
-                        SpanAttributes::URL_FULL => (string) $uri,
+                        SpanAttributes::URL_FULL => self::sanitizeUrl($uri),
                         SpanAttributes::URL_TEMPLATE => $urlTemplate,
                         SpanAttributes::SERVER_ADDRESS => $serverAddress,
                         SpanAttributes::SERVER_PORT => $serverPort,
@@ -442,5 +454,37 @@ class RestTransport implements TransportInterface, ResumableUploadTransportInter
         }
 
         return $callOptions;
+    }
+
+    /**
+     * Sanitizes a URI for the OpenTelemetry url.full attribute by redacting user-info
+     * credentials and sensitive query parameter values.
+     *
+     * @param UriInterface $uri
+     * @return string
+     */
+    private static function sanitizeUrl(UriInterface $uri): string
+    {
+        if ($uri->getUserInfo() !== '') {
+            $uri = $uri->withUserInfo('REDACTED', 'REDACTED');
+        }
+
+        $query = $uri->getQuery();
+        if ($query !== '') {
+            $parts = array_map(static function (string $param): string {
+                $eqPos = strpos($param, '=');
+                if ($eqPos === false) {
+                    return $param;
+                }
+                $key = substr($param, 0, $eqPos);
+                if (isset(self::SENSITIVE_QUERY_KEYS[strtolower(rawurldecode($key))])) {
+                    return $key . '=REDACTED';
+                }
+                return $param;
+            }, explode('&', $query));
+            $uri = $uri->withQuery(implode('&', $parts));
+        }
+
+        return (string) $uri;
     }
 }

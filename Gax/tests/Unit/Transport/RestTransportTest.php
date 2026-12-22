@@ -777,6 +777,73 @@ class RestTransportTest extends TestCase
         $this->assertSame('OK', $recordedSpanAttributes[SpanAttributes::RPC_RESPONSE_STATUS_CODE]);
     }
 
+    /**
+     * @dataProvider sanitizeUrlProvider
+     */
+    public function testStartUnaryCallSanitizesUrlFullAttribute(string $rawUrl, string $expectedUrl): void
+    {
+        $tracerProvider = $this->createMock(TracerProviderInterface::class);
+        $tracer = $this->createMock(TracerInterface::class);
+        $spanBuilder = $this->createMock(SpanBuilderInterface::class);
+        $span = $this->createMock(SpanInterface::class);
+
+        $tracerProvider->method('getTracer')->willReturn($tracer);
+        $tracer->method('spanBuilder')->willReturn($spanBuilder);
+        $spanBuilder->method('setSpanKind')->willReturnSelf();
+
+        $attributes = [];
+        $spanBuilder->method('setAttribute')
+            ->willReturnCallback(function ($key, $val) use (&$attributes, $spanBuilder) {
+                $attributes[$key] = $val;
+                return $spanBuilder;
+            });
+        $spanBuilder->method('startSpan')->willReturn($span);
+
+        $requestBuilder = $this->prophesize(RequestBuilder::class);
+        $requestBuilder->build('test.interface.v1.api/TestMethod', Argument::any(), Argument::any())
+            ->willReturn(new Request('GET', $rawUrl));
+        $requestBuilder->getUriTemplate('test.interface.v1.api/TestMethod', Argument::any())
+            ->willReturn('/v1/test');
+
+        $httpHandler = fn (RequestInterface $request, array $options = []) => Create::promiseFor(
+            new Response(200, [], '{}')
+        );
+
+        $transport = new RestTransport($requestBuilder->reveal(), $httpHandler);
+        $this->setTelemetryOptions($transport, [
+            'openTelemetryTracerProvider' => $tracerProvider,
+        ]);
+
+        $call = new Call('test.interface.v1.api/TestMethod', MockResponse::class, new MockRequestBody());
+        $transport->startUnaryCall($call, [])->wait();
+
+        $this->assertSame($expectedUrl, $attributes[SpanAttributes::URL_FULL]);
+    }
+
+    public function sanitizeUrlProvider(): array
+    {
+        return [
+            'plain url unchanged' => [
+                'https://example.googleapis.com/v1/items?alt=json&pageSize=10',
+                'https://example.googleapis.com/v1/items?alt=json&pageSize=10',
+            ],
+            'redacts userinfo credentials' => [
+                'https://user:secret@example.googleapis.com/v1/items?alt=json',
+                'https://REDACTED:REDACTED@example.googleapis.com/v1/items?alt=json',
+            ],
+            'redacts sensitive query params case-insensitively' => [
+                'https://example.googleapis.com/v1/items'
+                    . '?alt=json&key=abc&API_KEY=def&access_token=tok&Sig=123'
+                    . '&signature=456&X-Goog-Signature=789&AWSAccessKeyId=aws'
+                    . '&upload_id=up1&flag',
+                'https://example.googleapis.com/v1/items'
+                    . '?alt=json&key=REDACTED&API_KEY=REDACTED&access_token=REDACTED&Sig=REDACTED'
+                    . '&signature=REDACTED&X-Goog-Signature=REDACTED&AWSAccessKeyId=REDACTED'
+                    . '&upload_id=REDACTED&flag',
+            ],
+        ];
+    }
+
     public function testStartUnaryCallEmitsT4ClientSpanOnFailure(): void
     {
         $tracerProvider = $this->createMock(TracerProviderInterface::class);
