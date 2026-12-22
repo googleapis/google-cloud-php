@@ -525,7 +525,6 @@ libraries:
     version: 2.2.1
     apis:
       - path: google/cloud/clouddms/v1
-        mixins: []
     copyright_year: "2026"
     output: Dms
   - name: cloudsecuritycompliance
@@ -798,7 +797,6 @@ libraries:
     version: 2.3.1
     apis:
       - path: google/cloud/filestore/v1
-        mixins: []
     copyright_year: "2026"
     output: Filestore
   - name: financialservices
@@ -974,7 +972,6 @@ libraries:
     version: 0.3.1
     apis:
       - path: google/cloud/locationfinder/v1
-        mixins: []
     copyright_year: "2026"
     output: LocationFinder
   - name: logging
@@ -1005,8 +1002,6 @@ libraries:
     version: 0.5.1
     apis:
       - path: google/cloud/lustre/v1
-        mixins:
-          - google.cloud.location.Locations
     copyright_year: "2026"
     output: Lustre
   - name: maintenance-api
@@ -1348,7 +1343,6 @@ libraries:
     version: 2.5.2
     apis:
       - path: google/cloud/secretmanager/v1
-        mixins: []
       - path: google/cloud/secretmanager/v1beta2
     copyright_year: "2026"
     output: SecretManager
@@ -1600,7 +1594,6 @@ libraries:
     version: 2.3.4
     apis:
       - path: google/cloud/translate/v3
-        mixins: []
         php:
           proto_package: google.cloud.translation
     copyright_year: "2026"
