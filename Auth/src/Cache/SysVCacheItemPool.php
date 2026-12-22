@@ -109,12 +109,12 @@ class SysVCacheItemPool implements CacheItemPoolInterface
         ];
         $this->items = [];
         $this->deferredItems = [];
-        $this->sysvKey = ftok(__FILE__, $this->options['proj']);
+        $this->sysvKey = $this->resolveIpcKey('shm', (string) $this->options['proj']);
 
         // gracefully handle when `sysvsem` isn't loaded
         // @TODO(v2): throw an exception when the extension isn't loaded
         if (extension_loaded('sysvsem')) {
-            $semKey = ftok(__FILE__, $this->options['semProj']);
+            $semKey = $this->resolveIpcKey('sem', (string) $this->options['semProj']);
             $this->semId = sem_get($semKey, 1, $this->options['perm'], true);
         }
     }
@@ -167,7 +167,6 @@ class SysVCacheItemPool implements CacheItemPoolInterface
         $this->deferredItems = [];
         $ret = $this->saveCurrentItems();
 
-        $this->resetShm();
         $this->releaseLock();
         return $ret;
     }
@@ -198,7 +197,6 @@ class SysVCacheItemPool implements CacheItemPoolInterface
         }
         $ret = $this->saveCurrentItems();
 
-        $this->resetShm();
         $this->releaseLock();
         return $ret;
     }
@@ -331,13 +329,54 @@ class SysVCacheItemPool implements CacheItemPoolInterface
         return sem_release($this->semId);
     }
 
-    private function resetShm(): void
+    private function resolveIpcKey(string $purpose, string $proj, string|null $baseDir = null): int
     {
-        // Remove the shared memory segment and semaphore when clearing the cache
-        $shmid = @shm_attach($this->sysvKey);
-        if ($shmid !== false) {
-            @shm_remove($shmid);
-            @shm_detach($shmid);
+        $uid = function_exists('posix_geteuid') ? posix_geteuid() : null;
+        $dirSuffix = $uid !== null ? (string) $uid : (string) (getmyuid() ?: 0);
+        $keyDir = rtrim($baseDir ?? sys_get_temp_dir(), DIRECTORY_SEPARATOR)
+            . DIRECTORY_SEPARATOR . 'google-auth-sysv-' . $dirSuffix;
+
+        clearstatcache(true, $keyDir);
+        $stat = @lstat($keyDir);
+        if ($stat === false) {
+            @mkdir($keyDir, 0700);
+            clearstatcache(true, $keyDir);
+            $stat = @lstat($keyDir);
+        }
+        if ($stat === false
+            || ($stat['mode'] & 0170000) !== 0040000
+            || ($uid !== null && $stat['uid'] !== $uid)
+            || ($stat['mode'] & 0077) !== 0
+        ) {
+            throw new \RuntimeException(sprintf('Insecure or invalid SysV key directory: %s', $keyDir));
+        }
+
+        $keyFile = $keyDir . DIRECTORY_SEPARATOR . $purpose . '-' . hash('sha256', __FILE__ . "\0" . $proj);
+        $handle = @fopen($keyFile, 'cb+');
+        if ($handle === false || !flock($handle, LOCK_EX)) {
+            if ($handle !== false) {
+                fclose($handle);
+            }
+            throw new \RuntimeException(sprintf('Could not open or lock SysV key file: %s', $keyFile));
+        }
+
+        try {
+            $trimmed = trim((string) stream_get_contents($handle));
+            if ($trimmed !== '' && ctype_digit($trimmed) && (int) $trimmed > 0 && (int) $trimmed <= 0x7fffffff) {
+                return (int) $trimmed;
+            }
+            $key = random_int(1, 0x7fffffff);
+            if (!ftruncate($handle, 0)
+                || !rewind($handle)
+                || fwrite($handle, (string) $key) === false
+                || !fflush($handle)
+            ) {
+                throw new \RuntimeException(sprintf('Could not write SysV key file: %s', $keyFile));
+            }
+            return $key;
+        } finally {
+            flock($handle, LOCK_UN);
+            fclose($handle);
         }
     }
 

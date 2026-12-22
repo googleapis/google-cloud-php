@@ -202,4 +202,59 @@ class SysVCacheItemPoolTest extends BaseTest
         $finalValue = $this->pool->getItem($key)->get();
         $this->assertEquals($numProcesses, $finalValue);
     }
+
+    public function testUsesPrivateRandomKeyInsteadOfPredictableFtok()
+    {
+        $poolFile = realpath(__DIR__ . '/../../../src/Cache/SysVCacheItemPool.php');
+        $predictableKey = ftok($poolFile, SysVCacheItemPool::DEFAULT_PROJ);
+
+        $prop = new \ReflectionProperty(SysVCacheItemPool::class, 'sysvKey');
+        $actualKey = $prop->getValue($this->pool);
+
+        $this->assertIsInt($actualKey);
+        $this->assertGreaterThan(0, $actualKey);
+        $this->assertNotSame($predictableKey, $actualKey);
+    }
+
+    public function testResolveIpcKeyRejectsInsecureDirectory()
+    {
+        $baseDir = sys_get_temp_dir() . '/google-auth-sysv-test-' . uniqid('', true);
+        mkdir($baseDir, 0755, true);
+        $uid = function_exists('posix_geteuid') ? posix_geteuid() : (getmyuid() ?: 0);
+        $keyDir = $baseDir . '/google-auth-sysv-' . $uid;
+        mkdir($keyDir, 0755);
+
+        $method = new \ReflectionMethod(SysVCacheItemPool::class, 'resolveIpcKey');
+
+        try {
+            $this->expectException(\RuntimeException::class);
+            $this->expectExceptionMessage('Insecure or invalid SysV key directory');
+            $method->invoke($this->pool, 'shm', 'A', $baseDir);
+        } finally {
+            @rmdir($keyDir);
+            @rmdir($baseDir);
+        }
+    }
+
+    public function testResolveIpcKeyRejectsSymlinkDirectory()
+    {
+        $baseDir = sys_get_temp_dir() . '/google-auth-sysv-test-' . uniqid('', true);
+        $targetDir = $baseDir . '/target';
+        mkdir($targetDir, 0700, true);
+        $uid = function_exists('posix_geteuid') ? posix_geteuid() : (getmyuid() ?: 0);
+        $keyDir = $baseDir . '/google-auth-sysv-' . $uid;
+        symlink($targetDir, $keyDir);
+
+        $method = new \ReflectionMethod(SysVCacheItemPool::class, 'resolveIpcKey');
+
+        try {
+            $this->expectException(\RuntimeException::class);
+            $this->expectExceptionMessage('Insecure or invalid SysV key directory');
+            $method->invoke($this->pool, 'shm', 'A', $baseDir);
+        } finally {
+            @unlink($keyDir);
+            @rmdir($targetDir);
+            @rmdir($baseDir);
+        }
+    }
 }
