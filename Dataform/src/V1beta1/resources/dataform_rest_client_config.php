@@ -94,6 +94,18 @@ return [
                     ],
                 ],
             ],
+            'CreateCompilationResultLongRunning' => [
+                'method' => 'post',
+                'uriTemplate' => '/v1beta1/{parent=projects/*/locations/*/repositories/*}/compilationResults:createLongRunning',
+                'body' => 'compilation_result',
+                'placeholders' => [
+                    'parent' => [
+                        'getters' => [
+                            'getParent',
+                        ],
+                    ],
+                ],
+            ],
             'CreateFolder' => [
                 'method' => 'post',
                 'uriTemplate' => '/v1beta1/{parent=projects/*/locations/*}/folders',
@@ -188,6 +200,18 @@ return [
                 ],
                 'queryParams' => [
                     'workspace_id',
+                ],
+            ],
+            'CreateWorkspaceLongRunning' => [
+                'method' => 'post',
+                'uriTemplate' => '/v1beta1/{parent=projects/*/locations/*/repositories/*}/workspaces:createLongRunning',
+                'body' => 'workspace',
+                'placeholders' => [
+                    'parent' => [
+                        'getters' => [
+                            'getParent',
+                        ],
+                    ],
                 ],
             ],
             'DeleteBranch' => [
@@ -384,6 +408,17 @@ return [
             'FetchWorkspaceBranches' => [
                 'method' => 'get',
                 'uriTemplate' => '/v1beta1/{name=projects/*/locations/*/repositories/*/workspaces/*}:fetchBranches',
+                'placeholders' => [
+                    'name' => [
+                        'getters' => [
+                            'getName',
+                        ],
+                    ],
+                ],
+            ],
+            'FetchWorkspaceHistory' => [
+                'method' => 'get',
+                'uriTemplate' => '/v1beta1/{name=projects/*/locations/*/repositories/*/workspaces/*}:fetchHistory',
                 'placeholders' => [
                     'name' => [
                         'getters' => [

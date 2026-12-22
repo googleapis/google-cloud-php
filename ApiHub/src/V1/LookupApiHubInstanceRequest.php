@@ -18,20 +18,18 @@ use Google\Protobuf\RepeatedField;
 class LookupApiHubInstanceRequest extends \Google\Protobuf\Internal\Message
 {
     /**
-     * Required. There will always be only one Api Hub instance for a GCP project
-     * across all locations.
-     * The parent resource for the Api Hub instance resource.
-     * Format: `projects/{project}/locations/{location}`
+     * Required. There will always be only one Api Hub instance for a Google Cloud
+     * project across all locations. The parent resource for the Api Hub instance
+     * resource. Format: `projects/{project}/locations/{location}`
      *
      * Generated from protobuf field <code>string parent = 1 [(.google.api.field_behavior) = REQUIRED, (.google.api.resource_reference) = {</code>
      */
     protected $parent = '';
 
     /**
-     * @param string $parent Required. There will always be only one Api Hub instance for a GCP project
-     *                       across all locations.
-     *                       The parent resource for the Api Hub instance resource.
-     *                       Format: `projects/{project}/locations/{location}`
+     * @param string $parent Required. There will always be only one Api Hub instance for a Google Cloud
+     *                       project across all locations. The parent resource for the Api Hub instance
+     *                       resource. Format: `projects/{project}/locations/{location}`
      *                       Please see {@see ProvisioningClient::locationName()} for help formatting this field.
      *
      * @return \Google\Cloud\ApiHub\V1\LookupApiHubInstanceRequest
@@ -51,10 +49,9 @@ class LookupApiHubInstanceRequest extends \Google\Protobuf\Internal\Message
      *     Optional. Data for populating the Message object.
      *
      *     @type string $parent
-     *           Required. There will always be only one Api Hub instance for a GCP project
-     *           across all locations.
-     *           The parent resource for the Api Hub instance resource.
-     *           Format: `projects/{project}/locations/{location}`
+     *           Required. There will always be only one Api Hub instance for a Google Cloud
+     *           project across all locations. The parent resource for the Api Hub instance
+     *           resource. Format: `projects/{project}/locations/{location}`
      * }
      */
     public function __construct($data = NULL) {
@@ -63,10 +60,9 @@ class LookupApiHubInstanceRequest extends \Google\Protobuf\Internal\Message
     }
 
     /**
-     * Required. There will always be only one Api Hub instance for a GCP project
-     * across all locations.
-     * The parent resource for the Api Hub instance resource.
-     * Format: `projects/{project}/locations/{location}`
+     * Required. There will always be only one Api Hub instance for a Google Cloud
+     * project across all locations. The parent resource for the Api Hub instance
+     * resource. Format: `projects/{project}/locations/{location}`
      *
      * Generated from protobuf field <code>string parent = 1 [(.google.api.field_behavior) = REQUIRED, (.google.api.resource_reference) = {</code>
      * @return string
@@ -77,10 +73,9 @@ class LookupApiHubInstanceRequest extends \Google\Protobuf\Internal\Message
     }
 
     /**
-     * Required. There will always be only one Api Hub instance for a GCP project
-     * across all locations.
-     * The parent resource for the Api Hub instance resource.
-     * Format: `projects/{project}/locations/{location}`
+     * Required. There will always be only one Api Hub instance for a Google Cloud
+     * project across all locations. The parent resource for the Api Hub instance
+     * resource. Format: `projects/{project}/locations/{location}`
      *
      * Generated from protobuf field <code>string parent = 1 [(.google.api.field_behavior) = REQUIRED, (.google.api.resource_reference) = {</code>
      * @param string $var

@@ -38,12 +38,21 @@ class SmartSizeMode
      * Generated from protobuf enum <code>DYNAMIC_SIZE = 3;</code>
      */
     const DYNAMIC_SIZE = 3;
+    /**
+     * Automatically adjusts the ad unit size to fit the space available. Called
+     * "Auto size" in the Ad Manager UI. Once an ad unit is saved with this
+     * mode, its smart size mode and ad unit sizes can't be changed.
+     *
+     * Generated from protobuf enum <code>RESPONSIVE = 4;</code>
+     */
+    const RESPONSIVE = 4;
 
     private static $valueToName = [
         self::SMART_SIZE_MODE_UNSPECIFIED => 'SMART_SIZE_MODE_UNSPECIFIED',
         self::NONE => 'NONE',
         self::SMART_BANNER => 'SMART_BANNER',
         self::DYNAMIC_SIZE => 'DYNAMIC_SIZE',
+        self::RESPONSIVE => 'RESPONSIVE',
     ];
 
     public static function name($value)

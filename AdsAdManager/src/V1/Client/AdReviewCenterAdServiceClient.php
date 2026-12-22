@@ -208,6 +208,23 @@ final class AdReviewCenterAdServiceClient
     }
 
     /**
+     * Formats a string containing the fully-qualified path to represent a
+     * programmatic_buyer resource.
+     *
+     * @param string $networkCode
+     * @param string $programmaticBuyer
+     *
+     * @return string The formatted programmatic_buyer resource.
+     */
+    public static function programmaticBuyerName(string $networkCode, string $programmaticBuyer): string
+    {
+        return self::getPathTemplate('programmaticBuyer')->render([
+            'network_code' => $networkCode,
+            'programmatic_buyer' => $programmaticBuyer,
+        ]);
+    }
+
+    /**
      * Formats a string containing the fully-qualified path to represent a web_property
      * resource.
      *
@@ -229,6 +246,7 @@ final class AdReviewCenterAdServiceClient
      * The following name formats are supported:
      * Template: Pattern
      * - adReviewCenterAd: networks/{network_code}/webProperties/{web_property_code}/adReviewCenterAds/{ad_review_center_ad}
+     * - programmaticBuyer: networks/{network_code}/programmaticBuyers/{programmatic_buyer}
      * - webProperty: networks/{network_code}/webProperties/{web_property}
      *
      * The optional $template argument can be supplied to specify a particular pattern,

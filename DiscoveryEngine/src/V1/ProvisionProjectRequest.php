@@ -42,6 +42,43 @@ class ProvisionProjectRequest extends \Google\Protobuf\Internal\Message
      * Generated from protobuf field <code>string data_use_terms_version = 3 [(.google.api.field_behavior) = REQUIRED];</code>
      */
     protected $data_use_terms_version = '';
+    /**
+     * Optional. Parameters for Agentspace.
+     *
+     * Generated from protobuf field <code>.google.cloud.discoveryengine.v1.ProvisionProjectRequest.SaasParams saas_params = 4 [(.google.api.field_behavior) = OPTIONAL];</code>
+     */
+    protected $saas_params = null;
+    /**
+     * Optional. The caller states whether the provisioning is for the new or the
+     * classic Gemini Enterprise experience.
+     *
+     * Generated from protobuf field <code>.google.cloud.discoveryengine.v1.ProvisionProjectRequest.ProvisionIntent provision_intent = 5 [(.google.api.field_behavior) = OPTIONAL];</code>
+     */
+    protected $provision_intent = 0;
+    /**
+     * Optional. The identity provider for this location. When provided, the
+     * location's [AclConfig][google.cloud.discoveryengine.v1.AclConfig] is
+     * set from it as part of provisioning.
+     *
+     * Generated from protobuf field <code>.google.cloud.discoveryengine.v1.IdpConfig idp_config = 6 [(.google.api.field_behavior) = OPTIONAL];</code>
+     */
+    protected $idp_config = null;
+    /**
+     * Optional. Runs only the common project-level pre-provisioning steps
+     * (service agents, agent identity pools, project-scoped extension bindings,
+     * App Hub registry, Sobi agent default identity, and Sobi default Model Armor
+     * template) without reading or writing the Customer, Collection, or UserStore
+     * tables, CapabilityConfig, tenant project, default engine, or trial licenses
+     * when `true`.
+     * Assumes no customer exists yet. Customer-level or non-SOBI fields
+     * (`accept_data_use_terms`, `data_use_terms_version`, `saas_params`,
+     * `idp_config`, and `PROVISION_INTENT_LEGACY`) are rejected with
+     * `INVALID_ARGUMENT`, and the returned completed `Operation` has an empty
+     * response.
+     *
+     * Generated from protobuf field <code>bool pre_provision_mode = 8 [(.google.api.field_behavior) = OPTIONAL];</code>
+     */
+    protected $pre_provision_mode = false;
 
     /**
      * @param string $name Required. Full resource name of a
@@ -78,6 +115,27 @@ class ProvisionProjectRequest extends \Google\Protobuf\Internal\Message
      *           use](https://cloud.google.com/retail/data-use-terms) that caller has read
      *           and would like to give consent to.
      *           Acceptable version is `2022-11-23`, and this may change over time.
+     *     @type \Google\Cloud\DiscoveryEngine\V1\ProvisionProjectRequest\SaasParams $saas_params
+     *           Optional. Parameters for Agentspace.
+     *     @type int $provision_intent
+     *           Optional. The caller states whether the provisioning is for the new or the
+     *           classic Gemini Enterprise experience.
+     *     @type \Google\Cloud\DiscoveryEngine\V1\IdpConfig $idp_config
+     *           Optional. The identity provider for this location. When provided, the
+     *           location's [AclConfig][google.cloud.discoveryengine.v1.AclConfig] is
+     *           set from it as part of provisioning.
+     *     @type bool $pre_provision_mode
+     *           Optional. Runs only the common project-level pre-provisioning steps
+     *           (service agents, agent identity pools, project-scoped extension bindings,
+     *           App Hub registry, Sobi agent default identity, and Sobi default Model Armor
+     *           template) without reading or writing the Customer, Collection, or UserStore
+     *           tables, CapabilityConfig, tenant project, default engine, or trial licenses
+     *           when `true`.
+     *           Assumes no customer exists yet. Customer-level or non-SOBI fields
+     *           (`accept_data_use_terms`, `data_use_terms_version`, `saas_params`,
+     *           `idp_config`, and `PROVISION_INTENT_LEGACY`) are rejected with
+     *           `INVALID_ARGUMENT`, and the returned completed `Operation` has an empty
+     *           response.
      * }
      */
     public function __construct($data = NULL) {
@@ -173,6 +231,156 @@ class ProvisionProjectRequest extends \Google\Protobuf\Internal\Message
     {
         GPBUtil::checkString($var, True);
         $this->data_use_terms_version = $var;
+
+        return $this;
+    }
+
+    /**
+     * Optional. Parameters for Agentspace.
+     *
+     * Generated from protobuf field <code>.google.cloud.discoveryengine.v1.ProvisionProjectRequest.SaasParams saas_params = 4 [(.google.api.field_behavior) = OPTIONAL];</code>
+     * @return \Google\Cloud\DiscoveryEngine\V1\ProvisionProjectRequest\SaasParams|null
+     */
+    public function getSaasParams()
+    {
+        return $this->saas_params;
+    }
+
+    public function hasSaasParams()
+    {
+        return isset($this->saas_params);
+    }
+
+    public function clearSaasParams()
+    {
+        unset($this->saas_params);
+    }
+
+    /**
+     * Optional. Parameters for Agentspace.
+     *
+     * Generated from protobuf field <code>.google.cloud.discoveryengine.v1.ProvisionProjectRequest.SaasParams saas_params = 4 [(.google.api.field_behavior) = OPTIONAL];</code>
+     * @param \Google\Cloud\DiscoveryEngine\V1\ProvisionProjectRequest\SaasParams $var
+     * @return $this
+     */
+    public function setSaasParams($var)
+    {
+        GPBUtil::checkMessage($var, \Google\Cloud\DiscoveryEngine\V1\ProvisionProjectRequest\SaasParams::class);
+        $this->saas_params = $var;
+
+        return $this;
+    }
+
+    /**
+     * Optional. The caller states whether the provisioning is for the new or the
+     * classic Gemini Enterprise experience.
+     *
+     * Generated from protobuf field <code>.google.cloud.discoveryengine.v1.ProvisionProjectRequest.ProvisionIntent provision_intent = 5 [(.google.api.field_behavior) = OPTIONAL];</code>
+     * @return int
+     */
+    public function getProvisionIntent()
+    {
+        return $this->provision_intent;
+    }
+
+    /**
+     * Optional. The caller states whether the provisioning is for the new or the
+     * classic Gemini Enterprise experience.
+     *
+     * Generated from protobuf field <code>.google.cloud.discoveryengine.v1.ProvisionProjectRequest.ProvisionIntent provision_intent = 5 [(.google.api.field_behavior) = OPTIONAL];</code>
+     * @param int $var
+     * @return $this
+     */
+    public function setProvisionIntent($var)
+    {
+        GPBUtil::checkEnum($var, \Google\Cloud\DiscoveryEngine\V1\ProvisionProjectRequest\ProvisionIntent::class);
+        $this->provision_intent = $var;
+
+        return $this;
+    }
+
+    /**
+     * Optional. The identity provider for this location. When provided, the
+     * location's [AclConfig][google.cloud.discoveryengine.v1.AclConfig] is
+     * set from it as part of provisioning.
+     *
+     * Generated from protobuf field <code>.google.cloud.discoveryengine.v1.IdpConfig idp_config = 6 [(.google.api.field_behavior) = OPTIONAL];</code>
+     * @return \Google\Cloud\DiscoveryEngine\V1\IdpConfig|null
+     */
+    public function getIdpConfig()
+    {
+        return $this->idp_config;
+    }
+
+    public function hasIdpConfig()
+    {
+        return isset($this->idp_config);
+    }
+
+    public function clearIdpConfig()
+    {
+        unset($this->idp_config);
+    }
+
+    /**
+     * Optional. The identity provider for this location. When provided, the
+     * location's [AclConfig][google.cloud.discoveryengine.v1.AclConfig] is
+     * set from it as part of provisioning.
+     *
+     * Generated from protobuf field <code>.google.cloud.discoveryengine.v1.IdpConfig idp_config = 6 [(.google.api.field_behavior) = OPTIONAL];</code>
+     * @param \Google\Cloud\DiscoveryEngine\V1\IdpConfig $var
+     * @return $this
+     */
+    public function setIdpConfig($var)
+    {
+        GPBUtil::checkMessage($var, \Google\Cloud\DiscoveryEngine\V1\IdpConfig::class);
+        $this->idp_config = $var;
+
+        return $this;
+    }
+
+    /**
+     * Optional. Runs only the common project-level pre-provisioning steps
+     * (service agents, agent identity pools, project-scoped extension bindings,
+     * App Hub registry, Sobi agent default identity, and Sobi default Model Armor
+     * template) without reading or writing the Customer, Collection, or UserStore
+     * tables, CapabilityConfig, tenant project, default engine, or trial licenses
+     * when `true`.
+     * Assumes no customer exists yet. Customer-level or non-SOBI fields
+     * (`accept_data_use_terms`, `data_use_terms_version`, `saas_params`,
+     * `idp_config`, and `PROVISION_INTENT_LEGACY`) are rejected with
+     * `INVALID_ARGUMENT`, and the returned completed `Operation` has an empty
+     * response.
+     *
+     * Generated from protobuf field <code>bool pre_provision_mode = 8 [(.google.api.field_behavior) = OPTIONAL];</code>
+     * @return bool
+     */
+    public function getPreProvisionMode()
+    {
+        return $this->pre_provision_mode;
+    }
+
+    /**
+     * Optional. Runs only the common project-level pre-provisioning steps
+     * (service agents, agent identity pools, project-scoped extension bindings,
+     * App Hub registry, Sobi agent default identity, and Sobi default Model Armor
+     * template) without reading or writing the Customer, Collection, or UserStore
+     * tables, CapabilityConfig, tenant project, default engine, or trial licenses
+     * when `true`.
+     * Assumes no customer exists yet. Customer-level or non-SOBI fields
+     * (`accept_data_use_terms`, `data_use_terms_version`, `saas_params`,
+     * `idp_config`, and `PROVISION_INTENT_LEGACY`) are rejected with
+     * `INVALID_ARGUMENT`, and the returned completed `Operation` has an empty
+     * response.
+     *
+     * Generated from protobuf field <code>bool pre_provision_mode = 8 [(.google.api.field_behavior) = OPTIONAL];</code>
+     * @param bool $var
+     * @return $this
+     */
+    public function setPreProvisionMode($var)
+    {
+        GPBUtil::checkBool($var);
+        $this->pre_provision_mode = $var;
 
         return $this;
     }

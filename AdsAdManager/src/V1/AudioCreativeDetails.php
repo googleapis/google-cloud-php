@@ -22,6 +22,13 @@ class AudioCreativeDetails extends \Google\Protobuf\Internal\Message
      * Generated from protobuf field <code>.google.ads.admanager.v1.VastInfo vast_info = 1 [(.google.api.field_behavior) = OPTIONAL];</code>
      */
     protected $vast_info = null;
+    /**
+     * Optional. A URL that points to the source media that will be used for
+     * transcoding.
+     *
+     * Generated from protobuf field <code>optional string source_url = 2 [(.google.api.field_behavior) = OPTIONAL];</code>
+     */
+    protected $source_url = null;
 
     /**
      * Constructor.
@@ -31,6 +38,9 @@ class AudioCreativeDetails extends \Google\Protobuf\Internal\Message
      *
      *     @type \Google\Ads\AdManager\V1\VastInfo $vast_info
      *           Optional. Fields common to Video Ad Serving Template (VAST) creatives
+     *     @type string $source_url
+     *           Optional. A URL that points to the source media that will be used for
+     *           transcoding.
      * }
      */
     public function __construct($data = NULL) {
@@ -70,6 +80,44 @@ class AudioCreativeDetails extends \Google\Protobuf\Internal\Message
     {
         GPBUtil::checkMessage($var, \Google\Ads\AdManager\V1\VastInfo::class);
         $this->vast_info = $var;
+
+        return $this;
+    }
+
+    /**
+     * Optional. A URL that points to the source media that will be used for
+     * transcoding.
+     *
+     * Generated from protobuf field <code>optional string source_url = 2 [(.google.api.field_behavior) = OPTIONAL];</code>
+     * @return string
+     */
+    public function getSourceUrl()
+    {
+        return isset($this->source_url) ? $this->source_url : '';
+    }
+
+    public function hasSourceUrl()
+    {
+        return isset($this->source_url);
+    }
+
+    public function clearSourceUrl()
+    {
+        unset($this->source_url);
+    }
+
+    /**
+     * Optional. A URL that points to the source media that will be used for
+     * transcoding.
+     *
+     * Generated from protobuf field <code>optional string source_url = 2 [(.google.api.field_behavior) = OPTIONAL];</code>
+     * @param string $var
+     * @return $this
+     */
+    public function setSourceUrl($var)
+    {
+        GPBUtil::checkString($var, True);
+        $this->source_url = $var;
 
         return $this;
     }

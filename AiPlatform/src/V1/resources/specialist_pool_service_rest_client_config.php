@@ -503,6 +503,10 @@ return [
                     ],
                     [
                         'method' => 'post',
+                        'uriTemplate' => '/ui/{name=projects/*/locations/*/semanticGovernancePolicies/*/operations/*}:cancel',
+                    ],
+                    [
+                        'method' => 'post',
                         'uriTemplate' => '/ui/{name=projects/*/locations/*/specialistPools/*/operations/*}:cancel',
                     ],
                     [
@@ -659,6 +663,10 @@ return [
                     ],
                     [
                         'method' => 'post',
+                        'uriTemplate' => '/v1/{name=projects/*/locations/*/semanticGovernancePolicies/*/operations/*}:cancel',
+                    ],
+                    [
+                        'method' => 'post',
                         'uriTemplate' => '/v1/{name=projects/*/locations/*/studies/*/operations/*}:cancel',
                     ],
                     [
@@ -700,6 +708,10 @@ return [
                     [
                         'method' => 'post',
                         'uriTemplate' => '/v1/{name=reasoningEngines/*/sessions/*/operations/*}:cancel',
+                    ],
+                    [
+                        'method' => 'post',
+                        'uriTemplate' => '/v1/{name=semanticGovernancePolicies/*/operations/*}:cancel',
                     ],
                 ],
                 'placeholders' => [
@@ -865,6 +877,10 @@ return [
                     [
                         'method' => 'delete',
                         'uriTemplate' => '/ui/{name=projects/*/locations/*/schedules/*/operations/*}',
+                    ],
+                    [
+                        'method' => 'delete',
+                        'uriTemplate' => '/ui/{name=projects/*/locations/*/semanticGovernancePolicies/*/operations/*}',
                     ],
                     [
                         'method' => 'delete',
@@ -1040,6 +1056,10 @@ return [
                     ],
                     [
                         'method' => 'delete',
+                        'uriTemplate' => '/v1/{name=projects/*/locations/*/semanticGovernancePolicies/*/operations/*}',
+                    ],
+                    [
+                        'method' => 'delete',
                         'uriTemplate' => '/v1/{name=projects/*/locations/*/studies/*/operations/*}',
                     ],
                     [
@@ -1101,6 +1121,10 @@ return [
                     [
                         'method' => 'delete',
                         'uriTemplate' => '/v1/{name=reasoningEngines/*/sessions/*/operations/*}',
+                    ],
+                    [
+                        'method' => 'delete',
+                        'uriTemplate' => '/v1/{name=semanticGovernancePolicies/*/operations/*}',
                     ],
                 ],
                 'placeholders' => [
@@ -1281,6 +1305,10 @@ return [
                     ],
                     [
                         'method' => 'get',
+                        'uriTemplate' => '/ui/{name=projects/*/locations/*/semanticGovernancePolicies/*/operations/*}',
+                    ],
+                    [
+                        'method' => 'get',
                         'uriTemplate' => '/ui/{name=projects/*/locations/*/specialistPools/*/operations/*}',
                     ],
                     [
@@ -1453,6 +1481,10 @@ return [
                     ],
                     [
                         'method' => 'get',
+                        'uriTemplate' => '/v1/{name=projects/*/locations/*/semanticGovernancePolicies/*/operations/*}',
+                    ],
+                    [
+                        'method' => 'get',
                         'uriTemplate' => '/v1/{name=projects/*/locations/*/studies/*/operations/*}',
                     ],
                     [
@@ -1514,6 +1546,10 @@ return [
                     [
                         'method' => 'get',
                         'uriTemplate' => '/v1/{name=reasoningEngines/*/sessions/*/operations/*}',
+                    ],
+                    [
+                        'method' => 'get',
+                        'uriTemplate' => '/v1/{name=semanticGovernancePolicies/*/operations/*}',
                     ],
                 ],
                 'placeholders' => [
@@ -1690,6 +1726,10 @@ return [
                     ],
                     [
                         'method' => 'get',
+                        'uriTemplate' => '/ui/{name=projects/*/locations/*/semanticGovernancePolicies/*}/operations',
+                    ],
+                    [
+                        'method' => 'get',
                         'uriTemplate' => '/ui/{name=projects/*/locations/*/specialistPools/*}/operations',
                     ],
                     [
@@ -1850,6 +1890,10 @@ return [
                     ],
                     [
                         'method' => 'get',
+                        'uriTemplate' => '/v1/{name=projects/*/locations/*/semanticGovernancePolicies/*}/operations',
+                    ],
+                    [
+                        'method' => 'get',
                         'uriTemplate' => '/v1/{name=projects/*/locations/*/studies/*}/operations',
                     ],
                     [
@@ -1923,6 +1967,10 @@ return [
                     [
                         'method' => 'get',
                         'uriTemplate' => '/v1/{name=reasoningEngines/*/sessions/*}/operations',
+                    ],
+                    [
+                        'method' => 'get',
+                        'uriTemplate' => '/v1/{name=semanticGovernancePolicies/*}/operations',
                     ],
                 ],
                 'placeholders' => [
@@ -2092,6 +2140,10 @@ return [
                     [
                         'method' => 'post',
                         'uriTemplate' => '/ui/{name=projects/*/locations/*/schedules/*/operations/*}:wait',
+                    ],
+                    [
+                        'method' => 'post',
+                        'uriTemplate' => '/ui/{name=projects/*/locations/*/semanticGovernancePolicies/*/operations/*}:wait',
                     ],
                     [
                         'method' => 'post',
@@ -2267,6 +2319,10 @@ return [
                     ],
                     [
                         'method' => 'post',
+                        'uriTemplate' => '/v1/{name=projects/*/locations/*/semanticGovernancePolicies/*/operations/*}:wait',
+                    ],
+                    [
+                        'method' => 'post',
                         'uriTemplate' => '/v1/{name=projects/*/locations/*/studies/*/operations/*}:wait',
                     ],
                     [
@@ -2328,6 +2384,10 @@ return [
                     [
                         'method' => 'post',
                         'uriTemplate' => '/v1/{name=reasoningEngines/*/sessions/*/operations/*}:wait',
+                    ],
+                    [
+                        'method' => 'post',
+                        'uriTemplate' => '/v1/{name=semanticGovernancePolicies/*/operations/*}:wait',
                     ],
                 ],
                 'placeholders' => [

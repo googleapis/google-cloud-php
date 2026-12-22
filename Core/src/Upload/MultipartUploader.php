@@ -87,10 +87,10 @@ class MultipartUploader extends AbstractUploader
                 'headers' => ['Content-Type' => $this->contentType],
                 'contents' => $this->data
             ]
-        ], 'boundary');
+        ], bin2hex(random_bytes(16)));
 
         $headers = [
-            'Content-Type' => 'multipart/related; boundary=boundary',
+            'Content-Type' => 'multipart/related; boundary=' . $multipartStream->getBoundary(),
         ];
 
         $size = $multipartStream->getSize();

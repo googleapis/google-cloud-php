@@ -39,6 +39,14 @@ class Thread extends \Google\Protobuf\Internal\Message
      * Generated from protobuf field <code>string thread_key = 3 [(.google.api.field_behavior) = OPTIONAL];</code>
      */
     protected $thread_key = '';
+    /**
+     * Optional. Thread metadata for rendering and managing this thread as a
+     * session. For details, see [Organize conversations into
+     * sessions](https://developers.google.com/workspace/chat/sessions).
+     *
+     * Generated from protobuf field <code>.google.chat.v1.ThreadMetadata thread_metadata = 5 [(.google.api.field_behavior) = OPTIONAL];</code>
+     */
+    protected $thread_metadata = null;
 
     /**
      * Constructor.
@@ -57,6 +65,10 @@ class Thread extends \Google\Protobuf\Internal\Message
      *           the messages are posted in different threads. To reply in a
      *           thread created by a person or another Chat app, specify the thread `name`
      *           field instead.
+     *     @type \Google\Apps\Chat\V1\ThreadMetadata $thread_metadata
+     *           Optional. Thread metadata for rendering and managing this thread as a
+     *           session. For details, see [Organize conversations into
+     *           sessions](https://developers.google.com/workspace/chat/sessions).
      * }
      */
     public function __construct($data = NULL) {
@@ -126,6 +138,46 @@ class Thread extends \Google\Protobuf\Internal\Message
     {
         GPBUtil::checkString($var, True);
         $this->thread_key = $var;
+
+        return $this;
+    }
+
+    /**
+     * Optional. Thread metadata for rendering and managing this thread as a
+     * session. For details, see [Organize conversations into
+     * sessions](https://developers.google.com/workspace/chat/sessions).
+     *
+     * Generated from protobuf field <code>.google.chat.v1.ThreadMetadata thread_metadata = 5 [(.google.api.field_behavior) = OPTIONAL];</code>
+     * @return \Google\Apps\Chat\V1\ThreadMetadata|null
+     */
+    public function getThreadMetadata()
+    {
+        return $this->thread_metadata;
+    }
+
+    public function hasThreadMetadata()
+    {
+        return isset($this->thread_metadata);
+    }
+
+    public function clearThreadMetadata()
+    {
+        unset($this->thread_metadata);
+    }
+
+    /**
+     * Optional. Thread metadata for rendering and managing this thread as a
+     * session. For details, see [Organize conversations into
+     * sessions](https://developers.google.com/workspace/chat/sessions).
+     *
+     * Generated from protobuf field <code>.google.chat.v1.ThreadMetadata thread_metadata = 5 [(.google.api.field_behavior) = OPTIONAL];</code>
+     * @param \Google\Apps\Chat\V1\ThreadMetadata $var
+     * @return $this
+     */
+    public function setThreadMetadata($var)
+    {
+        GPBUtil::checkMessage($var, \Google\Apps\Chat\V1\ThreadMetadata::class);
+        $this->thread_metadata = $var;
 
         return $this;
     }

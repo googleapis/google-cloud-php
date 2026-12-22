@@ -6,9 +6,9 @@
     "autoload": {
         "psr-4": {
             "Google\\Cloud\\GSuiteAddOns\\": "src",
-            "Google\\Apps\\Script\\Type\\": "external/protos",
+            "Google\\Apps\\Script\\Type\\": "src/Type",
             "GPBMetadata\\Google\\Cloud\\Gsuiteaddons\\": "metadata",
-            "GPBMetadata\\Google\\Apps\\Script\\Type\\": "external/metadata"
+            "GPBMetadata\\Google\\Apps\\Script\\Type\\": "metadata/Type"
         }
     },
     "extra": {

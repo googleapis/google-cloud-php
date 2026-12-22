@@ -24,19 +24,21 @@ class PrivateAuctionDeal extends \Google\Protobuf\Internal\Message
      */
     protected $name = '';
     /**
-     * Output only. Deprecated: `PrivateAuctionDeal` ID.
-     *
-     * Generated from protobuf field <code>optional int64 private_auction_deal_id = 2 [deprecated = true, (.google.api.field_behavior) = OUTPUT_ONLY];</code>
-     * @deprecated
-     */
-    protected $private_auction_deal_id = null;
-    /**
-     * Immutable. The ID of the
+     * Immutable. Deprecated: The ID of the
      * [PrivateAuction][google.ads.admanager.v1.PrivateAuction].
      *
-     * Generated from protobuf field <code>optional int64 private_auction_id = 3 [(.google.api.field_behavior) = IMMUTABLE];</code>
+     * Generated from protobuf field <code>optional int64 private_auction_id = 3 [deprecated = true, (.google.api.field_behavior) = IMMUTABLE];</code>
+     * @deprecated
      */
     protected $private_auction_id = null;
+    /**
+     * Immutable. The resource name of the
+     * [PrivateAuction][google.ads.admanager.v1.PrivateAuction]. Format:
+     * `networks/{network_code}/privateAuctions/{private_auction_id}`
+     *
+     * Generated from protobuf field <code>optional string private_auction = 29 [(.google.api.field_behavior) = IMMUTABLE, (.google.api.resource_reference) = {</code>
+     */
+    protected $private_auction = null;
     /**
      * Output only. The display name of the
      * [PrivateAuction][google.ads.admanager.v1.PrivateAuction].
@@ -45,11 +47,23 @@ class PrivateAuctionDeal extends \Google\Protobuf\Internal\Message
      */
     protected $private_auction_display_name = null;
     /**
-     * Immutable. The account ID of the buyer of the `PrivateAuctionDeal`.
+     * Immutable. Deprecated: The account ID of the buyer of the
+     * `PrivateAuctionDeal`.
      *
-     * Generated from protobuf field <code>optional int64 buyer_account_id = 4 [(.google.api.field_behavior) = IMMUTABLE];</code>
+     * Generated from protobuf field <code>optional int64 buyer_account_id = 4 [deprecated = true, (.google.api.field_behavior) = IMMUTABLE];</code>
+     * @deprecated
      */
     protected $buyer_account_id = null;
+    /**
+     * Immutable. The resource name of the buyer
+     * [ProgrammaticBuyer][google.ads.admanager.v1.ProgrammaticBuyer] of the
+     * `PrivateAuctionDeal`.
+     * Format:
+     * `networks/{network_code}/programmaticBuyers/{buyer_account_id}`
+     *
+     * Generated from protobuf field <code>optional string programmatic_buyer = 30 [(.google.api.field_behavior) = IMMUTABLE, (.google.api.resource_reference) = {</code>
+     */
+    protected $programmatic_buyer = null;
     /**
      * Output only. The external ID of the `PrivateAuctionDeal`.
      *
@@ -95,12 +109,6 @@ class PrivateAuctionDeal extends \Google\Protobuf\Internal\Message
      * Generated from protobuf field <code>optional .google.ads.admanager.v1.PrivateMarketplaceDealStatusEnum.PrivateMarketplaceDealStatus status = 10 [(.google.api.field_behavior) = OUTPUT_ONLY];</code>
      */
     protected $status = null;
-    /**
-     * Optional. Whether the deal is enabled with priority over open auction.
-     *
-     * Generated from protobuf field <code>optional bool auction_priority_enabled = 11 [(.google.api.field_behavior) = OPTIONAL];</code>
-     */
-    protected $auction_priority_enabled = null;
     /**
      * Optional. Whether the deal has block override enabled.
      *
@@ -162,16 +170,25 @@ class PrivateAuctionDeal extends \Google\Protobuf\Internal\Message
      *           Identifier. The resource name of the `PrivateAuctionDeal`.
      *           Format:
      *           `networks/{network_code}/privateAuctionDeals/{private_auction_deal_id}`
-     *     @type int|string $private_auction_deal_id
-     *           Output only. Deprecated: `PrivateAuctionDeal` ID.
      *     @type int|string $private_auction_id
-     *           Immutable. The ID of the
+     *           Immutable. Deprecated: The ID of the
      *           [PrivateAuction][google.ads.admanager.v1.PrivateAuction].
+     *     @type string $private_auction
+     *           Immutable. The resource name of the
+     *           [PrivateAuction][google.ads.admanager.v1.PrivateAuction]. Format:
+     *           `networks/{network_code}/privateAuctions/{private_auction_id}`
      *     @type string $private_auction_display_name
      *           Output only. The display name of the
      *           [PrivateAuction][google.ads.admanager.v1.PrivateAuction].
      *     @type int|string $buyer_account_id
-     *           Immutable. The account ID of the buyer of the `PrivateAuctionDeal`.
+     *           Immutable. Deprecated: The account ID of the buyer of the
+     *           `PrivateAuctionDeal`.
+     *     @type string $programmatic_buyer
+     *           Immutable. The resource name of the buyer
+     *           [ProgrammaticBuyer][google.ads.admanager.v1.ProgrammaticBuyer] of the
+     *           `PrivateAuctionDeal`.
+     *           Format:
+     *           `networks/{network_code}/programmaticBuyers/{buyer_account_id}`
      *     @type int|string $external_deal_id
      *           Output only. The external ID of the `PrivateAuctionDeal`.
      *     @type \Google\Ads\AdManager\V1\Targeting $targeting
@@ -189,8 +206,6 @@ class PrivateAuctionDeal extends \Google\Protobuf\Internal\Message
      *           Optional. The expected creative sizes of the `PrivateAuctionDeal`.
      *     @type int $status
      *           Output only. The status of the `PrivateAuctionDeal`.
-     *     @type bool $auction_priority_enabled
-     *           Optional. Whether the deal is enabled with priority over open auction.
      *     @type bool $block_override_enabled
      *           Optional. Whether the deal has block override enabled.
      *     @type bool $publisher_floor_exempt
@@ -247,85 +262,89 @@ class PrivateAuctionDeal extends \Google\Protobuf\Internal\Message
     }
 
     /**
-     * Output only. Deprecated: `PrivateAuctionDeal` ID.
-     *
-     * Generated from protobuf field <code>optional int64 private_auction_deal_id = 2 [deprecated = true, (.google.api.field_behavior) = OUTPUT_ONLY];</code>
-     * @return int|string
-     * @deprecated
-     */
-    public function getPrivateAuctionDealId()
-    {
-        if (isset($this->private_auction_deal_id)) {
-            @trigger_error('private_auction_deal_id is deprecated.', E_USER_DEPRECATED);
-        }
-        return isset($this->private_auction_deal_id) ? $this->private_auction_deal_id : 0;
-    }
-
-    public function hasPrivateAuctionDealId()
-    {
-        if (isset($this->private_auction_deal_id)) {
-            @trigger_error('private_auction_deal_id is deprecated.', E_USER_DEPRECATED);
-        }
-        return isset($this->private_auction_deal_id);
-    }
-
-    public function clearPrivateAuctionDealId()
-    {
-        @trigger_error('private_auction_deal_id is deprecated.', E_USER_DEPRECATED);
-        unset($this->private_auction_deal_id);
-    }
-
-    /**
-     * Output only. Deprecated: `PrivateAuctionDeal` ID.
-     *
-     * Generated from protobuf field <code>optional int64 private_auction_deal_id = 2 [deprecated = true, (.google.api.field_behavior) = OUTPUT_ONLY];</code>
-     * @param int|string $var
-     * @return $this
-     * @deprecated
-     */
-    public function setPrivateAuctionDealId($var)
-    {
-        @trigger_error('private_auction_deal_id is deprecated.', E_USER_DEPRECATED);
-        GPBUtil::checkInt64($var);
-        $this->private_auction_deal_id = $var;
-
-        return $this;
-    }
-
-    /**
-     * Immutable. The ID of the
+     * Immutable. Deprecated: The ID of the
      * [PrivateAuction][google.ads.admanager.v1.PrivateAuction].
      *
-     * Generated from protobuf field <code>optional int64 private_auction_id = 3 [(.google.api.field_behavior) = IMMUTABLE];</code>
+     * Generated from protobuf field <code>optional int64 private_auction_id = 3 [deprecated = true, (.google.api.field_behavior) = IMMUTABLE];</code>
      * @return int|string
+     * @deprecated
      */
     public function getPrivateAuctionId()
     {
+        if (isset($this->private_auction_id)) {
+            @trigger_error('private_auction_id is deprecated.', E_USER_DEPRECATED);
+        }
         return isset($this->private_auction_id) ? $this->private_auction_id : 0;
     }
 
     public function hasPrivateAuctionId()
     {
+        if (isset($this->private_auction_id)) {
+            @trigger_error('private_auction_id is deprecated.', E_USER_DEPRECATED);
+        }
         return isset($this->private_auction_id);
     }
 
     public function clearPrivateAuctionId()
     {
+        @trigger_error('private_auction_id is deprecated.', E_USER_DEPRECATED);
         unset($this->private_auction_id);
     }
 
     /**
-     * Immutable. The ID of the
+     * Immutable. Deprecated: The ID of the
      * [PrivateAuction][google.ads.admanager.v1.PrivateAuction].
      *
-     * Generated from protobuf field <code>optional int64 private_auction_id = 3 [(.google.api.field_behavior) = IMMUTABLE];</code>
+     * Generated from protobuf field <code>optional int64 private_auction_id = 3 [deprecated = true, (.google.api.field_behavior) = IMMUTABLE];</code>
      * @param int|string $var
      * @return $this
+     * @deprecated
      */
     public function setPrivateAuctionId($var)
     {
+        @trigger_error('private_auction_id is deprecated.', E_USER_DEPRECATED);
         GPBUtil::checkInt64($var);
         $this->private_auction_id = $var;
+
+        return $this;
+    }
+
+    /**
+     * Immutable. The resource name of the
+     * [PrivateAuction][google.ads.admanager.v1.PrivateAuction]. Format:
+     * `networks/{network_code}/privateAuctions/{private_auction_id}`
+     *
+     * Generated from protobuf field <code>optional string private_auction = 29 [(.google.api.field_behavior) = IMMUTABLE, (.google.api.resource_reference) = {</code>
+     * @return string
+     */
+    public function getPrivateAuction()
+    {
+        return isset($this->private_auction) ? $this->private_auction : '';
+    }
+
+    public function hasPrivateAuction()
+    {
+        return isset($this->private_auction);
+    }
+
+    public function clearPrivateAuction()
+    {
+        unset($this->private_auction);
+    }
+
+    /**
+     * Immutable. The resource name of the
+     * [PrivateAuction][google.ads.admanager.v1.PrivateAuction]. Format:
+     * `networks/{network_code}/privateAuctions/{private_auction_id}`
+     *
+     * Generated from protobuf field <code>optional string private_auction = 29 [(.google.api.field_behavior) = IMMUTABLE, (.google.api.resource_reference) = {</code>
+     * @param string $var
+     * @return $this
+     */
+    public function setPrivateAuction($var)
+    {
+        GPBUtil::checkString($var, True);
+        $this->private_auction = $var;
 
         return $this;
     }
@@ -369,37 +388,93 @@ class PrivateAuctionDeal extends \Google\Protobuf\Internal\Message
     }
 
     /**
-     * Immutable. The account ID of the buyer of the `PrivateAuctionDeal`.
+     * Immutable. Deprecated: The account ID of the buyer of the
+     * `PrivateAuctionDeal`.
      *
-     * Generated from protobuf field <code>optional int64 buyer_account_id = 4 [(.google.api.field_behavior) = IMMUTABLE];</code>
+     * Generated from protobuf field <code>optional int64 buyer_account_id = 4 [deprecated = true, (.google.api.field_behavior) = IMMUTABLE];</code>
      * @return int|string
+     * @deprecated
      */
     public function getBuyerAccountId()
     {
+        if (isset($this->buyer_account_id)) {
+            @trigger_error('buyer_account_id is deprecated.', E_USER_DEPRECATED);
+        }
         return isset($this->buyer_account_id) ? $this->buyer_account_id : 0;
     }
 
     public function hasBuyerAccountId()
     {
+        if (isset($this->buyer_account_id)) {
+            @trigger_error('buyer_account_id is deprecated.', E_USER_DEPRECATED);
+        }
         return isset($this->buyer_account_id);
     }
 
     public function clearBuyerAccountId()
     {
+        @trigger_error('buyer_account_id is deprecated.', E_USER_DEPRECATED);
         unset($this->buyer_account_id);
     }
 
     /**
-     * Immutable. The account ID of the buyer of the `PrivateAuctionDeal`.
+     * Immutable. Deprecated: The account ID of the buyer of the
+     * `PrivateAuctionDeal`.
      *
-     * Generated from protobuf field <code>optional int64 buyer_account_id = 4 [(.google.api.field_behavior) = IMMUTABLE];</code>
+     * Generated from protobuf field <code>optional int64 buyer_account_id = 4 [deprecated = true, (.google.api.field_behavior) = IMMUTABLE];</code>
      * @param int|string $var
      * @return $this
+     * @deprecated
      */
     public function setBuyerAccountId($var)
     {
+        @trigger_error('buyer_account_id is deprecated.', E_USER_DEPRECATED);
         GPBUtil::checkInt64($var);
         $this->buyer_account_id = $var;
+
+        return $this;
+    }
+
+    /**
+     * Immutable. The resource name of the buyer
+     * [ProgrammaticBuyer][google.ads.admanager.v1.ProgrammaticBuyer] of the
+     * `PrivateAuctionDeal`.
+     * Format:
+     * `networks/{network_code}/programmaticBuyers/{buyer_account_id}`
+     *
+     * Generated from protobuf field <code>optional string programmatic_buyer = 30 [(.google.api.field_behavior) = IMMUTABLE, (.google.api.resource_reference) = {</code>
+     * @return string
+     */
+    public function getProgrammaticBuyer()
+    {
+        return isset($this->programmatic_buyer) ? $this->programmatic_buyer : '';
+    }
+
+    public function hasProgrammaticBuyer()
+    {
+        return isset($this->programmatic_buyer);
+    }
+
+    public function clearProgrammaticBuyer()
+    {
+        unset($this->programmatic_buyer);
+    }
+
+    /**
+     * Immutable. The resource name of the buyer
+     * [ProgrammaticBuyer][google.ads.admanager.v1.ProgrammaticBuyer] of the
+     * `PrivateAuctionDeal`.
+     * Format:
+     * `networks/{network_code}/programmaticBuyers/{buyer_account_id}`
+     *
+     * Generated from protobuf field <code>optional string programmatic_buyer = 30 [(.google.api.field_behavior) = IMMUTABLE, (.google.api.resource_reference) = {</code>
+     * @param string $var
+     * @return $this
+     */
+    public function setProgrammaticBuyer($var)
+    {
+        GPBUtil::checkString($var, True);
+        $this->programmatic_buyer = $var;
 
         return $this;
     }
@@ -648,42 +723,6 @@ class PrivateAuctionDeal extends \Google\Protobuf\Internal\Message
     {
         GPBUtil::checkEnum($var, \Google\Ads\AdManager\V1\PrivateMarketplaceDealStatusEnum\PrivateMarketplaceDealStatus::class);
         $this->status = $var;
-
-        return $this;
-    }
-
-    /**
-     * Optional. Whether the deal is enabled with priority over open auction.
-     *
-     * Generated from protobuf field <code>optional bool auction_priority_enabled = 11 [(.google.api.field_behavior) = OPTIONAL];</code>
-     * @return bool
-     */
-    public function getAuctionPriorityEnabled()
-    {
-        return isset($this->auction_priority_enabled) ? $this->auction_priority_enabled : false;
-    }
-
-    public function hasAuctionPriorityEnabled()
-    {
-        return isset($this->auction_priority_enabled);
-    }
-
-    public function clearAuctionPriorityEnabled()
-    {
-        unset($this->auction_priority_enabled);
-    }
-
-    /**
-     * Optional. Whether the deal is enabled with priority over open auction.
-     *
-     * Generated from protobuf field <code>optional bool auction_priority_enabled = 11 [(.google.api.field_behavior) = OPTIONAL];</code>
-     * @param bool $var
-     * @return $this
-     */
-    public function setAuctionPriorityEnabled($var)
-    {
-        GPBUtil::checkBool($var);
-        $this->auction_priority_enabled = $var;
 
         return $this;
     }

@@ -23,6 +23,105 @@
 return [
     'interfaces' => [
         'google.cloud.dataproc.v1.BatchController' => [
+            'AccessSparkApplication' => [
+                'method' => 'get',
+                'uriTemplate' => '/v1/{name=projects/*/locations/*/batches/*/sparkApplications/*}:access',
+                'placeholders' => [
+                    'name' => [
+                        'getters' => [
+                            'getName',
+                        ],
+                    ],
+                ],
+            ],
+            'AccessSparkApplicationEnvironmentInfo' => [
+                'method' => 'get',
+                'uriTemplate' => '/v1/{name=projects/*/locations/*/batches/*/sparkApplications/*}:accessEnvironmentInfo',
+                'placeholders' => [
+                    'name' => [
+                        'getters' => [
+                            'getName',
+                        ],
+                    ],
+                ],
+            ],
+            'AccessSparkApplicationJob' => [
+                'method' => 'get',
+                'uriTemplate' => '/v1/{name=projects/*/locations/*/batches/*/sparkApplications/*}:accessJob',
+                'placeholders' => [
+                    'name' => [
+                        'getters' => [
+                            'getName',
+                        ],
+                    ],
+                ],
+            ],
+            'AccessSparkApplicationNativeBuildInfo' => [
+                'method' => 'get',
+                'uriTemplate' => '/v1/{name=projects/*/locations/*/batches/*/sparkApplications/*}:accessNativeBuildInfo',
+                'placeholders' => [
+                    'name' => [
+                        'getters' => [
+                            'getName',
+                        ],
+                    ],
+                ],
+            ],
+            'AccessSparkApplicationNativeSqlQuery' => [
+                'method' => 'get',
+                'uriTemplate' => '/v1/{name=projects/*/locations/*/batches/*/sparkApplications/*}:accessNativeSqlQuery',
+                'placeholders' => [
+                    'name' => [
+                        'getters' => [
+                            'getName',
+                        ],
+                    ],
+                ],
+            ],
+            'AccessSparkApplicationSqlQuery' => [
+                'method' => 'get',
+                'uriTemplate' => '/v1/{name=projects/*/locations/*/batches/*/sparkApplications/*}:accessSqlQuery',
+                'placeholders' => [
+                    'name' => [
+                        'getters' => [
+                            'getName',
+                        ],
+                    ],
+                ],
+            ],
+            'AccessSparkApplicationSqlSparkPlanGraph' => [
+                'method' => 'get',
+                'uriTemplate' => '/v1/{name=projects/*/locations/*/batches/*/sparkApplications/*}:accessSqlPlan',
+                'placeholders' => [
+                    'name' => [
+                        'getters' => [
+                            'getName',
+                        ],
+                    ],
+                ],
+            ],
+            'AccessSparkApplicationStageAttempt' => [
+                'method' => 'get',
+                'uriTemplate' => '/v1/{name=projects/*/locations/*/batches/*/sparkApplications/*}:accessStageAttempt',
+                'placeholders' => [
+                    'name' => [
+                        'getters' => [
+                            'getName',
+                        ],
+                    ],
+                ],
+            ],
+            'AccessSparkApplicationStageRddOperationGraph' => [
+                'method' => 'get',
+                'uriTemplate' => '/v1/{name=projects/*/locations/*/batches/*/sparkApplications/*}:accessStageRddGraph',
+                'placeholders' => [
+                    'name' => [
+                        'getters' => [
+                            'getName',
+                        ],
+                    ],
+                ],
+            ],
             'CreateBatch' => [
                 'method' => 'post',
                 'uriTemplate' => '/v1/{parent=projects/*/locations/*}/batches',
@@ -64,6 +163,149 @@ return [
                     'parent' => [
                         'getters' => [
                             'getParent',
+                        ],
+                    ],
+                ],
+            ],
+            'SearchSparkApplicationExecutorStageSummary' => [
+                'method' => 'get',
+                'uriTemplate' => '/v1/{name=projects/*/locations/*/batches/*/sparkApplications/*}:searchExecutorStageSummary',
+                'placeholders' => [
+                    'name' => [
+                        'getters' => [
+                            'getName',
+                        ],
+                    ],
+                ],
+            ],
+            'SearchSparkApplicationExecutors' => [
+                'method' => 'get',
+                'uriTemplate' => '/v1/{name=projects/*/locations/*/batches/*/sparkApplications/*}:searchExecutors',
+                'placeholders' => [
+                    'name' => [
+                        'getters' => [
+                            'getName',
+                        ],
+                    ],
+                ],
+            ],
+            'SearchSparkApplicationJobs' => [
+                'method' => 'get',
+                'uriTemplate' => '/v1/{name=projects/*/locations/*/batches/*/sparkApplications/*}:searchJobs',
+                'placeholders' => [
+                    'name' => [
+                        'getters' => [
+                            'getName',
+                        ],
+                    ],
+                ],
+            ],
+            'SearchSparkApplicationNativeSqlQueries' => [
+                'method' => 'get',
+                'uriTemplate' => '/v1/{name=projects/*/locations/*/batches/*/sparkApplications/*}:searchNativeSqlQueries',
+                'placeholders' => [
+                    'name' => [
+                        'getters' => [
+                            'getName',
+                        ],
+                    ],
+                ],
+            ],
+            'SearchSparkApplicationSqlQueries' => [
+                'method' => 'get',
+                'uriTemplate' => '/v1/{name=projects/*/locations/*/batches/*/sparkApplications/*}:searchSqlQueries',
+                'placeholders' => [
+                    'name' => [
+                        'getters' => [
+                            'getName',
+                        ],
+                    ],
+                ],
+            ],
+            'SearchSparkApplicationStageAttemptTasks' => [
+                'method' => 'get',
+                'uriTemplate' => '/v1/{name=projects/*/locations/*/batches/*/sparkApplications/*}:searchStageAttemptTasks',
+                'placeholders' => [
+                    'name' => [
+                        'getters' => [
+                            'getName',
+                        ],
+                    ],
+                ],
+            ],
+            'SearchSparkApplicationStageAttempts' => [
+                'method' => 'get',
+                'uriTemplate' => '/v1/{name=projects/*/locations/*/batches/*/sparkApplications/*}:searchStageAttempts',
+                'placeholders' => [
+                    'name' => [
+                        'getters' => [
+                            'getName',
+                        ],
+                    ],
+                ],
+            ],
+            'SearchSparkApplicationStages' => [
+                'method' => 'get',
+                'uriTemplate' => '/v1/{name=projects/*/locations/*/batches/*/sparkApplications/*}:searchStages',
+                'placeholders' => [
+                    'name' => [
+                        'getters' => [
+                            'getName',
+                        ],
+                    ],
+                ],
+            ],
+            'SearchSparkApplications' => [
+                'method' => 'get',
+                'uriTemplate' => '/v1/{parent=projects/*/locations/*/batches/*}/sparkApplications:search',
+                'placeholders' => [
+                    'parent' => [
+                        'getters' => [
+                            'getParent',
+                        ],
+                    ],
+                ],
+            ],
+            'SummarizeSparkApplicationExecutors' => [
+                'method' => 'get',
+                'uriTemplate' => '/v1/{name=projects/*/locations/*/batches/*/sparkApplications/*}:summarizeExecutors',
+                'placeholders' => [
+                    'name' => [
+                        'getters' => [
+                            'getName',
+                        ],
+                    ],
+                ],
+            ],
+            'SummarizeSparkApplicationJobs' => [
+                'method' => 'get',
+                'uriTemplate' => '/v1/{name=projects/*/locations/*/batches/*/sparkApplications/*}:summarizeJobs',
+                'placeholders' => [
+                    'name' => [
+                        'getters' => [
+                            'getName',
+                        ],
+                    ],
+                ],
+            ],
+            'SummarizeSparkApplicationStageAttemptTasks' => [
+                'method' => 'get',
+                'uriTemplate' => '/v1/{name=projects/*/locations/*/batches/*/sparkApplications/*}:summarizeStageAttemptTasks',
+                'placeholders' => [
+                    'name' => [
+                        'getters' => [
+                            'getName',
+                        ],
+                    ],
+                ],
+            ],
+            'SummarizeSparkApplicationStages' => [
+                'method' => 'get',
+                'uriTemplate' => '/v1/{name=projects/*/locations/*/batches/*/sparkApplications/*}:summarizeStages',
+                'placeholders' => [
+                    'name' => [
+                        'getters' => [
+                            'getName',
                         ],
                     ],
                 ],

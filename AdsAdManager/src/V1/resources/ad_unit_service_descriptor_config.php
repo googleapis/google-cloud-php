@@ -162,6 +162,7 @@ return [
             ],
             'templateMap' => [
                 'adUnit' => 'networks/{network_code}/adUnits/{ad_unit}',
+                'application' => 'networks/{network_code}/applications/{application}',
                 'label' => 'networks/{network_code}/labels/{label}',
                 'network' => 'networks/{network_code}',
                 'team' => 'networks/{network_code}/teams/{team}',
