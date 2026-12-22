@@ -27,11 +27,13 @@ use Google\ApiCore\CredentialsWrapper;
 use Google\ApiCore\Testing\GeneratedTest;
 use Google\ApiCore\Testing\MockTransport;
 use Google\Cloud\GSuiteAddOns\V1\Authorization;
+use Google\Cloud\GSuiteAddOns\V1\ChatAppConfig;
 use Google\Cloud\GSuiteAddOns\V1\Client\GSuiteAddOnsClient;
 use Google\Cloud\GSuiteAddOns\V1\CreateDeploymentRequest;
 use Google\Cloud\GSuiteAddOns\V1\DeleteDeploymentRequest;
 use Google\Cloud\GSuiteAddOns\V1\Deployment;
 use Google\Cloud\GSuiteAddOns\V1\GetAuthorizationRequest;
+use Google\Cloud\GSuiteAddOns\V1\GetChatAppConfigRequest;
 use Google\Cloud\GSuiteAddOns\V1\GetDeploymentRequest;
 use Google\Cloud\GSuiteAddOns\V1\GetInstallStatusRequest;
 use Google\Cloud\GSuiteAddOns\V1\InstallDeploymentRequest;
@@ -40,6 +42,7 @@ use Google\Cloud\GSuiteAddOns\V1\ListDeploymentsRequest;
 use Google\Cloud\GSuiteAddOns\V1\ListDeploymentsResponse;
 use Google\Cloud\GSuiteAddOns\V1\ReplaceDeploymentRequest;
 use Google\Cloud\GSuiteAddOns\V1\UninstallDeploymentRequest;
+use Google\Cloud\GSuiteAddOns\V1\UpdateChatAppConfigRequest;
 use Google\Protobuf\GPBEmpty;
 use Google\Rpc\Code;
 use stdClass;
@@ -275,6 +278,79 @@ class GSuiteAddOnsClientTest extends GeneratedTest
         $request = (new GetAuthorizationRequest())->setName($formattedName);
         try {
             $gapicClient->getAuthorization($request);
+            // If the $gapicClient method call did not throw, fail the test
+            $this->fail('Expected an ApiException, but no exception was thrown.');
+        } catch (ApiException $ex) {
+            $this->assertEquals($status->code, $ex->getCode());
+            $this->assertEquals($expectedExceptionMessage, $ex->getMessage());
+        }
+        // Call popReceivedCalls to ensure the stub is exhausted
+        $transport->popReceivedCalls();
+        $this->assertTrue($transport->isExhausted());
+    }
+
+    /** @test */
+    public function getChatAppConfigTest()
+    {
+        $transport = $this->createTransport();
+        $gapicClient = $this->createClient([
+            'transport' => $transport,
+        ]);
+        $this->assertTrue($transport->isExhausted());
+        // Mock response
+        $name2 = 'name2-1052831874';
+        $displayName = 'displayName1615086568';
+        $avatarUri = 'avatarUri-402824826';
+        $description = 'description-1724546052';
+        $errorLoggingEnabled = true;
+        $expectedResponse = new ChatAppConfig();
+        $expectedResponse->setName($name2);
+        $expectedResponse->setDisplayName($displayName);
+        $expectedResponse->setAvatarUri($avatarUri);
+        $expectedResponse->setDescription($description);
+        $expectedResponse->setErrorLoggingEnabled($errorLoggingEnabled);
+        $transport->addResponse($expectedResponse);
+        // Mock request
+        $formattedName = $gapicClient->chatAppConfigName('[PROJECT]');
+        $request = (new GetChatAppConfigRequest())->setName($formattedName);
+        $response = $gapicClient->getChatAppConfig($request);
+        $this->assertEquals($expectedResponse, $response);
+        $actualRequests = $transport->popReceivedCalls();
+        $this->assertSame(1, count($actualRequests));
+        $actualFuncCall = $actualRequests[0]->getFuncCall();
+        $actualRequestObject = $actualRequests[0]->getRequestObject();
+        $this->assertSame('/google.cloud.gsuiteaddons.v1.GSuiteAddOns/GetChatAppConfig', $actualFuncCall);
+        $actualValue = $actualRequestObject->getName();
+        $this->assertProtobufEquals($formattedName, $actualValue);
+        $this->assertTrue($transport->isExhausted());
+    }
+
+    /** @test */
+    public function getChatAppConfigExceptionTest()
+    {
+        $transport = $this->createTransport();
+        $gapicClient = $this->createClient([
+            'transport' => $transport,
+        ]);
+        $this->assertTrue($transport->isExhausted());
+        $status = new stdClass();
+        $status->code = Code::DATA_LOSS;
+        $status->details = 'internal error';
+        $expectedExceptionMessage = json_encode(
+            [
+                'message' => 'internal error',
+                'code' => Code::DATA_LOSS,
+                'status' => 'DATA_LOSS',
+                'details' => [],
+            ],
+            JSON_PRETTY_PRINT
+        );
+        $transport->addResponse(null, $status);
+        // Mock request
+        $formattedName = $gapicClient->chatAppConfigName('[PROJECT]');
+        $request = (new GetChatAppConfigRequest())->setName($formattedName);
+        try {
+            $gapicClient->getChatAppConfig($request);
             // If the $gapicClient method call did not throw, fail the test
             $this->fail('Expected an ApiException, but no exception was thrown.');
         } catch (ApiException $ex) {
@@ -669,6 +745,91 @@ class GSuiteAddOnsClientTest extends GeneratedTest
         $request = (new UninstallDeploymentRequest())->setName($formattedName);
         try {
             $gapicClient->uninstallDeployment($request);
+            // If the $gapicClient method call did not throw, fail the test
+            $this->fail('Expected an ApiException, but no exception was thrown.');
+        } catch (ApiException $ex) {
+            $this->assertEquals($status->code, $ex->getCode());
+            $this->assertEquals($expectedExceptionMessage, $ex->getMessage());
+        }
+        // Call popReceivedCalls to ensure the stub is exhausted
+        $transport->popReceivedCalls();
+        $this->assertTrue($transport->isExhausted());
+    }
+
+    /** @test */
+    public function updateChatAppConfigTest()
+    {
+        $transport = $this->createTransport();
+        $gapicClient = $this->createClient([
+            'transport' => $transport,
+        ]);
+        $this->assertTrue($transport->isExhausted());
+        // Mock response
+        $name = 'name3373707';
+        $displayName = 'displayName1615086568';
+        $avatarUri = 'avatarUri-402824826';
+        $description = 'description-1724546052';
+        $errorLoggingEnabled = true;
+        $expectedResponse = new ChatAppConfig();
+        $expectedResponse->setName($name);
+        $expectedResponse->setDisplayName($displayName);
+        $expectedResponse->setAvatarUri($avatarUri);
+        $expectedResponse->setDescription($description);
+        $expectedResponse->setErrorLoggingEnabled($errorLoggingEnabled);
+        $transport->addResponse($expectedResponse);
+        // Mock request
+        $chatAppConfig = new ChatAppConfig();
+        $chatAppConfigName = 'chatAppConfigName-218124938';
+        $chatAppConfig->setName($chatAppConfigName);
+        $chatAppConfigDisplayName = 'chatAppConfigDisplayName1280808226';
+        $chatAppConfig->setDisplayName($chatAppConfigDisplayName);
+        $chatAppConfigDescription = 'chatAppConfigDescription2137080497';
+        $chatAppConfig->setDescription($chatAppConfigDescription);
+        $request = (new UpdateChatAppConfigRequest())->setChatAppConfig($chatAppConfig);
+        $response = $gapicClient->updateChatAppConfig($request);
+        $this->assertEquals($expectedResponse, $response);
+        $actualRequests = $transport->popReceivedCalls();
+        $this->assertSame(1, count($actualRequests));
+        $actualFuncCall = $actualRequests[0]->getFuncCall();
+        $actualRequestObject = $actualRequests[0]->getRequestObject();
+        $this->assertSame('/google.cloud.gsuiteaddons.v1.GSuiteAddOns/UpdateChatAppConfig', $actualFuncCall);
+        $actualValue = $actualRequestObject->getChatAppConfig();
+        $this->assertProtobufEquals($chatAppConfig, $actualValue);
+        $this->assertTrue($transport->isExhausted());
+    }
+
+    /** @test */
+    public function updateChatAppConfigExceptionTest()
+    {
+        $transport = $this->createTransport();
+        $gapicClient = $this->createClient([
+            'transport' => $transport,
+        ]);
+        $this->assertTrue($transport->isExhausted());
+        $status = new stdClass();
+        $status->code = Code::DATA_LOSS;
+        $status->details = 'internal error';
+        $expectedExceptionMessage = json_encode(
+            [
+                'message' => 'internal error',
+                'code' => Code::DATA_LOSS,
+                'status' => 'DATA_LOSS',
+                'details' => [],
+            ],
+            JSON_PRETTY_PRINT
+        );
+        $transport->addResponse(null, $status);
+        // Mock request
+        $chatAppConfig = new ChatAppConfig();
+        $chatAppConfigName = 'chatAppConfigName-218124938';
+        $chatAppConfig->setName($chatAppConfigName);
+        $chatAppConfigDisplayName = 'chatAppConfigDisplayName1280808226';
+        $chatAppConfig->setDisplayName($chatAppConfigDisplayName);
+        $chatAppConfigDescription = 'chatAppConfigDescription2137080497';
+        $chatAppConfig->setDescription($chatAppConfigDescription);
+        $request = (new UpdateChatAppConfigRequest())->setChatAppConfig($chatAppConfig);
+        try {
+            $gapicClient->updateChatAppConfig($request);
             // If the $gapicClient method call did not throw, fail the test
             $this->fail('Expected an ApiException, but no exception was thrown.');
         } catch (ApiException $ex) {

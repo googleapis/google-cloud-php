@@ -16,7 +16,10 @@ class IdentityType
     /**
      * Default value. Use a custom service account if the `service_account`
      * field is set, otherwise use the default Vertex AI Reasoning Engine
-     * Service Agent in the project. Same behavior as SERVICE_ACCOUNT.
+     * Service Agent in the project. Same behavior as `SERVICE_ACCOUNT`.
+     * WARNING: The default service agent is shared across all Reasoning
+     * Engines in the project that do not specify an isolated identity or
+     * custom service account; see `identity_type` for security guidance.
      *
      * Generated from protobuf enum <code>IDENTITY_TYPE_UNSPECIFIED = 0;</code>
      */
@@ -25,12 +28,18 @@ class IdentityType
      * Use a custom service account if the `service_account` field is set,
      * otherwise use the default Vertex AI Reasoning Engine Service Agent in the
      * project.
+     * WARNING: The default service agent is shared across all Reasoning
+     * Engines in the project that do not specify an isolated identity or
+     * custom service account; see `identity_type` for security guidance.
      *
      * Generated from protobuf enum <code>SERVICE_ACCOUNT = 2;</code>
      */
     const SERVICE_ACCOUNT = 2;
     /**
      * Use Agent Identity. The `service_account` field must not be set.
+     * Restrict `aiplatform.reasoningEngines.update` permissions on the engine
+     * because any principal permitted to update it can run code as its
+     * identity.
      *
      * Generated from protobuf enum <code>AGENT_IDENTITY = 3;</code>
      */

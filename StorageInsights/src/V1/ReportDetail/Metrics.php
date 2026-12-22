@@ -9,16 +9,17 @@ use Google\Protobuf\Internal\GPBUtil;
 use Google\Protobuf\RepeatedField;
 
 /**
- * Different metrics associated with the generated report.
+ * Metrics associated with the generated report.
  *
  * Generated from protobuf message <code>google.cloud.storageinsights.v1.ReportDetail.Metrics</code>
  */
 class Metrics extends \Google\Protobuf\Internal\Message
 {
     /**
-     * Count of Cloud Storage objects which are part of the report.
+     * Output only. Count of Cloud Storage objects that are part of the
+     * inventory report.
      *
-     * Generated from protobuf field <code>int64 processed_records_count = 1;</code>
+     * Generated from protobuf field <code>int64 processed_records_count = 1 [(.google.api.field_behavior) = OUTPUT_ONLY];</code>
      */
     protected $processed_records_count = 0;
 
@@ -29,7 +30,8 @@ class Metrics extends \Google\Protobuf\Internal\Message
      *     Optional. Data for populating the Message object.
      *
      *     @type int|string $processed_records_count
-     *           Count of Cloud Storage objects which are part of the report.
+     *           Output only. Count of Cloud Storage objects that are part of the
+     *           inventory report.
      * }
      */
     public function __construct($data = NULL) {
@@ -38,9 +40,10 @@ class Metrics extends \Google\Protobuf\Internal\Message
     }
 
     /**
-     * Count of Cloud Storage objects which are part of the report.
+     * Output only. Count of Cloud Storage objects that are part of the
+     * inventory report.
      *
-     * Generated from protobuf field <code>int64 processed_records_count = 1;</code>
+     * Generated from protobuf field <code>int64 processed_records_count = 1 [(.google.api.field_behavior) = OUTPUT_ONLY];</code>
      * @return int|string
      */
     public function getProcessedRecordsCount()
@@ -49,9 +52,10 @@ class Metrics extends \Google\Protobuf\Internal\Message
     }
 
     /**
-     * Count of Cloud Storage objects which are part of the report.
+     * Output only. Count of Cloud Storage objects that are part of the
+     * inventory report.
      *
-     * Generated from protobuf field <code>int64 processed_records_count = 1;</code>
+     * Generated from protobuf field <code>int64 processed_records_count = 1 [(.google.api.field_behavior) = OUTPUT_ONLY];</code>
      * @param int|string $var
      * @return $this
      */

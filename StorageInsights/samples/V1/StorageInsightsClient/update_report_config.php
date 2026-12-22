@@ -30,7 +30,8 @@ use Google\Cloud\StorageInsights\V1\UpdateReportConfigRequest;
 use Google\Protobuf\FieldMask;
 
 /**
- * Updates the parameters of a single ReportConfig.
+ * Updates an existing inventory report configuration in a given project for a
+ * given location.
  *
  * This sample has been automatically generated and should be regarded as a code
  * template only. It will require modifications to work:

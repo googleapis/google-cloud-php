@@ -163,8 +163,9 @@ class Creative extends \Google\Protobuf\Internal\Message
      *           sent to the user's browser. Instead, they are processed internally within
      *           the Google Marketing Platform system.
      *     @type \Google\Ads\AdManager\V1\LegacyDfpCreativeDetails $legacy_dfp_creative
-     *           Optional. A Creative that isn't supported by Google DFP, but was migrated
-     *           from DART. Creatives of this type cannot be created or modified.
+     *           Optional. A Creative that is not supported by Google Ad Manager (formerly
+     *           DFP/DART), but was migrated from legacy systems. Creatives of this
+     *           type cannot be created or modified.
      *     @type \Google\Ads\AdManager\V1\ProgrammaticCreativeDetails $programmatic_creative
      *           Optional. A Creative used for programmatic trafficking. This creative
      *           will be auto-created with the right approval from the buyer. This
@@ -677,8 +678,9 @@ class Creative extends \Google\Protobuf\Internal\Message
     }
 
     /**
-     * Optional. A Creative that isn't supported by Google DFP, but was migrated
-     * from DART. Creatives of this type cannot be created or modified.
+     * Optional. A Creative that is not supported by Google Ad Manager (formerly
+     * DFP/DART), but was migrated from legacy systems. Creatives of this
+     * type cannot be created or modified.
      *
      * Generated from protobuf field <code>.google.ads.admanager.v1.LegacyDfpCreativeDetails legacy_dfp_creative = 39 [(.google.api.field_behavior) = OPTIONAL];</code>
      * @return \Google\Ads\AdManager\V1\LegacyDfpCreativeDetails|null
@@ -694,8 +696,9 @@ class Creative extends \Google\Protobuf\Internal\Message
     }
 
     /**
-     * Optional. A Creative that isn't supported by Google DFP, but was migrated
-     * from DART. Creatives of this type cannot be created or modified.
+     * Optional. A Creative that is not supported by Google Ad Manager (formerly
+     * DFP/DART), but was migrated from legacy systems. Creatives of this
+     * type cannot be created or modified.
      *
      * Generated from protobuf field <code>.google.ads.admanager.v1.LegacyDfpCreativeDetails legacy_dfp_creative = 39 [(.google.api.field_behavior) = OPTIONAL];</code>
      * @param \Google\Ads\AdManager\V1\LegacyDfpCreativeDetails $var

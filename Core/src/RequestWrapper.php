@@ -130,7 +130,11 @@ class RequestWrapper
      *     @type callable $httpHandler A handler used to deliver PSR-7 requests.
      *           Function signature should match:
      *           `function (RequestInterface $request, array $options = []) : ResponseInterface`.
+     *           The default handler disables automatic HTTP redirects (`allow_redirects => false`).
      *     @type array $restOptions HTTP client specific configuration options.
+     *           Automatic HTTP redirects are disabled by default (`allow_redirects => false`),
+     *           throwing a {@see ServiceException} on unexpected 3xx responses; pass
+     *           `'allow_redirects' => true` to enable redirects.
      *     @type bool $shouldSignRequest Whether to enable request signing.
      *     @type callable $restRetryFunction Sets the conditions for whether or
      *           not a request should attempt to retry. Function signature should
@@ -185,6 +189,16 @@ class RequestWrapper
     }
 
     /**
+     * Get the configured universe domain.
+     *
+     * @return string
+     */
+    public function universeDomain(): string
+    {
+        return $this->universeDomain;
+    }
+
+    /**
      * Deliver the request.
      *
      * @param RequestInterface $request A PSR-7 request.
@@ -210,6 +224,9 @@ class RequestWrapper
      *           determining how long to wait between attempts to retry. Function
      *           signature should match: `function (int $attempt) : int`.
      *     @type array $restOptions HTTP client specific configuration options.
+     *           Automatic HTTP redirects are disabled by default (`allow_redirects => false`),
+     *           throwing a {@see ServiceException} on unexpected 3xx responses; pass
+     *           `'allow_redirects' => true` to enable redirects for this request.
      * }
      * @return ResponseInterface
      * @throws ServiceException
@@ -262,6 +279,9 @@ class RequestWrapper
      *           determining how long to wait between attempts to retry. Function
      *           signature should match: `function (int $attempt) : int`.
      *     @type array $restOptions HTTP client specific configuration options.
+     *           Automatic HTTP redirects are disabled by default (`allow_redirects => false`),
+     *           throwing a {@see ServiceException} on unexpected 3xx responses; pass
+     *           `'allow_redirects' => true` to enable redirects for this request.
      * }
      * @return PromiseInterface<ResponseInterface>
      * @throws ServiceException
@@ -337,13 +357,13 @@ class RequestWrapper
 
             if ($this->accessToken) {
                 // if an access token is provided, check the universe domain against "googleapis.com"
-                $this->checkUniverseDomain(null);
+                $this->checkUniverseDomainOnce(null);
                 $request = $request->withHeader('authorization', 'Bearer ' . $this->accessToken);
             } else {
                 // if a credentials fetcher is provided, check the universe domain against the
                 // credential's universe domain
                 $credentialsFetcher = $this->getCredentialsFetcher();
-                $this->checkUniverseDomain($credentialsFetcher);
+                $this->checkUniverseDomainOnce($credentialsFetcher);
                 $request = $this->addAuthHeaders($request, $credentialsFetcher);
 
                 if ($credentialsFetcher instanceof GetQuotaProjectInterface) {
@@ -356,7 +376,7 @@ class RequestWrapper
             }
         } else {
             // If we are not signing the request, check the universe domain against "googleapis.com"
-            $this->checkUniverseDomain(null);
+            $this->checkUniverseDomainOnce(null);
         }
 
         return $request;
@@ -456,6 +476,11 @@ class RequestWrapper
         // Guzzle 7 carries the response on RequestException, Guzzle 8 only on
         // its ResponseException subclass, hence the method_exists() check.
         if ($ex instanceof RequestException && method_exists($ex, 'getResponse') && $ex->getResponse()) {
+            $statusCode = $ex->getResponse()->getStatusCode();
+            if ($statusCode >= 300 && $statusCode < 400) {
+                return $ex->getMessage();
+            }
+
             return (string) $ex->getResponse()->getBody();
         }
 
@@ -521,32 +546,43 @@ class RequestWrapper
 
     /**
      * Verify that the expected universe domain matches the universe domain from the credentials.
+     *
+     * @param FetchAuthTokenInterface|null $credentialsFetcher
+     * @throws GoogleException
      */
-    private function checkUniverseDomain(?FetchAuthTokenInterface $credentialsFetcher = null)
+    public function checkUniverseDomain(?FetchAuthTokenInterface $credentialsFetcher = null): void
+    {
+        if ($this->universeDomain === '') {
+            throw new GoogleException('The universe domain cannot be empty.');
+        }
+        if (is_null($credentialsFetcher)) {
+            if ($this->universeDomain !== GetUniverseDomainInterface::DEFAULT_UNIVERSE_DOMAIN) {
+                throw new GoogleException(sprintf(
+                    'The accessToken option is not supported outside of the default universe domain (%s).',
+                    GetUniverseDomainInterface::DEFAULT_UNIVERSE_DOMAIN
+                ));
+            }
+        } else {
+            $credentialsUniverse = $credentialsFetcher instanceof GetUniverseDomainInterface
+                ? $credentialsFetcher->getUniverseDomain()
+                : GetUniverseDomainInterface::DEFAULT_UNIVERSE_DOMAIN;
+            if ($credentialsUniverse !== $this->universeDomain) {
+                throw new GoogleException(sprintf(
+                    'The configured universe domain (%s) does not match the credential universe domain (%s)',
+                    $this->universeDomain,
+                    $credentialsUniverse
+                ));
+            }
+        }
+    }
+
+    /**
+     * Verify the universe domain once per RequestWrapper instance.
+     */
+    private function checkUniverseDomainOnce(?FetchAuthTokenInterface $credentialsFetcher = null): void
     {
         if (false === $this->hasCheckedUniverse) {
-            if ($this->universeDomain === '') {
-                throw new GoogleException('The universe domain cannot be empty.');
-            }
-            if (is_null($credentialsFetcher)) {
-                if ($this->universeDomain !== GetUniverseDomainInterface::DEFAULT_UNIVERSE_DOMAIN) {
-                    throw new GoogleException(sprintf(
-                        'The accessToken option is not supported outside of the default universe domain (%s).',
-                        GetUniverseDomainInterface::DEFAULT_UNIVERSE_DOMAIN
-                    ));
-                }
-            } else {
-                $credentialsUniverse = $credentialsFetcher instanceof GetUniverseDomainInterface
-                    ? $credentialsFetcher->getUniverseDomain()
-                    : GetUniverseDomainInterface::DEFAULT_UNIVERSE_DOMAIN;
-                if ($credentialsUniverse !== $this->universeDomain) {
-                    throw new GoogleException(sprintf(
-                        'The configured universe domain (%s) does not match the credential universe domain (%s)',
-                        $this->universeDomain,
-                        $credentialsUniverse
-                    ));
-                }
-            }
+            $this->checkUniverseDomain($credentialsFetcher);
             $this->hasCheckedUniverse = true;
         }
     }

@@ -23,13 +23,6 @@ class Order extends \Google\Protobuf\Internal\Message
      */
     protected $name = '';
     /**
-     * Output only. Deprecated: Order ID.
-     *
-     * Generated from protobuf field <code>optional int64 order_id = 4 [deprecated = true, (.google.api.field_behavior) = OUTPUT_ONLY];</code>
-     * @deprecated
-     */
-    protected $order_id = null;
-    /**
      * Required. The display name of the Order.  This value has a maximum length
      * of 255 characters.
      *
@@ -127,9 +120,9 @@ class Order extends \Google\Protobuf\Internal\Message
     /**
      * Output only. Indicates whether or not this Order has an end time.
      *
-     * Generated from protobuf field <code>optional bool unlimited_end_time = 45 [(.google.api.field_behavior) = OUTPUT_ONLY];</code>
+     * Generated from protobuf field <code>optional bool end_time_unlimited = 82 [(.google.api.field_behavior) = OUTPUT_ONLY];</code>
      */
-    protected $unlimited_end_time = null;
+    protected $end_time_unlimited = null;
     /**
      * Optional. An arbitrary ID to associate to the Order, which can be used as a
      * key to an external system.
@@ -251,8 +244,6 @@ class Order extends \Google\Protobuf\Internal\Message
      *     @type string $name
      *           Identifier. The resource name of the `Order`.
      *           Format: `networks/{network_code}/orders/{order_id}`
-     *     @type int|string $order_id
-     *           Output only. Deprecated: Order ID.
      *     @type string $display_name
      *           Required. The display name of the Order.  This value has a maximum length
      *           of 255 characters.
@@ -296,7 +287,7 @@ class Order extends \Google\Protobuf\Internal\Message
      *           Output only. The instant at which the Order and its associated Line items
      *           stop being served. This attribute is derived from the Line item of the
      *           order that has the latest `LineItem.end_time`.
-     *     @type bool $unlimited_end_time
+     *     @type bool $end_time_unlimited
      *           Output only. Indicates whether or not this Order has an end time.
      *     @type int $external_order_id
      *           Optional. An arbitrary ID to associate to the Order, which can be used as a
@@ -376,52 +367,6 @@ class Order extends \Google\Protobuf\Internal\Message
     {
         GPBUtil::checkString($var, True);
         $this->name = $var;
-
-        return $this;
-    }
-
-    /**
-     * Output only. Deprecated: Order ID.
-     *
-     * Generated from protobuf field <code>optional int64 order_id = 4 [deprecated = true, (.google.api.field_behavior) = OUTPUT_ONLY];</code>
-     * @return int|string
-     * @deprecated
-     */
-    public function getOrderId()
-    {
-        if (isset($this->order_id)) {
-            @trigger_error('order_id is deprecated.', E_USER_DEPRECATED);
-        }
-        return isset($this->order_id) ? $this->order_id : 0;
-    }
-
-    public function hasOrderId()
-    {
-        if (isset($this->order_id)) {
-            @trigger_error('order_id is deprecated.', E_USER_DEPRECATED);
-        }
-        return isset($this->order_id);
-    }
-
-    public function clearOrderId()
-    {
-        @trigger_error('order_id is deprecated.', E_USER_DEPRECATED);
-        unset($this->order_id);
-    }
-
-    /**
-     * Output only. Deprecated: Order ID.
-     *
-     * Generated from protobuf field <code>optional int64 order_id = 4 [deprecated = true, (.google.api.field_behavior) = OUTPUT_ONLY];</code>
-     * @param int|string $var
-     * @return $this
-     * @deprecated
-     */
-    public function setOrderId($var)
-    {
-        @trigger_error('order_id is deprecated.', E_USER_DEPRECATED);
-        GPBUtil::checkInt64($var);
-        $this->order_id = $var;
 
         return $this;
     }
@@ -891,35 +836,35 @@ class Order extends \Google\Protobuf\Internal\Message
     /**
      * Output only. Indicates whether or not this Order has an end time.
      *
-     * Generated from protobuf field <code>optional bool unlimited_end_time = 45 [(.google.api.field_behavior) = OUTPUT_ONLY];</code>
+     * Generated from protobuf field <code>optional bool end_time_unlimited = 82 [(.google.api.field_behavior) = OUTPUT_ONLY];</code>
      * @return bool
      */
-    public function getUnlimitedEndTime()
+    public function getEndTimeUnlimited()
     {
-        return isset($this->unlimited_end_time) ? $this->unlimited_end_time : false;
+        return isset($this->end_time_unlimited) ? $this->end_time_unlimited : false;
     }
 
-    public function hasUnlimitedEndTime()
+    public function hasEndTimeUnlimited()
     {
-        return isset($this->unlimited_end_time);
+        return isset($this->end_time_unlimited);
     }
 
-    public function clearUnlimitedEndTime()
+    public function clearEndTimeUnlimited()
     {
-        unset($this->unlimited_end_time);
+        unset($this->end_time_unlimited);
     }
 
     /**
      * Output only. Indicates whether or not this Order has an end time.
      *
-     * Generated from protobuf field <code>optional bool unlimited_end_time = 45 [(.google.api.field_behavior) = OUTPUT_ONLY];</code>
+     * Generated from protobuf field <code>optional bool end_time_unlimited = 82 [(.google.api.field_behavior) = OUTPUT_ONLY];</code>
      * @param bool $var
      * @return $this
      */
-    public function setUnlimitedEndTime($var)
+    public function setEndTimeUnlimited($var)
     {
         GPBUtil::checkBool($var);
-        $this->unlimited_end_time = $var;
+        $this->end_time_unlimited = $var;
 
         return $this;
     }

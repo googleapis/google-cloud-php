@@ -31,6 +31,8 @@ use Google\Rpc\Status;
 
 /**
  * Deletes the API hub instance.
+ * Deleting the API hub instance will also result in the removal of all
+ * associated runtime project attachments and the host project registration.
  *
  * @param string $formattedName The name of the Api Hub instance to delete.
  *                              Format:

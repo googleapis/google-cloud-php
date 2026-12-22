@@ -238,6 +238,11 @@
                                 "acceptSpokeUpdate"
                             ]
                         },
+                        "CreateGatewayAdvertisedRoute": {
+                            "methods": [
+                                "createGatewayAdvertisedRoute"
+                            ]
+                        },
                         "CreateHub": {
                             "methods": [
                                 "createHub"
@@ -248,6 +253,11 @@
                                 "createSpoke"
                             ]
                         },
+                        "DeleteGatewayAdvertisedRoute": {
+                            "methods": [
+                                "deleteGatewayAdvertisedRoute"
+                            ]
+                        },
                         "DeleteHub": {
                             "methods": [
                                 "deleteHub"
@@ -256,6 +266,11 @@
                         "DeleteSpoke": {
                             "methods": [
                                 "deleteSpoke"
+                            ]
+                        },
+                        "GetGatewayAdvertisedRoute": {
+                            "methods": [
+                                "getGatewayAdvertisedRoute"
                             ]
                         },
                         "GetGroup": {
@@ -281,6 +296,11 @@
                         "GetSpoke": {
                             "methods": [
                                 "getSpoke"
+                            ]
+                        },
+                        "ListGatewayAdvertisedRoutes": {
+                            "methods": [
+                                "listGatewayAdvertisedRoutes"
                             ]
                         },
                         "ListGroups": {
@@ -326,6 +346,11 @@
                         "RejectSpokeUpdate": {
                             "methods": [
                                 "rejectSpokeUpdate"
+                            ]
+                        },
+                        "UpdateGatewayAdvertisedRoute": {
+                            "methods": [
+                                "updateGatewayAdvertisedRoute"
                             ]
                         },
                         "UpdateGroup": {

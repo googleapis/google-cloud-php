@@ -23,7 +23,7 @@ class Plugin extends \Google\Protobuf\Internal\Message
      */
     protected $name = '';
     /**
-     * Required. The display name of the plugin. Max length is 50 characters
+     * Required. The display name of the plugin. Max length is 500 characters
      * (Unicode code points).
      *
      * Generated from protobuf field <code>string display_name = 2 [(.google.api.field_behavior) = REQUIRED];</code>
@@ -44,7 +44,7 @@ class Plugin extends \Google\Protobuf\Internal\Message
      */
     protected $type = null;
     /**
-     * Optional. The plugin description. Max length is 2000 characters (Unicode
+     * Optional. The plugin description. Max length is 500000 characters (Unicode
      * code points).
      *
      * Generated from protobuf field <code>string description = 4 [(.google.api.field_behavior) = OPTIONAL];</code>
@@ -139,7 +139,7 @@ class Plugin extends \Google\Protobuf\Internal\Message
      *           Identifier. The name of the plugin.
      *           Format: `projects/{project}/locations/{location}/plugins/{plugin}`
      *     @type string $display_name
-     *           Required. The display name of the plugin. Max length is 50 characters
+     *           Required. The display name of the plugin. Max length is 500 characters
      *           (Unicode code points).
      *     @type \Google\Cloud\ApiHub\V1\AttributeValues $type
      *           Optional. The type of the API.
@@ -152,7 +152,7 @@ class Plugin extends \Google\Protobuf\Internal\Message
      *           attribute.
      *           Note this field is not required for plugins developed via plugin framework.
      *     @type string $description
-     *           Optional. The plugin description. Max length is 2000 characters (Unicode
+     *           Optional. The plugin description. Max length is 500000 characters (Unicode
      *           code points).
      *     @type int $state
      *           Output only. Represents the state of the plugin.
@@ -228,7 +228,7 @@ class Plugin extends \Google\Protobuf\Internal\Message
     }
 
     /**
-     * Required. The display name of the plugin. Max length is 50 characters
+     * Required. The display name of the plugin. Max length is 500 characters
      * (Unicode code points).
      *
      * Generated from protobuf field <code>string display_name = 2 [(.google.api.field_behavior) = REQUIRED];</code>
@@ -240,7 +240,7 @@ class Plugin extends \Google\Protobuf\Internal\Message
     }
 
     /**
-     * Required. The display name of the plugin. Max length is 50 characters
+     * Required. The display name of the plugin. Max length is 500 characters
      * (Unicode code points).
      *
      * Generated from protobuf field <code>string display_name = 2 [(.google.api.field_behavior) = REQUIRED];</code>
@@ -308,7 +308,7 @@ class Plugin extends \Google\Protobuf\Internal\Message
     }
 
     /**
-     * Optional. The plugin description. Max length is 2000 characters (Unicode
+     * Optional. The plugin description. Max length is 500000 characters (Unicode
      * code points).
      *
      * Generated from protobuf field <code>string description = 4 [(.google.api.field_behavior) = OPTIONAL];</code>
@@ -320,7 +320,7 @@ class Plugin extends \Google\Protobuf\Internal\Message
     }
 
     /**
-     * Optional. The plugin description. Max length is 2000 characters (Unicode
+     * Optional. The plugin description. Max length is 500000 characters (Unicode
      * code points).
      *
      * Generated from protobuf field <code>string description = 4 [(.google.api.field_behavior) = OPTIONAL];</code>

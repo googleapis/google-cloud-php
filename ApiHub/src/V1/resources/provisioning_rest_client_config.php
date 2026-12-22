@@ -68,6 +68,22 @@ return [
                     ],
                 ],
             ],
+            'UpdateApiHubInstance' => [
+                'method' => 'patch',
+                'uriTemplate' => '/v1/{api_hub_instance.name=projects/*/locations/*/apiHubInstances/*}',
+                'body' => 'api_hub_instance',
+                'placeholders' => [
+                    'api_hub_instance.name' => [
+                        'getters' => [
+                            'getApiHubInstance',
+                            'getName',
+                        ],
+                    ],
+                ],
+                'queryParams' => [
+                    'update_mask',
+                ],
+            ],
         ],
         'google.cloud.location.Locations' => [
             'GetLocation' => [

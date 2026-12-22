@@ -158,6 +158,23 @@ final class AdUnitServiceClient
     }
 
     /**
+     * Formats a string containing the fully-qualified path to represent a application
+     * resource.
+     *
+     * @param string $networkCode
+     * @param string $application
+     *
+     * @return string The formatted application resource.
+     */
+    public static function applicationName(string $networkCode, string $application): string
+    {
+        return self::getPathTemplate('application')->render([
+            'network_code' => $networkCode,
+            'application' => $application,
+        ]);
+    }
+
+    /**
      * Formats a string containing the fully-qualified path to represent a label
      * resource.
      *
@@ -211,6 +228,7 @@ final class AdUnitServiceClient
      * The following name formats are supported:
      * Template: Pattern
      * - adUnit: networks/{network_code}/adUnits/{ad_unit}
+     * - application: networks/{network_code}/applications/{application}
      * - label: networks/{network_code}/labels/{label}
      * - network: networks/{network_code}
      * - team: networks/{network_code}/teams/{team}

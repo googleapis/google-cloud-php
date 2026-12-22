@@ -7,7 +7,7 @@ namespace Google\Cloud\NetworkConnectivity\V1\Spoke\StateReason;
 use UnexpectedValueException;
 
 /**
- * The Code enum represents the various reasons a state can be `INACTIVE`.
+ * The Code enum represents the various reasons for the state of the spoke.
  *
  * Protobuf type <code>google.cloud.networkconnectivity.v1.Spoke.StateReason.Code</code>
  */

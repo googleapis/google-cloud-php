@@ -47,10 +47,14 @@ use Google\Cloud\NetworkConnectivity\V1\AcceptHubSpokeRequest;
 use Google\Cloud\NetworkConnectivity\V1\AcceptHubSpokeResponse;
 use Google\Cloud\NetworkConnectivity\V1\AcceptSpokeUpdateRequest;
 use Google\Cloud\NetworkConnectivity\V1\AcceptSpokeUpdateResponse;
+use Google\Cloud\NetworkConnectivity\V1\CreateGatewayAdvertisedRouteRequest;
 use Google\Cloud\NetworkConnectivity\V1\CreateHubRequest;
 use Google\Cloud\NetworkConnectivity\V1\CreateSpokeRequest;
+use Google\Cloud\NetworkConnectivity\V1\DeleteGatewayAdvertisedRouteRequest;
 use Google\Cloud\NetworkConnectivity\V1\DeleteHubRequest;
 use Google\Cloud\NetworkConnectivity\V1\DeleteSpokeRequest;
+use Google\Cloud\NetworkConnectivity\V1\GatewayAdvertisedRoute;
+use Google\Cloud\NetworkConnectivity\V1\GetGatewayAdvertisedRouteRequest;
 use Google\Cloud\NetworkConnectivity\V1\GetGroupRequest;
 use Google\Cloud\NetworkConnectivity\V1\GetHubRequest;
 use Google\Cloud\NetworkConnectivity\V1\GetRouteRequest;
@@ -58,6 +62,7 @@ use Google\Cloud\NetworkConnectivity\V1\GetRouteTableRequest;
 use Google\Cloud\NetworkConnectivity\V1\GetSpokeRequest;
 use Google\Cloud\NetworkConnectivity\V1\Group;
 use Google\Cloud\NetworkConnectivity\V1\Hub;
+use Google\Cloud\NetworkConnectivity\V1\ListGatewayAdvertisedRoutesRequest;
 use Google\Cloud\NetworkConnectivity\V1\ListGroupsRequest;
 use Google\Cloud\NetworkConnectivity\V1\ListHubSpokesRequest;
 use Google\Cloud\NetworkConnectivity\V1\ListHubsRequest;
@@ -72,6 +77,7 @@ use Google\Cloud\NetworkConnectivity\V1\RejectSpokeUpdateResponse;
 use Google\Cloud\NetworkConnectivity\V1\Route;
 use Google\Cloud\NetworkConnectivity\V1\RouteTable;
 use Google\Cloud\NetworkConnectivity\V1\Spoke;
+use Google\Cloud\NetworkConnectivity\V1\UpdateGatewayAdvertisedRouteRequest;
 use Google\Cloud\NetworkConnectivity\V1\UpdateGroupRequest;
 use Google\Cloud\NetworkConnectivity\V1\UpdateHubRequest;
 use Google\Cloud\NetworkConnectivity\V1\UpdateSpokeRequest;
@@ -95,15 +101,19 @@ use Psr\Log\LoggerInterface;
  *
  * @method PromiseInterface<OperationResponse> acceptHubSpokeAsync(AcceptHubSpokeRequest $request, array $optionalArgs = [])
  * @method PromiseInterface<OperationResponse> acceptSpokeUpdateAsync(AcceptSpokeUpdateRequest $request, array $optionalArgs = [])
+ * @method PromiseInterface<OperationResponse> createGatewayAdvertisedRouteAsync(CreateGatewayAdvertisedRouteRequest $request, array $optionalArgs = [])
  * @method PromiseInterface<OperationResponse> createHubAsync(CreateHubRequest $request, array $optionalArgs = [])
  * @method PromiseInterface<OperationResponse> createSpokeAsync(CreateSpokeRequest $request, array $optionalArgs = [])
+ * @method PromiseInterface<OperationResponse> deleteGatewayAdvertisedRouteAsync(DeleteGatewayAdvertisedRouteRequest $request, array $optionalArgs = [])
  * @method PromiseInterface<OperationResponse> deleteHubAsync(DeleteHubRequest $request, array $optionalArgs = [])
  * @method PromiseInterface<OperationResponse> deleteSpokeAsync(DeleteSpokeRequest $request, array $optionalArgs = [])
+ * @method PromiseInterface<GatewayAdvertisedRoute> getGatewayAdvertisedRouteAsync(GetGatewayAdvertisedRouteRequest $request, array $optionalArgs = [])
  * @method PromiseInterface<Group> getGroupAsync(GetGroupRequest $request, array $optionalArgs = [])
  * @method PromiseInterface<Hub> getHubAsync(GetHubRequest $request, array $optionalArgs = [])
  * @method PromiseInterface<Route> getRouteAsync(GetRouteRequest $request, array $optionalArgs = [])
  * @method PromiseInterface<RouteTable> getRouteTableAsync(GetRouteTableRequest $request, array $optionalArgs = [])
  * @method PromiseInterface<Spoke> getSpokeAsync(GetSpokeRequest $request, array $optionalArgs = [])
+ * @method PromiseInterface<PagedListResponse> listGatewayAdvertisedRoutesAsync(ListGatewayAdvertisedRoutesRequest $request, array $optionalArgs = [])
  * @method PromiseInterface<PagedListResponse> listGroupsAsync(ListGroupsRequest $request, array $optionalArgs = [])
  * @method PromiseInterface<PagedListResponse> listHubSpokesAsync(ListHubSpokesRequest $request, array $optionalArgs = [])
  * @method PromiseInterface<PagedListResponse> listHubsAsync(ListHubsRequest $request, array $optionalArgs = [])
@@ -113,6 +123,7 @@ use Psr\Log\LoggerInterface;
  * @method PromiseInterface<PagedListResponse> queryHubStatusAsync(QueryHubStatusRequest $request, array $optionalArgs = [])
  * @method PromiseInterface<OperationResponse> rejectHubSpokeAsync(RejectHubSpokeRequest $request, array $optionalArgs = [])
  * @method PromiseInterface<OperationResponse> rejectSpokeUpdateAsync(RejectSpokeUpdateRequest $request, array $optionalArgs = [])
+ * @method PromiseInterface<OperationResponse> updateGatewayAdvertisedRouteAsync(UpdateGatewayAdvertisedRouteRequest $request, array $optionalArgs = [])
  * @method PromiseInterface<OperationResponse> updateGroupAsync(UpdateGroupRequest $request, array $optionalArgs = [])
  * @method PromiseInterface<OperationResponse> updateHubAsync(UpdateHubRequest $request, array $optionalArgs = [])
  * @method PromiseInterface<OperationResponse> updateSpokeAsync(UpdateSpokeRequest $request, array $optionalArgs = [])
@@ -223,6 +234,31 @@ final class HubServiceClient
         }
 
         return new OperationsClient($options);
+    }
+
+    /**
+     * Formats a string containing the fully-qualified path to represent a
+     * gateway_advertised_route resource.
+     *
+     * @param string $project
+     * @param string $location
+     * @param string $spoke
+     * @param string $gatewayAdvertisedRoute
+     *
+     * @return string The formatted gateway_advertised_route resource.
+     */
+    public static function gatewayAdvertisedRouteName(
+        string $project,
+        string $location,
+        string $spoke,
+        string $gatewayAdvertisedRoute
+    ): string {
+        return self::getPathTemplate('gatewayAdvertisedRoute')->render([
+            'project' => $project,
+            'location' => $location,
+            'spoke' => $spoke,
+            'gateway_advertised_route' => $gatewayAdvertisedRoute,
+        ]);
     }
 
     /**
@@ -374,6 +410,25 @@ final class HubServiceClient
     }
 
     /**
+     * Formats a string containing the fully-qualified path to represent a
+     * sac_attachment resource.
+     *
+     * @param string $project
+     * @param string $location
+     * @param string $sacAttachment
+     *
+     * @return string The formatted sac_attachment resource.
+     */
+    public static function sACAttachmentName(string $project, string $location, string $sacAttachment): string
+    {
+        return self::getPathTemplate('sACAttachment')->render([
+            'project' => $project,
+            'location' => $location,
+            'sac_attachment' => $sacAttachment,
+        ]);
+    }
+
+    /**
      * Formats a string containing the fully-qualified path to represent a spoke
      * resource.
      *
@@ -415,6 +470,7 @@ final class HubServiceClient
      * Parses a formatted name string and returns an associative array of the components in the name.
      * The following name formats are supported:
      * Template: Pattern
+     * - gatewayAdvertisedRoute: projects/{project}/locations/{location}/spokes/{spoke}/gatewayAdvertisedRoutes/{gateway_advertised_route}
      * - group: projects/{project}/locations/global/hubs/{hub}/groups/{group}
      * - hub: projects/{project}/locations/global/hubs/{hub}
      * - hubRoute: projects/{project}/locations/global/hubs/{hub}/routeTables/{route_table}/routes/{route}
@@ -423,6 +479,7 @@ final class HubServiceClient
      * - location: projects/{project}/locations/{location}
      * - network: projects/{project}/global/networks/{resource_id}
      * - routeTable: projects/{project}/locations/global/hubs/{hub}/routeTables/{route_table}
+     * - sACAttachment: projects/{project}/locations/{location}/sacAttachments/{sac_attachment}
      * - spoke: projects/{project}/locations/{location}/spokes/{spoke}
      * - vpnTunnel: projects/{project}/regions/{region}/vpnTunnels/{resource_id}
      *
@@ -584,6 +641,35 @@ final class HubServiceClient
     }
 
     /**
+     * Create a GatewayAdvertisedRoute
+     *
+     * The async variant is
+     * {@see HubServiceClient::createGatewayAdvertisedRouteAsync()} .
+     *
+     * @example samples/V1/HubServiceClient/create_gateway_advertised_route.php
+     *
+     * @param CreateGatewayAdvertisedRouteRequest $request     A request to house fields associated with the call.
+     * @param array                               $callOptions {
+     *     Optional.
+     *
+     *     @type RetrySettings|array $retrySettings
+     *           Retry settings to use for this call. Can be a {@see RetrySettings} object, or an
+     *           associative array of retry settings parameters. See the documentation on
+     *           {@see RetrySettings} for example usage.
+     * }
+     *
+     * @return OperationResponse<GatewayAdvertisedRoute>
+     *
+     * @throws ApiException Thrown if the API call fails.
+     */
+    public function createGatewayAdvertisedRoute(
+        CreateGatewayAdvertisedRouteRequest $request,
+        array $callOptions = []
+    ): OperationResponse {
+        return $this->startApiCall('CreateGatewayAdvertisedRoute', $request, $callOptions)->wait();
+    }
+
+    /**
      * Creates a new Network Connectivity Center hub in the specified project.
      *
      * The async variant is {@see HubServiceClient::createHubAsync()} .
@@ -636,6 +722,35 @@ final class HubServiceClient
     }
 
     /**
+     * Delete a GatewayAdvertisedRoute
+     *
+     * The async variant is
+     * {@see HubServiceClient::deleteGatewayAdvertisedRouteAsync()} .
+     *
+     * @example samples/V1/HubServiceClient/delete_gateway_advertised_route.php
+     *
+     * @param DeleteGatewayAdvertisedRouteRequest $request     A request to house fields associated with the call.
+     * @param array                               $callOptions {
+     *     Optional.
+     *
+     *     @type RetrySettings|array $retrySettings
+     *           Retry settings to use for this call. Can be a {@see RetrySettings} object, or an
+     *           associative array of retry settings parameters. See the documentation on
+     *           {@see RetrySettings} for example usage.
+     * }
+     *
+     * @return OperationResponse<null>
+     *
+     * @throws ApiException Thrown if the API call fails.
+     */
+    public function deleteGatewayAdvertisedRoute(
+        DeleteGatewayAdvertisedRouteRequest $request,
+        array $callOptions = []
+    ): OperationResponse {
+        return $this->startApiCall('DeleteGatewayAdvertisedRoute', $request, $callOptions)->wait();
+    }
+
+    /**
      * Deletes a Network Connectivity Center hub.
      *
      * The async variant is {@see HubServiceClient::deleteHubAsync()} .
@@ -685,6 +800,34 @@ final class HubServiceClient
     public function deleteSpoke(DeleteSpokeRequest $request, array $callOptions = []): OperationResponse
     {
         return $this->startApiCall('DeleteSpoke', $request, $callOptions)->wait();
+    }
+
+    /**
+     * Get a GatewayAdvertisedRoute
+     *
+     * The async variant is {@see HubServiceClient::getGatewayAdvertisedRouteAsync()} .
+     *
+     * @example samples/V1/HubServiceClient/get_gateway_advertised_route.php
+     *
+     * @param GetGatewayAdvertisedRouteRequest $request     A request to house fields associated with the call.
+     * @param array                            $callOptions {
+     *     Optional.
+     *
+     *     @type RetrySettings|array $retrySettings
+     *           Retry settings to use for this call. Can be a {@see RetrySettings} object, or an
+     *           associative array of retry settings parameters. See the documentation on
+     *           {@see RetrySettings} for example usage.
+     * }
+     *
+     * @return GatewayAdvertisedRoute
+     *
+     * @throws ApiException Thrown if the API call fails.
+     */
+    public function getGatewayAdvertisedRoute(
+        GetGatewayAdvertisedRouteRequest $request,
+        array $callOptions = []
+    ): GatewayAdvertisedRoute {
+        return $this->startApiCall('GetGatewayAdvertisedRoute', $request, $callOptions)->wait();
     }
 
     /**
@@ -815,6 +958,35 @@ final class HubServiceClient
     public function getSpoke(GetSpokeRequest $request, array $callOptions = []): Spoke
     {
         return $this->startApiCall('GetSpoke', $request, $callOptions)->wait();
+    }
+
+    /**
+     * List GatewayAdvertisedRoutes
+     *
+     * The async variant is {@see HubServiceClient::listGatewayAdvertisedRoutesAsync()}
+     * .
+     *
+     * @example samples/V1/HubServiceClient/list_gateway_advertised_routes.php
+     *
+     * @param ListGatewayAdvertisedRoutesRequest $request     A request to house fields associated with the call.
+     * @param array                              $callOptions {
+     *     Optional.
+     *
+     *     @type RetrySettings|array $retrySettings
+     *           Retry settings to use for this call. Can be a {@see RetrySettings} object, or an
+     *           associative array of retry settings parameters. See the documentation on
+     *           {@see RetrySettings} for example usage.
+     * }
+     *
+     * @return PagedListResponse
+     *
+     * @throws ApiException Thrown if the API call fails.
+     */
+    public function listGatewayAdvertisedRoutes(
+        ListGatewayAdvertisedRoutesRequest $request,
+        array $callOptions = []
+    ): PagedListResponse {
+        return $this->startApiCall('ListGatewayAdvertisedRoutes', $request, $callOptions);
     }
 
     /**
@@ -1056,6 +1228,35 @@ final class HubServiceClient
     public function rejectSpokeUpdate(RejectSpokeUpdateRequest $request, array $callOptions = []): OperationResponse
     {
         return $this->startApiCall('RejectSpokeUpdate', $request, $callOptions)->wait();
+    }
+
+    /**
+     * Update a GatewayAdvertisedRoute
+     *
+     * The async variant is
+     * {@see HubServiceClient::updateGatewayAdvertisedRouteAsync()} .
+     *
+     * @example samples/V1/HubServiceClient/update_gateway_advertised_route.php
+     *
+     * @param UpdateGatewayAdvertisedRouteRequest $request     A request to house fields associated with the call.
+     * @param array                               $callOptions {
+     *     Optional.
+     *
+     *     @type RetrySettings|array $retrySettings
+     *           Retry settings to use for this call. Can be a {@see RetrySettings} object, or an
+     *           associative array of retry settings parameters. See the documentation on
+     *           {@see RetrySettings} for example usage.
+     * }
+     *
+     * @return OperationResponse<GatewayAdvertisedRoute>
+     *
+     * @throws ApiException Thrown if the API call fails.
+     */
+    public function updateGatewayAdvertisedRoute(
+        UpdateGatewayAdvertisedRouteRequest $request,
+        array $callOptions = []
+    ): OperationResponse {
+        return $this->startApiCall('UpdateGatewayAdvertisedRoute', $request, $callOptions)->wait();
     }
 
     /**
