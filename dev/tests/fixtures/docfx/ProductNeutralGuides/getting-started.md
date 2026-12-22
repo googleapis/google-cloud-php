@@ -118,8 +118,8 @@ PHP extension on your server. While not required, it is also recommended that yo
 protobuf extension whenever using gRPC in production.
 
 ```
-$ pecl install grpc
-$ pecl install protobuf
+$ pie install grpc/grpc-php-ext
+$ pie install google/protobuf-ext
 ```
 
 See [Installing gRPC and Protobuf](GRPC.md) for a complete guide.

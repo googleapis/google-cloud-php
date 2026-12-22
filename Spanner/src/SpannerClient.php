@@ -74,10 +74,10 @@ use Ramsey\Uuid\Uuid as RUUID;
  *
  * In production environments, it is highly recommended that you make use of the
  * Protobuf PHP extension for improved performance. Protobuf can be installed
- * via [PECL](https://pecl.php.net).
+ * via [PIE](https://github.com/php/pie).
  *
  * ```
- * $ pecl install protobuf
+ * $ pie install google/protobuf-ext
  * ```
  *
  * Example:
