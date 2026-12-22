@@ -385,7 +385,7 @@ trait GapicClientTrait
             'openTelemetryTracerProvider' => $options['openTelemetryTracerProvider'] ?? null,
             'clientVersion' => $options['gapicVersion'] ?? null,
         ];
-        if (!empty($this->telemetryOptions['openTelemetryTracerProvider']) && $options['apiEndpoint'] !== '') {
+        if (!empty($this->telemetryOptions['openTelemetryTracerProvider']) && !empty($options['apiEndpoint'])) {
             try {
                 [$serverAddress, $serverPort] = self::normalizeServiceAddress($options['apiEndpoint']);
                 $this->serverAddress = $serverAddress;
