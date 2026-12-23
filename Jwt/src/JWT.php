@@ -188,7 +188,7 @@ class JWT
         // token can actually be used. If it's not yet that time, abort.
         if (isset($payload->nbf) && floor($payload->nbf) > ($timestamp + static::$leeway)) {
             $ex = new BeforeValidException(
-                'Cannot handle token with nbf prior to ' . \date(DateTime::ATOM, (int) floor($payload->nbf))
+                'Cannot handle token with nbf prior to ' . self::formatTimestamp($payload->nbf)
             );
             $ex->setPayload($payload);
             throw $ex;
@@ -199,7 +199,7 @@ class JWT
         // correctly used the nbf claim).
         if (!isset($payload->nbf) && isset($payload->iat) && floor($payload->iat) > ($timestamp + static::$leeway)) {
             $ex = new BeforeValidException(
-                'Cannot handle token with iat prior to ' . \date(DateTime::ATOM, (int) floor($payload->iat))
+                'Cannot handle token with iat prior to ' . self::formatTimestamp($payload->iat)
             );
             $ex->setPayload($payload);
             throw $ex;
@@ -868,5 +868,30 @@ class JWT
         }
 
         throw new DomainException('phpseclib/phpseclib is required for PS256 support');
+    }
+
+    /**
+     * Formats a numeric timestamp claim for exception messages without casting
+     * out-of-range floats to int (which emits a warning on PHP 8.5+ and wraps).
+     *
+     * @param int|float|string $timestamp
+     * @return string
+     */
+    private static function formatTimestamp(int|float|string $timestamp): string
+    {
+        if (is_int($timestamp)) {
+            return date(DateTime::ATOM, $timestamp);
+        }
+
+        $floored = floor((float) $timestamp);
+        $withinIntMax = PHP_INT_SIZE >= 8
+            ? $floored < (float) PHP_INT_MAX
+            : $floored <= (float) PHP_INT_MAX;
+
+        if (is_finite($floored) && $floored >= PHP_INT_MIN && $withinIntMax) {
+            return date(DateTime::ATOM, (int) $floored);
+        }
+
+        return 'timestamp ' . $floored;
     }
 }
