@@ -1266,6 +1266,53 @@ class RestTest extends TestCase
         );
     }
 
+    public function testIdempotencyTokenSkippedWhenShouldSignRequestIsFalse()
+    {
+        $sentRequests = [];
+        $wrapper = new StorageRequestWrapper([
+            'accessToken' => 'Fake token',
+            'httpHandler' => function (RequestInterface $request) use (&$sentRequests) {
+                $sentRequests[] = $request;
+                return new Response(200, [], '{}');
+            },
+            'asyncHttpHandler' => function (RequestInterface $request) use (&$sentRequests) {
+                $sentRequests[] = $request;
+                return Create::promiseFor(new Response(200, [], '{}'));
+            },
+        ]);
+
+        $wrapper->send(
+            new Request('POST', 'https://storage.googleapis.com/my-bucket/my-object'),
+            ['shouldSignRequest' => false]
+        );
+        $wrapper->sendAsync(
+            new Request('PUT', 'https://storage.googleapis.com/my-bucket/my-object'),
+            ['shouldSignRequest' => false]
+        )->wait();
+
+        $this->assertCount(2, $sentRequests);
+        foreach ($sentRequests as $request) {
+            $this->assertFalse($request->hasHeader('x-goog-gcs-idempotency-token'));
+            $this->assertFalse($request->hasHeader('Authorization'));
+            $this->assertFalse($request->hasHeader('x-goog-api-client'));
+        }
+
+        // Contrast: wrapper-level shouldSignRequest => false (without per-request override)
+        // still attaches x-goog-gcs-idempotency-token for regular Storage API calls.
+        $defaultRequest = null;
+        $disabledWrapper = new StorageRequestWrapper([
+            'shouldSignRequest' => false,
+            'httpHandler' => function (RequestInterface $request) use (&$defaultRequest) {
+                $defaultRequest = $request;
+                return new Response(200, [], '{}');
+            },
+        ]);
+        $disabledWrapper->send(new Request('POST', 'https://storage.googleapis.com/storage/v1/b'));
+
+        $this->assertNotNull($defaultRequest);
+        $this->assertTrue($defaultRequest->hasHeader('x-goog-gcs-idempotency-token'));
+    }
+
     private function getContentTypeAndMetadata(RequestInterface $request)
     {
         // Resumable upload request

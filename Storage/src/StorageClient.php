@@ -562,6 +562,11 @@ class StorageClient
     /**
      * Create an uploader to handle a Signed URL.
      *
+     * The upload is authorized only by the signature of the URL: the
+     * credentials and quota project of this client are not sent. Pass the same
+     * `contentType` and `headers` the URL was signed with; a signed
+     * `contentMd5` is passed as `headers['Content-MD5']`.
+     *
      * Example:
      * ```
      * $uploader = $storage->signedUrlUploader($uri, fopen('/path/to/myfile.doc', 'r'));
@@ -570,7 +575,7 @@ class StorageClient
      * @param string $uri The URI to accept an upload request.
      * @param string|resource|StreamInterface $data The data to be uploaded
      * @param array $options [optional] Configuration Options. Refer to
-     *        {@see \Google\Cloud\Core\Upload\AbstractUploader::__construct()}.
+     *        {@see \Google\Cloud\Core\Upload\SignedUrlUploader::__construct()}.
      * @return SignedUrlUploader
      */
     public function signedUrlUploader($uri, $data, array $options = [])
