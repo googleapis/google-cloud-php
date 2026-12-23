@@ -40,6 +40,7 @@ use Google\ApiCore\Middleware\OptionsFilterMiddleware;
 use Google\ApiCore\Middleware\PagedMiddleware;
 use Google\ApiCore\Middleware\RequestAutoPopulationMiddleware;
 use Google\ApiCore\Middleware\RetryMiddleware;
+use Google\ApiCore\Middleware\TracingMiddleware;
 use Google\ApiCore\Middleware\TransportCallMiddleware;
 use Google\ApiCore\Options\CallOptions;
 use Google\ApiCore\Options\ClientOptions;
@@ -54,6 +55,7 @@ use Google\LongRunning\Client\OperationsClient;
 use Google\LongRunning\Operation;
 use Google\Protobuf\Internal\Message;
 use GuzzleHttp\Promise\PromiseInterface;
+use OpenTelemetry\API\Trace\TracerProviderInterface;
 
 /**
  * Common functions used to work with various clients.
@@ -67,9 +69,13 @@ trait GapicClientTrait
         ValidationTrait::validate as traitValidate;
     }
     use GrpcSupportTrait;
+    use ServiceAddressTrait;
 
     private ?TransportInterface $transport = null;
     private ?HeaderCredentialsInterface $credentialsWrapper = null;
+    private ?TracerProviderInterface $openTelemetryTracerProvider = null;
+    private array $telemetryOptions = [];
+    private string $apiEndpoint = '';
     /** @var RetrySettings[] $retrySettings */
     private array $retrySettings = [];
     private string $serviceName = '';
@@ -367,22 +373,36 @@ trait GapicClientTrait
             $this->credentialsWrapper = $this->createCredentialsWrapper(
                 $options['credentials'],
                 $options['credentialsConfig'] + [
-                    'enableRegionalAccessBoundary' => $enableRegionalAccessBoundary && !$isRegional
+                    'enableRegionalAccessBoundary' => $enableRegionalAccessBoundary && !$isRegional,
                 ],
                 $options['universeDomain'],
             );
         }
 
+        $this->apiEndpoint = $options['apiEndpoint'];
+        $this->openTelemetryTracerProvider = $options['openTelemetryTracerProvider'] ?? null;
+        $telemetryOptions = [
+            'openTelemetryTracerProvider' => $options['openTelemetryTracerProvider'] ?? null,
+            'clientVersion' => $options['libVersion'] ?? null,
+        ];
+        $this->telemetryOptions = $telemetryOptions;
+
         $transport = $options['transport'] ?: self::defaultTransport();
-        $this->transport = $transport instanceof TransportInterface
-            ? $transport
-            : $this->createTransport(
+        if ($transport instanceof TransportInterface) {
+            if (method_exists($transport, 'setTelemetryOptions')) {
+                $transport->setTelemetryOptions($telemetryOptions);
+            }
+            $this->transport = $transport;
+        } else {
+            $this->transport = $this->createTransport(
                 $options['apiEndpoint'],
                 $transport,
                 $options['transportConfig'],
                 $options['clientCertSource'],
-                $hasEmulator
+                $hasEmulator,
+                $telemetryOptions
             );
+        }
     }
 
     /**
@@ -399,7 +419,8 @@ trait GapicClientTrait
         $transport,
         $transportConfig,
         ?callable $clientCertSource = null,
-        bool $hasEmulator = false
+        bool $hasEmulator = false,
+        array $telemetryOptions = []
     ) {
         if (!is_string($transport)) {
             throw new ValidationException(
@@ -422,6 +443,7 @@ trait GapicClientTrait
             $configForSpecifiedTransport->setClientCertSource($clientCertSource);
             $configForSpecifiedTransport = $configForSpecifiedTransport->toArray();
         }
+        $configForSpecifiedTransport += $telemetryOptions;
         switch ($transport) {
             case 'grpc':
                 // Setting the user agent for gRPC requires special handling
@@ -755,6 +777,19 @@ trait GapicClientTrait
         foreach (\array_reverse($this->middlewareCallables) as $fn) {
             /** @var MiddlewareInterface $callStack */
             $callStack = $fn($callStack);
+        }
+
+        if ($this->openTelemetryTracerProvider) {
+            [$serverAddress, $serverPort] = self::normalizeServiceAddress($this->apiEndpoint);
+            $systemName = $this->transport instanceof GrpcTransport ? 'grpc' : 'http';
+            $callStack = new TracingMiddleware(
+                $callStack,
+                $this->openTelemetryTracerProvider,
+                $serverAddress,
+                (int) $serverPort,
+                $systemName,
+                $this->telemetryOptions
+            );
         }
 
         return $callStack;
