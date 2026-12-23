@@ -296,8 +296,8 @@ class DocFxCommand extends Command
             $outDir
         ]);
 
-        // The Compute component can exceed the default timeout of 60 seconds.
-        $process->setTimeout(120);
+        // Large components like Compute can exceed 120 seconds under parallel runs.
+        $process->setTimeout(300);
 
         return $process;
     }
