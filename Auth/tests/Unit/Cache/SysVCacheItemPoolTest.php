@@ -227,6 +227,7 @@ class SysVCacheItemPoolTest extends BaseTest
         $uid = function_exists('posix_geteuid') ? posix_geteuid() : (getmyuid() ?: 0);
         $keyDir = $baseDir . '/google-auth-sysv-' . $uid;
         mkdir($keyDir, 0755);
+        chmod($keyDir, 0755);
 
         $method = new \ReflectionMethod(SysVCacheItemPool::class, 'resolveIpcKey');
 
@@ -264,5 +265,38 @@ class SysVCacheItemPoolTest extends BaseTest
             @rmdir($targetDir);
             @rmdir($baseDir);
         }
+    }
+
+    public function testResolveProcessUidReturnsNullOnWindows()
+    {
+        $method = new \ReflectionMethod(SysVCacheItemPool::class, 'resolveProcessUid');
+
+        $this->assertNull($method->invoke($this->pool, false, '/nonexistent/status', 'Windows'));
+    }
+
+    public function testResolveProcessUidFallsBackToProcStatusEffectiveUid()
+    {
+        $procStatus = tempnam(sys_get_temp_dir(), 'proc-status-');
+        file_put_contents($procStatus, "Name:\tphp\nUid:\t1000\t1234\t1234\t1234\n");
+
+        $method = new \ReflectionMethod(SysVCacheItemPool::class, 'resolveProcessUid');
+
+        try {
+            $this->assertSame(1234, $method->invoke($this->pool, false, $procStatus, 'Linux'));
+            if (function_exists('posix_geteuid') && is_readable('/proc/self/status')) {
+                $this->assertSame(posix_geteuid(), $method->invoke($this->pool, false, '/proc/self/status', 'Linux'));
+            }
+        } finally {
+            @unlink($procStatus);
+        }
+    }
+
+    public function testResolveProcessUidFailsClosedWithoutPosixOrProcStatus()
+    {
+        $method = new \ReflectionMethod(SysVCacheItemPool::class, 'resolveProcessUid');
+
+        $this->expectException(\RuntimeException::class);
+        $this->expectExceptionMessage('Unable to verify effective process UID for SysV key directory');
+        $method->invoke($this->pool, false, sys_get_temp_dir() . '/nonexistent-' . uniqid('', true), 'Linux');
     }
 }

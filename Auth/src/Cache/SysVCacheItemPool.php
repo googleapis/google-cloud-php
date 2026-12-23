@@ -84,10 +84,9 @@ class SysVCacheItemPool implements CacheItemPoolInterface
      *     [optional] Configuration options.
      *
      *     @type int    $variableKey The variable key for getting the data from the shared memory. **Defaults to** 1.
-     *     @type string $proj        The project identifier for ftok. This needs to be a one character string.
+     *     @type string $proj        The project identifier used to derive the shared memory key.
      *                               **Defaults to** 'A'.
-     *     @type string $semProj     The project identifier for ftok to provide to `sem_get`. This needs to be a one
-     *                               character string.
+     *     @type string $semProj     The project identifier used to derive the semaphore key.
      *                               **Defaults to** 'B'.
      *     @type int    $memsize     The memory size in bytes for shm_attach. **Defaults to** 10000.
      *     @type int    $perm        The permission for shm_attach. **Defaults to** 0600.
@@ -331,7 +330,7 @@ class SysVCacheItemPool implements CacheItemPoolInterface
 
     private function resolveIpcKey(string $purpose, string $proj, string|null $baseDir = null): int
     {
-        $uid = function_exists('posix_geteuid') ? posix_geteuid() : null;
+        $uid = $this->resolveProcessUid();
         $dirSuffix = $uid !== null ? (string) $uid : (string) (getmyuid() ?: 0);
         $keyDir = rtrim($baseDir ?? sys_get_temp_dir(), DIRECTORY_SEPARATOR)
             . DIRECTORY_SEPARATOR . 'google-auth-sysv-' . $dirSuffix;
@@ -361,6 +360,9 @@ class SysVCacheItemPool implements CacheItemPoolInterface
         }
 
         try {
+            if (PHP_OS_FAMILY !== 'Windows') {
+                @chmod($keyFile, 0600);
+            }
             $trimmed = trim((string) stream_get_contents($handle));
             if ($trimmed !== '' && ctype_digit($trimmed) && (int) $trimmed > 0 && (int) $trimmed <= 0x7fffffff) {
                 return (int) $trimmed;
@@ -378,6 +380,29 @@ class SysVCacheItemPool implements CacheItemPoolInterface
             flock($handle, LOCK_UN);
             fclose($handle);
         }
+    }
+
+    private function resolveProcessUid(
+        bool $allowPosix = true,
+        string $procStatusPath = '/proc/self/status',
+        string $osFamily = PHP_OS_FAMILY
+    ): int|null {
+        if ($osFamily === 'Windows') {
+            return null;
+        }
+
+        if ($allowPosix && function_exists('posix_geteuid')) {
+            return posix_geteuid();
+        }
+
+        $status = @file_get_contents($procStatusPath);
+        if ($status !== false && preg_match('/^Uid:\s+\d+\s+(\d+)/m', $status, $matches)) {
+            return (int) $matches[1];
+        }
+
+        throw new \RuntimeException(
+            'Unable to verify effective process UID for SysV key directory; enable ext-posix.'
+        );
     }
 
     private function attachShm(): SysvSharedMemory|false
