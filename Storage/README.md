@@ -71,6 +71,27 @@ $storage->registerStreamWrapper();
 $contents = file_get_contents('gs://my_bucket/file_backup.txt');
 ```
 
+When using `mkdir('gs://...')`, POSIX modes with the group-read bit (`0040`, including PHP's default
+`0777` and `0755`) map to the `projectPrivate` predefined ACL, and all other modes map to `private`.
+The world-read bit (`0004`) does not grant `publicRead` access. To explicitly set a bucket or
+directory ACL (when Uniform Bucket-Level Access is not enabled), pass `predefinedAcl` (and
+optionally `predefinedDefaultObjectAcl` when creating a bucket) via a per-call stream context
+created with `stream_context_create()` and keyed by the registered protocol (`'gs'` by default).
+Each option overrides the mode-derived ACL independently; `mkdir()` does not inherit ACL options
+from `stream_context_set_default()`:
+
+```php
+// Assumes $storage->registerStreamWrapper() has been called.
+$context = stream_context_create([
+    'gs' => [
+        'predefinedAcl' => 'publicRead',
+        'predefinedDefaultObjectAcl' => 'publicRead',
+    ],
+]);
+
+mkdir('gs://my_public_bucket', 0777, false, $context);
+```
+
 ### Debugging
 
 Please see our [Debugging guide](https://github.com/googleapis/google-cloud-php/blob/main/DEBUG.md)

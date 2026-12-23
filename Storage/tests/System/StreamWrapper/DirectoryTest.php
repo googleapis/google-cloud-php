@@ -115,6 +115,68 @@ class DirectoryTest extends StreamWrapperTestCase
         $this->assertTrue(rmdir($bucketUrl));
     }
 
+    public function testMkDirDefaultModeDoesNotGrantPublicAccess()
+    {
+        $newBucket = uniqid(self::TESTING_PREFIX);
+        $bucketUrl = "gs://$newBucket";
+        $subDirUrl = "$bucketUrl/test_subdir";
+        $bucket = self::$client->bucket($newBucket);
+
+        self::$deletionQueue->add(function () use ($bucket) {
+            if ($bucket->exists()) {
+                foreach ($bucket->objects() as $object) {
+                    $object->delete();
+                }
+                $bucket->delete();
+            }
+        });
+
+        $this->assertTrue(mkdir($bucketUrl));
+        $this->assertTrue($bucket->exists());
+
+        $bucketInfo = $bucket->reload(['projection' => 'full']);
+        $ublEnabled = ($bucketInfo['iamConfiguration']['uniformBucketLevelAccess']['enabled'] ?? false) === true;
+
+        if ($ublEnabled) {
+            $policy = $bucket->iam()->policy();
+            $this->assertArrayHasKey('etag', $policy, 'Expected bucket IAM policy metadata.');
+            foreach ($policy['bindings'] ?? [] as $binding) {
+                $members = $binding['members'] ?? [];
+                $this->assertNotContains('allUsers', $members, 'Bucket IAM must not grant allUsers.');
+                $this->assertNotContains(
+                    'allAuthenticatedUsers',
+                    $members,
+                    'Bucket IAM must not grant allAuthenticatedUsers.'
+                );
+            }
+        } else {
+            foreach (['acl', 'defaultObjectAcl'] as $aclField) {
+                $this->assertAclEntriesAreNotPublic($bucketInfo[$aclField] ?? [], "bucket $aclField");
+            }
+        }
+
+        $this->assertTrue(mkdir($subDirUrl));
+        $this->assertTrue(is_dir($subDirUrl . '/'));
+
+        if (!$ublEnabled) {
+            $objectInfo = $bucket->object('test_subdir/')->reload(['projection' => 'full']);
+            $this->assertAclEntriesAreNotPublic($objectInfo['acl'] ?? [], 'directory object acl');
+        }
+    }
+
+    private function assertAclEntriesAreNotPublic(array $entries, string $label): void
+    {
+        $this->assertNotEmpty($entries, "Expected non-empty $label.");
+        $entities = array_column($entries, 'entity');
+        $this->assertCount(count($entries), $entities, "Missing entity in $label.");
+        $this->assertNotContains('allUsers', $entities, "Unexpected allUsers grant in $label.");
+        $this->assertNotContains(
+            'allAuthenticatedUsers',
+            $entities,
+            "Unexpected allAuthenticatedUsers grant in $label."
+        );
+    }
+
     public function testListDirectory()
     {
         $dir = self::generateUrl('some_folder');
