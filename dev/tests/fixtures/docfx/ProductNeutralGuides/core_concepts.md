@@ -163,17 +163,20 @@ The Google Cloud PHP library supports two transports: **REST (HTTP/1.1)** and **
 
 ### Installation & Setup
 
-To use gRPC and Protobuf, you must install the PECL extensions. These are highly recommended for production environments to improve performance and enable streaming capabilities.
+To use gRPC and Protobuf, you must install the PHP extensions using
+[PIE](https://github.com/php/pie). These are highly recommended for production environments to
+improve performance and enable streaming capabilities.
 
 For detailed instructions, see the [gRPC installation documentation](GRPC.md).
 
 ```bash
-# Install extensions via PECL
-pecl install grpc
-pecl install protobuf
+# Install extensions via PIE
+pie install grpc/grpc-php-ext
+pie install google/protobuf-ext
 ```
 
-Ensure these lines are added to your `php.ini`:
+PIE automatically enables installed extensions in your `php.ini`. If you need to enable them
+manually, add:
 
 ```ini
 extension=grpc.so

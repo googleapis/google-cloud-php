@@ -55,10 +55,10 @@ use Google\Cloud\PubSub\V1\ValidateSchemaRequest;
  * [gRPC](https://cloud.google.com/pubsub/docs/reference/rpc/).
  *
  * In order to enable gRPC support please make sure to install and enable
- * the gRPC extension through PECL:
+ * the gRPC extension through [PIE](https://github.com/php/pie):
  *
  * ```sh
- * $ pecl install grpc
+ * $ pie install grpc/grpc-php-ext
  * ```
  *
  * NOTE: Support for gRPC is currently at an Alpha quality level, meaning it is still
@@ -66,10 +66,10 @@ use Google\Cloud\PubSub\V1\ValidateSchemaRequest;
  *
  * When using gRPC in production environments, it is highly recommended that you make use of the
  * Protobuf PHP extension for improved performance. Protobuf can be installed
- * via [PECL](https://pecl.php.net).
+ * via [PIE](https://github.com/php/pie).
  *
  * ```
- * $ pecl install protobuf
+ * $ pie install google/protobuf-ext
  * ```
  *
  * Example:

@@ -38,10 +38,10 @@ use Google\Cloud\Logging\Connection\Gapic;
  * gRPC.
  *
  * In order to enable gRPC support please make sure to install and enable
- * the gRPC extension through PECL:
+ * the gRPC extension through [PIE](https://github.com/php/pie):
  *
  * ```sh
- * $ pecl install grpc
+ * $ pie install grpc/grpc-php-ext
  * ```
  *
  * NOTE: Support for gRPC is currently at an Alpha quality level, meaning it is still
@@ -49,10 +49,10 @@ use Google\Cloud\Logging\Connection\Gapic;
  *
  * When using gRPC in production environments, it is highly recommended that you make use of the
  * Protobuf PHP extension for improved performance. Protobuf can be installed
- * via [PECL](https://pecl.php.net).
+ * via [PIE](https://github.com/php/pie).
  *
  * ```
- * $ pecl install protobuf
+ * $ pie install google/protobuf-ext
  * ```
  *
  * Example:
