@@ -39,7 +39,7 @@ class SigningHelper
     use JsonTrait;
     use RetryTrait;
 
-    const DEFAULT_URL_SIGNING_VERSION = 'v2';
+    const DEFAULT_URL_SIGNING_VERSION = 'v4';
     const DEFAULT_DOWNLOAD_HOST = 'storage.googleapis.com';
     private const DEFAULT_DOWNLOAD_HOST_TEMPLATE = 'storage.UNIVERSE_DOMAIN';
 
@@ -66,12 +66,11 @@ class SigningHelper
     /**
      * Sign using the version inferred from `$options.version`.
      *
-     * **Defaults to** `"v2"`. **Warning:** The legacy V2 signing process isn't
-     * considered secure and lacks the security protections of V4 signing. For
-     * stronger security, use the
+     * **Defaults to** `"v4"`. **Warning:** The legacy V2 signing process
+     * (`'version' => 'v2'`) isn't considered secure and lacks the security
+     * protections of V4 signing. For stronger security, use the default
      * [V4 signing process](https://cloud.google.com/storage/docs/access-control/signed-urls)
-     * (`'version' => 'v4'`) instead and migrate any existing V2 signed URL
-     * workflows to V4.
+     * and migrate any existing V2 signed URL workflows to V4.
      *
      * @param ConnectionInterface $connection A connection to the Cloud Storage
      *        API. This object is created by StorageClient,

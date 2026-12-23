@@ -842,7 +842,7 @@ class StorageObjectTest extends TestCase
             'helper' => $signingHelper->reveal()
         ];
         if ($version) {
-            // test defaults to v2.
+            // test defaults to v4.
             $opts['version'] = $version;
         }
 
@@ -1034,13 +1034,96 @@ class StorageObjectTest extends TestCase
         $this->assertEquals($sessionUri, $res);
     }
 
+    /**
+     * @group storage-signed-url
+     * @dataProvider signedUrlRealHelperMethods
+     */
+    public function testSignedUrlMethodsDefaultToV4AndSupportExplicitV2(string $method)
+    {
+        $object = $this->createStorageObjectWithRealSigningHelper();
+
+        $this->assertV4AndV2Urls(
+            $object->$method(time() + 10),
+            $object->$method(time() + 10, ['version' => 'v2'])
+        );
+    }
+
+    public function signedUrlRealHelperMethods()
+    {
+        return [
+            ['signedUrl'],
+            ['signedUploadUrl'],
+        ];
+    }
+
+    /**
+     * @group storage-signed-url
+     */
+    public function testBeginSignedUploadSessionDefaultsToV4AndSupportsExplicitV2()
+    {
+        $sessionUri = 'https://storage.googleapis.com/upload/session';
+        $capturedUris = [];
+        $object = $this->createStorageObjectWithRealSigningHelper(
+            function ($rw) use ($sessionUri, &$capturedUris) {
+                $rw->send(
+                    Argument::type(RequestInterface::class),
+                    Argument::type('array')
+                )->shouldBeCalledTimes(2)->will(function ($args) use ($sessionUri, &$capturedUris) {
+                    $capturedUris[] = (string) $args[0]->getUri();
+                    return new Response(200, ['Location' => $sessionUri]);
+                });
+            }
+        );
+
+        $this->assertSame($sessionUri, $object->beginSignedUploadSession());
+        $this->assertSame($sessionUri, $object->beginSignedUploadSession(['version' => 'v2']));
+
+        $this->assertCount(2, $capturedUris);
+        $this->assertV4AndV2Urls($capturedUris[0], $capturedUris[1]);
+    }
+
     public function urlVersion()
     {
         return [
-            [null, SigningHelper::DEFAULT_URL_SIGNING_VERSION . 'Sign'],
+            [null, 'v4Sign'],
             ['v2', 'v2Sign'],
             ['v4', 'v4Sign']
         ];
+    }
+
+    private function assertV4AndV2Urls(string $defaultUrl, string $v2Url): void
+    {
+        $this->assertStringContainsString('X-Goog-Algorithm=GOOG4-RSA-SHA256', $defaultUrl);
+        $this->assertStringContainsString('X-Goog-Signature=', $defaultUrl);
+        $this->assertStringNotContainsString('GoogleAccessId=', $defaultUrl);
+
+        $this->assertStringContainsString('GoogleAccessId=', $v2Url);
+        $this->assertStringContainsString('Expires=', $v2Url);
+        $this->assertStringContainsString('Signature=', $v2Url);
+        $this->assertStringNotContainsString('X-Goog-Algorithm=', $v2Url);
+        $this->assertStringNotContainsString('X-Goog-Signature=', $v2Url);
+    }
+
+    private function createStorageObjectWithRealSigningHelper(
+        ?callable $configureRequestWrapper = null
+    ): StorageObject {
+        $credentials = $this->prophesize(SignBlobInterface::class);
+        $credentials->getClientName()->willReturn('test@example.com');
+        $credentials->signBlob(Argument::type('string'), Argument::type('array'))
+            ->shouldBeCalledTimes(2)
+            ->willReturn(base64_encode('SIGNATURE'));
+
+        $rw = $this->prophesize(RequestWrapper::class);
+        $rw->getCredentialsFetcher()->willReturn($credentials->reveal());
+        $rw->universeDomain()->willReturn('googleapis.com');
+        $rw->checkUniverseDomain(Argument::any())->shouldBeCalledTimes(2);
+        if ($configureRequestWrapper !== null) {
+            $configureRequestWrapper($rw);
+        }
+
+        $this->connection->requestWrapper()->willReturn($rw->reveal());
+
+        return new StorageObject($this->connection->reveal(), self::OBJECT, self::BUCKET);
     }
 
     private function getStorageObjectForSigning(

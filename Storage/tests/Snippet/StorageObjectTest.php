@@ -461,8 +461,10 @@ class StorageObjectTest extends SnippetTestCase
 
         $res = $snippet->invoke('url');
         $this->assertStringContainsString('https://storage.googleapis.com/my-bucket/my-object', $res->returnVal());
-        $this->assertStringContainsString('Expires=', $res->returnVal());
-        $this->assertStringContainsString('Signature=', $res->returnVal());
+        $this->assertStringContainsString('X-Goog-Algorithm=GOOG4-RSA-SHA256', $res->returnVal());
+        $this->assertStringContainsString('X-Goog-Expires=', $res->returnVal());
+        $this->assertStringContainsString('X-Goog-Signature=', $res->returnVal());
+        $this->assertStringNotContainsString('GoogleAccessId=', $res->returnVal());
     }
 
     public function testSignedUrlUpdate()
@@ -493,8 +495,10 @@ class StorageObjectTest extends SnippetTestCase
 
         $res = $snippet->invoke('url');
         $this->assertStringContainsString('https://storage.googleapis.com/my-bucket/my-object', $res->returnVal());
-        $this->assertStringContainsString('Expires=', $res->returnVal());
-        $this->assertStringContainsString('Signature=', $res->returnVal());
+        $this->assertStringContainsString('X-Goog-Algorithm=GOOG4-RSA-SHA256', $res->returnVal());
+        $this->assertStringContainsString('X-Goog-Expires=', $res->returnVal());
+        $this->assertStringContainsString('X-Goog-Signature=', $res->returnVal());
+        $this->assertStringNotContainsString('GoogleAccessId=', $res->returnVal());
     }
 
     public function testSignedUrlV4()
@@ -586,6 +590,9 @@ class StorageObjectTest extends SnippetTestCase
 
         $res = $snippet->invoke('url');
         $this->assertStringContainsString('https://my-bucket.storage.googleapis.com/my-object', $res->returnVal());
+        $this->assertStringContainsString('X-Goog-Algorithm=GOOG4-RSA-SHA256', $res->returnVal());
+        $this->assertStringContainsString('X-Goog-Signature=', $res->returnVal());
+        $this->assertStringNotContainsString('GoogleAccessId=', $res->returnVal());
     }
 
     public function testSignedUploadUrl()
@@ -617,8 +624,10 @@ class StorageObjectTest extends SnippetTestCase
 
         $res = $snippet->invoke('url');
         $this->assertStringContainsString('https://storage.googleapis.com/my-bucket/my-object', $res->returnVal());
-        $this->assertStringContainsString('Expires=', $res->returnVal());
-        $this->assertStringContainsString('Signature=', $res->returnVal());
+        $this->assertStringContainsString('X-Goog-Algorithm=GOOG4-RSA-SHA256', $res->returnVal());
+        $this->assertStringContainsString('X-Goog-Expires=', $res->returnVal());
+        $this->assertStringContainsString('X-Goog-Signature=', $res->returnVal());
+        $this->assertStringNotContainsString('GoogleAccessId=', $res->returnVal());
     }
 
     public function testSignedUploadUrlV4()
@@ -680,16 +689,23 @@ class StorageObjectTest extends SnippetTestCase
         $resumeUri = 'https://storage.googleapis.com/upload/resume';
         $response = new Response(200, ['Location' => $resumeUri]);
 
+        $capturedUri = null;
         $rw->send(
             Argument::type(RequestInterface::class),
             Argument::type('array')
-        )->willReturn($response);
+        )->shouldBeCalled()->will(function ($args) use (&$capturedUri, $response) {
+            $capturedUri = (string) $args[0]->getUri();
+            return $response;
+        });
 
         $this->connection->requestWrapper()->willReturn($rw->reveal());
         $this->object->___setProperty('connection', $this->connection->reveal());
 
         $res = $snippet->invoke('url');
         $this->assertEquals($resumeUri, $res->returnVal());
+        $this->assertStringContainsString('X-Goog-Algorithm=GOOG4-RSA-SHA256', $capturedUri);
+        $this->assertStringContainsString('X-Goog-Signature=', $capturedUri);
+        $this->assertStringNotContainsString('GoogleAccessId=', $capturedUri);
     }
 
     public function signedUploadSessionSnippet()

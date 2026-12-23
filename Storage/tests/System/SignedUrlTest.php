@@ -74,18 +74,32 @@ class SignedUrlTest extends StorageTestCase
 
     /**
      * @dataProvider signedUrls
+     */
+    public function testSignedUrlDefault($objectName, array $urlOpts = [])
+    {
+        $obj = $this->createFile($objectName);
+        $expires = new \DateTime('tomorrow');
+        $url = $obj->signedUrl($expires, $urlOpts);
+
+        $this->assertSignedUrlVersion($url, null);
+        $this->assertEquals(self::CONTENT, $this->getFile($url, $urlOpts));
+    }
+
+    /**
+     * @dataProvider signedUrls
      * @group storage-signed-url-v2
      */
     public function testSignedUrlV2($objectName, array $urlOpts = [])
     {
         $urlOpts += [
-            'force_ip_resolve' => 'v2'
+            'version' => 'v2'
         ];
 
         $obj = $this->createFile($objectName);
         $ts = new Timestamp(new \DateTime('tomorrow'));
         $url = $obj->signedUrl($ts, $urlOpts);
 
+        $this->assertSignedUrlVersion($url, 'v2');
         $this->assertEquals(self::CONTENT, $this->getFile($url, $urlOpts));
     }
 
@@ -96,13 +110,14 @@ class SignedUrlTest extends StorageTestCase
     public function testSignedUrlV4($objectName, array $urlOpts = [])
     {
         $urlOpts += [
-            'force_ip_resolve' => 'v4'
+            'version' => 'v4'
         ];
 
         $obj = $this->createFile($objectName);
         $expires = new \DateTime('tomorrow');
         $url = $obj->signedUrl($expires, $urlOpts);
 
+        $this->assertSignedUrlVersion($url, 'v4');
         $this->assertEquals(self::CONTENT, $this->getFile($url, $urlOpts));
     }
 
@@ -119,8 +134,9 @@ class SignedUrlTest extends StorageTestCase
         $url = $obj->signedUrl($ts, [
             'method' => 'DELETE',
             'contentType' => 'text/plain',
-            'force_ip_resolve' => $version
-        ]);
+        ] + $this->versionOptions($version));
+
+        $this->assertSignedUrlVersion($url, $version);
 
         try {
             $obj->reload();
@@ -142,9 +158,7 @@ class SignedUrlTest extends StorageTestCase
     public function testSignedUploadSession($version)
     {
         $obj = self::$bucket->object(uniqid(self::TESTING_PREFIX) .'.txt');
-        $url = $obj->beginSignedUploadSession([
-            'force_ip_resolve' => $version
-        ]);
+        $url = $obj->beginSignedUploadSession($this->versionOptions($version));
 
         $this->guzzle->request('PUT', $url, [
             'body' => self::CONTENT,
@@ -167,11 +181,10 @@ class SignedUrlTest extends StorageTestCase
 
         $url = $obj->beginSignedUploadSession([
             'origin' => 'https://google.com',
-            'force_ip_resolve' => $version,
             'headers' => [
                 'x-goog-test' => 'hi'
             ]
-        ]);
+        ] + $this->versionOptions($version));
 
         $res = $this->guzzle->request('OPTIONS', $url, [
             'headers' => [
@@ -182,7 +195,6 @@ class SignedUrlTest extends StorageTestCase
 
         $this->guzzle->request('PUT', $url, [
             'body' => self::CONTENT,
-            'force_ip_resolve' => $version,
             'headers' => [
                 'x-goog-test' => 'hi'
             ]
@@ -206,8 +218,9 @@ class SignedUrlTest extends StorageTestCase
         $url = $obj->signedUrl(time() + 2, [
             'responseDisposition' => $disposition,
             'responseType' => $contentType,
-            'force_ip_resolve' => $version
-        ]);
+        ] + $this->versionOptions($version));
+
+        $this->assertSignedUrlVersion($url, $version);
 
         $res = $this->guzzle->request('GET', $url);
 
@@ -226,8 +239,9 @@ class SignedUrlTest extends StorageTestCase
         $saveAs = 'foo bar';
         $url = $obj->signedUrl(time() + 2, [
             'saveAsName' => $saveAs,
-            'force_ip_resolve' => $version
-        ]);
+        ] + $this->versionOptions($version));
+
+        $this->assertSignedUrlVersion($url, $version);
 
         $res = $this->guzzle->request('GET', $url);
 
@@ -240,9 +254,9 @@ class SignedUrlTest extends StorageTestCase
      */
     public function testBucketUrlSigning($version)
     {
-        $url = self::$bucket->signedUrl(time() + 2, [
-            'force_ip_resolve' => $version
-        ]);
+        $url = self::$bucket->signedUrl(time() + 2, $this->versionOptions($version));
+
+        $this->assertSignedUrlVersion($url, $version);
 
         $res = $this->guzzle->request('GET', $url);
         $this->assertEquals(200, $res->getStatusCode());
@@ -251,9 +265,29 @@ class SignedUrlTest extends StorageTestCase
     public function signingVersion()
     {
         return [
+            [null],
             ['v2'],
             ['v4']
         ];
+    }
+
+    private function versionOptions(?string $version): array
+    {
+        return $version !== null ? ['version' => $version] : [];
+    }
+
+    private function assertSignedUrlVersion(string $url, ?string $version): void
+    {
+        if ($version === 'v2') {
+            $this->assertStringContainsString('GoogleAccessId=', $url);
+            $this->assertStringContainsString('Expires=', $url);
+            $this->assertStringContainsString('Signature=', $url);
+            $this->assertStringNotContainsString('X-Goog-Algorithm=', $url);
+        } else {
+            $this->assertStringContainsString('X-Goog-Algorithm=GOOG4-RSA-SHA256', $url);
+            $this->assertStringContainsString('X-Goog-Signature=', $url);
+            $this->assertStringNotContainsString('GoogleAccessId=', $url);
+        }
     }
 
     private function createFile($name)
@@ -270,9 +304,10 @@ class SignedUrlTest extends StorageTestCase
 
     private function getFile($url, array $options = [])
     {
+        $guzzleOptions = array_intersect_key($options, array_flip(['headers']));
         $exponentialBackoff = new ExponentialBackoff();
-        return $exponentialBackoff->execute(function () use ($url, $options) {
-            $res = $this->guzzle->request('GET', $url, $options + [
+        return $exponentialBackoff->execute(function () use ($url, $guzzleOptions) {
+            $res = $this->guzzle->request('GET', $url, $guzzleOptions + [
                 'http_errors' => false,
             ]);
 

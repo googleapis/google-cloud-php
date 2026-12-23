@@ -1295,7 +1295,7 @@ class BucketTest extends TestCase
             'helper' => $signingHelper->reveal()
         ];
         if ($version) {
-            // test defaults to v2.
+            // test defaults to v4.
             $opts['version'] = $version;
         }
 
@@ -1304,10 +1304,42 @@ class BucketTest extends TestCase
         $this->assertEquals($return, $res);
     }
 
+    /**
+     * @group storage-signed-url
+     */
+    public function testSignedUrlDefaultsToV4AndSupportsExplicitV2()
+    {
+        $credentials = $this->prophesize(SignBlobInterface::class);
+        $credentials->getClientName()->willReturn('test@example.com');
+        $credentials->signBlob(Argument::type('string'), Argument::type('array'))
+            ->shouldBeCalledTimes(2)
+            ->willReturn(base64_encode('SIGNATURE'));
+
+        $rw = $this->prophesize(RequestWrapper::class);
+        $rw->getCredentialsFetcher()->willReturn($credentials->reveal());
+        $rw->universeDomain()->willReturn('googleapis.com');
+        $rw->checkUniverseDomain(Argument::any())->shouldBeCalledTimes(2);
+
+        $this->connection->requestWrapper()->willReturn($rw->reveal());
+        $bucket = $this->getBucket();
+
+        $defaultUrl = $bucket->signedUrl(time() + 10);
+        $this->assertStringContainsString('X-Goog-Algorithm=GOOG4-RSA-SHA256', $defaultUrl);
+        $this->assertStringContainsString('X-Goog-Signature=', $defaultUrl);
+        $this->assertStringNotContainsString('GoogleAccessId=', $defaultUrl);
+
+        $v2Url = $bucket->signedUrl(time() + 10, ['version' => 'v2']);
+        $this->assertStringContainsString('GoogleAccessId=', $v2Url);
+        $this->assertStringContainsString('Expires=', $v2Url);
+        $this->assertStringContainsString('Signature=', $v2Url);
+        $this->assertStringNotContainsString('X-Goog-Algorithm=', $v2Url);
+        $this->assertStringNotContainsString('X-Goog-Signature=', $v2Url);
+    }
+
     public function urlVersion()
     {
         return [
-            [null, SigningHelper::DEFAULT_URL_SIGNING_VERSION . 'Sign'],
+            [null, 'v4Sign'],
             ['v2', 'v2Sign'],
             ['v4', 'v4Sign']
         ];
