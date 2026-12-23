@@ -52,6 +52,168 @@ class SigningHelperTest extends TestCase
         $this->helper = TestHelpers::stub(SigningHelperStub::class);
     }
 
+    public function testDefaultUrlSigningVersionIsV4()
+    {
+        $this->assertSame('v4', SigningHelper::DEFAULT_URL_SIGNING_VERSION);
+    }
+
+    /**
+     * @dataProvider signVersions
+     */
+    public function testSignVersions(array $options, string $expectedVersion)
+    {
+        $credentials = $this->createCredentialsMock();
+        $now = new \DateTimeImmutable('now', new \DateTimeZone('UTC'));
+        $expires = (int) $now->format('U') + 60;
+        $resource = $this->createResource();
+        $return = base64_encode('SIGNATURE');
+
+        $credentials->signBlob(Argument::type('string'), Argument::type('array'))
+            ->shouldBeCalled()
+            ->willReturn($return);
+
+        $url = $this->helper->sign(
+            $this->mockConnection($credentials->reveal()),
+            $expires,
+            $resource,
+            self::GENERATION,
+            $options + ['timestamp' => $now]
+        );
+
+        $parts = parse_url($url);
+        parse_str($parts['query'], $query);
+
+        if ($expectedVersion === 'v4') {
+            $expectedCredential = sprintf(
+                '%s/%s/auto/storage/goog4_request',
+                self::CLIENT_EMAIL,
+                $now->format(SigningHelper::V4_DATESTAMP_FORMAT)
+            );
+            $this->assertSame(SigningHelper::V4_ALGO_NAME, $query['X-Goog-Algorithm'] ?? null);
+            $this->assertSame($expectedCredential, $query['X-Goog-Credential'] ?? null);
+            $this->assertSame($now->format(SigningHelper::V4_TIMESTAMP_FORMAT), $query['X-Goog-Date'] ?? null);
+            $this->assertSame('60', $query['X-Goog-Expires'] ?? null);
+            $this->assertArrayHasKey('X-Goog-SignedHeaders', $query);
+            $this->assertSame(bin2hex(base64_decode($return)), $query['X-Goog-Signature'] ?? null);
+            $this->assertArrayNotHasKey('GoogleAccessId', $query);
+            $this->assertArrayNotHasKey('Expires', $query);
+            $this->assertArrayNotHasKey('Signature', $query);
+        } else {
+            $this->assertSame(self::CLIENT_EMAIL, $query['GoogleAccessId'] ?? null);
+            $this->assertSame((string) $expires, $query['Expires'] ?? null);
+            $this->assertSame($return, $query['Signature'] ?? null);
+            $this->assertArrayNotHasKey('X-Goog-Algorithm', $query);
+            $this->assertArrayNotHasKey('X-Goog-Signature', $query);
+        }
+    }
+
+    public function signVersions()
+    {
+        return [
+            'omitted version defaults to v4' => [[], 'v4'],
+            'null version defaults to v4' => [['version' => null], 'v4'],
+            'explicit v4' => [['version' => 'v4'], 'v4'],
+            'explicit uppercase V4' => [['version' => 'V4'], 'v4'],
+            'explicit v2' => [['version' => 'v2'], 'v2'],
+            'explicit uppercase V2' => [['version' => 'V2'], 'v2'],
+        ];
+    }
+
+    public function testSignDefaultEnforcesV4MaxExpiration()
+    {
+        $this->expectException(\InvalidArgumentException::class);
+        $this->expectExceptionMessage(
+            'V4 Signed URLs may not have an expiration greater than seven days in the future.'
+        );
+
+        $this->helper->sign(
+            $this->mockConnection($this->createCredentialsMock()->reveal()),
+            (new \DateTimeImmutable())->modify('+20 days'),
+            $this->createResource(),
+            self::GENERATION,
+            []
+        );
+    }
+
+    public function testSignExplicitV2AllowsExpirationOverSevenDays()
+    {
+        $credentials = $this->createCredentialsMock();
+        $expires = (new \DateTimeImmutable())->modify('+20 days');
+        $return = base64_encode('SIGNATURE');
+
+        $credentials->signBlob(Argument::type('string'), Argument::type('array'))
+            ->shouldBeCalled()
+            ->willReturn($return);
+
+        $url = $this->helper->sign(
+            $this->mockConnection($credentials->reveal()),
+            $expires,
+            $this->createResource(),
+            self::GENERATION,
+            ['version' => 'v2']
+        );
+
+        $parts = parse_url($url);
+        parse_str($parts['query'], $query);
+
+        $this->assertSame(self::CLIENT_EMAIL, $query['GoogleAccessId']);
+        $this->assertSame($expires->format('U'), $query['Expires']);
+        $this->assertSame($return, $query['Signature']);
+        $this->assertArrayNotHasKey('X-Goog-Algorithm', $query);
+        $this->assertArrayNotHasKey('X-Goog-Signature', $query);
+    }
+
+    public function testSignInvalidVersionThrowsException()
+    {
+        $this->expectException(\InvalidArgumentException::class);
+        $this->expectExceptionMessage('Invalid signing version.');
+
+        $this->helper->sign(
+            $this->mockConnection($this->createCredentialsMock()->reveal()),
+            time() + 60,
+            $this->createResource(),
+            self::GENERATION,
+            ['version' => 'v3']
+        );
+    }
+
+    /**
+     * @dataProvider signBucketBoundHostnameSchemes
+     */
+    public function testSignBucketBoundHostnameSchemeDefault(
+        array $options,
+        string $expectedScheme,
+        string $expectedParam
+    ) {
+        $credentials = $this->createCredentialsMock();
+        $credentials->signBlob(Argument::type('string'), Argument::type('array'))
+            ->shouldBeCalled()
+            ->willReturn(base64_encode('SIGNATURE'));
+
+        $url = $this->helper->sign(
+            $this->mockConnection($credentials->reveal()),
+            time() + 60,
+            $this->createResource(),
+            self::GENERATION,
+            ['bucketBoundHostname' => 'cdn.example.com'] + $options
+        );
+
+        $parts = parse_url($url);
+        parse_str($parts['query'], $query);
+
+        $this->assertSame($expectedScheme, $parts['scheme']);
+        $this->assertSame('cdn.example.com', $parts['host']);
+        $this->assertArrayHasKey($expectedParam, $query);
+    }
+
+    public function signBucketBoundHostnameSchemes()
+    {
+        return [
+            'default v4 preserves http scheme' => [[], 'http', 'X-Goog-Algorithm'],
+            'explicit v2 uses https scheme' => [['version' => 'v2'], 'https', 'GoogleAccessId'],
+        ];
+    }
+
     public function testV2Sign()
     {
         $credentials = $this->createCredentialsMock();

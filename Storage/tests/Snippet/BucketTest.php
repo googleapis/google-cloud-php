@@ -758,8 +758,10 @@ class BucketTest extends SnippetTestCase
 
         $res = $snippet->invoke('url');
         $this->assertStringContainsString('https://storage.googleapis.com/my-bucket', $res->returnVal());
-        $this->assertStringContainsString('Expires=', $res->returnVal());
-        $this->assertStringContainsString('Signature=', $res->returnVal());
+        $this->assertStringContainsString('X-Goog-Algorithm=GOOG4-RSA-SHA256', $res->returnVal());
+        $this->assertStringContainsString('X-Goog-Expires=', $res->returnVal());
+        $this->assertStringContainsString('X-Goog-Signature=', $res->returnVal());
+        $this->assertStringNotContainsString('GoogleAccessId=', $res->returnVal());
     }
 
     public function testSignedUrlV4()
