@@ -1563,13 +1563,18 @@ class Bucket
      * @param Timestamp|\DateTimeInterface|int $expires Specifies when the URL
      *        will expire. May provide an instance of {@see \Google\Cloud\Core\Timestamp},
      *        [http://php.net/datetimeimmutable](`\DateTimeImmutable`), or a
-     *        UNIX timestamp as an integer.
+     *        UNIX timestamp as an integer. For V4 signing (the default), the
+     *        maximum expiration is 7 days (604,800 seconds); longer durations
+     *        throw an `\InvalidArgumentException`.
      * @param array $options {
      *     Configuration Options.
      *
      *     @type string $cname The CNAME for the bucket, for instance
-     *           `https://cdn.example.com`. **Defaults to**
-     *           `https://storage.googleapis.com`.
+     *           `https://cdn.example.com`. Under default V4 signing, a bare
+     *           hostname without a scheme prefix (for instance
+     *           `cdn.example.com`) defaults to `http` instead of `https`; pass
+     *           `'scheme' => 'https'` or an `https://` prefix to preserve
+     *           HTTPS. **Defaults to** `https://storage.googleapis.com`.
      *     @type string $contentMd5 The MD5 digest value in base64. If you
      *           provide this, the client must provide this HTTP header with
      *           this same value in its request. If provided, take care to
@@ -1647,7 +1652,8 @@ class Bucket
      * @return string
      * @throws GoogleException If the configured universe domain does not match
      *         the credentials universe domain.
-     * @throws \InvalidArgumentException If the given expiration is invalid or in the past.
+     * @throws \InvalidArgumentException If the given expiration is invalid, in
+     *         the past, or exceeds 7 days when using V4 signing (the default).
      * @throws \InvalidArgumentException If the given `$options.method` is not valid.
      * @throws \InvalidArgumentException If the given `$options.keyFilePath` is not valid.
      * @throws \InvalidArgumentException If the given custom headers are invalid.

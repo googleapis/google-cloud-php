@@ -904,14 +904,18 @@ class StorageObject
      * @param Timestamp|\DateTimeInterface|int $expires Specifies when the URL
      *        will expire. May provide an instance of {@see \Google\Cloud\Core\Timestamp},
      *        [http://php.net/datetimeimmutable](`\DateTimeImmutable`), or a
-     *        UNIX timestamp as an integer.
+     *        UNIX timestamp as an integer. For V4 signing (the default), the
+     *        maximum expiration is 7 days (604,800 seconds); longer durations
+     *        throw an `\InvalidArgumentException`.
      * @param array $options {
      *     Configuration Options.
      *
      *     @type string $bucketBoundHostname The hostname for the bucket, for
      *           instance `cdn.example.com`. May be used for Google Cloud Load
-     *           Balancers or for custom bucket CNAMEs. **Defaults to**
-     *           `storage.googleapis.com`.
+     *           Balancers or for custom bucket CNAMEs. Under default V4
+     *           signing, a bare hostname without a scheme prefix defaults to
+     *           `http`; pass `'scheme' => 'https'` or an `https://` prefix to
+     *           preserve HTTPS. **Defaults to** `storage.googleapis.com`.
      *     @type string $contentMd5 The MD5 digest value in base64. If you
      *           provide this, the client must provide this HTTP header with
      *           this same value in its request. If provided, take care to
@@ -989,11 +993,12 @@ class StorageObject
      *           `$options.responseDisposition` is set.
      *     @type string $scheme Either `http` or `https`. Only applies to
      *           `'version' => 'v4'` URLs with a custom hostname provided via
-     *           `$options.bucketBoundHostname`; `v2` signed URLs always use
-     *           `https`. When omitted, an `http://` or `https://` prefix on the
-     *           custom bucketBoundHostname is preserved; otherwise,
-     *           **defaults to** `http`. In all other cases, **defaults to**
-     *           `https`.
+     *           `$options.bucketBoundHostname` or deprecated `$options.cname`;
+     *           `v2` signed URLs always use `https`. When omitted, an `http://`
+     *           or `https://` prefix on the custom hostname is preserved;
+     *           otherwise, **defaults to** `http` (pass `'scheme' => 'https'`
+     *           or an `https://` prefix to preserve HTTPS). In all other cases,
+     *           **defaults to** `https`.
      *     @type string|array $scopes One or more authentication scopes to be
      *           used with a key file. This option is ignored unless
      *           `$options.keyFile` or `$options.keyFilePath` is set.
@@ -1013,7 +1018,8 @@ class StorageObject
      * @return string
      * @throws GoogleException If the configured universe domain does not match
      *         the credentials universe domain.
-     * @throws \InvalidArgumentException If the given expiration is invalid or in the past.
+     * @throws \InvalidArgumentException If the given expiration is invalid, in
+     *         the past, or exceeds 7 days when using V4 signing (the default).
      * @throws \InvalidArgumentException If the given `$options.method` is not valid.
      * @throws \InvalidArgumentException If the given `$options.scheme` is not valid.
      * @throws \InvalidArgumentException If the given `$options.keyFilePath` is not valid.
@@ -1076,7 +1082,9 @@ class StorageObject
      * @param Timestamp|\DateTimeInterface|int $expires Specifies when the URL
      *        will expire. May provide an instance of {@see \Google\Cloud\Core\Timestamp},
      *        [http://php.net/datetimeimmutable](`\DateTimeImmutable`), or a
-     *        UNIX timestamp as an integer.
+     *        UNIX timestamp as an integer. For V4 signing (the default), the
+     *        maximum expiration is 7 days (604,800 seconds); longer durations
+     *        throw an `\InvalidArgumentException`.
      * @param array $options {
      *     Configuration Options.
      *
@@ -1169,6 +1177,8 @@ class StorageObject
      * @return string
      * @throws GoogleException If the configured universe domain does not match
      *         the credentials universe domain.
+     * @throws \InvalidArgumentException If the given expiration is invalid, in
+     *         the past, or exceeds 7 days when using V4 signing (the default).
      */
     public function signedUploadUrl($expires, array $options = [])
     {
