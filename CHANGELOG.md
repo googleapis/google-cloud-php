@@ -1,5 +1,78 @@
 # Changelog
 
+## 0.357.1
+
+<details><summary>google/cloud-core 1.75.2</summary>
+
+
+
+### Bug Fixes
+
+* send signed headers and omit ambient auth headers on signed upload sessions ([#9956](https://github.com/googleapis/google-cloud-php/issues/9956)) ([6384e44](https://github.com/googleapis/google-cloud-php/commit/6384e4450d9e403ac115e5dad00657b5bc6f5f1c))
+
+</details>
+
+<details><summary>google/cloud-firestore 2.4.3</summary>
+
+
+
+### Documentation
+
+* use PIE instead of PECL for gRPC and Protobuf extensions ([#9955](https://github.com/googleapis/google-cloud-php/issues/9955)) ([0ff7c68](https://github.com/googleapis/google-cloud-php/commit/0ff7c68a819b39d1c1aa3875b0e0958f003675ae))
+
+</details>
+
+<details><summary>google/gax 1.52.3</summary>
+
+
+
+### Documentation
+
+* use PIE instead of PECL for gRPC and Protobuf extensions ([#9955](https://github.com/googleapis/google-cloud-php/issues/9955)) ([0ff7c68](https://github.com/googleapis/google-cloud-php/commit/0ff7c68a819b39d1c1aa3875b0e0958f003675ae))
+
+</details>
+
+<details><summary>google/cloud-logging 2.3.2</summary>
+
+
+
+### Documentation
+
+* use PIE instead of PECL for gRPC and Protobuf extensions ([#9955](https://github.com/googleapis/google-cloud-php/issues/9955)) ([0ff7c68](https://github.com/googleapis/google-cloud-php/commit/0ff7c68a819b39d1c1aa3875b0e0958f003675ae))
+
+</details>
+
+<details><summary>google/cloud-pubsub 2.26.1</summary>
+
+
+
+### Documentation
+
+* use PIE instead of PECL for gRPC and Protobuf extensions ([#9955](https://github.com/googleapis/google-cloud-php/issues/9955)) ([0ff7c68](https://github.com/googleapis/google-cloud-php/commit/0ff7c68a819b39d1c1aa3875b0e0958f003675ae))
+
+</details>
+
+<details><summary>google/cloud-spanner 2.12.3</summary>
+
+
+
+### Documentation
+
+* use PIE instead of PECL for gRPC and Protobuf extensions ([#9955](https://github.com/googleapis/google-cloud-php/issues/9955)) ([0ff7c68](https://github.com/googleapis/google-cloud-php/commit/0ff7c68a819b39d1c1aa3875b0e0958f003675ae))
+
+</details>
+
+<details><summary>google/cloud-storage 2.8.2</summary>
+
+
+
+### Bug Fixes
+
+* send signed headers and omit ambient auth headers on signed upload sessions ([#9956](https://github.com/googleapis/google-cloud-php/issues/9956)) ([6384e44](https://github.com/googleapis/google-cloud-php/commit/6384e4450d9e403ac115e5dad00657b5bc6f5f1c))
+* **Storage:** encode v2 signed URL query parameters consistently with v4Sign ([#9960](https://github.com/googleapis/google-cloud-php/issues/9960)) ([c5b62ed](https://github.com/googleapis/google-cloud-php/commit/c5b62ed8cd0e596c3b41c702f77fceb03713e252))
+
+</details>
+
 ## 0.357.0
 
 <details><summary>googleads/ad-manager 1.0.0</summary>
