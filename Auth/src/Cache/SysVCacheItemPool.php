@@ -256,7 +256,7 @@ class SysVCacheItemPool implements CacheItemPoolInterface
      *
      * @return bool true when success, false upon failure
      */
-    private function saveCurrentItems()
+    private function saveCurrentItems(): bool
     {
         if (!$this->acquireLock()) {
             return false;
@@ -281,7 +281,7 @@ class SysVCacheItemPool implements CacheItemPoolInterface
      *
      * @return bool true when success, false upon failure
      */
-    private function loadItems()
+    private function loadItems(): bool
     {
         if (!$this->acquireLock()) {
             return false;

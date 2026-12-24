@@ -124,7 +124,7 @@ class AuthTokenMiddleware
      * @param RequestInterface $request
      * @return RequestInterface
      */
-    private function addAuthHeaders(RequestInterface $request)
+    private function addAuthHeaders(RequestInterface $request): RequestInterface
     {
         if (!$this->fetcher instanceof UpdateMetadataInterface ||
             ($this->fetcher instanceof FetchAuthTokenCache &&

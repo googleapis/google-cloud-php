@@ -225,7 +225,7 @@ class AppIdentityCredentials extends CredentialsLoader implements
     /**
      * @return void
      */
-    private function checkAppEngineContext()
+    private function checkAppEngineContext(): void
     {
         if (!self::onAppEngine() || !class_exists('google\appengine\api\app_identity\AppIdentityService')) {
             throw new \Exception(
