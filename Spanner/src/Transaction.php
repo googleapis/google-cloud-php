@@ -80,7 +80,6 @@ class Transaction implements TransactionalReadInterface
     private CommitStats|null $commitStats = null;
     private array $mutations = [];
     private bool $isRetry;
-    private array|RequestOptions $requestOptions;
     private MultiplexedSessionPrecommitToken|null $precommitToken = null;
 
     /**
@@ -499,15 +498,21 @@ class Transaction implements TransactionalReadInterface
         if ($this->precommitToken) {
             $commitOptions['precommitToken'] = $this->precommitToken;
         }
-        if (isset($commitOptions['requestOptions'])) {
-            unset($commitOptions['requestOptions']['requestTag']);
-            if (0 === count($commitOptions['requestOptions'])) {
-                unset($commitOptions['requestOptions']);
-            }
-        }
+        $commitOptions = Operation::updateRequestOptionsTag($commitOptions, 'requestTag', null);
         // set the transaction tag if it exists
         if ($this->tag) {
-            $commitOptions['requestOptions']['transactionTag'] = $this->tag;
+            $commitOptions = Operation::updateRequestOptionsTag(
+                $commitOptions,
+                'transactionTag',
+                $this->tag
+            );
+        }
+        if (!empty($this->requestOptions)) {
+            $commitOptions = $this->operation->mergeRequestOptions(
+                $commitOptions,
+                $this->requestOptions,
+                false
+            );
         }
 
         [$txnOptions, $selector] = $this->transactionOptionsBuilder->transactionOptions(
@@ -615,7 +620,16 @@ class Transaction implements TransactionalReadInterface
         $updateOptions['route-to-leader'] = true;
 
         if ($this->tag) {
-            $updateOptions['requestOptions']['transactionTag'] = $this->tag;
+            $updateOptions = Operation::updateRequestOptionsTag(
+                $updateOptions,
+                'transactionTag',
+                $this->tag
+            );
+        }
+        if (!empty($this->requestOptions)) {
+            $updateOptions = $this->isPartitionedDml()
+                ? $this->operation->mergeRequestOptions($updateOptions, $this->requestOptions, false)
+                : $this->operation->mergeRequestOptions($updateOptions, $this->requestOptions);
         }
 
         return $updateOptions;

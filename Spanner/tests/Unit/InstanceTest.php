@@ -791,6 +791,18 @@ class InstanceTest extends TestCase
         $this->assertCount(1, $rows);
     }
 
+    public function testDatabaseRejectsInternalDefaultClientContextOption()
+    {
+        $this->expectException(\LogicException::class);
+        $this->expectExceptionMessage('Unexpected option(s) provided: defaultClientContext');
+
+        $this->instance->database($this::DATABASE, [
+            'defaultClientContext' => [
+                'secureContext' => ['env' => 'prod'],
+            ],
+        ]);
+    }
+
     // ************** //
 
     private function getDefaultInstance()

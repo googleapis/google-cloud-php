@@ -53,6 +53,7 @@ class Snapshot implements TransactionalReadInterface
      *           If using the `replicaSelection::type` setting, utilize the constants available in
      *           {@see \Google\Cloud\Spanner\V1\DirectedReadOptions\ReplicaSelection\Type} to set a value.
      *     @type array $transactonOptions
+     *     @type array|\Google\Cloud\Spanner\V1\RequestOptions $requestOptions
      * }
      * @throws \InvalidArgumentException if a tag is specified as this is a read-only transaction.
      */

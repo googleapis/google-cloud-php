@@ -50,6 +50,7 @@ use Google\Cloud\Spanner\Admin\Database\V1\UpdateDatabaseDdlRequest;
 use Google\Cloud\Spanner\Admin\Database\V1\UpdateDatabaseRequest;
 use Google\Cloud\Spanner\Session\SessionCache;
 use Google\Cloud\Spanner\V1\BatchWriteRequest;
+use Google\Cloud\Spanner\V1\BeginTransactionRequest;
 use Google\Cloud\Spanner\V1\Client\SpannerClient;
 use Google\Cloud\Spanner\V1\ExecuteSqlRequest;
 use Google\Cloud\Spanner\V1\Mutation;
@@ -152,6 +153,10 @@ class Database
      *     @type bool $routeToLeader Enable/disable Leader Aware Routing.
      *         **Defaults to** `true` (enabled).
      *     @type array $defaultQueryOptions
+     *     @type array $defaultClientContext Client-level default client context.
+     *           {@see \Google\Cloud\Spanner\V1\RequestOptions\ClientContext}
+     *     @type array $clientContext Database-scoped client context.
+     *           {@see \Google\Cloud\Spanner\V1\RequestOptions\ClientContext}
      *     @type bool $returnInt64AsObject If true, 64 bit integers will
      *         be returned as a {@see \Google\Cloud\Core\Int64} object for 32 bit
      *         platform compatibility. **Defaults to** false.
@@ -186,6 +191,8 @@ class Database
             [
                 'routeToLeader' => $this->routeToLeader,
                 'defaultQueryOptions' => $this->defaultQueryOptions,
+                'defaultClientContext' => $options['defaultClientContext'] ?? [],
+                'clientContext' => $options['clientContext'] ?? [],
                 'returnInt64AsObject' => $this->returnInt64AsObject,
             ]
         );
@@ -743,6 +750,9 @@ class Database
      *           Session labels may be applied using the `labels` key.
      *     @type int $timeoutMillis Timeout to use for the BeginTransaction call.
      *           Not applicable when `$singleUse` is `true`, as no request is made.
+     *     @type array $requestOptions Request options for queries executed in this snapshot
+     *           (such as `clientContext`).
+     *           {@see \Google\Cloud\Spanner\V1\RequestOptions}
      * }
      * @return TransactionalReadInterface
      * @throws BadMethodCallException If attempting to call this method within
@@ -755,11 +765,13 @@ class Database
             throw new BadMethodCallException('Nested transactions are not supported by this client.');
         }
 
-        // Forward call options (e.g. `timeoutMillis`) explicitly: the remaining
-        // options are read-only transaction settings consumed by the builder below.
+        // Forward call options (e.g. `timeoutMillis`) and BeginTransactionRequest
+        // fields (e.g. `requestOptions`) explicitly: the remaining options are
+        // read-only transaction settings consumed by the builder below.
         $snapshotOptions = $this->optionsValidator->stripUnknownOptions(
             $options,
-            CallOptions::class
+            CallOptions::class,
+            BeginTransactionRequest::class
         );
         $snapshotOptions['singleUse'] = $options['singleUse'] ?? false;
         $snapshotOptions['transactionOptions'] = $this->transactionOptionsBuilder
@@ -801,6 +813,10 @@ class Database
      *           Session labels may be applied using the `labels` key.
      *     @type string $tag A transaction tag. Requests made using this transaction will
      *           use this as the transaction tag.
+     *     @type array $requestOptions Transaction-scoped request options (such as
+     *           `clientContext`) propagated to SQL/DML operations executed in this transaction.
+     *           Per-request options such as `requestTag` are not inherited.
+     *           {@see \Google\Cloud\Spanner\V1\RequestOptions}
      *     @type int $timeoutMillis Timeout to use for the BeginTransaction call.
      * }
      * @return Transaction
@@ -905,6 +921,10 @@ class Database
      *     @type array transactionOptions Options for the transaction.
      *           {@see \Google\Cloud\Spanner\V1\TransactionOptions}
      *           for available options
+     *     @type array $requestOptions Transaction-scoped request options (such as
+     *           `clientContext`) propagated to SQL/DML operations executed in this transaction.
+     *           Per-request options such as `requestTag` are not inherited.
+     *           {@see \Google\Cloud\Spanner\V1\RequestOptions}
      * }
      * @return mixed The return value of `$operation`.
      * @throws \RuntimeException If a transaction is not committed or rolled back.
@@ -1812,6 +1832,7 @@ class Database
         $this->isRunningTransaction = true;
 
         try {
+            $options = $this->operation->mergeRequestOptions($options, null, false);
             $options += [
                 'session' => $this->session->name(),
                 'mutationGroups' => $mutationGroups
@@ -1969,7 +1990,7 @@ class Database
             ]
         ];
 
-        unset($options['requestOptions']['transactionTag']);
+        $options = Operation::updateRequestOptionsTag($options, 'transactionTag', null);
         if (isset($options['transactionOptions']['excludeTxnFromChangeStreams'])) {
             $beginTransactionOptions['transactionOptions']['excludeTxnFromChangeStreams'] =
                 $options['transactionOptions']['excludeTxnFromChangeStreams'];
@@ -2374,7 +2395,7 @@ class Database
      */
     private function commitInSingleUseTransaction(array $mutations, array $options = []): Timestamp
     {
-        unset($options['requestOptions']['transactionTag']);
+        $options = Operation::updateRequestOptionsTag($options, 'transactionTag', null);
         $options['mutations'] = $mutations;
 
         return $this->runTransaction(function (Transaction $t) use ($options) {

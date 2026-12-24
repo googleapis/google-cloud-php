@@ -42,6 +42,7 @@ use Google\Cloud\Spanner\V1\PartitionQueryRequest;
 use Google\Cloud\Spanner\V1\PartitionReadRequest;
 use Google\Cloud\Spanner\V1\ReadRequest;
 use Google\Cloud\Spanner\V1\RequestOptions;
+use Google\Cloud\Spanner\V1\RequestOptions\ClientContext;
 use Google\Cloud\Spanner\V1\RollbackRequest;
 use Google\Cloud\Spanner\V1\Transaction as TransactionProto;
 use Google\Cloud\Spanner\V1\TransactionOptions;
@@ -79,6 +80,7 @@ class Operation
     private ValueMapper $mapper;
     private bool $routeToLeader;
     private array $defaultQueryOptions;
+    private ?ClientContext $defaultClientContext = null;
 
     /**
      * @param SpannerClient $spannerClient The Spanner client used to make requests.
@@ -89,6 +91,8 @@ class Operation
      *     @type bool $routeToLeader Enable/disable Leader Aware Routing.
      *         **Defaults to** `true` (enabled).
      *     @type array $defaultQueryOptions
+     *     @type array $defaultClientContext Client-level default client context.
+     *     @type array $clientContext Database- or batch-level client context.
      *     @type bool $returnInt64AsObject If true, 64 bit integers will be
      *        returned as a {@see \Google\Cloud\Core\Int64} object for 32 bit
      *        platform compatibility.
@@ -102,12 +106,22 @@ class Operation
         /** @var array $options */
         [$options] = $this->validateOptions(
             $options,
-            ['returnInt64AsObject', 'routeToLeader', 'defaultQueryOptions']
+            [
+                'returnInt64AsObject',
+                'routeToLeader',
+                'defaultQueryOptions',
+                'defaultClientContext',
+                'clientContext',
+            ]
         );
         $this->mapper = new ValueMapper($options['returnInt64AsObject'] ?? false);
         $this->routeToLeader = $options['routeToLeader'] ?? true;
         $this->defaultQueryOptions = $options['defaultQueryOptions'] ?? [];
         $this->optionsValidator = new OptionsValidator($serializer);
+        $this->defaultClientContext = $this->mergeClientContext(
+            $options['defaultClientContext'] ?? null,
+            $options['clientContext'] ?? null
+        );
     }
 
     /**
@@ -139,6 +153,7 @@ class Operation
      */
     public function commit(SessionCache $session, array $mutations, array $options = []): CommitResponse
     {
+        $options = $this->mergeRequestOptions($options, null, false);
         $options += [
             'session' => $session->name(),
             'mutations' => $mutations,
@@ -256,10 +271,16 @@ class Operation
      *           If using the `replicaSelection::type` setting, utilize the constants available in
      *           {@see \Google\Cloud\Spanner\V1\DirectedReadOptions\ReplicaSelection\Type} to set a value.
      * }
+     * @param bool $allowSecureContext Whether the target RPC accepts `secure_context`
+     *        (disabled for Partitioned DML). **Defaults to** `true`.
      * @return Result
      */
-    public function execute(SessionCache $session, string $sql, array $options = []): Result
-    {
+    public function execute(
+        SessionCache $session,
+        string $sql,
+        array $options = [],
+        bool $allowSecureContext = true
+    ): Result {
         $options += $this->mapper->formatParamsForExecuteSql(
             $options['parameters'] ?? [],
             $options['types'] ?? []
@@ -268,6 +289,7 @@ class Operation
         $options = $this->formatSqlParams($options);
         $options['transaction'] = $options['transaction'] ?? [];
         $options['queryOptions'] = $this->createQueryOptions($options);
+        $options = $this->mergeRequestOptions($options, null, $allowSecureContext);
 
         /**
          * @var ExecuteSqlRequest $executeSqlRequest
@@ -406,7 +428,10 @@ class Operation
         $statsItem = $options['statsItem'] ?? 'rowCountExact';
         unset($options['statsItem']);
 
-        $res = $this->execute($session, $sql, $options);
+        $isPdml = ($statsItem === 'rowCountLowerBound') || (bool) $transaction->isPartitionedDml();
+        $res = $isPdml
+            ? $this->execute($session, $sql, $options, false)
+            : $this->execute($session, $sql, $options);
 
         $transaction->updateFromResult($res->transaction());
 
@@ -472,6 +497,7 @@ class Operation
         array $statements,
         array $options = []
     ): BatchDmlResult {
+        $options = $this->mergeRequestOptions($options, null, !(bool) $transaction->isPartitionedDml());
         $options += [
             'session' => $session->name(),
             'statements' => $this->formatStatements($statements),
@@ -552,6 +578,7 @@ class Operation
         array $columns,
         array $options = []
     ): Result {
+        $options = $this->mergeRequestOptions($options, null, false);
         $options['transaction'] = $options['transaction'] ?? [];
         $options['keySet'] = $this->flattenKeySet($keySet);
 
@@ -695,6 +722,8 @@ class Operation
         if (isset($options['transactionOptions'])) {
             $options['options'] = $options['transactionOptions'];
         }
+        $scopedRequestOptions = $this->mergeRequestOptions($options)['requestOptions'] ?? null;
+        $options = $this->mergeRequestOptions($options, null, false);
 
         /**
          * @var array $options
@@ -743,7 +772,7 @@ class Operation
             'tag' => $transactionTag,
             'begin' => $transactionSelector->getBegin(),
             'singleUse' => $options['singleUse'] ?? null,
-            'requestOptions' => $beginTransaction->getRequestOptions(),
+            'requestOptions' => $scopedRequestOptions ?? $beginTransaction->getRequestOptions(),
             'transactionOptions' => $txnOptions,
         ]);
         $transaction = new Transaction(
@@ -779,6 +808,7 @@ class Operation
      *           be instantiated. This setting is intended for internal use.
      *           **Defaults to** `Google\Cloud\Spanner\Snapshot`.
      *     @type array|TransactionOptions $transactionOptions
+     *     @type array|RequestOptions $requestOptions
      * }
      * @return TransactionalReadInterface
      */
@@ -790,6 +820,8 @@ class Operation
             $options['options'] = $options['transactionOptions'];
             unset($options['transactionOptions']);
         }
+        $scopedRequestOptions = $this->mergeRequestOptions($options)['requestOptions'] ?? null;
+        $options = $this->mergeRequestOptions($options, null, false);
 
         /**
          * @var BeginTransactionRequest $beginTransaction
@@ -829,6 +861,7 @@ class Operation
             'readTimestamp' => $readTimestamp,
             'singleUse' => $singleUse,
             'directedReadOptions' => $options['directedReadOptions'] ?? null,
+            'requestOptions' => $scopedRequestOptions ?? $beginTransaction->getRequestOptions(),
             'transactionOptions' => $beginTransaction->getOptions(),
         ]);
     }
@@ -1213,6 +1246,193 @@ class Operation
         ]);
 
         return $this->handleResponse($response);
+    }
+
+    /**
+     * Merge one or more ClientContext layers (array or proto) into a new
+     * immutable ClientContext instance using wire-format mergeFromString().
+     *
+     * @internal
+     *
+     * @param array|ClientContext|null ...$contexts
+     * @return ClientContext|null
+     */
+    public function mergeClientContext(array|ClientContext|null ...$contexts): ?ClientContext
+    {
+        $merged = null;
+        foreach ($contexts as $ctx) {
+            if (empty($ctx)) {
+                continue;
+            }
+            $proto = $ctx instanceof ClientContext
+                ? $ctx
+                : $this->serializer->decodeMessage(new ClientContext(), $ctx);
+            // Use wire-format merge rather than Message::mergeFrom(), because pure-PHP
+            // google/protobuf drops falsy oneof values (false, 0, "", null) in Value.
+            $serialized = $proto->serializeToString();
+            if ($serialized === '') {
+                continue;
+            }
+            if ($merged === null) {
+                $merged = new ClientContext();
+            }
+            $merged->mergeFromString($serialized);
+        }
+
+        return $merged;
+    }
+
+    /**
+     * Set or clear a tag field ('requestTag' or 'transactionTag') on
+     * $options['requestOptions'], supporting both associative arrays and
+     * RequestOptions protobuf messages without mutating caller instances.
+     *
+     * @internal
+     *
+     * @param array $options
+     * @param 'requestTag'|'transactionTag' $field Tag field name.
+     * @param string|null $value Tag value to set, or null to clear/remove.
+     * @return array
+     */
+    public static function updateRequestOptionsTag(
+        array $options,
+        string $field,
+        ?string $value
+    ): array {
+        if ($value === null && !isset($options['requestOptions'])) {
+            return $options;
+        }
+
+        if (isset($options['requestOptions']) && $options['requestOptions'] instanceof RequestOptions) {
+            $cloned = new RequestOptions();
+            $cloned->mergeFromString($options['requestOptions']->serializeToString());
+            if ($field === 'requestTag') {
+                $cloned->setRequestTag($value ?? '');
+            } elseif ($field === 'transactionTag') {
+                $cloned->setTransactionTag($value ?? '');
+            }
+            if ($value === null && $cloned->serializeToString() === '') {
+                unset($options['requestOptions']);
+            } else {
+                $options['requestOptions'] = $cloned;
+            }
+
+            return $options;
+        }
+
+        if ($value === null) {
+            unset($options['requestOptions'][$field]);
+            if (empty($options['requestOptions'])) {
+                unset($options['requestOptions']);
+            }
+        } else {
+            $options['requestOptions'][$field] = $value;
+        }
+
+        return $options;
+    }
+
+    /**
+     * Merge client/database default clientContext, optional transaction/snapshot
+     * scoped requestOptions, and per-request options['requestOptions'].
+     *
+     * @internal
+     *
+     * @param array $options Per-request options array.
+     * @param array|RequestOptions|null $scopedRequestOptions Transaction/snapshot-scoped request options.
+     * @param bool $allowSecureContext Whether the target RPC accepts secure_context.
+     * @return array
+     */
+    public function mergeRequestOptions(
+        array $options,
+        array|RequestOptions|null $scopedRequestOptions = null,
+        bool $allowSecureContext = true
+    ): array {
+        $scopedClientContext = $this->extractClientContext($scopedRequestOptions);
+        $requestOptions = $options['requestOptions'] ?? null;
+        $requestClientContext = $this->extractClientContext($requestOptions);
+
+        $mergedClientContext = $this->mergeClientContext(
+            $this->defaultClientContext,
+            $scopedClientContext,
+            $requestClientContext
+        );
+
+        if (!$allowSecureContext && $mergedClientContext !== null) {
+            $mergedClientContext = $this->stripSecureContext($mergedClientContext);
+        }
+
+        if ($mergedClientContext === null) {
+            if (!$allowSecureContext && $requestOptions !== null) {
+                if ($requestOptions instanceof RequestOptions) {
+                    if ($requestOptions->hasClientContext()) {
+                        $cleaned = new RequestOptions();
+                        $cleaned->mergeFromString($requestOptions->serializeToString());
+                        $cleaned->clearClientContext();
+                        if ($cleaned->serializeToString() === '') {
+                            unset($options['requestOptions']);
+                        } else {
+                            $options['requestOptions'] = $cleaned;
+                        }
+                    }
+                } elseif (is_array($requestOptions) && array_key_exists('clientContext', $requestOptions)) {
+                    unset($options['requestOptions']['clientContext']);
+                    if (empty($options['requestOptions'])) {
+                        unset($options['requestOptions']);
+                    }
+                }
+            }
+
+            return $options;
+        }
+
+        if ($requestOptions instanceof RequestOptions) {
+            $mergedRequestOptions = new RequestOptions();
+            $mergedRequestOptions->mergeFromString($requestOptions->serializeToString());
+            $mergedRequestOptions->setClientContext($mergedClientContext);
+            $options['requestOptions'] = $mergedRequestOptions;
+        } else {
+            $options['requestOptions'] = $requestOptions ?? [];
+            $options['requestOptions']['clientContext'] = $mergedClientContext;
+        }
+
+        return $options;
+    }
+
+    /**
+     * Return a copy of ClientContext with secure_context cleared, or null if empty.
+     *
+     * @param ClientContext $context
+     * @return ClientContext|null
+     */
+    private function stripSecureContext(ClientContext $context): ?ClientContext
+    {
+        $stripped = new ClientContext();
+        $stripped->mergeFromString($context->serializeToString());
+        $stripped->setSecureContext([]);
+
+        return $stripped->serializeToString() === '' ? null : $stripped;
+    }
+
+    /**
+     * Extract clientContext from a RequestOptions message or associative array.
+     *
+     * @param array|RequestOptions|null $requestOptions
+     * @return array|ClientContext|null
+     */
+    private function extractClientContext(array|RequestOptions|null $requestOptions): array|ClientContext|null
+    {
+        if ($requestOptions instanceof RequestOptions) {
+            return $requestOptions->hasClientContext()
+                ? $requestOptions->getClientContext()
+                : null;
+        }
+
+        if (is_array($requestOptions) && isset($requestOptions['clientContext'])) {
+            return $requestOptions['clientContext'];
+        }
+
+        return null;
     }
 
     /**

@@ -46,6 +46,7 @@ trait SnapshotTrait
      *           If using the `replicaSelection::type` setting, utilize the constants available in
      *           {@see \Google\Cloud\Spanner\V1\DirectedReadOptions\ReplicaSelection\Type} to set a value.
      *     @type array $transactionOptions The Transaction Options
+     *     @type array|\Google\Cloud\Spanner\V1\RequestOptions $requestOptions
      *     @type array $singleUse
      *     @type array $begin
      * }
@@ -66,6 +67,7 @@ trait SnapshotTrait
 
         $this->context = Database::CONTEXT_READ;
         $this->directedReadOptions = $options['directedReadOptions'] ?? [];
+        $this->requestOptions = $options['requestOptions'] ?? null;
         $this->transactionSelector = $this->pluckArray(
             ['singleUse', 'begin'],
             $options,
