@@ -109,8 +109,14 @@ class SigningHelperTest extends TestCase
         );
 
         $parts = parse_url($url);
+        $expected = $paramValue ?: $value;
+        $this->assertStringContainsString(
+            $paramKey . '=' . rawurlencode($expected),
+            $parts['query']
+        );
+
         parse_str($parts['query'], $query);
-        $this->assertEquals($paramValue ?: $value, $query[$paramKey]);
+        $this->assertEquals($expected, $query[$paramKey]);
     }
 
     public function v2Params()
@@ -120,6 +126,36 @@ class SigningHelperTest extends TestCase
             ['responseDisposition', 'dispo', 'response-content-disposition'],
             ['saveAsName', 'test.txt', 'response-content-disposition', 'attachment; filename="test.txt"']
         ];
+    }
+
+    public function testV2SignEncodesQueryParamKeysAndValues()
+    {
+        $credentials = $this->createCredentialsMock();
+        $expires = time() + 2;
+        $resource = $this->createResource();
+        $return = base64_encode('SIGNATURE');
+
+        $credentials->signBlob(Argument::type('string'), Argument::type('array'))
+            ->shouldBeCalled()
+            ->willReturn($return);
+
+        $url = $this->helper->v2Sign(
+            $this->mockConnection($credentials->reveal()),
+            $expires,
+            $resource,
+            self::GENERATION,
+            [
+                'queryParams' => [
+                    'custom key' => 'example value',
+                ],
+            ]
+        );
+
+        $parts = parse_url($url);
+        $this->assertStringContainsString(
+            'custom%20key=example%20value',
+            $parts['query']
+        );
     }
 
     public function testV2CanonicalRequestAndBucketBoundHostname()
