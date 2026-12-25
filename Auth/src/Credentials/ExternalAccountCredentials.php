@@ -335,7 +335,7 @@ class ExternalAccountCredentials implements
     ) {
         $metadata = $this->traitUpdateMetadata($metadata, $authUri, $httpHandler);
 
-        if ($this->enableRegionalAccessBoundary) {
+        if ($this->rabEnabled()) {
             $clientName = $this->serviceAccountImpersonationUrl
                 ? self::getServiceAccountImpersonationEmail($this->serviceAccountImpersonationUrl)
                 : null;

@@ -660,7 +660,7 @@ class GCECredentials extends CredentialsLoader implements
     ) {
         $metadata = parent::updateMetadata($metadata, $authUri, $httpHandler);
 
-        if ($this->enableRegionalAccessBoundary) {
+        if ($this->rabEnabled($httpHandler)) {
             $serviceAccountEmail = $this->getClientName($httpHandler);
             if (preg_match('/^[^@]+@[^@]+\.[^@]+$/', $serviceAccountEmail)) {
                 $metadata = $this->updateRegionalAccessBoundaryMetadata(
