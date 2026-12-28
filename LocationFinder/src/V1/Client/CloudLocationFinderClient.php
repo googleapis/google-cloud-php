@@ -38,6 +38,9 @@ use Google\Cloud\LocationFinder\V1\CloudLocation;
 use Google\Cloud\LocationFinder\V1\GetCloudLocationRequest;
 use Google\Cloud\LocationFinder\V1\ListCloudLocationsRequest;
 use Google\Cloud\LocationFinder\V1\SearchCloudLocationsRequest;
+use Google\Cloud\Location\GetLocationRequest;
+use Google\Cloud\Location\ListLocationsRequest;
+use Google\Cloud\Location\Location;
 use GuzzleHttp\Promise\PromiseInterface;
 use Psr\Log\LoggerInterface;
 
@@ -55,6 +58,8 @@ use Psr\Log\LoggerInterface;
  * @method PromiseInterface<CloudLocation> getCloudLocationAsync(GetCloudLocationRequest $request, array $optionalArgs = [])
  * @method PromiseInterface<PagedListResponse> listCloudLocationsAsync(ListCloudLocationsRequest $request, array $optionalArgs = [])
  * @method PromiseInterface<PagedListResponse> searchCloudLocationsAsync(SearchCloudLocationsRequest $request, array $optionalArgs = [])
+ * @method PromiseInterface<Location> getLocationAsync(GetLocationRequest $request, array $optionalArgs = [])
+ * @method PromiseInterface<PagedListResponse> listLocationsAsync(ListLocationsRequest $request, array $optionalArgs = [])
  */
 final class CloudLocationFinderClient
 {
@@ -332,5 +337,57 @@ final class CloudLocationFinderClient
         array $callOptions = []
     ): PagedListResponse {
         return $this->startApiCall('SearchCloudLocations', $request, $callOptions);
+    }
+
+    /**
+     * Gets information about a location.
+     *
+     * The async variant is {@see CloudLocationFinderClient::getLocationAsync()} .
+     *
+     * @example samples/V1/CloudLocationFinderClient/get_location.php
+     *
+     * @param GetLocationRequest $request     A request to house fields associated with the call.
+     * @param array              $callOptions {
+     *     Optional.
+     *
+     *     @type RetrySettings|array $retrySettings
+     *           Retry settings to use for this call. Can be a {@see RetrySettings} object, or an
+     *           associative array of retry settings parameters. See the documentation on
+     *           {@see RetrySettings} for example usage.
+     * }
+     *
+     * @return Location
+     *
+     * @throws ApiException Thrown if the API call fails.
+     */
+    public function getLocation(GetLocationRequest $request, array $callOptions = []): Location
+    {
+        return $this->startApiCall('GetLocation', $request, $callOptions)->wait();
+    }
+
+    /**
+     * Lists information about the supported locations for this service.
+     *
+     * The async variant is {@see CloudLocationFinderClient::listLocationsAsync()} .
+     *
+     * @example samples/V1/CloudLocationFinderClient/list_locations.php
+     *
+     * @param ListLocationsRequest $request     A request to house fields associated with the call.
+     * @param array                $callOptions {
+     *     Optional.
+     *
+     *     @type RetrySettings|array $retrySettings
+     *           Retry settings to use for this call. Can be a {@see RetrySettings} object, or an
+     *           associative array of retry settings parameters. See the documentation on
+     *           {@see RetrySettings} for example usage.
+     * }
+     *
+     * @return PagedListResponse
+     *
+     * @throws ApiException Thrown if the API call fails.
+     */
+    public function listLocations(ListLocationsRequest $request, array $callOptions = []): PagedListResponse
+    {
+        return $this->startApiCall('ListLocations', $request, $callOptions);
     }
 }

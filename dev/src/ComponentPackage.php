@@ -192,14 +192,15 @@ class ComponentPackage
 
         $preferredFile = array_filter(
             iterator_to_array($result),
-            fn ($f) => str_starts_with($f->getFilename(), 'get') && $f->getFilename() !== 'get_iam_policy.php'
+            fn ($f) => str_starts_with($f->getFilename(), 'get')
+                && !in_array($f->getFilename(), ['get_iam_policy.php', 'get_location.php'])
         )[0] ?? null;
 
         // grab the shortest file if no "get" example exists
         if ($preferredFile === null) {
             foreach ($result as $file) {
                 if (str_starts_with($file->getFilename(), 'get')
-                    && $file->getFilename() !== 'get_iam_policy.php'
+                    && !in_array($file->getFilename(), ['get_iam_policy.php', 'get_location.php'])
                 ) {
                     $preferredFile = $file;
                     break;
