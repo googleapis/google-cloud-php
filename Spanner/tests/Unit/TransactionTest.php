@@ -31,6 +31,7 @@ use Google\Cloud\Spanner\Result;
 use Google\Cloud\Spanner\Serializer;
 use Google\Cloud\Spanner\Session\SessionCache;
 use Google\Cloud\Spanner\Tests\ResultGeneratorTrait;
+use Google\Cloud\Spanner\Timestamp as SpannerTimestamp;
 use Google\Cloud\Spanner\Transaction;
 use Google\Cloud\Spanner\V1\Client\SpannerClient;
 use Google\Cloud\Spanner\V1\CommitResponse;
@@ -43,6 +44,7 @@ use Google\Cloud\Spanner\V1\ReadRequest;
 use Google\Cloud\Spanner\V1\ResultSet;
 use Google\Cloud\Spanner\V1\ResultSetStats;
 use Google\Cloud\Spanner\V1\RollbackRequest;
+use Google\Cloud\Spanner\V1\Transaction as TransactionProto;
 use Google\Cloud\Spanner\V1\TransactionOptions\IsolationLevel;
 use Google\Protobuf\Duration;
 use Google\Protobuf\Timestamp as TimestampProto;
@@ -983,6 +985,152 @@ class TransactionTest extends TestCase
         // setting a precommit token with a lower sequence number does not update the token
         $transaction->setPrecommitToken($precommitToken3);
         $this->assertEquals($precommitToken2, $precommitTokenProp->getValue($transaction));
+    }
+
+    public function testCommitWithInsertSendAndAck()
+    {
+        $deliverTime = new SpannerTimestamp(new DateTimeImmutable('2026-12-11T22:00:00Z'));
+
+        $this->spannerClient->commit(
+            Argument::that(function ($request) use ($deliverTime) {
+                $mutations = $request->getMutations();
+                $this->assertCount(3, $mutations);
+
+                $this->assertEquals('Users', $mutations[0]->getInsert()->getTable());
+
+                $send = $mutations[1]->getSend();
+                $this->assertNotNull($send);
+                $this->assertEquals('EmailQueue', $send->getQueue());
+                $this->assertEquals('123', $send->getKey()->getValues()[0]->getStringValue());
+                $this->assertEquals('welcome', $send->getPayload()->getStringValue());
+                $this->assertEquals((int) $deliverTime->get()->format('U'), $send->getDeliverTime()->getSeconds());
+
+                $ack = $mutations[2]->getAck();
+                $this->assertNotNull($ack);
+                $this->assertEquals('InboundQueue', $ack->getQueue());
+                $this->assertEquals('456', $ack->getKey()->getValues()[0]->getStringValue());
+                $this->assertTrue($ack->getIgnoreNotFound());
+
+                return true;
+            }),
+            Argument::type('array')
+        )
+            ->shouldBeCalledOnce()
+            ->willReturn($this->commitResponseWithCommitStats());
+
+        $this->transaction
+            ->insert('Users', ['UserId' => 123, 'Name' => 'Alice'])
+            ->send('EmailQueue', [123], 'welcome', ['deliverTime' => $deliverTime])
+            ->ack('InboundQueue', [456], ['ignoreNotFound' => true])
+            ->commit();
+    }
+
+    public function testCommitBeginTransactionMutationKeyWithSend()
+    {
+        $transaction = new Transaction(
+            $this->operation,
+            $this->session->reveal(),
+            null,
+            ['begin' => true]
+        );
+
+        $this->spannerClient->beginTransaction(
+            Argument::that(function ($request) {
+                $mutationKey = $request->getMutationKey();
+                $this->assertNotNull($mutationKey);
+                $this->assertNotNull($mutationKey->getSend());
+                $this->assertEquals('EmailQueue', $mutationKey->getSend()->getQueue());
+                $this->assertEquals('123', $mutationKey->getSend()->getKey()->getValues()[0]->getStringValue());
+                return true;
+            }),
+            Argument::type('array')
+        )
+            ->shouldBeCalledOnce()
+            ->willReturn(new TransactionProto(['id' => self::TRANSACTION]));
+
+        $this->spannerClient->commit(
+            Argument::that(function ($request) {
+                $this->assertEquals(self::TRANSACTION, $request->getTransactionId());
+                $this->assertCount(1, $request->getMutations());
+                $this->assertEquals('EmailQueue', $request->getMutations()[0]->getSend()->getQueue());
+                return true;
+            }),
+            Argument::type('array')
+        )
+            ->shouldBeCalledOnce()
+            ->willReturn($this->commitResponseWithCommitStats());
+
+        $transaction->send('EmailQueue', [123], 'welcome')->commit();
+    }
+
+    public function testCommitBeginTransactionMutationKeyWithAck()
+    {
+        $transaction = new Transaction(
+            $this->operation,
+            $this->session->reveal(),
+            null,
+            ['begin' => true]
+        );
+
+        $this->spannerClient->beginTransaction(
+            Argument::that(function ($request) {
+                $mutationKey = $request->getMutationKey();
+                $this->assertNotNull($mutationKey);
+                $this->assertNotNull($mutationKey->getAck());
+                $this->assertEquals('EmailQueue', $mutationKey->getAck()->getQueue());
+                $this->assertEquals('123', $mutationKey->getAck()->getKey()->getValues()[0]->getStringValue());
+                $this->assertTrue($mutationKey->getAck()->getIgnoreNotFound());
+                return true;
+            }),
+            Argument::type('array')
+        )
+            ->shouldBeCalledOnce()
+            ->willReturn(new TransactionProto(['id' => self::TRANSACTION]));
+
+        $this->spannerClient->commit(
+            Argument::that(function ($request) {
+                $this->assertEquals(self::TRANSACTION, $request->getTransactionId());
+                $this->assertCount(1, $request->getMutations());
+                $this->assertEquals('EmailQueue', $request->getMutations()[0]->getAck()->getQueue());
+                return true;
+            }),
+            Argument::type('array')
+        )
+            ->shouldBeCalledOnce()
+            ->willReturn($this->commitResponseWithCommitStats());
+
+        $transaction->ack('EmailQueue', [123], ['ignoreNotFound' => true])->commit();
+    }
+
+    public function testSingleUseTransactionSendAndAck()
+    {
+        $transaction = new Transaction(
+            $this->operation,
+            $this->session->reveal(),
+            null,
+            ['singleUse' => true]
+        );
+
+        $this->spannerClient->commit(
+            Argument::that(function ($request) {
+                $this->assertTrue($request->hasSingleUseTransaction());
+                $mutations = $request->getMutations();
+                $this->assertCount(2, $mutations);
+                $this->assertEquals('QueueA', $mutations[0]->getSend()->getQueue());
+                $this->assertNull($mutations[0]->getSend()->getDeliverTime());
+                $this->assertEquals('QueueB', $mutations[1]->getAck()->getQueue());
+                $this->assertFalse($mutations[1]->getAck()->getIgnoreNotFound());
+                return true;
+            }),
+            Argument::type('array')
+        )
+            ->shouldBeCalledOnce()
+            ->willReturn($this->commitResponseWithCommitStats());
+
+        $transaction
+            ->send('QueueA', [1], 'hello')
+            ->ack('QueueB', [2])
+            ->commit();
     }
 
     // *******

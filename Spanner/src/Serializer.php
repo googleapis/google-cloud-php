@@ -283,6 +283,18 @@ class Serializer extends ApiCoreSerializer
             case Operation::OP_DELETE:
                 // no-op
                 break;
+            case Operation::OP_SEND:
+                $data['key'] = $this->formatListForApi($data['key']);
+                if (isset($data['payload'])) {
+                    $data['payload'] = $this->formatValueForApi($data['payload']);
+                }
+                if (isset($data['deliverTime']) && is_string($data['deliverTime'])) {
+                    $data['deliverTime'] = $this->formatTimestampForApi($data['deliverTime']);
+                }
+                break;
+            case Operation::OP_ACK:
+                $data['key'] = $this->formatListForApi($data['key']);
+                break;
             default:
                 $modifiedData = array_map([$this, 'formatValueForApi'], $data['values']);
                 $data['values'] = [['values' => $modifiedData]];

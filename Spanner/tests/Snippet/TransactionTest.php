@@ -43,6 +43,7 @@ use Google\Cloud\Spanner\V1\RollbackRequest;
 use Google\Rpc\Status;
 use Prophecy\Argument;
 use Prophecy\PhpUnit\ProphecyTrait;
+use ReflectionProperty;
 
 /**
  * @group spanner
@@ -356,6 +357,58 @@ class TransactionTest extends SnippetTestCase
         $reflProp = new \ReflectionProperty($this->transaction, 'mutationData');
         $mutations = $reflProp->getValue($this->transaction);
         $this->assertArrayHasKey('delete', $mutations[0]);
+    }
+
+    public function testSend()
+    {
+        $snippet = $this->snippetFromMethod(Transaction::class, 'send');
+        $snippet->addLocal('transaction', $this->transaction);
+        $snippet->invoke();
+
+        $reflProp = new ReflectionProperty($this->transaction, 'mutationData');
+        $mutations = $reflProp->getValue($this->transaction);
+        $this->assertEquals('TestQueue', $mutations[0]['send']['queue']);
+        $this->assertEquals(['2'], $mutations[0]['send']['key']);
+        $this->assertEquals('Hello, Queues!', $mutations[0]['send']['payload']);
+    }
+
+    public function testSendWithDeliverTime()
+    {
+        $snippet = $this->snippetFromMethod(Transaction::class, 'send', 1);
+        $snippet->addLocal('transaction', $this->transaction);
+        $snippet->invoke();
+
+        $reflProp = new ReflectionProperty($this->transaction, 'mutationData');
+        $mutations = $reflProp->getValue($this->transaction);
+        $this->assertEquals('TestQueue', $mutations[0]['send']['queue']);
+        $this->assertEquals(['2'], $mutations[0]['send']['key']);
+        $this->assertEquals('Hello Again!', $mutations[0]['send']['payload']);
+        $this->assertArrayHasKey('deliverTime', $mutations[0]['send']);
+    }
+
+    public function testAck()
+    {
+        $snippet = $this->snippetFromMethod(Transaction::class, 'ack');
+        $snippet->addLocal('transaction', $this->transaction);
+        $snippet->invoke();
+
+        $reflProp = new ReflectionProperty($this->transaction, 'mutationData');
+        $mutations = $reflProp->getValue($this->transaction);
+        $this->assertEquals('TestQueue', $mutations[0]['ack']['queue']);
+        $this->assertEquals(['2'], $mutations[0]['ack']['key']);
+    }
+
+    public function testAckWithIgnoreNotFound()
+    {
+        $snippet = $this->snippetFromMethod(Transaction::class, 'ack', 1);
+        $snippet->addLocal('transaction', $this->transaction);
+        $snippet->invoke();
+
+        $reflProp = new ReflectionProperty($this->transaction, 'mutationData');
+        $mutations = $reflProp->getValue($this->transaction);
+        $this->assertEquals('TestQueue', $mutations[0]['ack']['queue']);
+        $this->assertEquals(['2'], $mutations[0]['ack']['key']);
+        $this->assertTrue($mutations[0]['ack']['ignoreNotFound']);
     }
 
     public function testRollback()

@@ -64,6 +64,8 @@ use Google\LongRunning\Operation as OperationProto;
 use Google\Protobuf\Struct;
 use Google\Protobuf\Value;
 use Google\Rpc\Code;
+use InvalidArgumentException;
+use LogicException;
 use Psr\Cache\CacheItemPoolInterface;
 
 /**
@@ -1460,6 +1462,142 @@ class Database
         $mutations = [$this->operation->deleteMutation($table, $keySet)];
 
         return $this->commitInSingleUseTransaction($mutations, $options);
+    }
+
+    /**
+     * Send a message to a Spanner Queue.
+     *
+     * Mutations are committed in a single-use transaction.
+     *
+     * Since this method does not feature replay protection, it may attempt to
+     * apply mutations more than once; if the mutations are not idempotent, this
+     * may lead to a failure being reported when the mutation was previously
+     * applied.
+     *
+     * Example:
+     * ```
+     * $database->send('TestQueue', [2], 'Hello, Queues!');
+     * ```
+     *
+     * ```
+     * // Schedule a message for future delivery.
+     * use Google\Cloud\Spanner\Timestamp;
+     *
+     * $database->send('TestQueue', [2], 'Hello Again!', [
+     *     'deliverTime' => new Timestamp(new DateTimeImmutable('+10 minutes'))
+     * ]);
+     * ```
+     *
+     * @codingStandardsIgnoreStart
+     * @see https://cloud.google.com/spanner/reference/rpc/google.spanner.v1#google.spanner.v1.CommitRequest CommitRequest
+     * @codingStandardsIgnoreEnd
+     *
+     * @param string $queue The queue to which the message will be sent.
+     * @param array $key The primary key values of the message to be sent,
+     *        ordered to match the queue's `PRIMARY KEY` clause.
+     * @param mixed $payload The payload of the message (e.g. string,
+     *        {@see \Google\Cloud\Spanner\Bytes},
+     *        {@see \Google\Cloud\Spanner\Proto}, or JSON string).
+     * @param array $options [optional] {
+     *     Configuration options.
+     *
+     *     @type Timestamp|DateTimeInterface|null $deliverTime The time at which
+     *           Spanner will begin attempting to deliver the message. If not
+     *           set, Spanner will deliver the message immediately.
+     *     @type array $requestOptions Request options.
+     *         For more information on available options, please see
+     *         [RequestOptions](https://cloud.google.com/spanner/docs/reference/rest/v1/RequestOptions).
+     *         Please note, if using the `priority` setting you may utilize the constants available
+     *         on {@see \Google\Cloud\Spanner\V1\RequestOptions\Priority} to set a value.
+     *         Please note, the `transactionTag` setting will be ignored as it is not supported for single-use
+     *         transactions.
+     *     @type array $headers Headers to be set with the request.
+     *     @type array|RetrySettings $retrySettings Retry settings to be used with the request.
+     *     @type int $timeoutMillis Timeout to use for this call.
+     *     @type array $transportOptions Transport options to be used with the request.
+     * }
+     * @return Timestamp The commit Timestamp.
+     * @throws InvalidArgumentException If `$queue` or `$key` is empty, or
+     *         `deliverTime` is invalid.
+     * @throws LogicException If an unexpected option is provided.
+     */
+    public function send(string $queue, array $key, mixed $payload, array $options = []): Timestamp
+    {
+        [$sendOptions, $commitOptions, $callOptions] = $this->optionsValidator->validateOptions(
+            $options,
+            ['deliverTime'],
+            ['requestOptions', 'maxCommitDelay', 'routingHint'],
+            CallOptions::class
+        );
+
+        $mutations = [$this->operation->sendMutation($queue, $key, $payload, $sendOptions)];
+
+        return $this->commitInSingleUseTransaction($mutations, $commitOptions + $callOptions);
+    }
+
+    /**
+     * Acknowledge a message in a Spanner Queue.
+     *
+     * Mutations are committed in a single-use transaction.
+     *
+     * Since this method does not feature replay protection, it may attempt to
+     * apply mutations more than once; if the mutations are not idempotent, this
+     * may lead to a failure being reported when the mutation was previously
+     * applied.
+     *
+     * Example:
+     * ```
+     * $database->ack('TestQueue', [2]);
+     * ```
+     *
+     * ```
+     * // Acknowledge a message even if it does not exist or was already acked.
+     * $database->ack('TestQueue', [2], [
+     *     'ignoreNotFound' => true
+     * ]);
+     * ```
+     *
+     * @codingStandardsIgnoreStart
+     * @see https://cloud.google.com/spanner/reference/rpc/google.spanner.v1#google.spanner.v1.CommitRequest CommitRequest
+     * @codingStandardsIgnoreEnd
+     *
+     * @param string $queue The queue where the message to be acked is stored.
+     * @param array $key The primary key values of the message to be acked,
+     *        ordered to match the queue's `PRIMARY KEY` clause.
+     * @param array $options [optional] {
+     *     Configuration options.
+     *
+     *     @type bool $ignoreNotFound If true, the ack will succeed even if the
+     *           message does not exist. **Defaults to** `false`.
+     *     @type array $requestOptions Request options.
+     *         For more information on available options, please see
+     *         [RequestOptions](https://cloud.google.com/spanner/docs/reference/rest/v1/RequestOptions).
+     *         Please note, if using the `priority` setting you may utilize the constants available
+     *         on {@see \Google\Cloud\Spanner\V1\RequestOptions\Priority} to set a value.
+     *         Please note, the `transactionTag` setting will be ignored as it is not supported for single-use
+     *         transactions.
+     *     @type array $headers Headers to be set with the request.
+     *     @type array|RetrySettings $retrySettings Retry settings to be used with the request.
+     *     @type int $timeoutMillis Timeout to use for this call.
+     *     @type array $transportOptions Transport options to be used with the request.
+     * }
+     * @return Timestamp The commit Timestamp.
+     * @throws InvalidArgumentException If `$queue` or `$key` is empty, or
+     *         `ignoreNotFound` is not a boolean.
+     * @throws LogicException If an unexpected option is provided.
+     */
+    public function ack(string $queue, array $key, array $options = []): Timestamp
+    {
+        [$ackOptions, $commitOptions, $callOptions] = $this->optionsValidator->validateOptions(
+            $options,
+            ['ignoreNotFound'],
+            ['requestOptions', 'maxCommitDelay', 'routingHint'],
+            CallOptions::class
+        );
+
+        $mutations = [$this->operation->ackMutation($queue, $key, $ackOptions)];
+
+        return $this->commitInSingleUseTransaction($mutations, $commitOptions + $callOptions);
     }
 
     /**

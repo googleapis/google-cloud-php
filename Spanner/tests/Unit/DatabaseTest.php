@@ -18,6 +18,7 @@
 namespace Google\Cloud\Spanner\Tests\Unit;
 
 use BadMethodCallException;
+use DateTimeImmutable;
 use Google\ApiCore\OperationResponse;
 use Google\ApiCore\Page;
 use Google\ApiCore\PagedListResponse;
@@ -41,6 +42,7 @@ use Google\Cloud\Spanner\Admin\Database\V1\GetDatabaseDdlResponse;
 use Google\Cloud\Spanner\Admin\Database\V1\GetDatabaseRequest;
 use Google\Cloud\Spanner\Admin\Database\V1\ListBackupsResponse;
 use Google\Cloud\Spanner\Admin\Instance\V1\Client\InstanceAdminClient;
+use Google\Cloud\Spanner\Bytes;
 use Google\Cloud\Spanner\Database;
 use Google\Cloud\Spanner\Date;
 use Google\Cloud\Spanner\Instance;
@@ -53,6 +55,7 @@ use Google\Cloud\Spanner\Snapshot;
 use Google\Cloud\Spanner\Tests\ResultGeneratorTrait;
 use Google\Cloud\Spanner\Timestamp;
 use Google\Cloud\Spanner\Transaction;
+use LogicException;
 use Google\Cloud\Spanner\V1\BatchWriteRequest;
 use Google\Cloud\Spanner\V1\BatchWriteRequest\MutationGroup;
 use Google\Cloud\Spanner\V1\BeginTransactionRequest;
@@ -1349,6 +1352,159 @@ class DatabaseTest extends TestCase
         $res = $this->database->delete($table, new KeySet(['keys' => $keys]));
         $this->assertInstanceOf(Timestamp::class, $res);
         $this->assertTimestampIsCorrect($res);
+    }
+
+    public function testSend()
+    {
+        $queue = 'Outbox';
+        $key = ['tenant-1', 101];
+        $payload = new Bytes('hello');
+        $deliverTime = new Timestamp(new DateTimeImmutable('2026-12-11T22:00:00Z'), 123456789);
+
+        $this->spannerClient->commit(
+            Argument::that(function ($request) use ($queue, $deliverTime) {
+                $send = $request->getMutations()[0]->getSend();
+                $this->assertNotNull($send);
+                $this->assertEquals($queue, $send->getQueue());
+
+                $keyValues = $send->getKey()->getValues();
+                $this->assertCount(2, $keyValues);
+                $this->assertEquals('tenant-1', $keyValues[0]->getStringValue());
+                $this->assertEquals('101', $keyValues[1]->getStringValue());
+
+                $this->assertEquals(base64_encode('hello'), $send->getPayload()->getStringValue());
+
+                $ts = $send->getDeliverTime();
+                $this->assertNotNull($ts);
+                $this->assertEquals((int) $deliverTime->get()->format('U'), $ts->getSeconds());
+                $this->assertEquals(123456789, $ts->getNanos());
+                return true;
+            }),
+            Argument::type('array')
+        )
+            ->shouldBeCalledOnce()
+            ->willReturn($this->commitResponse());
+
+        $res = $this->database->send($queue, $key, $payload, [
+            'deliverTime' => $deliverTime,
+        ]);
+        $this->assertInstanceOf(Timestamp::class, $res);
+        $this->assertTimestampIsCorrect($res);
+    }
+
+    public function testAck()
+    {
+        $queue = 'Outbox';
+        $key = [42];
+
+        $this->spannerClient->commit(
+            Argument::that(function ($request) use ($queue) {
+                $ack = $request->getMutations()[0]->getAck();
+                $this->assertNotNull($ack);
+                $this->assertEquals($queue, $ack->getQueue());
+
+                $keyValues = $ack->getKey()->getValues();
+                $this->assertCount(1, $keyValues);
+                $this->assertEquals('42', $keyValues[0]->getStringValue());
+                $this->assertTrue($ack->getIgnoreNotFound());
+                return true;
+            }),
+            Argument::type('array')
+        )
+            ->shouldBeCalledOnce()
+            ->willReturn($this->commitResponse());
+
+        $res = $this->database->ack($queue, $key, [
+            'ignoreNotFound' => true,
+        ]);
+        $this->assertInstanceOf(Timestamp::class, $res);
+        $this->assertTimestampIsCorrect($res);
+    }
+
+    public function testSendWithoutOptionsAndRoundTrip()
+    {
+        $this->spannerClient->commit(
+            Argument::that(function ($request) {
+                $this->assertTrue($request->hasSingleUseTransaction());
+                $send = $request->getMutations()[0]->getSend();
+                $this->assertNotNull($send);
+                $this->assertEquals('Outbox', $send->getQueue());
+                $this->assertEquals('7', $send->getKey()->getValues()[0]->getStringValue());
+                $this->assertEquals('hello', $send->getPayload()->getStringValue());
+                $this->assertNull($send->getDeliverTime());
+
+                $encoded = $this->serializer->encodeMessage($request);
+                $this->assertEquals('Outbox', $encoded['mutations'][0]['send']['queue']);
+                $this->assertEquals(['7'], $encoded['mutations'][0]['send']['key']);
+                $this->assertEquals('hello', $encoded['mutations'][0]['send']['payload']);
+                return true;
+            }),
+            Argument::that(function ($callOptions) {
+                return ($callOptions['route-to-leader'] ?? false) === true
+                    && ($callOptions['timeoutMillis'] ?? null) === 5000;
+            })
+        )
+            ->shouldBeCalledOnce()
+            ->willReturn($this->commitResponse());
+
+        $res = $this->database->send('Outbox', [7], 'hello', ['timeoutMillis' => 5000]);
+        $this->assertInstanceOf(Timestamp::class, $res);
+    }
+
+    public function testAckWithoutOptions()
+    {
+        $this->spannerClient->commit(
+            Argument::that(function ($request) {
+                $this->assertTrue($request->hasSingleUseTransaction());
+                $ack = $request->getMutations()[0]->getAck();
+                $this->assertNotNull($ack);
+                $this->assertEquals('Outbox', $ack->getQueue());
+                $this->assertEquals('7', $ack->getKey()->getValues()[0]->getStringValue());
+                $this->assertFalse($ack->getIgnoreNotFound());
+                return true;
+            }),
+            Argument::type('array')
+        )
+            ->shouldBeCalledOnce()
+            ->willReturn($this->commitResponse());
+
+        $res = $this->database->ack('Outbox', [7]);
+        $this->assertInstanceOf(Timestamp::class, $res);
+    }
+
+    public function testSendUnknownOptionThrowsException()
+    {
+        $this->expectException(LogicException::class);
+        $this->database->send('Outbox', [1], 'hello', [
+            'deliveryTime' => new DateTimeImmutable('+5 minutes'),
+        ]);
+    }
+
+    public function testAckUnknownOptionThrowsException()
+    {
+        $this->expectException(LogicException::class);
+        $this->database->ack('Outbox', [1], [
+            'ignore_not_found' => true,
+        ]);
+    }
+
+    /**
+     * @dataProvider disallowedCommitOptionProvider
+     */
+    public function testSendDisallowedCommitOptionThrowsException(array $options)
+    {
+        $this->expectException(LogicException::class);
+        $this->database->send('Outbox', [1], 'hello', $options);
+    }
+
+    public function disallowedCommitOptionProvider(): array
+    {
+        return [
+            [['session' => 'projects/evil/instances/i/databases/d/sessions/s']],
+            [['returnCommitStats' => true]],
+            [['transaction' => 'foo']],
+            [['mutations' => []]],
+        ];
     }
 
     public function testExecute()
