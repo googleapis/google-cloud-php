@@ -564,7 +564,7 @@ class JWT
         throw new DomainException(
             isset($messages[$errno])
             ? $messages[$errno]
-            : 'Unknown JSON error: ' . $errno
+            : \json_last_error_msg()
         );
     }
 

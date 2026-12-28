@@ -32,6 +32,13 @@ class JWTTest extends TestCase
         JWT::encode(['message' => pack('c', 128)], $this->hmacKey->getKeyMaterial(), 'HS256');
     }
 
+    public function testNanClaimFailsWithJsonErrorMessage()
+    {
+        $this->expectException(DomainException::class);
+        $this->expectExceptionMessage('Inf and NaN cannot be JSON encoded');
+        JWT::encode(['ratio' => NAN], $this->hmacKey->getKeyMaterial(), 'HS256');
+    }
+
     /**
      * @dataProvider provideEcdsaWrongSizeSignature
      */
