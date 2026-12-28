@@ -79,7 +79,7 @@ class OptionsValidator
             if (is_array($optionType)) {
                 $splitOptions[] = $this->pluckArray($optionType, $options);
             } elseif ($optionType === CallOptions::class) {
-                $callOptionKeys = array_keys((new CallOptions([]))->toArray());
+                $callOptionKeys = array_keys((new CallOptions([]))->toArray(true));
                 $splitOptions[] = $this->pluckArray($callOptionKeys, $options);
             } elseif ($optionType instanceof Message) {
                 $messageKeys = array_map(
@@ -132,7 +132,7 @@ class OptionsValidator
             if (is_array($optionType)) {
                 $allowedKeys = array_merge($allowedKeys, $optionType);
             } elseif ($optionType === CallOptions::class) {
-                $callOptionKeys = array_keys((new CallOptions([]))->toArray());
+                $callOptionKeys = array_keys((new CallOptions([]))->toArray(true));
                 $allowedKeys = array_merge($allowedKeys, $callOptionKeys);
             } elseif (is_string($optionType) && is_subclass_of($optionType, Message::class)) {
                 $messageKeys = array_map(

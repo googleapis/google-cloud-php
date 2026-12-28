@@ -144,4 +144,105 @@ class ClientOptionsTest extends TestCase
         $this->assertEquals(['foo' => 'bar'], $options['transportConfig']['grpc']['stubOpts']);
         $this->assertEquals(['foo' => 'baz'], $cloned['transportConfig']['grpc']['stubOpts']);
     }
+
+    public function testCloneWithoutTransportConfig()
+    {
+        $options = new ClientOptions(['apiEndpoint' => 'custom.endpoint:443']);
+        $cloned = clone $options;
+
+        $this->assertSame(['apiEndpoint' => 'custom.endpoint:443'], $cloned->toArray());
+    }
+
+    public function testToArrayOmitsUnsetOptionsByDefault()
+    {
+        $empty = new ClientOptions();
+        $this->assertSame([], $empty->toArray());
+
+        $httpHandler = fn () => null;
+        $options = new ClientOptions([
+            'apiEndpoint' => 'custom.endpoint:443',
+            'logger' => false,
+            'credentials' => null,
+            'clientConfig' => [],
+            'transportConfig' => [
+                'rest' => ['httpHandler' => $httpHandler],
+            ],
+        ]);
+
+        $this->assertSame([
+            'apiEndpoint' => 'custom.endpoint:443',
+            'clientConfig' => [],
+            'credentials' => null,
+            'transportConfig' => [
+                'rest' => ['httpHandler' => $httpHandler],
+            ],
+            'logger' => false,
+        ], $options->toArray());
+    }
+
+    public function testToArrayIncludeDefaultsReturnsAllKeys()
+    {
+        $httpHandler = fn () => null;
+        $options = new ClientOptions([
+            'apiEndpoint' => 'custom.endpoint:443',
+            'transportConfig' => [
+                'rest' => ['httpHandler' => $httpHandler],
+            ],
+        ]);
+
+        $full = $options->toArray(true);
+
+        $this->assertSame('custom.endpoint:443', $full['apiEndpoint']);
+        $this->assertFalse($full['disableRetries']);
+        $this->assertSame([], $full['clientConfig']);
+        $this->assertNull($full['credentials']);
+        $this->assertSame([], $full['credentialsConfig']);
+        $this->assertNull($full['transport']);
+        $this->assertNull($full['serviceName']);
+        $this->assertNull($full['logger']);
+        $this->assertSame([
+            'grpc' => [
+                'stubOpts' => [],
+                'channel' => null,
+                'logger' => null,
+                'interceptors' => [],
+                'clientCertSource' => null,
+            ],
+            'grpc-fallback' => [
+                'clientCertSource' => null,
+                'httpHandler' => null,
+                'logger' => null,
+            ],
+            'rest' => [
+                'httpHandler' => $httpHandler,
+                'clientCertSource' => null,
+                'restClientConfigPath' => null,
+                'logger' => null,
+            ],
+        ], $full['transportConfig']);
+
+        $emptyDefaults = (new ClientOptions())->toArray(true);
+        $this->assertArrayHasKey('transportConfig', $emptyDefaults);
+        $this->assertArrayHasKey('grpc', $emptyDefaults['transportConfig']);
+        $this->assertArrayHasKey('grpc-fallback', $emptyDefaults['transportConfig']);
+        $this->assertArrayHasKey('rest', $emptyDefaults['transportConfig']);
+    }
+
+    public function testFromArrayPreservesExistingUnmentionedOptions()
+    {
+        $options = (new ClientOptions(['apiEndpoint' => 'initial.endpoint:443']))
+            ->setDisableRetries(true);
+
+        $options->fromArray(['universeDomain' => 'custom.domain']);
+
+        $this->assertSame([
+            'apiEndpoint' => 'initial.endpoint:443',
+            'disableRetries' => true,
+            'universeDomain' => 'custom.domain',
+        ], $options->toArray());
+
+        $options->fromArray(['apiEndpoint' => null]);
+        $this->assertNull($options['apiEndpoint']);
+        $this->assertArrayHasKey('apiEndpoint', $options->toArray());
+    }
 }

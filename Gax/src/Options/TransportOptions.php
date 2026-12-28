@@ -65,9 +65,15 @@ class TransportOptions implements ArrayAccess, OptionsInterface
 
     public function __clone(): void
     {
-        $this->grpc = clone $this->grpc;
-        $this->grpcFallback = clone $this->grpcFallback;
-        $this->rest = clone $this->rest;
+        if (isset($this->grpc)) {
+            $this->grpc = clone $this->grpc;
+        }
+        if (isset($this->grpcFallback)) {
+            $this->grpcFallback = clone $this->grpcFallback;
+        }
+        if (isset($this->rest)) {
+            $this->rest = clone $this->rest;
+        }
     }
 
     /**
@@ -77,9 +83,17 @@ class TransportOptions implements ArrayAccess, OptionsInterface
      */
     protected function fromArray(array $arr): void
     {
-        $this->setGrpc($arr['grpc'] ?? []);
-        $this->setGrpcFallback($arr['grpc-fallback'] ?? $arr['grpcFallback'] ?? []);
-        $this->setRest($arr['rest'] ?? []);
+        if (array_key_exists('grpc', $arr)) {
+            $this->setGrpc($arr['grpc']);
+        }
+        if (array_key_exists('grpc-fallback', $arr)) {
+            $this->setGrpcFallback($arr['grpc-fallback']);
+        } elseif (array_key_exists('grpcFallback', $arr)) {
+            $this->setGrpcFallback($arr['grpcFallback']);
+        }
+        if (array_key_exists('rest', $arr)) {
+            $this->setRest($arr['rest']);
+        }
     }
 
     /**
@@ -147,12 +161,25 @@ class TransportOptions implements ArrayAccess, OptionsInterface
         return $this->$offset ?? null;
     }
 
-    public function toArray(): array
+    public function toArray(bool $includeDefaults = false): array
     {
-        return [
-            'grpc' => $this->grpc->toArray(),
-            'grpc-fallback' => $this->grpcFallback->toArray(),
-            'rest' => $this->rest->toArray(),
-        ];
+        $arr = [];
+        if (isset($this->grpc) || $includeDefaults) {
+            $arr['grpc'] = isset($this->grpc)
+                ? $this->grpc->toArray($includeDefaults)
+                : (new GrpcTransportOptions())->toArray(true);
+        }
+        if (isset($this->grpcFallback) || $includeDefaults) {
+            $arr['grpc-fallback'] = isset($this->grpcFallback)
+                ? $this->grpcFallback->toArray($includeDefaults)
+                : (new GrpcFallbackTransportOptions())->toArray(true);
+        }
+        if (isset($this->rest) || $includeDefaults) {
+            $arr['rest'] = isset($this->rest)
+                ? $this->rest->toArray($includeDefaults)
+                : (new RestTransportOptions())->toArray(true);
+        }
+
+        return $arr;
     }
 }

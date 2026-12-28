@@ -82,10 +82,18 @@ class RestTransportOptions implements ArrayAccess, OptionsInterface
      */
     private function fromArray(array $arr): void
     {
-        $this->setHttpHandler($arr['httpHandler'] ?? null);
-        $this->setClientCertSource($arr['clientCertSource'] ?? null);
-        $this->setRestClientConfigPath($arr['restClientConfigPath'] ?? null);
-        $this->setLogger($arr['logger'] ?? null);
+        if (array_key_exists('httpHandler', $arr)) {
+            $this->setHttpHandler($arr['httpHandler']);
+        }
+        if (array_key_exists('clientCertSource', $arr)) {
+            $this->setClientCertSource($arr['clientCertSource']);
+        }
+        if (array_key_exists('restClientConfigPath', $arr)) {
+            $this->setRestClientConfigPath($arr['restClientConfigPath']);
+        }
+        if (array_key_exists('logger', $arr)) {
+            $this->setLogger($arr['logger']);
+        }
     }
 
     /**

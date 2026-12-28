@@ -36,6 +36,9 @@ namespace Google\ApiCore\Options;
 
 use BadMethodCallException;
 use Google\ApiCore\ValidationException;
+use ReflectionClass;
+use ReflectionNamedType;
+use ReflectionProperty;
 
 /**
  * Trait implemented by any class representing an associative array of PHP options.
@@ -84,14 +87,57 @@ trait OptionsTrait
         throw new BadMethodCallException('Cannot unset options through array access. Use the setters instead');
     }
 
-    public function toArray(): array
+    public function toArray(bool $includeDefaults = false): array
     {
-        $arr = [];
-        foreach (get_object_vars($this) as $key => $value) {
-            $arr[$key] = $value instanceof OptionsInterface
-                 ? $value->toArray()
-                 : $value;
+        if (!$includeDefaults) {
+            $arr = [];
+            foreach (get_object_vars($this) as $key => $value) {
+                $arr[$key] = $value instanceof OptionsInterface
+                    ? $value->toArray(false)
+                    : $value;
+            }
+            return $arr;
         }
+
+        $arr = [];
+        foreach ((new ReflectionClass($this))->getProperties() as $property) {
+            if ($property->isStatic()) {
+                continue;
+            }
+            $name = $property->getName();
+            if ($property->isInitialized($this)) {
+                $value = $property->getValue($this);
+                $arr[$name] = $value instanceof OptionsInterface
+                    ? $value->toArray(true)
+                    : $value;
+            } else {
+                $arr[$name] = self::getDefaultValueForProperty($property);
+            }
+        }
+
         return $arr;
+    }
+
+    private static function getDefaultValueForProperty(ReflectionProperty $property): mixed
+    {
+        if ($property->hasDefaultValue()) {
+            return $property->getDefaultValue();
+        }
+
+        $type = $property->getType();
+        if ($type instanceof ReflectionNamedType && !$type->allowsNull()) {
+            $typeName = $type->getName();
+            if ($typeName === 'bool') {
+                return false;
+            }
+            if ($typeName === 'array') {
+                return [];
+            }
+            if (is_a($typeName, OptionsInterface::class, true)) {
+                return (new $typeName())->toArray(true);
+            }
+        }
+
+        return null;
     }
 }

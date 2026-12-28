@@ -74,6 +74,40 @@ class CallOptionsTest extends TestCase
             'unrecognizedOption' => 'value',
         ]);
 
-        $this->assertArrayNotHasKey('unrecognizedOption', $options->toArray());
+        $this->assertSame([], $options->toArray());
+    }
+
+    public function testToArrayOmitsUnsetAndIncludeDefaultsReturnsAllKeys()
+    {
+        $options = new CallOptions(['timeoutMillis' => 250]);
+        $this->assertSame(['timeoutMillis' => 250], $options->toArray());
+
+        $this->assertSame([
+            'headers' => [],
+            'timeoutMillis' => 250,
+            'transportOptions' => [],
+            'middlewareOptions' => null,
+            'metadataCallback' => null,
+            'retrySettings' => null,
+        ], $options->toArray(true));
+
+        $this->assertSame([], (new CallOptions())->toArray());
+        $this->assertSame([
+            'headers',
+            'timeoutMillis',
+            'transportOptions',
+            'middlewareOptions',
+            'metadataCallback',
+            'retrySettings',
+        ], array_keys((new CallOptions())->toArray(true)));
+    }
+
+    public function testMetadataCallbackAcceptsNonClosureCallable()
+    {
+        $options = (new CallOptions())->setMetadataCallback('is_array');
+        $arr = $options->toArray();
+
+        $this->assertArrayHasKey('metadataCallback', $arr);
+        $this->assertTrue(($arr['metadataCallback'])(['foo' => 'bar']));
     }
 }

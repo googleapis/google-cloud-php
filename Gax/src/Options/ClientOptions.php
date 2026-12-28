@@ -61,39 +61,39 @@ class ClientOptions implements ArrayAccess, OptionsInterface
 {
     use OptionsTrait;
 
-    protected ?string $apiEndpoint = null;
+    protected string|null $apiEndpoint;
 
-    protected bool $disableRetries = false;
+    protected bool $disableRetries;
 
-    protected array $clientConfig = [];
+    protected array $clientConfig;
 
-    protected string|array|FetchAuthTokenInterface|HeaderCredentialsInterface|null $credentials = null;
+    protected string|array|FetchAuthTokenInterface|HeaderCredentialsInterface|null $credentials;
 
-    protected array $credentialsConfig = [];
+    protected array $credentialsConfig;
 
-    protected string|TransportInterface|null $transport = null;
+    protected string|TransportInterface|null $transport;
 
     protected TransportOptions $transportConfig;
 
-    protected ?string $versionFile = null;
+    protected string|null $versionFile;
 
-    protected ?string $descriptorsConfigPath = null;
+    protected string|null $descriptorsConfigPath;
 
-    protected ?string $serviceName = null;
+    protected string|null $serviceName;
 
-    protected ?string $libName = null;
+    protected string|null $libName;
 
-    protected ?string $libVersion = null;
+    protected string|null $libVersion;
 
-    protected ?string $gapicVersion = null;
+    protected string|null $gapicVersion;
 
-    protected ?Closure $clientCertSource = null;
+    protected Closure|null $clientCertSource;
 
-    protected ?string $universeDomain = null;
+    protected string|null $universeDomain;
 
-    protected ?string $apiKey = null;
+    protected string|null $apiKey;
 
-    protected null|false|LoggerInterface $logger = null;
+    protected LoggerInterface|false|null $logger;
 
     /**
      * @param array $options {
@@ -188,23 +188,61 @@ class ClientOptions implements ArrayAccess, OptionsInterface
      */
     public function fromArray(array $arr): static
     {
-        $this->setApiEndpoint($arr['serviceAddress'] ?? $arr['apiEndpoint'] ?? $this->apiEndpoint);
-        $this->setDisableRetries($arr['disableRetries'] ?? $this->disableRetries);
-        $this->setClientConfig($arr['clientConfig'] ?? $this->clientConfig);
-        $this->setCredentials($arr['credentials'] ?? $this->credentials);
-        $this->setCredentialsConfig($arr['credentialsConfig'] ?? $this->credentialsConfig);
-        $this->setTransport($arr['transport'] ?? $this->transport);
-        $this->setTransportConfig($arr['transportConfig'] ?? $this->transportConfig ?? []);
-        $this->setVersionFile($arr['versionFile'] ?? $this->versionFile);
-        $this->setDescriptorsConfigPath($arr['descriptorsConfigPath'] ?? $this->descriptorsConfigPath);
-        $this->setServiceName($arr['serviceName'] ?? $this->serviceName);
-        $this->setLibName($arr['libName'] ?? $this->libName);
-        $this->setLibVersion($arr['libVersion'] ?? $this->libVersion);
-        $this->setGapicVersion($arr['gapicVersion'] ?? $this->gapicVersion);
-        $this->setClientCertSource($arr['clientCertSource'] ?? $this->clientCertSource);
-        $this->setUniverseDomain($arr['universeDomain'] ?? $this->universeDomain);
-        $this->setApiKey($arr['apiKey'] ?? $this->apiKey);
-        $this->setLogger($arr['logger'] ?? $this->logger);
+        if (array_key_exists('serviceAddress', $arr) && $arr['serviceAddress'] !== null) {
+            $this->setApiEndpoint($arr['serviceAddress']);
+        } elseif (array_key_exists('apiEndpoint', $arr)) {
+            $this->setApiEndpoint($arr['apiEndpoint']);
+        } elseif (array_key_exists('serviceAddress', $arr)) {
+            $this->setApiEndpoint($arr['serviceAddress']);
+        }
+        if (array_key_exists('disableRetries', $arr)) {
+            $this->setDisableRetries($arr['disableRetries']);
+        }
+        if (array_key_exists('clientConfig', $arr)) {
+            $this->setClientConfig($arr['clientConfig']);
+        }
+        if (array_key_exists('credentials', $arr)) {
+            $this->setCredentials($arr['credentials']);
+        }
+        if (array_key_exists('credentialsConfig', $arr)) {
+            $this->setCredentialsConfig($arr['credentialsConfig']);
+        }
+        if (array_key_exists('transport', $arr)) {
+            $this->setTransport($arr['transport']);
+        }
+        if (array_key_exists('transportConfig', $arr)) {
+            $this->setTransportConfig($arr['transportConfig']);
+        }
+        if (array_key_exists('versionFile', $arr)) {
+            $this->setVersionFile($arr['versionFile']);
+        }
+        if (array_key_exists('descriptorsConfigPath', $arr)) {
+            $this->setDescriptorsConfigPath($arr['descriptorsConfigPath']);
+        }
+        if (array_key_exists('serviceName', $arr)) {
+            $this->setServiceName($arr['serviceName']);
+        }
+        if (array_key_exists('libName', $arr)) {
+            $this->setLibName($arr['libName']);
+        }
+        if (array_key_exists('libVersion', $arr)) {
+            $this->setLibVersion($arr['libVersion']);
+        }
+        if (array_key_exists('gapicVersion', $arr)) {
+            $this->setGapicVersion($arr['gapicVersion']);
+        }
+        if (array_key_exists('clientCertSource', $arr)) {
+            $this->setClientCertSource($arr['clientCertSource']);
+        }
+        if (array_key_exists('universeDomain', $arr)) {
+            $this->setUniverseDomain($arr['universeDomain']);
+        }
+        if (array_key_exists('apiKey', $arr)) {
+            $this->setApiKey($arr['apiKey']);
+        }
+        if (array_key_exists('logger', $arr)) {
+            $this->setLogger($arr['logger']);
+        }
 
         return $this;
     }

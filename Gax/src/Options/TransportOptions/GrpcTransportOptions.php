@@ -88,11 +88,21 @@ class GrpcTransportOptions implements ArrayAccess, OptionsInterface
      */
     private function fromArray(array $arr): void
     {
-        $this->setStubOpts($arr['stubOpts'] ?? []);
-        $this->setChannel($arr['channel'] ?? null);
-        $this->setInterceptors($arr['interceptors'] ?? []);
-        $this->setClientCertSource($arr['clientCertSource'] ?? null);
-        $this->setLogger($arr['logger'] ?? null);
+        if (array_key_exists('stubOpts', $arr)) {
+            $this->setStubOpts($arr['stubOpts']);
+        }
+        if (array_key_exists('channel', $arr)) {
+            $this->setChannel($arr['channel']);
+        }
+        if (array_key_exists('interceptors', $arr)) {
+            $this->setInterceptors($arr['interceptors']);
+        }
+        if (array_key_exists('clientCertSource', $arr)) {
+            $this->setClientCertSource($arr['clientCertSource']);
+        }
+        if (array_key_exists('logger', $arr)) {
+            $this->setLogger($arr['logger']);
+        }
     }
 
     /**

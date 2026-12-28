@@ -94,19 +94,7 @@ trait ClientOptionsTrait
     {
         if ($options instanceof ClientOptions) {
             $this->clientOptions = clone $options;
-            $options = array_filter(
-                $options->toArray(),
-                fn ($v) => $v !== null && $v !== []
-            );
-            if (isset($options['transportConfig'])) {
-                foreach ($options['transportConfig'] as $transport => $config) {
-                    $options['transportConfig'][$transport] = array_filter(
-                        $config,
-                        fn ($v) => $v !== null && $v !== []
-                    );
-                }
-                $options['transportConfig'] = array_filter($options['transportConfig']);
-            }
+            $options = $options->toArray();
         }
 
         // Build $defaultOptions starting from top level

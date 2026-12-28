@@ -136,9 +136,6 @@ class GapicClientTraitTest extends TestCase
                 'headers' => $expectedHeaders,
                 'credentialsWrapper' => $credentialsWrapper,
                 'timeoutMillis' => 30000,
-                'transportOptions' => [],
-                'metadataCallback' => null,
-                'middlewareOptions' => null,
             ]
         )
             ->shouldBeCalledOnce()
@@ -318,9 +315,6 @@ class GapicClientTraitTest extends TestCase
                 'headers' => $expectedHeaders,
                 'credentialsWrapper' => $credentialsWrapper,
                 'timeoutMillis' => 30000,
-                'transportOptions' => [],
-                'metadataCallback' => null,
-                'middlewareOptions' => null,
             ]
         )
             ->shouldBeCalledOnce()
@@ -1203,8 +1197,6 @@ class GapicClientTraitTest extends TestCase
                 'headers' => AgentHeader::buildAgentHeader([]),
                 'credentialsWrapper' => CredentialsWrapper::build(),
                 'timeoutMillis' => 30000,
-                'metadataCallback' => null,
-                'middlewareOptions' => null,
             ]
         )
             ->shouldBeCalledOnce()
@@ -1231,8 +1223,6 @@ class GapicClientTraitTest extends TestCase
                 'credentialsWrapper' => CredentialsWrapper::build(),
                 'metadataReturnType' => 'metadataType',
                 'timeoutMillis' => 30000,
-                'metadataCallback' => null,
-                'middlewareOptions' => null,
             ]
         )
             ->shouldBeCalledOnce()
@@ -1259,8 +1249,6 @@ class GapicClientTraitTest extends TestCase
                 'headers' => AgentHeader::buildAgentHeader([]),
                 'credentialsWrapper' => CredentialsWrapper::build(),
                 'timeoutMillis' => 30000,
-                'metadataCallback' => null,
-                'middlewareOptions' => null,
             ]
         )
             ->shouldBeCalledOnce()
@@ -1288,8 +1276,6 @@ class GapicClientTraitTest extends TestCase
                 'headers' => AgentHeader::buildAgentHeader([]),
                 'credentialsWrapper' => CredentialsWrapper::build(),
                 'timeoutMillis' => 30000,
-                'metadataCallback' => null,
-                'middlewareOptions' => null,
             ]
         )
             ->shouldBeCalledOnce()
@@ -1368,9 +1354,6 @@ class GapicClientTraitTest extends TestCase
                 ],
                 'credentialsWrapper' => $credentialsWrapper->reveal(),
                 'timeoutMillis' => 30000,
-                'transportOptions' => [],
-                'metadataCallback' => null,
-                'middlewareOptions' => null,
             ]
         )
             ->shouldBeCalledOnce()
@@ -1407,9 +1390,6 @@ class GapicClientTraitTest extends TestCase
                     'headers' => [],
                     'credentialsWrapper' => $credentialsWrapper,
                     'timeoutMillis' => 30000,
-                    'transportOptions' => [],
-                    'metadataCallback' => null,
-                    'middlewareOptions' => null,
                 ]
             )
             ->shouldBeCalledOnce()
@@ -1433,9 +1413,6 @@ class GapicClientTraitTest extends TestCase
                     'headers' => [],
                     'credentialsWrapper' => $credentialsWrapper,
                     'timeoutMillis' => 30000,
-                    'transportOptions' => [],
-                    'metadataCallback' => null,
-                    'middlewareOptions' => null,
                 ]
             )
             ->shouldBeCalledOnce()
@@ -1471,9 +1448,6 @@ class GapicClientTraitTest extends TestCase
                     'credentialsWrapper' => $credentialsWrapper,
                     'metadataReturnType' => 'metadataType',
                     'timeoutMillis' => 30000,
-                    'transportOptions' => [],
-                    'metadataCallback' => null,
-                    'middlewareOptions' => null,
                 ]
             )
             ->shouldBeCalledOnce()
@@ -1523,9 +1497,6 @@ class GapicClientTraitTest extends TestCase
                     'headers' => [],
                     'credentialsWrapper' => $credentialsWrapper,
                     'timeoutMillis' => 30000,
-                    'transportOptions' => [],
-                    'metadataCallback' => null,
-                    'middlewareOptions' => null,
                 ]
             )
             ->shouldBeCalledOnce()
@@ -1635,8 +1606,6 @@ class GapicClientTraitTest extends TestCase
                 'headers' => AgentHeader::buildAgentHeader([]),
                 'credentialsWrapper' => CredentialsWrapper::build(),
                 'timeoutMillis' => 30000,
-                'metadataCallback' => null,
-                'middlewareOptions' => null,
             ]
         )
             ->shouldBeCalledOnce()
@@ -1706,8 +1675,6 @@ class GapicClientTraitTest extends TestCase
                 'headers' => AgentHeader::buildAgentHeader([]),
                 'credentialsWrapper' => CredentialsWrapper::build(),
                 'timeoutMillis' => 30000,
-                'metadataCallback' => null,
-                'middlewareOptions' => null,
             ]
         )
             ->shouldBeCalledOnce()
@@ -1777,8 +1744,6 @@ class GapicClientTraitTest extends TestCase
                 'headers' => AgentHeader::buildAgentHeader([]),
                 'credentialsWrapper' => CredentialsWrapper::build(),
                 'timeoutMillis' => 30000,
-                'metadataCallback' => null,
-                'middlewareOptions' => null,
             ]
         )
            ->shouldBeCalledOnce()
@@ -1819,10 +1784,7 @@ class GapicClientTraitTest extends TestCase
             [
                 'headers' => AgentHeader::buildAgentHeader([]) + ['Foo' => 'Bar'],
                 'credentialsWrapper' => CredentialsWrapper::build(),
-                'timeoutMillis' => 30000, // adds null timeoutMillis,
-                'transportOptions' => [],
-                'metadataCallback' => null,
-                'middlewareOptions' => null,
+                'timeoutMillis' => 30000,
             ]
         )
 
@@ -2097,6 +2059,28 @@ class GapicClientTraitTest extends TestCase
         $this->assertSame($policy, $client->getIamPolicy(new GetIamPolicyRequest()));
         $this->assertSame($policy, $client->setIamPolicy(new SetIamPolicyRequest()));
         $this->assertSame($permissionsResponse, $client->testIamPermissions(new TestIamPermissionsRequest()));
+    }
+
+    public function testClientOptionsToArrayPreservesClientDefaults()
+    {
+        $httpHandler = fn () => null;
+        $options = (new \Google\ApiCore\Options\ClientOptions())
+            ->setApiEndpoint('custom.endpoint:443')
+            ->setTransport('rest')
+            ->setTransportConfig([
+                'rest' => ['httpHandler' => $httpHandler],
+            ]);
+
+        $client = new GapicV2SurfaceClient($options->toArray());
+        $resolved = $client->getClientOptions();
+
+        $this->assertEquals('custom.endpoint:443', $resolved['apiEndpoint']);
+        $this->assertEquals('test.interface.v1.api', $resolved['serviceName']);
+        $this->assertEquals(
+            __DIR__ . '/testdata/resources/test_service_rest_client_config.php',
+            $resolved['transportConfig']['rest']['restClientConfigPath']
+        );
+        $this->assertSame($httpHandler, $resolved['transportConfig']['rest']['httpHandler']);
     }
 }
 

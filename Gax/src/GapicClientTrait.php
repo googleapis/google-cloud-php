@@ -277,7 +277,7 @@ trait GapicClientTrait
     {
         if ($options instanceof ClientOptions) {
             $this->clientOptions = clone $options;
-            $optionsArray = $options->toArray();
+            $optionsArray = $options->toArray(true);
         } else {
             $optionsArray = $options;
         }

@@ -44,17 +44,36 @@ class OptionsTraitTest extends TestCase
 {
     use ProphecyTrait;
 
-    public function testDefaultOptionsExistAndUnrecognizedOptionsAreIgnored()
+    public function testSparseToArrayOmitsUnsetAndIncludeDefaultsRestoresAll()
     {
         $options = $this->newStub([
             'option3' => 'foo',
             'option4' => 'bar',
         ]);
 
-        $this->assertArrayHasKey('option1', $options->toArray());
-        $this->assertArrayHasKey('option2', $options->toArray());
-        $this->assertArrayNotHasKey('option3', $options->toArray());
-        $this->assertArrayNotHasKey('option4', $options->toArray());
+        $this->assertSame([], $options->toArray());
+        $this->assertSame([
+            'option1' => null,
+            'option2' => null,
+            'flag' => false,
+            'items' => [],
+            'file' => null,
+        ], $options->toArray(true));
+    }
+
+    public function testToArrayPreservesExplicitNullFalseAndEmptyArray()
+    {
+        $options = $this->newStub([
+            'option1' => null,
+            'flag' => false,
+            'items' => [],
+        ]);
+
+        $this->assertSame([
+            'option1' => null,
+            'flag' => false,
+            'items' => [],
+        ], $options->toArray());
     }
 
     public function testInvalidTypesThrowException()
@@ -116,13 +135,27 @@ class OptionsTraitTest extends TestCase
 
             private ?string $option1;
             private ?int $option2;
+            private bool $flag;
+            private array $items;
             private ?string $file;
 
             public function __construct(array $options)
             {
-                $this->option1 = $options['option1'] ?? null;
-                $this->option2 = $options['option2'] ?? null;
-                $this->setFile($options['file'] ?? null);
+                if (array_key_exists('option1', $options)) {
+                    $this->option1 = $options['option1'];
+                }
+                if (array_key_exists('option2', $options)) {
+                    $this->option2 = $options['option2'];
+                }
+                if (array_key_exists('flag', $options)) {
+                    $this->flag = $options['flag'];
+                }
+                if (array_key_exists('items', $options)) {
+                    $this->items = $options['items'];
+                }
+                if (array_key_exists('file', $options)) {
+                    $this->setFile($options['file']);
+                }
             }
 
             private function setFile(?string $file)

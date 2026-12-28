@@ -35,6 +35,7 @@ declare(strict_types=1);
 namespace Google\ApiCore\Options;
 
 use ArrayAccess;
+use Closure;
 use Google\ApiCore\RetrySettings;
 
 /**
@@ -50,13 +51,10 @@ class CallOptions implements ArrayAccess, OptionsInterface
     use OptionsTrait;
 
     private array $headers;
-    private ?int $timeoutMillis;
+    private int|null $timeoutMillis;
     private array $transportOptions;
-    private ?array $middlewareOptions;
-
-    /** @var callable|null $metadataCallback */
-    private $metadataCallback;
-
+    private array|null $middlewareOptions;
+    private Closure|null $metadataCallback;
     private RetrySettings|array|null $retrySettings;
 
     /**
@@ -88,12 +86,24 @@ class CallOptions implements ArrayAccess, OptionsInterface
      */
     private function fromArray(array $arr): void
     {
-        $this->setHeaders($arr['headers'] ?? []);
-        $this->setTimeoutMillis($arr['timeoutMillis'] ?? null);
-        $this->setTransportOptions($arr['transportOptions'] ?? []);
-        $this->setRetrySettings($arr['retrySettings'] ?? null);
-        $this->setMetadataCallback($arr['metadataCallback'] ?? null);
-        $this->setMiddlewareOptions($arr['middlewareOptions'] ?? null);
+        if (array_key_exists('headers', $arr)) {
+            $this->setHeaders($arr['headers']);
+        }
+        if (array_key_exists('timeoutMillis', $arr)) {
+            $this->setTimeoutMillis($arr['timeoutMillis']);
+        }
+        if (array_key_exists('transportOptions', $arr)) {
+            $this->setTransportOptions($arr['transportOptions']);
+        }
+        if (array_key_exists('retrySettings', $arr)) {
+            $this->setRetrySettings($arr['retrySettings']);
+        }
+        if (array_key_exists('metadataCallback', $arr)) {
+            $this->setMetadataCallback($arr['metadataCallback']);
+        }
+        if (array_key_exists('middlewareOptions', $arr)) {
+            $this->setMiddlewareOptions($arr['middlewareOptions']);
+        }
     }
 
     /**
@@ -177,6 +187,9 @@ class CallOptions implements ArrayAccess, OptionsInterface
      */
     public function setMetadataCallback(callable|null $metadataCallback): static
     {
+        if (!is_null($metadataCallback) && !$metadataCallback instanceof Closure) {
+            $metadataCallback = Closure::fromCallable($metadataCallback);
+        }
         $this->metadataCallback = $metadataCallback;
 
         return $this;

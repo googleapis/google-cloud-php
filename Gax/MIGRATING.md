@@ -37,6 +37,7 @@ Update your `google/gax` dependency to `^2.0`:
 - **`CredentialsWrapper::getBearerString()`**: Removed. Use `CredentialsWrapper::getAuthorizationHeaderCallback()` instead.
 - **`ClientOptionsTrait::initGrpcGcpConfig()`**: Removed.
 - **`ClientOptionsTrait::modifyClientOptions()`**: Removed. Instead of mutating the options array in `modifyClientOptions()`, use `ClientOptions::fromArray(array $options): ClientOptions` (or pass a `Google\ApiCore\Options\ClientOptions` instance directly), configure options via fluent setters/getters on `ClientOptions`, and pass the `ClientOptions` instance to `buildClientOptions()` / `setClientOptions()`.
+- **`OptionsInterface::toArray(bool $includeDefaults = false)`**: Now omits unset options by default across `ClientOptions`, `CallOptions`, `TransportOptions`, and transport-specific option classes, while preserving explicitly set `null`, `false`, and `[]` values. Pass `true` to include unset options with their default values.
 - **`HttpUnaryTransportTrait::startServerStreamingCall()`**: Removed (along with the `unsupportedServerStreamingCall` trait alias on `RestTransport`).
 - **V1 GAPIC surface backwards-compatibility mode**:
   - Removed `GapicClientTrait::$backwardsCompatibilityMode` and `GapicClientTrait::isBackwardsCompatibilityMode()`.

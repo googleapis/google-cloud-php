@@ -264,7 +264,7 @@ trait ApiHelperTrait
      */
     private function splitOptionalArgs(array $input, array $extraAllowedKeys = []): array
     {
-        $callOptionFields = array_keys((new CallOptions([]))->toArray());
+        $callOptionFields = array_keys((new CallOptions([]))->toArray(true));
         $keys = array_merge($callOptionFields, $extraAllowedKeys);
 
         $callOptions = $this->pluckArray($keys, $input);

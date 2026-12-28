@@ -36,5 +36,5 @@ namespace Google\ApiCore\Options;
 
 interface OptionsInterface
 {
-    public function toArray(): array;
+    public function toArray(bool $includeDefaults = false): array;
 }

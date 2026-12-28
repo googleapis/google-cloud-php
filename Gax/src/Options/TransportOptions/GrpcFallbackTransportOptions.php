@@ -78,9 +78,15 @@ class GrpcFallbackTransportOptions implements ArrayAccess, OptionsInterface
      */
     private function fromArray(array $arr): void
     {
-        $this->setClientCertSource($arr['clientCertSource'] ?? null);
-        $this->setHttpHandler($arr['httpHandler'] ?? null);
-        $this->setLogger($arr['logger'] ?? null);
+        if (array_key_exists('clientCertSource', $arr)) {
+            $this->setClientCertSource($arr['clientCertSource']);
+        }
+        if (array_key_exists('httpHandler', $arr)) {
+            $this->setHttpHandler($arr['httpHandler']);
+        }
+        if (array_key_exists('logger', $arr)) {
+            $this->setLogger($arr['logger']);
+        }
     }
 
     /**
