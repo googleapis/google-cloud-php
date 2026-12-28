@@ -255,12 +255,11 @@ SH);
         );
     }
 
-    public function testRelaxesInternalDependencyConstraintsInWorkingCopySnapshots(): void
+    public function testAddsLocalWildcardPathRepositoryForWorkingCopySnapshots(): void
     {
-        $this->fs->dumpFile(
-            $this->rootDir . '/Alpha/composer.json',
-            '{"name":"google/alpha","require":{"google/cloud-core":"^1.74.3","google/longrunning":"^0.9.1","ramsey/uuid":"^4.2.3"}}'
-        );
+        $this->fs->dumpFile($this->rootDir . '/Beta/VERSION', "1.74.2\n");
+        $this->fs->dumpFile($this->rootDir . '/Gamma/composer.json', '{"name":"google/gamma"}');
+        $this->fs->dumpFile($this->rootDir . '/Gamma/VERSION', "0.9.0\n");
         $this->fs->dumpFile($this->rootDir . '/Alpha/src/Foo.php', '<?php class Foo { public function v2() {} }');
 
         $cmd = new ComponentBreakingChangesCommand($this->rootDir);
@@ -269,9 +268,13 @@ SH);
         $this->assertNotNull($workTree);
         try {
             $composer = json_decode((string) file_get_contents($workTree . '/composer.json'), true);
-            $this->assertSame('^1.0', $composer['require']['google/cloud-core']);
-            $this->assertSame('^0.9.0', $composer['require']['google/longrunning']);
-            $this->assertSame('^4.2.3', $composer['require']['ramsey/uuid']);
+            $repo = $composer['repositories'][0] ?? null;
+
+            $this->assertSame('path', $repo['type']);
+            $this->assertSame($this->rootDir . '/[A-Z]*', $repo['url']);
+            $this->assertFalse($repo['canonical']);
+            $this->assertSame('1.999.0', $repo['options']['versions']['google/beta']);
+            $this->assertSame('0.9.999', $repo['options']['versions']['google/gamma']);
         } finally {
             $this->fs->remove(dirname($workTree));
         }

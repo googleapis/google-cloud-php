@@ -41,6 +41,8 @@ class ComponentBreakingChangesCommand extends Command
     private string $rootDir;
     private Filesystem $fs;
     private ?Closure $roaveRunner;
+    /** @var array<string, string>|null */
+    private ?array $localVersions = null;
 
     public function __construct(string $rootDir, ?Closure $roaveRunner = null)
     {
@@ -224,7 +226,7 @@ EOF)
         $this->git(['init', '--quiet', '--initial-branch=main'], $workTree);
         $this->extractComponentAtRef($name, $baseRef, $workTree, $indexFile);
         if (null === $targetRef) {
-            $this->relaxGoogleDependencies($workTree);
+            $this->addLocalPathRepository($workTree);
         }
 
         $this->git(['add', '--all'], $workTree);
@@ -246,7 +248,7 @@ EOF)
                 Finder::create()->in($this->rootDir . '/' . $name)
                     ->exclude(self::EXCLUDED)->notName(self::EXCLUDED)->ignoreDotFiles(false)->ignoreVCS(false)
             );
-            $this->relaxGoogleDependencies($workTree);
+            $this->addLocalPathRepository($workTree);
         }
 
         $this->git(['add', '--all'], $workTree);
@@ -263,46 +265,49 @@ EOF)
     }
 
     /**
-     * Relax internal dependency constraints to their major version so Composer
-     * resolves unpublished sibling bumps against Packagist.
-     *
-     * TODO: Replace with local monorepo path repositories so newly added
-     * sibling classes, interfaces, and traits resolve during BC checks.
+     * Add a local monorepo wildcard path repository so Composer resolves
+     * unpublished cross-component constraints during working-copy checks.
      */
-    private function relaxGoogleDependencies(string $workTree): void
+    private function addLocalPathRepository(string $workTree): void
     {
         $composerFile = $workTree . '/composer.json';
         if (!is_file($composerFile)) {
             return;
         }
+
         $composer = json_decode((string) file_get_contents($composerFile), true);
         if (!is_array($composer)) {
             return;
         }
 
-        $changed = false;
-        foreach (['require', 'require-dev'] as $section) {
-            foreach ($composer[$section] ?? [] as $pkg => $constraint) {
-                if (is_string($constraint) && (str_starts_with($pkg, 'google/') || $pkg === 'firebase/php-jwt')) {
-                    $relaxed = (string) preg_replace(
-                        ['/\^([1-9]\d*)\.\d+(?:\.\d+)?/', '/\^(0\.\d+)\.\d+/'],
-                        ['^$1.0', '^$1.0'],
-                        $constraint
-                    );
-                    if ($relaxed !== $constraint) {
-                        $composer[$section][$pkg] = $relaxed;
-                        $changed = true;
-                    }
+        if (null === $this->localVersions) {
+            $this->localVersions = [];
+            foreach (glob($this->rootDir . '/[A-Z]*/composer.json') ?: [] as $file) {
+                $data = json_decode((string) file_get_contents($file), true);
+                if (!is_array($data) || !isset($data['name']) || !is_string($data['name'])) {
+                    continue;
                 }
+                $versionFile = dirname($file) . '/VERSION';
+                $raw = is_file($versionFile)
+                    ? trim((string) file_get_contents($versionFile))
+                    : (string) ($data['version'] ?? '1.0.0');
+                $this->localVersions[$data['name']] = preg_match('/^(\d+)\.(\d+)/', $raw, $m)
+                    ? ((int) $m[1] > 0 ? sprintf('%d.999.0', $m[1]) : sprintf('0.%d.999', $m[2]))
+                    : '1.999.0';
             }
         }
 
-        if ($changed) {
-            $this->fs->dumpFile(
-                $composerFile,
-                json_encode($composer, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES) . "\n"
-            );
-        }
+        $composer['repositories'][] = [
+            'type' => 'path',
+            'url' => $this->rootDir . '/[A-Z]*',
+            'options' => ['versions' => $this->localVersions],
+            'canonical' => false,
+        ];
+
+        $this->fs->dumpFile(
+            $composerFile,
+            json_encode($composer, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES) . "\n"
+        );
     }
 
     private function existsInRef(string $name, string $ref): bool
