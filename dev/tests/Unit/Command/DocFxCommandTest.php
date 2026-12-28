@@ -76,6 +76,16 @@ class DocFxCommandTest extends TestCase
         $this->assertFileEqualsWithDiff($left, $right, '1' === getenv('UPDATE_FIXTURES'));
     }
 
+    public function testGetPhpDocCommandTimeout()
+    {
+        $process = DocFxCommand::getPhpDocCommand(
+            __DIR__ . '/../../fixtures/component/ClientSnippets',
+            sys_get_temp_dir()
+        );
+
+        $this->assertSame(300.0, $process->getTimeout());
+    }
+
     public function testGenerateSnippetsStructureXml()
     {
         $structureXml = __DIR__ . '/../../fixtures/phpdoc/clientsnippets.xml';

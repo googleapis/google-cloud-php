@@ -21,6 +21,7 @@ namespace Google\Cloud\Core\Tests\Unit;
 use Google\Auth\Credentials\ServiceAccountCredentials;
 use Google\Auth\FetchAuthTokenCache;
 use Google\Auth\FetchAuthTokenInterface;
+use Google\Auth\GetQuotaProjectInterface;
 use Google\Auth\GetUniverseDomainInterface;
 use Google\Auth\UpdateMetadataInterface;
 use Google\Cloud\Core\AnonymousCredentials;
@@ -886,6 +887,335 @@ class RequestWrapperTest extends TestCase
             ['googleapis.com', 'googleapis.com'],
             ['googleapis.com', null],
         ];
+    }
+
+    public function testDisablesRequestSigningPerRequestWithCustomUniverseDomain()
+    {
+        $credentialsFetcher = $this->prophesize(FetchAuthTokenInterface::class);
+        $credentialsFetcher->willImplement(GetUniverseDomainInterface::class);
+        $credentialsFetcher->willImplement(GetQuotaProjectInterface::class);
+        $credentialsFetcher->getUniverseDomain()
+            ->shouldBeCalledOnce()
+            ->willReturn('my-universe.example');
+        $credentialsFetcher->getQuotaProject()->willReturn('my-quota-project');
+        $credentialsFetcher->getCacheKey()->willReturn(null);
+        $credentialsFetcher->fetchAuthToken(Argument::any())
+            ->shouldBeCalledOnce()
+            ->willReturn(['access_token' => 'secret-token']);
+
+        $sentRequests = [];
+        $requestWrapper = new RequestWrapper([
+            'credentialsFetcher' => $credentialsFetcher->reveal(),
+            'quotaProject' => 'my-quota-project',
+            'universeDomain' => 'my-universe.example',
+            'httpHandler' => function ($request) use (&$sentRequests) {
+                $sentRequests[] = $request;
+                return new Response(200);
+            },
+        ]);
+
+        // Per-request unsigned call skips auth, quota project, unsolicited
+        // x-goog-api-client, and default-universe check.
+        $requestWrapper->send(
+            new Request('POST', 'https://storage.my-universe.example/signed-upload'),
+            ['shouldSignRequest' => false]
+        );
+
+        // Subsequent default call on the same wrapper still signs and validates universe domain.
+        $requestWrapper->send(
+            new Request('GET', 'https://storage.my-universe.example/storage/v1/b')
+        );
+
+        $this->assertCount(2, $sentRequests);
+        $this->assertTrue($sentRequests[0]->hasHeader('User-Agent'));
+        $this->assertFalse($sentRequests[0]->hasHeader('Authorization'));
+        $this->assertFalse($sentRequests[0]->hasHeader('X-Goog-User-Project'));
+        $this->assertFalse($sentRequests[0]->hasHeader('x-goog-api-client'));
+        $this->assertSame('Bearer secret-token', $sentRequests[1]->getHeaderLine('Authorization'));
+        $this->assertSame('my-quota-project', $sentRequests[1]->getHeaderLine('X-Goog-User-Project'));
+        $this->assertTrue($sentRequests[1]->hasHeader('x-goog-api-client'));
+    }
+
+    public function testDisablesRequestSigningPerRequestWithAnonymousCredentialsAndCustomUniverseDomain()
+    {
+        $sentRequests = [];
+        $requestWrapper = new RequestWrapper([
+            'credentialsFetcher' => new AnonymousCredentials(),
+            'universeDomain' => 'my-universe.example',
+            'httpHandler' => function ($request) use (&$sentRequests) {
+                $sentRequests[] = $request;
+                return new Response(200);
+            },
+        ]);
+
+        $requestWrapper->send(
+            new Request('POST', 'https://storage.my-universe.example/signed-upload'),
+            ['shouldSignRequest' => false]
+        );
+
+        $this->assertCount(1, $sentRequests);
+        $this->assertFalse($sentRequests[0]->hasHeader('Authorization'));
+        $this->assertFalse($sentRequests[0]->hasHeader('X-Goog-User-Project'));
+        $this->assertFalse($sentRequests[0]->hasHeader('x-goog-api-client'));
+    }
+
+    public function testDisablesRequestSigningPerRequestWithAccessTokenAndSendAsync()
+    {
+        $sentRequests = [];
+        $requestWrapper = new RequestWrapper([
+            'accessToken' => 'secret-token',
+            'quotaProject' => 'my-quota-project',
+            'httpHandler' => function ($request) use (&$sentRequests) {
+                $sentRequests[] = $request;
+                return new Response(200);
+            },
+            'asyncHttpHandler' => function ($request) use (&$sentRequests) {
+                $sentRequests[] = $request;
+                return Create::promiseFor(new Response(200));
+            },
+        ]);
+
+        $requestWrapper->send(
+            new Request('POST', 'https://example.invalid/signed-upload'),
+            ['shouldSignRequest' => false]
+        );
+        $requestWrapper->sendAsync(
+            new Request('PUT', 'https://example.invalid/signed-upload'),
+            ['shouldSignRequest' => false]
+        )->wait();
+
+        $this->assertCount(2, $sentRequests);
+        foreach ($sentRequests as $request) {
+            $this->assertFalse($request->hasHeader('Authorization'));
+            $this->assertFalse($request->hasHeader('X-Goog-User-Project'));
+            $this->assertFalse($request->hasHeader('x-goog-api-client'));
+        }
+    }
+
+    public function testPerRequestUnsignedCallOmitsApiClientHeaderEvenWithRetryHeaders()
+    {
+        $sentRequest = null;
+        $requestWrapper = new RequestWrapper([
+            'accessToken' => 'secret-token',
+            'httpHandler' => function ($request) use (&$sentRequest) {
+                $sentRequest = $request;
+                return new Response(200);
+            },
+        ]);
+
+        // First-attempt retry telemetry (retryHeaders) must not introduce an
+        // x-goog-* header on a signed URL request.
+        $requestWrapper->send(
+            new Request('POST', 'https://example.invalid/signed-upload'),
+            [
+                'shouldSignRequest' => false,
+                'retryHeaders' => ['gccl-invocation-id/123', 'gccl-attempt-count/2'],
+            ]
+        );
+
+        $this->assertNotNull($sentRequest);
+        $this->assertFalse($sentRequest->hasHeader('Authorization'));
+        $this->assertFalse($sentRequest->hasHeader('x-goog-api-client'));
+    }
+
+    /**
+     * @dataProvider disabledWrapperSigningConfigProvider
+     */
+    public function testPerRequestShouldSignRequestTrueDoesNotOverrideDisabledWrapper(array $config)
+    {
+        $sentRequest = null;
+        $requestWrapper = new RequestWrapper($config + [
+            'httpHandler' => function ($request) use (&$sentRequest) {
+                $sentRequest = $request;
+                return new Response(200);
+            },
+        ]);
+
+        $requestWrapper->send(
+            new Request('GET', 'https://storage.googleapis.com/storage/v1/b'),
+            ['shouldSignRequest' => true]
+        );
+
+        $this->assertNotNull($sentRequest);
+        $this->assertFalse($sentRequest->hasHeader('Authorization'));
+        $this->assertFalse($sentRequest->hasHeader('X-Goog-User-Project'));
+        $this->assertTrue($sentRequest->hasHeader('x-goog-api-client'));
+
+        $customUniverseWrapper = new RequestWrapper($config + [
+            'universeDomain' => 'custom.universe.example',
+            'httpHandler' => function () {
+                $this->fail('HTTP handler must not be called when universe domain mismatches.');
+            },
+        ]);
+
+        $this->expectException(GoogleException::class);
+        $customUniverseWrapper->send(
+            new Request('GET', 'https://storage.googleapis.com/storage/v1/b'),
+            ['shouldSignRequest' => true]
+        );
+    }
+
+    public function disabledWrapperSigningConfigProvider()
+    {
+        return [
+            'anonymous credentials' => [[
+                'credentialsFetcher' => new AnonymousCredentials(),
+                'quotaProject' => 'my-quota-project',
+            ]],
+            'disabled wrapper with accessToken and quotaProject' => [[
+                'shouldSignRequest' => false,
+                'accessToken' => 'secret-token',
+                'quotaProject' => 'my-quota-project',
+            ]],
+        ];
+    }
+
+    /**
+     * @dataProvider invalidBooleanOptionProvider
+     */
+    public function testInvalidBooleanPerRequestOptionsThrowInvalidArgumentException(
+        string $optionName,
+        $invalidValue
+    ) {
+        $called = false;
+        $requestWrapper = new RequestWrapper([
+            'accessToken' => 'secret-token',
+            'httpHandler' => function () use (&$called) {
+                $called = true;
+                return new Response(200);
+            },
+            'asyncHttpHandler' => function () use (&$called) {
+                $called = true;
+                return Create::promiseFor(new Response(200));
+            },
+        ]);
+
+        $expectedMessage = sprintf('$options.%s must be a boolean.', $optionName);
+
+        try {
+            $requestWrapper->send(
+                new Request('POST', 'https://example.invalid/signed-upload'),
+                [$optionName => $invalidValue]
+            );
+            $this->fail('Expected InvalidArgumentException from send().');
+        } catch (InvalidArgumentException $e) {
+            $this->assertSame($expectedMessage, $e->getMessage());
+        }
+
+        try {
+            $requestWrapper->sendAsync(
+                new Request('POST', 'https://example.invalid/signed-upload'),
+                [$optionName => $invalidValue]
+            );
+            $this->fail('Expected InvalidArgumentException from sendAsync().');
+        } catch (InvalidArgumentException $e) {
+            $this->assertSame($expectedMessage, $e->getMessage());
+        }
+
+        $this->assertFalse($called);
+    }
+
+    public function invalidBooleanOptionProvider()
+    {
+        return [
+            'shouldSignRequest string false' => ['shouldSignRequest', 'false'],
+            'shouldSignRequest int zero' => ['shouldSignRequest', 0],
+            'shouldSignRequest int one' => ['shouldSignRequest', 1],
+            'shouldSignRequest empty string' => ['shouldSignRequest', ''],
+            'shouldSignRequest array' => ['shouldSignRequest', []],
+            'disableRedirects string true' => ['disableRedirects', 'true'],
+            'disableRedirects int one' => ['disableRedirects', 1],
+            'disableRedirects array config' => ['disableRedirects', ['max' => 0]],
+        ];
+    }
+
+    public function testDisableRedirectsOverridesRestOptionsWithoutClobberingWrapperDefaults()
+    {
+        $capturedOptions = [];
+        $requestWrapper = new RequestWrapper([
+            'accessToken' => 'secret-token',
+            'restOptions' => [
+                'proxy' => 'http://proxy.example:8080',
+                'verify' => '/path/to/ca.pem',
+                'allow_redirects' => true,
+            ],
+            'httpHandler' => function ($request, array $options = []) use (&$capturedOptions) {
+                $capturedOptions[] = $options;
+                return new Response(200);
+            },
+            'asyncHttpHandler' => function ($request, array $options = []) use (&$capturedOptions) {
+                $capturedOptions[] = $options;
+                return Create::promiseFor(new Response(200));
+            },
+        ]);
+
+        $requestWrapper->send(
+            new Request('POST', 'https://example.invalid/signed-upload'),
+            ['shouldSignRequest' => false, 'disableRedirects' => true]
+        );
+        $requestWrapper->send(
+            new Request('PUT', 'https://example.invalid/signed-upload'),
+            [
+                'shouldSignRequest' => false,
+                'disableRedirects' => true,
+                'restOptions' => ['allow_redirects' => true, 'verify' => false],
+            ]
+        );
+        $requestWrapper->sendAsync(
+            new Request('POST', 'https://example.invalid/signed-upload'),
+            ['shouldSignRequest' => false, 'disableRedirects' => true]
+        )->wait();
+        $requestWrapper->send(
+            new Request('GET', 'https://storage.googleapis.com/storage/v1/b'),
+            [
+                'disableRedirects' => false,
+                'restOptions' => ['allow_redirects' => false],
+            ]
+        );
+
+        $this->assertCount(4, $capturedOptions);
+        $this->assertSame('http://proxy.example:8080', $capturedOptions[0]['proxy']);
+        $this->assertSame('/path/to/ca.pem', $capturedOptions[0]['verify']);
+        $this->assertFalse($capturedOptions[0]['allow_redirects']);
+
+        $this->assertFalse($capturedOptions[1]['verify']);
+        $this->assertFalse($capturedOptions[1]['allow_redirects']);
+
+        $this->assertSame('http://proxy.example:8080', $capturedOptions[2]['proxy']);
+        $this->assertFalse($capturedOptions[2]['allow_redirects']);
+
+        $this->assertFalse($capturedOptions[3]['allow_redirects']);
+    }
+
+    public function testPerRequestUnsignedCallPreservesCustomUserAgentAndSkipsEmptyRetryHeaders()
+    {
+        $sentRequests = [];
+        $requestWrapper = new RequestWrapper([
+            'accessToken' => 'secret-token',
+            'componentVersion' => '1.0.0',
+            'httpHandler' => function ($request) use (&$sentRequests) {
+                $sentRequests[] = $request;
+                return new Response(200);
+            },
+        ]);
+
+        $requestWrapper->send(
+            new Request('POST', 'https://storage.googleapis.com/signed-upload', ['User-Agent' => 'my-client/1.0']),
+            ['shouldSignRequest' => false, 'retryHeaders' => []]
+        );
+        $requestWrapper->send(
+            new Request('POST', 'https://storage.googleapis.com/signed-upload'),
+            ['shouldSignRequest' => false]
+        );
+        $requestWrapper->send(
+            new Request('GET', 'https://storage.googleapis.com/storage/v1/b', ['User-Agent' => 'my-client/1.0'])
+        );
+
+        $this->assertCount(3, $sentRequests);
+        $this->assertSame('my-client/1.0', $sentRequests[0]->getHeaderLine('User-Agent'));
+        $this->assertFalse($sentRequests[0]->hasHeader('x-goog-api-client'));
+        $this->assertSame('gcloud-php/1.0.0', $sentRequests[1]->getHeaderLine('User-Agent'));
+        $this->assertSame('gcloud-php/1.0.0', $sentRequests[2]->getHeaderLine('User-Agent'));
     }
 
     public function testUniverseDomain()
