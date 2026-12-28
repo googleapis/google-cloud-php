@@ -23,7 +23,8 @@
     "require-dev": {
         "phpunit/phpunit": "^9.6",
         "phpspec/prophecy-phpunit": "^2.1",
-        "phpstan/phpstan": "^2.0"
+        "phpstan/phpstan": "^2.0",
+        "open-telemetry/sdk": "^1.13"
     },
     "extra": {
         "component": {
