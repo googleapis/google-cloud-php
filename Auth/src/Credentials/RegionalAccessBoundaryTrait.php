@@ -21,6 +21,19 @@ trait RegionalAccessBoundaryTrait
 
     private bool $enableRegionalAccessBoundary = false;
 
+    private function rabEnabled(?callable $httpHandler = null): bool
+    {
+        if (!$this->enableRegionalAccessBoundary) {
+            return false;
+        }
+
+        $universeDomain = $this instanceof GCECredentials
+            ? $this->getUniverseDomain($httpHandler)
+            : $this->getUniverseDomain();
+
+        return $universeDomain === GetUniverseDomainInterface::DEFAULT_UNIVERSE_DOMAIN;
+    }
+
     /**
      * @param array<mixed> $headers
      * @return null|array{locations: array<string>, encodedLocations: string}
