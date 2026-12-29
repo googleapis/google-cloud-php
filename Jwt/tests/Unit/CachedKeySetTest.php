@@ -367,7 +367,9 @@ class CachedKeySetTest extends TestCase
 
         $totalHttpTimes = $shouldBeCalledTimes + $afterExpirationTimes;
 
-        $cachePool = $this->getTestMemoryCacheItemPool();
+        // The cache reads the time from this object, so that only the test makes it pass
+        $now = new \DateTime('now', new \DateTimeZone('UTC'));
+        $cachePool = $this->getTestMemoryCacheItemPool($now);
 
         // Instantiate the cached key set
         $cachedKeySet = new CachedKeySet(
@@ -382,7 +384,7 @@ class CachedKeySetTest extends TestCase
         // Set the rate limit cache to expire after 1 second
         $cacheItem = $cachePool->getItem('jwksratelimitjwkshttpsjwk.uri');
         $cacheItem->set([
-            'expiry' => new \DateTime('+1 second', new \DateTimeZone('UTC')),
+            'expiry' => (clone $now)->modify('+1 second'),
             'callsPerMinute' => 0,
         ]);
         $cacheItem->expiresAfter(1);
@@ -398,7 +400,7 @@ class CachedKeySetTest extends TestCase
             $this->assertFalse(isset($cachedKeySet[$invalidKid]));
         }
 
-        sleep(1); // wait for cache to expire
+        $now->modify('+1 second'); // make the cache expire
 
         // These calls DO call HTTP because the cache has expired
         for ($i = 0; $i < $afterExpirationTimes; $i++) {
@@ -503,11 +505,17 @@ class CachedKeySetTest extends TestCase
         return $cache->reveal();
     }
 
-    private function getTestMemoryCacheItemPool()
+    private function getTestMemoryCacheItemPool(?\DateTime $now = null)
     {
-        return new class() implements CacheItemPoolInterface {
+        return new class($now) implements CacheItemPoolInterface {
+            private $now;
             private $items;
             private $deferredItems;
+
+            public function __construct(?\DateTime $now)
+            {
+                $this->now = $now;
+            }
 
             public function getItem($key): CacheItemInterface
             {
@@ -584,15 +592,17 @@ class CachedKeySetTest extends TestCase
 
             private function getTestMemoryCacheItem(string $key)
             {
-                return new class($key) implements CacheItemInterface{
+                return new class($key, $this->now) implements CacheItemInterface {
                     private $key;
+                    private $now;
                     private $value;
                     private $expiration;
                     private $isHit = false;
 
-                    public function __construct(string $key)
+                    public function __construct(string $key, ?\DateTime $now)
                     {
                         $this->key = $key;
+                        $this->now = $now;
                     }
 
                     public function getKey(): string
@@ -640,7 +650,7 @@ class CachedKeySetTest extends TestCase
 
                     protected function currentTime()
                     {
-                        return new \DateTime('now', new \DateTimeZone('UTC'));
+                        return $this->now ? clone $this->now : new \DateTime('now', new \DateTimeZone('UTC'));
                     }
                 };
             }
