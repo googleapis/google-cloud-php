@@ -23,6 +23,7 @@ use Google\Cloud\Core\OptionsValidator;
 use Google\Cloud\Spanner\Session\SessionCache;
 use Google\Cloud\Spanner\V1\ExecuteSqlRequest;
 use Google\Cloud\Spanner\V1\ReadRequest;
+use Google\Cloud\Spanner\V1\RequestOptions;
 use Google\Cloud\Spanner\V1\TransactionOptions;
 
 /**
@@ -57,6 +58,15 @@ trait TransactionalReadTrait
     private int $seqno = 1;
     private string|null $tag = null;
     private array $directedReadOptions = [];
+    private array|RequestOptions|null $requestOptions = null;
+
+    /**
+     * @internal
+     */
+    public function isPartitionedDml(): ?bool
+    {
+        return $this->transactionOptions->hasPartitionedDml();
+    }
 
     /**
      * Run a query.
@@ -287,11 +297,23 @@ trait TransactionalReadTrait
         $executeSqlOptions['transaction'] = $txnOptions;
         $executeSqlOptions['directedReadOptions'] = $directedReadOptions;
         if ($this->tag) {
-            $executeSqlOptions['requestOptions']['transactionTag'] = $this->tag;
+            $executeSqlOptions = Operation::updateRequestOptionsTag(
+                $executeSqlOptions,
+                'transactionTag',
+                $this->tag
+            );
+        }
+        $isPdml = (bool) $this->isPartitionedDml();
+        if (!empty($this->requestOptions)) {
+            $executeSqlOptions = $isPdml
+                ? $this->operation->mergeRequestOptions($executeSqlOptions, $this->requestOptions, false)
+                : $this->operation->mergeRequestOptions($executeSqlOptions, $this->requestOptions);
         }
 
         $executeSqlOptions['route-to-leader'] = $this->context === Database::CONTEXT_READWRITE;
-        $result = $this->operation->execute($this->session, $sql, $executeSqlOptions);
+        $result = $isPdml
+            ? $this->operation->execute($this->session, $sql, $executeSqlOptions, false)
+            : $this->operation->execute($this->session, $sql, $executeSqlOptions);
 
         if ($this instanceof Transaction) {
             $this->updateFromResult($result->transaction());
@@ -377,7 +399,18 @@ trait TransactionalReadTrait
         $readOptions['transaction'] = $txnOptions;
 
         if (isset($this->tag)) {
-            $readOptions['requestOptions']['transactionTag'] = $this->tag;
+            $readOptions = Operation::updateRequestOptionsTag(
+                $readOptions,
+                'transactionTag',
+                $this->tag
+            );
+        }
+        if (!empty($this->requestOptions)) {
+            $readOptions = $this->operation->mergeRequestOptions(
+                $readOptions,
+                $this->requestOptions,
+                false
+            );
         }
         $readOptions['directedReadOptions'] = $this->transactionOptionsBuilder->configureDirectedReadOptions(
             $readOptions,
