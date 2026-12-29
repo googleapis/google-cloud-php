@@ -202,4 +202,101 @@ class SysVCacheItemPoolTest extends BaseTest
         $finalValue = $this->pool->getItem($key)->get();
         $this->assertEquals($numProcesses, $finalValue);
     }
+
+    public function testUsesPrivateRandomKeyInsteadOfPredictableFtok()
+    {
+        $poolFile = realpath(__DIR__ . '/../../../src/Cache/SysVCacheItemPool.php');
+        $predictableKey = ftok($poolFile, SysVCacheItemPool::DEFAULT_PROJ);
+
+        $prop = new \ReflectionProperty(SysVCacheItemPool::class, 'sysvKey');
+        $actualKey = $prop->getValue($this->pool);
+
+        $this->assertIsInt($actualKey);
+        $this->assertGreaterThan(0, $actualKey);
+        $this->assertNotSame($predictableKey, $actualKey);
+    }
+
+    public function testResolveIpcKeyRejectsInsecureDirectory()
+    {
+        if (PHP_OS_FAMILY === 'Windows') {
+            $this->markTestSkipped('POSIX directory mode bits are not enforced on Windows');
+        }
+
+        $baseDir = sys_get_temp_dir() . '/google-auth-sysv-test-' . uniqid('', true);
+        mkdir($baseDir, 0755, true);
+        $uid = function_exists('posix_geteuid') ? posix_geteuid() : (getmyuid() ?: 0);
+        $keyDir = $baseDir . '/google-auth-sysv-' . $uid;
+        mkdir($keyDir, 0755);
+        chmod($keyDir, 0755);
+
+        $method = new \ReflectionMethod(SysVCacheItemPool::class, 'resolveIpcKey');
+
+        try {
+            $this->expectException(\RuntimeException::class);
+            $this->expectExceptionMessage('Insecure or invalid SysV key directory');
+            $method->invoke($this->pool, 'shm', 'A', $baseDir);
+        } finally {
+            @rmdir($keyDir);
+            @rmdir($baseDir);
+        }
+    }
+
+    public function testResolveIpcKeyRejectsSymlinkDirectory()
+    {
+        if (PHP_OS_FAMILY === 'Windows') {
+            $this->markTestSkipped('Cannot test symlinks on Windows');
+        }
+
+        $baseDir = sys_get_temp_dir() . '/google-auth-sysv-test-' . uniqid('', true);
+        $targetDir = $baseDir . '/target';
+        mkdir($targetDir, 0700, true);
+        $uid = function_exists('posix_geteuid') ? posix_geteuid() : (getmyuid() ?: 0);
+        $keyDir = $baseDir . '/google-auth-sysv-' . $uid;
+        symlink($targetDir, $keyDir);
+
+        $method = new \ReflectionMethod(SysVCacheItemPool::class, 'resolveIpcKey');
+
+        try {
+            $this->expectException(\RuntimeException::class);
+            $this->expectExceptionMessage('Insecure or invalid SysV key directory');
+            $method->invoke($this->pool, 'shm', 'A', $baseDir);
+        } finally {
+            @unlink($keyDir);
+            @rmdir($targetDir);
+            @rmdir($baseDir);
+        }
+    }
+
+    public function testResolveProcessUidReturnsNullOnWindows()
+    {
+        $method = new \ReflectionMethod(SysVCacheItemPool::class, 'resolveProcessUid');
+
+        $this->assertNull($method->invoke($this->pool, false, '/nonexistent/status', 'Windows'));
+    }
+
+    public function testResolveProcessUidFallsBackToProcStatusEffectiveUid()
+    {
+        $procStatus = tempnam(sys_get_temp_dir(), 'proc-status-');
+        file_put_contents($procStatus, "Name:\tphp\nUid:\t1000\t1234\t1234\t1234\n");
+
+        $method = new \ReflectionMethod(SysVCacheItemPool::class, 'resolveProcessUid');
+
+        try {
+            $this->assertSame(1234, $method->invoke($this->pool, false, $procStatus, 'Linux'));
+            if (function_exists('posix_geteuid') && is_readable('/proc/self/status')) {
+                $this->assertSame(posix_geteuid(), $method->invoke($this->pool, false, '/proc/self/status', 'Linux'));
+            }
+        } finally {
+            @unlink($procStatus);
+        }
+    }
+
+    public function testResolveProcessUidFailsClosedWithoutPosixOrProcStatus()
+    {
+        $method = new \ReflectionMethod(SysVCacheItemPool::class, 'resolveProcessUid');
+
+        $this->expectException(\RuntimeException::class);
+        $this->expectExceptionMessage('Unable to verify effective process UID for SysV key directory');
+        $method->invoke($this->pool, false, sys_get_temp_dir() . '/nonexistent-' . uniqid('', true), 'Linux');
+    }
 }
