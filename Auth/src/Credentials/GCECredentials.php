@@ -310,7 +310,7 @@ class GCECredentials extends CredentialsLoader implements
      *   account identity name to use instead of "default".
      * @return string
      */
-    private static function getIdTokenUri($serviceAccountIdentity = null)
+    private static function getIdTokenUri($serviceAccountIdentity = null): string
     {
         $base = 'http://' . self::METADATA_IP . '/computeMetadata/';
         $base .= self::ID_TOKEN_URI_PATH;
@@ -331,7 +331,7 @@ class GCECredentials extends CredentialsLoader implements
      *
      * @return string
      */
-    private static function getProjectIdUri()
+    private static function getProjectIdUri(): string
     {
         $base = 'http://' . self::METADATA_IP . '/computeMetadata/';
 
@@ -343,7 +343,7 @@ class GCECredentials extends CredentialsLoader implements
      *
      * @return string
      */
-    private static function getUniverseDomainUri()
+    private static function getUniverseDomainUri(): string
     {
         $base = 'http://' . self::METADATA_IP . '/computeMetadata/';
 
@@ -685,7 +685,7 @@ class GCECredentials extends CredentialsLoader implements
      *
      * @return string
      */
-    private function getFromMetadata(callable $httpHandler, $uri, array $headers = [])
+    private function getFromMetadata(callable $httpHandler, $uri, array $headers = []): string
     {
         $resp = $httpHandler(
             new Request(

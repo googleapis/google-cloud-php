@@ -169,7 +169,7 @@ final class MemoryCacheItemPool implements CacheItemPoolInterface
      * @return bool
      * @throws InvalidArgumentException
      */
-    private function isValidKey($key)
+    private function isValidKey($key): bool
     {
         $invalidCharacters = '{}()/\\\\@:';
 

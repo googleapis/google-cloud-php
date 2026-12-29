@@ -186,7 +186,7 @@ class AccessToken
      *        issuer does not match the "iss" claim on the JWT.
      * @return array<mixed> the token payload, if successful, or false if not.
      */
-    private function verifyEs256($token, array $certs, $audience = null, $issuer = null)
+    private function verifyEs256($token, array $certs, $audience = null, $issuer = null): array
     {
         $this->checkSimpleJwt();
 
@@ -226,7 +226,7 @@ class AccessToken
      *        issuer does not match the "iss" claim on the JWT.
      * @return array<mixed> the token payload, if successful, or false if not.
      */
-    private function verifyRs256($token, array $certs, $audience = null, $issuer = null)
+    private function verifyRs256($token, array $certs, $audience = null, $issuer = null): array
     {
         $this->checkAndInitializePhpsec();
         $keys = [];
@@ -354,7 +354,7 @@ class AccessToken
      * @throws InvalidArgumentException If certs could not be retrieved from a local file.
      * @throws RuntimeException If certs could not be retrieved from a remote location.
      */
-    private function retrieveCertsFromLocation($url, array $options = [])
+    private function retrieveCertsFromLocation($url, array $options = []): array
     {
         // If we're retrieving a local file, just grab it.
         $expireTime = '+1 hour';
@@ -399,7 +399,7 @@ class AccessToken
     /**
      * @return void
      */
-    private function checkAndInitializePhpsec()
+    private function checkAndInitializePhpsec(): void
     {
         if (!class_exists(RSA3::class) && !class_exists(RSA4::class)) {
             throw new RuntimeException('Please require phpseclib/phpseclib v3 or v4 to use this utility.');
@@ -435,7 +435,7 @@ class AccessToken
     /**
      * @return void
      */
-    private function checkSimpleJwt()
+    private function checkSimpleJwt(): void
     {
         // @codeCoverageIgnoreStart
         if (!class_exists(SimpleJwt::class)) {
@@ -474,7 +474,7 @@ class AccessToken
      * @param string $certsLocation
      * @return string
      */
-    private function getCacheKeyFromCertLocation($certsLocation)
+    private function getCacheKeyFromCertLocation($certsLocation): string
     {
         $key = $certsLocation === self::FEDERATED_SIGNON_CERT_URL
             ? 'federated_signon_certs_v3'
