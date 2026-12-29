@@ -46,6 +46,14 @@ class JWK
         'Ed25519' => true, // RFC 8037
     ];
 
+    // For keys with "kty" equal to "AKP" (Algorithm Key Pair), the "alg" parameter determines the key format.
+    // This library supports the following algorithms, mapped to their OID and raw public key size in bytes:
+    private const AKP_ALGORITHMS = [
+        'ML-DSA-44' => ['2.16.840.1.101.3.4.3.17', 1312], // RFC 9964, RFC 9881
+        'ML-DSA-65' => ['2.16.840.1.101.3.4.3.18', 1952],
+        'ML-DSA-87' => ['2.16.840.1.101.3.4.3.19', 2592],
+    ];
+
     /**
      * Parse a set of JWK keys
      *
@@ -112,24 +120,13 @@ class JWK
             throw new UnexpectedValueException('JWK must contain a "kty" parameter');
         }
 
-        // Ignore unknown key types before interpreting their optional members (RFC 7517 section 5).
-        if (!\in_array($jwk['kty'], ['RSA', 'EC', 'OKP', 'oct'], true)) {
+        if (!\is_string($jwk['kty'])) {
             return null;
-        }
-
-        if (!isset($jwk['alg'])) {
-            if (\is_null($defaultAlg)) {
-                // The "alg" parameter is optional in a KTY, but an algorithm is required
-                // for parsing in this library. Use the $defaultAlg parameter when parsing the
-                // key set in order to prevent this error.
-                // @see https://datatracker.ietf.org/doc/html/rfc7517#section-4.4
-                throw new UnexpectedValueException('JWK must contain an "alg" parameter');
-            }
-            $jwk['alg'] = $defaultAlg;
         }
 
         switch ($jwk['kty']) {
             case 'RSA':
+                $alg = self::resolveAlg($jwk, $defaultAlg);
                 if (!empty($jwk['d'])) {
                     throw new UnexpectedValueException('RSA private keys are not supported');
                 }
@@ -144,8 +141,9 @@ class JWK
                         'OpenSSL error: ' . \openssl_error_string()
                     );
                 }
-                return new Key($publicKey, $jwk['alg']);
+                return new Key($publicKey, $alg);
             case 'EC':
+                $alg = self::resolveAlg($jwk, $defaultAlg);
                 if (isset($jwk['d'])) {
                     // The key is actually a private key
                     throw new UnexpectedValueException('Key data must be for a public key');
@@ -167,8 +165,9 @@ class JWK
                 }
 
                 $publicKey = self::createPemFromCrvAndXYCoordinates($jwk['crv'], $jwk['x'], $jwk['y']);
-                return new Key($publicKey, $jwk['alg']);
+                return new Key($publicKey, $alg);
             case 'OKP':
+                $alg = self::resolveAlg($jwk, $defaultAlg);
                 if (isset($jwk['d'])) {
                     // The key is actually a private key
                     throw new UnexpectedValueException('Key data must be for a public key');
@@ -188,18 +187,72 @@ class JWK
 
                 // This library works internally with EdDSA keys (Ed25519) encoded in standard base64.
                 $publicKey = JWT::convertBase64urlToBase64($jwk['x']);
+                return new Key($publicKey, $alg);
+            case 'AKP':
+                if (!isset($jwk['alg'])) {
+                    // RFC 9964 Section 3 requires "alg" on AKP keys because it identifies
+                    // the algorithm and parameter set, so it cannot be defaulted.
+                    throw new UnexpectedValueException('AKP keys must contain an "alg" parameter');
+                }
+
+                if (isset($jwk['priv'])) {
+                    // The key is actually a private key
+                    throw new UnexpectedValueException('Key data must be for a public key');
+                }
+
+                if (!isset(self::AKP_ALGORITHMS[$jwk['alg']])) {
+                    if (\str_starts_with((string) $jwk['alg'], 'ML-DSA')) {
+                        throw new DomainException('Unrecognised or unsupported ML-DSA parameter set');
+                    }
+                    // AKP is not limited to ML-DSA (RFC 9964), so skip unknown algorithms
+                    // instead of invalidating the rest of the key set.
+                    return null;
+                }
+
+                if (empty($jwk['pub'])) {
+                    throw new UnexpectedValueException('pub not set');
+                }
+
+                $publicKey = self::createPemFromAlgAndPub($jwk['alg'], $jwk['pub']);
                 return new Key($publicKey, $jwk['alg']);
             case 'oct':
+                $alg = self::resolveAlg($jwk, $defaultAlg);
                 if (!isset($jwk['k'])) {
                     throw new UnexpectedValueException('k not set');
                 }
 
-                return new Key(JWT::urlsafeB64Decode($jwk['k']), $jwk['alg']);
+                return new Key(JWT::urlsafeB64Decode($jwk['k']), $alg);
             default:
-                break;
+                // Ignore unknown key types before interpreting their optional members (RFC 7517 section 5).
+                return null;
+        }
+    }
+
+    /**
+     * Resolves the algorithm for a JWK, falling back to `$defaultAlg` when provided.
+     *
+     * @param array<mixed> $jwk
+     * @param ?string      $defaultAlg
+     *
+     * @return string
+     *
+     * @throws UnexpectedValueException
+     */
+    private static function resolveAlg(#[\SensitiveParameter] array $jwk, ?string $defaultAlg): string
+    {
+        if (isset($jwk['alg'])) {
+            return $jwk['alg'];
         }
 
-        return null;
+        if (\is_null($defaultAlg)) {
+            // The "alg" parameter is optional in a KTY, but an algorithm is required
+            // for parsing in this library. Use the $defaultAlg parameter when parsing the
+            // key set in order to prevent this error.
+            // @see https://datatracker.ietf.org/doc/html/rfc7517#section-4.4
+            throw new UnexpectedValueException('JWK must contain an "alg" parameter');
+        }
+
+        return $defaultAlg;
     }
 
     /**
@@ -232,6 +285,50 @@ class JWK
                     \chr(0x00) . \chr(0x04)
                     . JWT::urlsafeB64Decode($x)
                     . JWT::urlsafeB64Decode($y)
+                )
+            );
+
+        return \sprintf(
+            "-----BEGIN PUBLIC KEY-----\n%s\n-----END PUBLIC KEY-----\n",
+            wordwrap(base64_encode($pem), 64, "\n", true)
+        );
+    }
+
+    /**
+     * Converts the AKP JWK values to pem format.
+     *
+     * @param   string  $alg The AKP algorithm (only ML-DSA-44, ML-DSA-65 & ML-DSA-87 are supported)
+     * @param   string  $pub The base64url encoded public key
+     *
+     * @return  string
+     */
+    private static function createPemFromAlgAndPub(string $alg, string $pub): string
+    {
+        list($oid, $length) = self::AKP_ALGORITHMS[$alg];
+        $publicKey = JWT::urlsafeB64Decode($pub);
+        $actualLength = \strlen($publicKey);
+        if ($actualLength !== $length) {
+            throw new UnexpectedValueException(\sprintf(
+                'AKP public key for %s must be %d bytes, %d bytes given',
+                $alg,
+                $length,
+                $actualLength
+            ));
+        }
+
+        $pem =
+            self::encodeDER(
+                self::ASN1_SEQUENCE,
+                self::encodeDER(
+                    self::ASN1_SEQUENCE,
+                    self::encodeDER(
+                        self::ASN1_OBJECT_IDENTIFIER,
+                        self::encodeOID($oid)
+                    )
+                ) .
+                self::encodeDER(
+                    self::ASN1_BIT_STRING,
+                    \chr(0x00) . $publicKey
                 )
             );
 
@@ -334,7 +431,7 @@ class JWK
         $der = \chr($tag_header | $type);
 
         // Length
-        $der .= \chr(\strlen($value));
+        $der .= self::encodeLength(\strlen($value));
 
         return $der . $value;
     }
