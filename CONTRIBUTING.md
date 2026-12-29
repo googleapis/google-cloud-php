@@ -186,6 +186,13 @@ $ docker run \
 This step copies the code from owl-bot-staging directory to the final
 destination.
 
+## Changing the PHP Runtime
+
+Before you raise, add, or drop a supported PHP version, follow
+[go/sdk-platform:language-runtime](http://go/sdk-platform:language-runtime)
+(Google internal). It lists every place to update, in order, so presubmits and
+releases keep working. The language team decides when to change the runtime.
+
 ## Code of Conduct
 
 Please note that this project is released with a Contributor Code of Conduct. By participating in this project you agree to abide by its terms. See [Code of Conduct](CODE_OF_CONDUCT.md) for more information.
