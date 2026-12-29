@@ -21,6 +21,7 @@ use Google\Cloud\Storage\EncryptionTrait;
 use phpseclib\Crypt\RSA as RSA2;
 use phpseclib3\Crypt\RSA as RSA3;
 use phpseclib4\Crypt\RSA as RSA4;
+use phpseclib4\Exception\NoKeyLoadedException;
 
 /**
  * Trait KeyPairGenerateTrait implements key pair generation functions used for testing
@@ -35,7 +36,19 @@ trait KeyPairGenerateTrait
     private function getKeyPair()
     {
         if (class_exists(RSA4::class)) {
-            $key = RSA4::createKey();
+            $attempts = 0;
+            while (true) {
+                try {
+                    $key = RSA4::createKey();
+                    break;
+                } catch (NoKeyLoadedException $e) {
+                    // Work around phpseclib 4.0.4 extractBER() misreading random DER bytes as PEM
+                    // (fixed upstream in phpseclib/phpseclib#2474).
+                    if (++$attempts >= 3) {
+                        throw $e;
+                    }
+                }
+            }
             $key = $key->withPadding(RSA4::SIGNATURE_PKCS1)
                 ->withHash('sha256');
 
