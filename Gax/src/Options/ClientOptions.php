@@ -174,9 +174,7 @@ class ClientOptions implements ArrayAccess, OptionsInterface
 
     public function __clone(): void
     {
-        if (isset($this->transportConfig)) {
-            $this->transportConfig = clone $this->transportConfig;
-        }
+        $this->transportConfig = clone $this->transportConfig;
     }
 
     /**
@@ -436,5 +434,90 @@ class ClientOptions implements ArrayAccess, OptionsInterface
         $this->logger = $logger;
 
         return $this;
+    }
+
+    public function getApiEndpoint(): string|null
+    {
+        return $this->apiEndpoint;
+    }
+
+    public function getDisableRetries(): bool
+    {
+        return $this->disableRetries;
+    }
+
+    public function getClientConfig(): array
+    {
+        return $this->clientConfig;
+    }
+
+    public function getCredentials(): string|array|FetchAuthTokenInterface|HeaderCredentialsInterface|null
+    {
+        return $this->credentials;
+    }
+
+    public function getCredentialsConfig(): array
+    {
+        return $this->credentialsConfig;
+    }
+
+    public function getTransport(): string|TransportInterface|null
+    {
+        return $this->transport;
+    }
+
+    public function getTransportConfig(): TransportOptions
+    {
+        return $this->transportConfig;
+    }
+
+    public function getVersionFile(): string|null
+    {
+        return $this->versionFile;
+    }
+
+    public function getDescriptorsConfigPath(): string|null
+    {
+        return $this->descriptorsConfigPath;
+    }
+
+    public function getServiceName(): string|null
+    {
+        return $this->serviceName;
+    }
+
+    public function getLibName(): string|null
+    {
+        return $this->libName;
+    }
+
+    public function getLibVersion(): string|null
+    {
+        return $this->libVersion;
+    }
+
+    public function getGapicVersion(): string|null
+    {
+        return $this->gapicVersion;
+    }
+
+    public function getClientCertSource(): Closure|null
+    {
+        return $this->clientCertSource;
+    }
+
+    public function getUniverseDomain(): string|null
+    {
+        return $this->universeDomain;
+    }
+
+    public function getApiKey(): string|null
+    {
+        return $this->apiKey;
+    }
+
+    public function getLogger(): LoggerInterface|false|null
+    {
+        return $this->logger;
     }
 }

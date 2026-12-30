@@ -157,4 +157,32 @@ class GrpcTransportOptions implements ArrayAccess, OptionsInterface
 
         return $this;
     }
+
+    public function getStubOpts(): array
+    {
+        return $this->stubOpts;
+    }
+
+    public function getChannel(): Channel|null
+    {
+        return $this->channel;
+    }
+
+    /**
+     * @return Interceptor[]
+     */
+    public function getInterceptors(): array
+    {
+        return $this->interceptors;
+    }
+
+    public function getClientCertSource(): Closure|null
+    {
+        return $this->clientCertSource;
+    }
+
+    public function getLogger(): LoggerInterface|false|null
+    {
+        return $this->logger;
+    }
 }

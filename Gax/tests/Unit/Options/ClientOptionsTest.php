@@ -40,22 +40,31 @@ class ClientOptionsTest extends TestCase
 {
     public function testFluidClientOptions()
     {
+        $httpHandler = fn () => null;
         $options = (new ClientOptions())
             ->setApiEndpoint('custom.endpoint:443')
             ->setDisableRetries(true)
             ->setUniverseDomain('custom.domain')
             ->setApiKey('my-api-key')
+            ->setLogger(false)
             ->setTransportConfig([
                 'grpc' => ['stubOpts' => ['foo' => 'bar']],
-                'grpc-fallback' => ['httpHandler' => fn () => null],
+                'grpc-fallback' => ['httpHandler' => $httpHandler],
+                'rest' => ['restClientConfigPath' => '/path/to/rest.php'],
             ]);
 
         $this->assertEquals('custom.endpoint:443', $options['apiEndpoint']);
+        $this->assertEquals('custom.endpoint:443', $options->getApiEndpoint());
         $this->assertTrue($options['disableRetries']);
+        $this->assertTrue($options->getDisableRetries());
         $this->assertEquals('custom.domain', $options['universeDomain']);
+        $this->assertEquals('custom.domain', $options->getUniverseDomain());
         $this->assertEquals('my-api-key', $options['apiKey']);
-        $this->assertEquals(['foo' => 'bar'], $options['transportConfig']['grpc']['stubOpts']);
-        $this->assertNotNull($options['transportConfig']['grpc-fallback']['httpHandler']);
+        $this->assertEquals('my-api-key', $options->getApiKey());
+        $this->assertFalse($options->getLogger());
+        $this->assertEquals(['foo' => 'bar'], $options->getTransportConfig()->getGrpc()->getStubOpts());
+        $this->assertNotNull($options->getTransportConfig()->getGrpcFallback()->getHttpHandler());
+        $this->assertEquals('/path/to/rest.php', $options->getTransportConfig()->getRest()->getRestClientConfigPath());
     }
 
     public function testServiceAddressAlias()

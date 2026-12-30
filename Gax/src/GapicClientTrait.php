@@ -51,6 +51,7 @@ use Google\ApiCore\Transport\GrpcTransport;
 use Google\ApiCore\Transport\RestTransport;
 use Google\ApiCore\Transport\TransportInterface;
 use Google\Auth\FetchAuthTokenInterface;
+use Google\Auth\GetUniverseDomainInterface;
 use Google\LongRunning\Client\OperationsClient;
 use Google\LongRunning\Operation;
 use Google\Protobuf\Internal\Message;
@@ -275,50 +276,39 @@ trait GapicClientTrait
      */
     private function setClientOptions(array|ClientOptions $options): void
     {
+        $hasEmulator = is_array($options) && (bool) ($options['hasEmulator'] ?? false);
         if ($options instanceof ClientOptions) {
-            $this->clientOptions = clone $options;
-            $optionsArray = $options->toArray();
+            $clientOptions = $this->clientOptions = clone $options;
+        } elseif ($this->clientOptions instanceof ClientOptions) {
+            $clientOptions = $this->clientOptions->fromArray($options);
         } else {
-            $optionsArray = $options;
+            $clientOptions = $this->clientOptions = $this->createClientOptions($options);
         }
-        // serviceAddress is now deprecated and acts as an alias for apiEndpoint
-        if (isset($optionsArray['serviceAddress'])) {
-            $optionsArray['apiEndpoint'] = $this->pluck('serviceAddress', $optionsArray, false);
-        }
-        self::validateNotNull($optionsArray, [
-            'apiEndpoint',
-            'serviceName',
-            'descriptorsConfigPath',
-            'clientConfig',
-            'disableRetries',
-            'credentialsConfig',
-            'transportConfig',
-        ]);
-        self::traitValidate($optionsArray, [
-            'credentials',
-            'transport',
-            'gapicVersion',
-            'libName',
-            'libVersion',
-        ]);
 
-        $hasEmulator = (bool) ($optionsArray['hasEmulator'] ?? false);
-        if ($this->clientOptions instanceof ClientOptions) {
-            $options = $this->clientOptions->fromArray($optionsArray);
-        } else {
-            $options = $this->clientOptions = $this->createClientOptions($optionsArray);
+        $apiEndpoint = $clientOptions->getApiEndpoint();
+        $serviceName = $clientOptions->getServiceName();
+        $descriptorsConfigPath = $clientOptions->getDescriptorsConfigPath();
+        if ($apiEndpoint === null) {
+            throw new ValidationException('Missing required argument apiEndpoint');
         }
-        $this->serviceName = $options['serviceName'];
+        if ($serviceName === null) {
+            throw new ValidationException('Missing required argument serviceName');
+        }
+        if ($descriptorsConfigPath === null) {
+            throw new ValidationException('Missing required argument descriptorsConfigPath');
+        }
+
+        $this->serviceName = $serviceName;
         $this->retrySettings = RetrySettings::load(
             $this->serviceName,
-            $options['clientConfig'],
-            $options['disableRetries']
+            $clientOptions->getClientConfig(),
+            $clientOptions->getDisableRetries()
         );
 
         $headerInfo = [
-            'libName' => $options['libName'],
-            'libVersion' => $options['libVersion'],
-            'gapicVersion' => $options['gapicVersion'],
+            'libName' => $clientOptions->getLibName(),
+            'libVersion' => $clientOptions->getLibVersion(),
+            'gapicVersion' => $clientOptions->getGapicVersion(),
         ];
         // Edge case: If the client has the gRPC extension installed, but is
         // a REST-only library, then the grpcVersion header should not be set.
@@ -330,48 +320,52 @@ trait GapicClientTrait
         }
         $this->agentHeader = AgentHeader::buildAgentHeader($headerInfo);
 
-        self::validateFileExists($options['descriptorsConfigPath']);
+        self::validateFileExists($descriptorsConfigPath);
 
-        $descriptors = require($options['descriptorsConfigPath']);
+        $descriptors = require($descriptorsConfigPath);
         $this->descriptors = $descriptors['interfaces'][$this->serviceName];
 
-        if (isset($options['apiKey'], $options['credentials'])) {
+        $apiKey = $clientOptions->getApiKey();
+        $credentials = $clientOptions->getCredentials();
+        $credentialsConfig = $clientOptions->getCredentialsConfig();
+
+        if ($apiKey !== null && $credentials !== null) {
             throw new ValidationException(
                 'API Keys and Credentials are mutually exclusive authentication methods and cannot be used together.'
             );
         }
         // Set the credentialsWrapper
-        if (isset($options['apiKey'])) {
+        if ($apiKey !== null) {
             $this->credentialsWrapper = new ApiKeyHeaderCredentials(
-                $options['apiKey'],
-                $options['credentialsConfig']['quotaProject'] ?? null
+                $apiKey,
+                $credentialsConfig['quotaProject'] ?? null
             );
-        } elseif ($hasEmulator && !isset($options['credentials'])) {
+        } elseif ($hasEmulator && $credentials === null) {
             $this->credentialsWrapper = new InsecureCredentialsWrapper();
         } else {
             $enableRegionalAccessBoundary = filter_var(
                 getenv('GOOGLE_AUTH_TRUST_BOUNDARY_ENABLE_EXPERIMENT'),
                 FILTER_VALIDATE_BOOLEAN
             );
-            $isRegional = str_ends_with($options['apiEndpoint'], '.rep.googleapis.com')
-                || str_ends_with($options['apiEndpoint'], '.rep.sandbox.googleapis.com');
+            $isRegional = str_ends_with($apiEndpoint, '.rep.googleapis.com')
+                || str_ends_with($apiEndpoint, '.rep.sandbox.googleapis.com');
             $this->credentialsWrapper = $this->createCredentialsWrapper(
-                $options['credentials'],
-                $options['credentialsConfig'] + [
+                $credentials,
+                $credentialsConfig + [
                     'enableRegionalAccessBoundary' => $enableRegionalAccessBoundary && !$isRegional
                 ],
-                $options['universeDomain'],
+                $clientOptions->getUniverseDomain() ?? GetUniverseDomainInterface::DEFAULT_UNIVERSE_DOMAIN,
             );
         }
 
-        $transport = $options['transport'] ?: self::defaultTransport();
+        $transport = $clientOptions->getTransport() ?: self::defaultTransport();
         $this->transport = $transport instanceof TransportInterface
             ? $transport
             : $this->createTransport(
-                $options['apiEndpoint'],
+                $apiEndpoint,
                 $transport,
-                $options['transportConfig'],
-                $options['clientCertSource'],
+                $clientOptions->getTransportConfig(),
+                $clientOptions->getClientCertSource(),
                 $hasEmulator
             );
     }
