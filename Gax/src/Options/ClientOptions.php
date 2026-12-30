@@ -174,9 +174,7 @@ class ClientOptions implements ArrayAccess, OptionsInterface
 
     public function __clone(): void
     {
-        if (isset($this->transportConfig)) {
-            $this->transportConfig = clone $this->transportConfig;
-        }
+        $this->transportConfig = clone $this->transportConfig;
     }
 
     /**

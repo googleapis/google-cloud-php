@@ -214,38 +214,48 @@ class ClientOptionsTraitTest extends TestCase
         $defaultOptions = [
             'apiEndpoint' => 'test.address.com:443',
             'disableRetries' => false,
+            'clientConfig' => [],
+            'credentials' => null,
+            'credentialsConfig' => [],
             'transport' => null,
             'transportConfig' => [
                 'grpc' => [
                     'stubOpts' => ['grpc.service_config_disable_resolution' => 1],
+                    'channel' => null,
+                    'logger' => null,
+                    'interceptors' => [],
+                    'clientCertSource' => null,
+                ],
+                'grpc-fallback' => [
+                    'clientCertSource' => null,
+                    'httpHandler' => null,
                     'logger' => null,
                 ],
                 'rest' => [
-                    'logger' => null,
-                ],
-                'grpc-fallback' => [
+                    'httpHandler' => null,
+                    'clientCertSource' => null,
+                    'restClientConfigPath' => null,
                     'logger' => null,
                 ],
             ],
-            'credentials' => null,
-            'credentialsConfig' => [],
-            'gapicVersion' => '',
+            'versionFile' => null,
+            'descriptorsConfigPath' => null,
+            'serviceName' => null,
             'libName' => null,
             'libVersion' => null,
+            'gapicVersion' => '',
             'clientCertSource' => null,
-            'logger' => null,
             'universeDomain' => 'googleapis.com',
+            'apiKey' => null,
+            'logger' => null,
         ];
 
         $restConfigOptions = $defaultOptions;
-        $restConfigOptions['transportConfig']['rest'] += [
-            'customRestConfig' => 'value',
-            'logger' => null,
-        ];
+        $restConfigOptions['transportConfig']['rest']['restClientConfigPath'] = '/path/to/rest_config.php';
         $grpcConfigOptions = $defaultOptions;
-        $grpcConfigOptions['transportConfig']['grpc'] += [
-            'customGrpcConfig' => 'value',
-            'logger' => null,
+        $grpcConfigOptions['transportConfig']['grpc']['stubOpts'] = [
+            'customOpt' => 'value',
+            'grpc.service_config_disable_resolution' => 1,
         ];
         return [
             [[], $defaultOptions],
@@ -253,7 +263,7 @@ class ClientOptionsTraitTest extends TestCase
                 [
                     'transportConfig' => [
                         'rest' => [
-                            'customRestConfig' => 'value'
+                            'restClientConfigPath' => '/path/to/rest_config.php'
                         ]
                     ]
                 ], $restConfigOptions
@@ -262,7 +272,7 @@ class ClientOptionsTraitTest extends TestCase
                 [
                     'transportConfig' => [
                         'grpc' => [
-                            'customGrpcConfig' => 'value'
+                            'stubOpts' => ['customOpt' => 'value']
                         ]
                     ]
                 ], $grpcConfigOptions
@@ -282,7 +292,7 @@ class ClientOptionsTraitTest extends TestCase
 
             private static function supportedTransports()
             {
-                return ['rest', 'fake-transport'];
+                return ['rest'];
             }
 
             private static function defaultTransport()
@@ -299,51 +309,55 @@ class ClientOptionsTraitTest extends TestCase
         $defaultOptions = [
             'apiEndpoint' => null,
             'disableRetries' => false,
-            'transport' => null,
-            'transportConfig' => [
-                'rest' => [
-                    'logger' => null,
-                ],
-                'fake-transport' => []
-            ],
+            'clientConfig' => [],
             'credentials' => null,
             'credentialsConfig' => [],
-            'gapicVersion' => '',
+            'transport' => null,
+            'transportConfig' => [
+                'grpc' => [
+                    'stubOpts' => [],
+                    'channel' => null,
+                    'logger' => null,
+                    'interceptors' => [],
+                    'clientCertSource' => null,
+                ],
+                'grpc-fallback' => [
+                    'clientCertSource' => null,
+                    'httpHandler' => null,
+                    'logger' => null,
+                ],
+                'rest' => [
+                    'httpHandler' => null,
+                    'clientCertSource' => null,
+                    'restClientConfigPath' => null,
+                    'logger' => null,
+                ],
+            ],
+            'versionFile' => null,
+            'descriptorsConfigPath' => null,
+            'serviceName' => null,
             'libName' => null,
             'libVersion' => null,
+            'gapicVersion' => '',
             'clientCertSource' => null,
             'universeDomain' => 'googleapis.com',
-            'logger' => null
+            'apiKey' => null,
+            'logger' => null,
         ];
 
         $restConfigOptions = $defaultOptions;
-        $restConfigOptions['transportConfig']['rest'] += [
-            'customRestConfig' => 'value'
-        ];
+        $restConfigOptions['transportConfig']['rest']['restClientConfigPath'] = '/path/to/rest_config.php';
 
-        $fakeTransportConfigOptions = $defaultOptions;
-        $fakeTransportConfigOptions['transportConfig']['fake-transport'] += [
-            'customRestConfig' => 'value'
-        ];
         return [
             [[], $defaultOptions],
             [
                 [
                     'transportConfig' => [
                         'rest' => [
-                            'customRestConfig' => 'value'
+                            'restClientConfigPath' => '/path/to/rest_config.php'
                         ]
                     ]
                 ], $restConfigOptions
-            ],
-            [
-                [
-                    'transportConfig' => [
-                        'fake-transport' => [
-                            'customRestConfig' => 'value'
-                        ]
-                    ]
-                ], $fakeTransportConfigOptions
             ],
         ];
     }
@@ -457,6 +471,11 @@ class ClientOptionsTraitTest extends TestCase
         ];
     }
 
+    public static function dummyClientCertSource(): array
+    {
+        return ['cert', 'key'];
+    }
+
     /**
      * @runInSeparateProcess
      * @dataProvider provideMtlsClientOptions
@@ -475,6 +494,10 @@ class ClientOptionsTraitTest extends TestCase
             array_flip(['apiEndpoint', 'clientCertSource'])
         );
 
+        if (is_callable($expected['clientCertSource'])) {
+            $expected['clientCertSource'] = \Closure::fromCallable($expected['clientCertSource']);
+        }
+
         $this->assertEquals($expected, $options);
     }
 
@@ -483,6 +506,7 @@ class ClientOptionsTraitTest extends TestCase
         $defaultEndpoint = 'test.address.com:443';
         $mtlsEndpoint = 'test.mtls.address.com:443';
         $homeDir = PHP_OS_FAMILY === 'Windows' ? 'APPDATA' : 'HOME';
+        $clientCertSource = [self::class, 'dummyClientCertSource'];
 
         return [
             [
@@ -502,15 +526,15 @@ class ClientOptionsTraitTest extends TestCase
             ],
             [
                 ['GOOGLE_API_USE_MTLS_ENDPOINT=never'],
-                ['clientCertSource' => true],
-                ['apiEndpoint' => $defaultEndpoint, 'clientCertSource' => true]
+                ['clientCertSource' => $clientCertSource],
+                ['apiEndpoint' => $defaultEndpoint, 'clientCertSource' => $clientCertSource]
             ],
             [
                 [
                     'GOOGLE_API_USE_MTLS_ENDPOINT=auto'
                 ],
-                ['clientCertSource' => true],
-                ['apiEndpoint' => $mtlsEndpoint, 'clientCertSource' => true]
+                ['clientCertSource' => $clientCertSource],
+                ['apiEndpoint' => $mtlsEndpoint, 'clientCertSource' => $clientCertSource]
             ],
             [
                 [
@@ -619,6 +643,7 @@ class ClientOptionsTraitTest extends TestCase
         $builtOptions = $this->clientStub->buildClientOptions($clientOptions);
 
         $this->assertEquals($clientOptions['apiEndpoint'], $builtOptions['apiEndpoint']);
+        $this->assertEquals($builtOptions, $this->clientStub->buildClientOptions($clientOptions->toArray()));
     }
 
     /**
