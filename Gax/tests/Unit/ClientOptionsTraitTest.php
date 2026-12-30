@@ -642,7 +642,7 @@ class ClientOptionsTraitTest extends TestCase
         $clientOptions->setApiEndpoint('TestEndpoint.com');
         $builtOptions = $this->clientStub->buildClientOptions($clientOptions);
 
-        $this->assertEquals($clientOptions['apiEndpoint'], $builtOptions['apiEndpoint']);
+        $this->assertEquals($clientOptions->getApiEndpoint(), $builtOptions['apiEndpoint']);
         $this->assertEquals($builtOptions, $this->clientStub->buildClientOptions($clientOptions->toArray()));
     }
 

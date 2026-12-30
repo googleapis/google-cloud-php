@@ -124,4 +124,19 @@ class GrpcFallbackTransportOptions implements ArrayAccess, OptionsInterface
 
         return $this;
     }
+
+    public function getHttpHandler(): Closure|null
+    {
+        return $this->httpHandler;
+    }
+
+    public function getClientCertSource(): Closure|null
+    {
+        return $this->clientCertSource;
+    }
+
+    public function getLogger(): LoggerInterface|false|null
+    {
+        return $this->logger;
+    }
 }

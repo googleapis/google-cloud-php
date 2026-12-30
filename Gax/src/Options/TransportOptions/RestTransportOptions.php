@@ -141,4 +141,24 @@ class RestTransportOptions implements ArrayAccess, OptionsInterface
 
         return $this;
     }
+
+    public function getHttpHandler(): Closure|null
+    {
+        return $this->httpHandler;
+    }
+
+    public function getClientCertSource(): Closure|null
+    {
+        return $this->clientCertSource;
+    }
+
+    public function getRestClientConfigPath(): string|null
+    {
+        return $this->restClientConfigPath;
+    }
+
+    public function getLogger(): LoggerInterface|false|null
+    {
+        return $this->logger;
+    }
 }

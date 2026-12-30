@@ -127,6 +127,21 @@ class TransportOptions implements ArrayAccess, OptionsInterface
         return $this;
     }
 
+    public function getGrpc(): GrpcTransportOptions
+    {
+        return $this->grpc;
+    }
+
+    public function getGrpcFallback(): GrpcFallbackTransportOptions
+    {
+        return $this->grpcFallback;
+    }
+
+    public function getRest(): RestTransportOptions
+    {
+        return $this->rest;
+    }
+
     public function offsetExists($offset): bool
     {
         if ($offset === 'grpc-fallback') {

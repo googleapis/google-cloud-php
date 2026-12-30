@@ -57,8 +57,11 @@ trait ClientOptionsTrait
 
     private static function getGapicVersion(array|ClientOptions $options): string
     {
-        if (isset($options['libVersion'])) {
-            return $options['libVersion'];
+        $libVersion = $options instanceof ClientOptions
+            ? $options->getLibVersion()
+            : ($options['libVersion'] ?? null);
+        if ($libVersion !== null) {
+            return $libVersion;
         }
         if (!isset(self::$gapicVersionFromFile)) {
             self::$gapicVersionFromFile = AgentHeader::readGapicVersionFromFile(__CLASS__);
@@ -117,49 +120,49 @@ trait ClientOptionsTrait
         $defaultApiEndpoint = $defaultOptions['apiEndpoint'] ?? null;
 
         // Keep track of the user-supplied API Endpoint
-        $apiEndpoint = $clientOptions['apiEndpoint'];
+        $apiEndpoint = $clientOptions->getApiEndpoint();
 
         // Merge defaults wherever the user did not supply a value
         $clientOptions->setGapicVersion(
-            $clientOptions['gapicVersion']
+            $clientOptions->getGapicVersion()
                 ?? $defaultOptions['gapicVersion']
                 ?? self::getGapicVersion($clientOptions)
         );
-        $clientOptions->setServiceName($clientOptions['serviceName'] ?? $defaultOptions['serviceName'] ?? null);
-        if ($clientOptions['descriptorsConfigPath'] === null && isset($defaultOptions['descriptorsConfigPath'])) {
+        $clientOptions->setServiceName($clientOptions->getServiceName() ?? $defaultOptions['serviceName'] ?? null);
+        if ($clientOptions->getDescriptorsConfigPath() === null && isset($defaultOptions['descriptorsConfigPath'])) {
             $clientOptions->setDescriptorsConfigPath($defaultOptions['descriptorsConfigPath']);
         }
-        if ($clientOptions['clientConfig'] === [] && !empty($defaultOptions['clientConfig'])) {
+        if ($clientOptions->getClientConfig() === [] && !empty($defaultOptions['clientConfig'])) {
             $clientOptions->setClientConfig($defaultOptions['clientConfig']);
         }
         $clientOptions->setDisableRetries(
-            $clientOptions['disableRetries'] || ($defaultOptions['disableRetries'] ?? false)
+            $clientOptions->getDisableRetries() || ($defaultOptions['disableRetries'] ?? false)
         );
-        $clientOptions->setCredentials($clientOptions['credentials'] ?? $defaultOptions['credentials'] ?? null);
-        $clientOptions->setTransport($clientOptions['transport'] ?? $defaultOptions['transport'] ?? null);
-        $clientOptions->setVersionFile($clientOptions['versionFile'] ?? $defaultOptions['versionFile'] ?? null);
-        $clientOptions->setLibName($clientOptions['libName'] ?? $defaultOptions['libName'] ?? null);
-        $clientOptions->setLibVersion($clientOptions['libVersion'] ?? $defaultOptions['libVersion'] ?? null);
+        $clientOptions->setCredentials($clientOptions->getCredentials() ?? $defaultOptions['credentials'] ?? null);
+        $clientOptions->setTransport($clientOptions->getTransport() ?? $defaultOptions['transport'] ?? null);
+        $clientOptions->setVersionFile($clientOptions->getVersionFile() ?? $defaultOptions['versionFile'] ?? null);
+        $clientOptions->setLibName($clientOptions->getLibName() ?? $defaultOptions['libName'] ?? null);
+        $clientOptions->setLibVersion($clientOptions->getLibVersion() ?? $defaultOptions['libVersion'] ?? null);
         $clientOptions->setClientCertSource(
-            $clientOptions['clientCertSource'] ?? $defaultOptions['clientCertSource'] ?? null
+            $clientOptions->getClientCertSource() ?? $defaultOptions['clientCertSource'] ?? null
         );
         $clientOptions->setUniverseDomain(
-            $clientOptions['universeDomain'] ?? $defaultOptions['universeDomain'] ?? null
+            $clientOptions->getUniverseDomain() ?? $defaultOptions['universeDomain'] ?? null
         );
-        $clientOptions->setApiKey($clientOptions['apiKey'] ?? $defaultOptions['apiKey'] ?? null);
-        $clientOptions->setLogger($clientOptions['logger'] ?? $defaultOptions['logger'] ?? null);
+        $clientOptions->setApiKey($clientOptions->getApiKey() ?? $defaultOptions['apiKey'] ?? null);
+        $clientOptions->setLogger($clientOptions->getLogger() ?? $defaultOptions['logger'] ?? null);
 
         // If logger is explicitly set to false, logging is disabled
-        if ($clientOptions['logger'] === null) {
+        if ($clientOptions->getLogger() === null) {
             $clientOptions->setLogger(ApplicationDefaultCredentials::getDefaultLogger());
         }
 
-        $logger = $clientOptions['logger'];
+        $logger = $clientOptions->getLogger();
 
         // Log the user supplied configuration.
         $this->logConfiguration($logger, $clientSuppliedOptions);
 
-        $credentialsConfig = $clientOptions['credentialsConfig'];
+        $credentialsConfig = $clientOptions->getCredentialsConfig();
         if ($logger !== null) {
             $credentialsConfig['authHttpHandler'] = HttpHandlerFactory::build(
                 logger: $logger
@@ -168,49 +171,49 @@ trait ClientOptionsTrait
         $credentialsConfig += $defaultOptions['credentialsConfig'] ?? [];
 
         $supportedTransports = $this->supportedTransports();
-        $transportConfig = $clientOptions['transportConfig'];
+        $transportConfig = $clientOptions->getTransportConfig();
         $defaultTransportConfig = $defaultOptions['transportConfig'] ?? [];
 
         if (in_array('grpc', $supportedTransports)) {
-            $grpc = $transportConfig['grpc'];
+            $grpc = $transportConfig->getGrpc();
             $defaultGrpc = $defaultTransportConfig['grpc'] ?? [];
             $grpc->setStubOpts(
-                $grpc['stubOpts']
+                $grpc->getStubOpts()
                 + ($defaultGrpc['stubOpts'] ?? [])
                 + ['grpc.service_config_disable_resolution' => 1]
             );
-            if ($grpc['channel'] === null && isset($defaultGrpc['channel'])) {
+            if ($grpc->getChannel() === null && isset($defaultGrpc['channel'])) {
                 $grpc->setChannel($defaultGrpc['channel']);
             }
-            if ($grpc['interceptors'] === [] && !empty($defaultGrpc['interceptors'])) {
+            if ($grpc->getInterceptors() === [] && !empty($defaultGrpc['interceptors'])) {
                 $grpc->setInterceptors($defaultGrpc['interceptors']);
             }
-            if ($grpc['clientCertSource'] === null && isset($defaultGrpc['clientCertSource'])) {
+            if ($grpc->getClientCertSource() === null && isset($defaultGrpc['clientCertSource'])) {
                 $grpc->setClientCertSource($defaultGrpc['clientCertSource']);
             }
             $grpc->setLogger($logger);
         }
         if (in_array('rest', $supportedTransports)) {
-            $rest = $transportConfig['rest'];
+            $rest = $transportConfig->getRest();
             $defaultRest = $defaultTransportConfig['rest'] ?? [];
-            if ($rest['httpHandler'] === null && isset($defaultRest['httpHandler'])) {
+            if ($rest->getHttpHandler() === null && isset($defaultRest['httpHandler'])) {
                 $rest->setHttpHandler($defaultRest['httpHandler']);
             }
-            if ($rest['clientCertSource'] === null && isset($defaultRest['clientCertSource'])) {
+            if ($rest->getClientCertSource() === null && isset($defaultRest['clientCertSource'])) {
                 $rest->setClientCertSource($defaultRest['clientCertSource']);
             }
-            if ($rest['restClientConfigPath'] === null && isset($defaultRest['restClientConfigPath'])) {
+            if ($rest->getRestClientConfigPath() === null && isset($defaultRest['restClientConfigPath'])) {
                 $rest->setRestClientConfigPath($defaultRest['restClientConfigPath']);
             }
             $rest->setLogger($logger);
         }
         if (in_array('grpc-fallback', $supportedTransports)) {
-            $grpcFallback = $transportConfig['grpc-fallback'];
+            $grpcFallback = $transportConfig->getGrpcFallback();
             $defaultGrpcFallback = $defaultTransportConfig['grpc-fallback'] ?? [];
-            if ($grpcFallback['httpHandler'] === null && isset($defaultGrpcFallback['httpHandler'])) {
+            if ($grpcFallback->getHttpHandler() === null && isset($defaultGrpcFallback['httpHandler'])) {
                 $grpcFallback->setHttpHandler($defaultGrpcFallback['httpHandler']);
             }
-            if ($grpcFallback['clientCertSource'] === null && isset($defaultGrpcFallback['clientCertSource'])) {
+            if ($grpcFallback->getClientCertSource() === null && isset($defaultGrpcFallback['clientCertSource'])) {
                 $grpcFallback->setClientCertSource($defaultGrpcFallback['clientCertSource']);
             }
             $grpcFallback->setLogger($logger);
@@ -229,7 +232,7 @@ trait ClientOptionsTrait
 
         // mTLS: detect and load the default clientCertSource if the environment variable
         // "GOOGLE_API_USE_CLIENT_CERTIFICATE" is true, and the cert source is available
-        if ($clientOptions['clientCertSource'] === null && CredentialsLoader::shouldLoadClientCertSource()) {
+        if ($clientOptions->getClientCertSource() === null && CredentialsLoader::shouldLoadClientCertSource()) {
             if ($defaultCertSource = CredentialsLoader::getDefaultClientCertSource()) {
                 $clientOptions->setClientCertSource(function () use ($defaultCertSource) {
                     $cert = call_user_func($defaultCertSource);
@@ -248,13 +251,13 @@ trait ClientOptionsTrait
 
         // If the user has not supplied a universe domain, use the environment variable if set.
         // Otherwise, use the default ("googleapis.com").
-        $universeDomain = $clientOptions['universeDomain']
+        $universeDomain = $clientOptions->getUniverseDomain()
             ?: getenv('GOOGLE_CLOUD_UNIVERSE_DOMAIN')
             ?: GetUniverseDomainInterface::DEFAULT_UNIVERSE_DOMAIN;
         $clientOptions->setUniverseDomain($universeDomain);
 
         // mTLS: It is not valid to configure mTLS outside of "googleapis.com" (yet)
-        if ($clientOptions['clientCertSource'] !== null
+        if ($clientOptions->getClientCertSource() !== null
             && $universeDomain !== GetUniverseDomainInterface::DEFAULT_UNIVERSE_DOMAIN
         ) {
             throw new ValidationException(
@@ -308,7 +311,9 @@ trait ClientOptionsTrait
             return false;
         }
         // For all other cases, assume "auto" and return true if clientCertSource exists
-        return !empty($options['clientCertSource']);
+        return $options instanceof ClientOptions
+            ? $options->getClientCertSource() !== null
+            : !empty($options['clientCertSource']);
     }
 
     private static function determineMtlsEndpoint(string $apiEndpoint): string

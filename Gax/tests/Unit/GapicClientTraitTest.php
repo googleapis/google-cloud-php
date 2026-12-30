@@ -2114,14 +2114,14 @@ class GapicClientTraitTest extends TestCase
             $client = new GapicV2SurfaceClient($input);
             $resolved = $client->getClientOptions();
 
-            $this->assertEquals('custom.endpoint:443', $resolved['apiEndpoint']);
-            $this->assertEquals('test.interface.v1.api', $resolved['serviceName']);
-            $this->assertFalse($resolved['logger']);
+            $this->assertEquals('custom.endpoint:443', $resolved->getApiEndpoint());
+            $this->assertEquals('test.interface.v1.api', $resolved->getServiceName());
+            $this->assertFalse($resolved->getLogger());
             $this->assertEquals(
                 __DIR__ . '/testdata/resources/test_service_rest_client_config.php',
-                $resolved['transportConfig']['rest']['restClientConfigPath']
+                $resolved->getTransportConfig()->getRest()->getRestClientConfigPath()
             );
-            $this->assertNotNull($resolved['transportConfig']['rest']['httpHandler']);
+            $this->assertNotNull($resolved->getTransportConfig()->getRest()->getHttpHandler());
         }
     }
 }

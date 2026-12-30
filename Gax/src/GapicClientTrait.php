@@ -285,9 +285,9 @@ trait GapicClientTrait
             $clientOptions = $this->clientOptions = $this->createClientOptions($options);
         }
 
-        $apiEndpoint = $clientOptions['apiEndpoint'];
-        $serviceName = $clientOptions['serviceName'];
-        $descriptorsConfigPath = $clientOptions['descriptorsConfigPath'];
+        $apiEndpoint = $clientOptions->getApiEndpoint();
+        $serviceName = $clientOptions->getServiceName();
+        $descriptorsConfigPath = $clientOptions->getDescriptorsConfigPath();
         if ($apiEndpoint === null) {
             throw new ValidationException('Missing required argument apiEndpoint');
         }
@@ -301,14 +301,14 @@ trait GapicClientTrait
         $this->serviceName = $serviceName;
         $this->retrySettings = RetrySettings::load(
             $this->serviceName,
-            $clientOptions['clientConfig'],
-            $clientOptions['disableRetries']
+            $clientOptions->getClientConfig(),
+            $clientOptions->getDisableRetries()
         );
 
         $headerInfo = [
-            'libName' => $clientOptions['libName'],
-            'libVersion' => $clientOptions['libVersion'],
-            'gapicVersion' => $clientOptions['gapicVersion'],
+            'libName' => $clientOptions->getLibName(),
+            'libVersion' => $clientOptions->getLibVersion(),
+            'gapicVersion' => $clientOptions->getGapicVersion(),
         ];
         // Edge case: If the client has the gRPC extension installed, but is
         // a REST-only library, then the grpcVersion header should not be set.
@@ -325,9 +325,9 @@ trait GapicClientTrait
         $descriptors = require($descriptorsConfigPath);
         $this->descriptors = $descriptors['interfaces'][$this->serviceName];
 
-        $apiKey = $clientOptions['apiKey'];
-        $credentials = $clientOptions['credentials'];
-        $credentialsConfig = $clientOptions['credentialsConfig'];
+        $apiKey = $clientOptions->getApiKey();
+        $credentials = $clientOptions->getCredentials();
+        $credentialsConfig = $clientOptions->getCredentialsConfig();
 
         if ($apiKey !== null && $credentials !== null) {
             throw new ValidationException(
@@ -354,18 +354,18 @@ trait GapicClientTrait
                 $credentialsConfig + [
                     'enableRegionalAccessBoundary' => $enableRegionalAccessBoundary && !$isRegional
                 ],
-                $clientOptions['universeDomain'] ?? GetUniverseDomainInterface::DEFAULT_UNIVERSE_DOMAIN,
+                $clientOptions->getUniverseDomain() ?? GetUniverseDomainInterface::DEFAULT_UNIVERSE_DOMAIN,
             );
         }
 
-        $transport = $clientOptions['transport'] ?: self::defaultTransport();
+        $transport = $clientOptions->getTransport() ?: self::defaultTransport();
         $this->transport = $transport instanceof TransportInterface
             ? $transport
             : $this->createTransport(
                 $apiEndpoint,
                 $transport,
-                $clientOptions['transportConfig'],
-                $clientOptions['clientCertSource'],
+                $clientOptions->getTransportConfig(),
+                $clientOptions->getClientCertSource(),
                 $hasEmulator
             );
     }
