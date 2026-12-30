@@ -2098,6 +2098,32 @@ class GapicClientTraitTest extends TestCase
         $this->assertSame($policy, $client->setIamPolicy(new SetIamPolicyRequest()));
         $this->assertSame($permissionsResponse, $client->testIamPermissions(new TestIamPermissionsRequest()));
     }
+
+    public function testClientOptionsToArrayPreservesClientDefaults()
+    {
+        $httpHandler = fn () => null;
+        $options = (new \Google\ApiCore\Options\ClientOptions())
+            ->setApiEndpoint('custom.endpoint:443')
+            ->setTransport('rest')
+            ->setLogger(false)
+            ->setTransportConfig([
+                'rest' => ['httpHandler' => $httpHandler],
+            ]);
+
+        foreach ([$options, $options->toArray()] as $input) {
+            $client = new GapicV2SurfaceClient($input);
+            $resolved = $client->getClientOptions();
+
+            $this->assertEquals('custom.endpoint:443', $resolved['apiEndpoint']);
+            $this->assertEquals('test.interface.v1.api', $resolved['serviceName']);
+            $this->assertFalse($resolved['logger']);
+            $this->assertEquals(
+                __DIR__ . '/testdata/resources/test_service_rest_client_config.php',
+                $resolved['transportConfig']['rest']['restClientConfigPath']
+            );
+            $this->assertNotNull($resolved['transportConfig']['rest']['httpHandler']);
+        }
+    }
 }
 
 class StubGapicClient
