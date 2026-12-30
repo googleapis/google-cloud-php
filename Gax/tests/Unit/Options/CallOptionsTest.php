@@ -47,6 +47,7 @@ class CallOptionsTest extends TestCase
             'timeoutMillis' => 100,
             'metadataCallback' => $callback,
             'transportOptions' => ['baz' => 'qux'],
+            'retrySettings' => ['retriesEnabled' => false],
         ]);
 
         $optionsArray = $options->toArray();
@@ -54,6 +55,12 @@ class CallOptionsTest extends TestCase
         $this->assertEquals(100, $optionsArray['timeoutMillis']);
         $this->assertEquals(['baz' => 'qux'], $optionsArray['transportOptions']);
         $this->assertSame($callback, $optionsArray['metadataCallback']);
+        $this->assertEquals(['foo' => ['bar']], $options->getHeaders());
+        $this->assertEquals(100, $options->getTimeoutMillis());
+        $this->assertEquals(['baz' => 'qux'], $options->getTransportOptions());
+        $this->assertEquals(['retriesEnabled' => false], $options->getRetrySettings());
+        $this->assertSame($callback, $options->getMetadataCallback());
+        $this->assertNull($options->getMiddlewareOptions());
     }
 
     public function testMiddlewareOptions()
@@ -66,6 +73,7 @@ class CallOptionsTest extends TestCase
         $optionsArray = $options->toArray();
         $this->assertArrayHasKey('middlewareOptions', $optionsArray);
         $this->assertEquals($middlewareOptions, $optionsArray['middlewareOptions']);
+        $this->assertEquals($middlewareOptions, $options->getMiddlewareOptions());
     }
 
     public function testUnrecognizedOptionsAreIgnored()

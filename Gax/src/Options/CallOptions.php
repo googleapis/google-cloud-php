@@ -181,4 +181,34 @@ class CallOptions implements ArrayAccess, OptionsInterface
 
         return $this;
     }
+
+    public function getHeaders(): array
+    {
+        return $this->headers;
+    }
+
+    public function getTimeoutMillis(): int|null
+    {
+        return $this->timeoutMillis;
+    }
+
+    public function getTransportOptions(): array
+    {
+        return $this->transportOptions;
+    }
+
+    public function getRetrySettings(): RetrySettings|array|null
+    {
+        return $this->retrySettings;
+    }
+
+    public function getMiddlewareOptions(): array|null
+    {
+        return $this->middlewareOptions;
+    }
+
+    public function getMetadataCallback(): callable|null
+    {
+        return $this->metadataCallback;
+    }
 }
