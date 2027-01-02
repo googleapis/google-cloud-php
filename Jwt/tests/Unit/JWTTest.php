@@ -937,6 +937,19 @@ class JWTTest extends TestCase
         JWT::encode($payload, $tooShortEcKey, $alg);
     }
 
+    public function testEncodeRejectsEcKeyWhoseCurveDoesNotMatchAlgorithm(): void
+    {
+        $this->expectException(DomainException::class);
+        $this->expectExceptionMessage('Provided key curve does not match ES256');
+
+        $p384 = openssl_pkey_new([
+            'private_key_type' => OPENSSL_KEYTYPE_EC,
+            'curve_name' => 'secp384r1',
+        ]);
+        self::assertNotFalse($p384);
+        JWT::encode(['message' => 'abc'], $p384, 'ES256');
+    }
+
     public function testEcKeyLengthValidationThrowsExceptionDecode(): void
     {
         $this->expectException(DomainException::class);
