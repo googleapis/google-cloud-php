@@ -758,6 +758,24 @@ class JWT
         if ($keyDetails['bits'] < $minKeyLength) {
             throw new DomainException('Provided key is too short');
         }
+        if (($keyDetails['type'] ?? null) !== \OPENSSL_KEYTYPE_EC) {
+            throw new DomainException('Provided key is not an EC key');
+        }
+        $curve = $keyDetails['ec']['curve_name'] ?? '';
+        $expectedCurves = [
+            'ES256' => ['prime256v1', 'secp256r1'],
+            'ES256K' => ['secp256k1'],
+            'ES384' => ['secp384r1'],
+            'ES512' => ['secp521r1'],
+        ];
+        if (
+            !isset($expectedCurves[$algorithm])
+            || !\in_array($curve, $expectedCurves[$algorithm], true)
+        ) {
+            throw new DomainException(
+                'Provided key curve does not match ' . $algorithm
+            );
+        }
     }
 
     /**
